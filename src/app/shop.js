@@ -42,7 +42,7 @@ export default function Shop() {
   };
 
   return (
-    <Screen title="Loja do Canard" scroll={false} right={<Chip label={`${state.coins} 💶`} big color={t.success} bg={t.successSoft} />}>
+    <Screen title="Loja do Canard" scroll={false} right={<Chip icon="gem" label={`${state.coins} moedas`} />}>
       {/* FITTING ROOM */}
       <View style={{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: t.mode === 'dark' ? '#22304A' : '#EAF0FB', borderWidth: 1, borderColor: t.border }}>
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 46, backgroundColor: t.mode === 'dark' ? '#1B263B' : '#DCE5F5' }} />
@@ -56,7 +56,7 @@ export default function Shop() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <T v="small" color={t.text} style={{ flex: 1 }}>Provando: <Text style={{ fontFamily: fonts.bodyHeavy }}>{tryItem.emoji} {tryItem.title}</Text></T>
               <Button title="Tirar" small variant="secondary" onPress={() => setTrying(null)} />
-              {tryItem.unlock ? <Chip label={`🔒 ${tryItem.unlock.label}`} /> : <Button title={`${tryItem.price} 💶`} small variant="gold" disabled={state.coins < tryItem.price} onPress={() => buy(tryItem)} />}
+              {tryItem.unlock ? <Chip icon="lock" label={tryItem.unlock.label} /> : <Button title={`${tryItem.price} moedas`} small disabled={state.coins < tryItem.price} onPress={() => buy(tryItem)} />}
             </View>
           ) : wornItems.length ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
@@ -94,31 +94,31 @@ export default function Shop() {
           const isTry = trying === item.id;
           const missing = Math.max(0, item.price - state.coins);
           return (
-            <Pressable key={item.id} onPress={() => tap(item)} style={{ width: '48%', flexGrow: 1, borderRadius: radius.lg, padding: 12, gap: 6, backgroundColor: t.surface, borderWidth: 2, borderColor: wearing ? t.success : isTry ? t.sky : t.border }}>
+            <Pressable key={item.id} onPress={() => tap(item)} style={{ width: '48%', flexGrow: 1, borderRadius: radius.lg, padding: 12, gap: 6, backgroundColor: t.surface, borderWidth: wearing || isTry ? 1.5 : 0, borderColor: t.text }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 {drawn ? (
                   <DuckAvatar size={56} outfit={{ [item.slot]: item.id }} />
                 ) : (
-                  <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: item.kind === 'freeze' ? t.skySoft : t.goldSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 56, height: 56, alignItems: 'center', justifyContent: 'center' }}>
                     <Text style={{ fontSize: 30 }}>{item.emoji}</Text>
                   </View>
                 )}
-                {wearing ? <Chip label="Vestindo" color={t.success} bg={t.successSoft} /> : has ? <Chip label="Seu" color={t.text2} bg={t.surface2} /> : item.unlock ? <Chip label="Exclusivo" color={palette.purple || '#6B3F63'} bg={t.surface2} /> : null}
+                {wearing ? <Chip label="Vestindo" /> : has ? <Chip label="Seu" /> : item.unlock ? <Chip label="Exclusivo" /> : null}
               </View>
               <T v="bodyBold" numberOfLines={1}>{item.title}</T>
               <T v="caption" numberOfLines={2}>{item.kind === 'freeze' ? `${item.desc} · você tem ${state.streak.freezes || 0}` : item.desc}</T>
               {item.kind === 'freeze' ? (
-                <Button title={`${item.price} 💶`} small variant="gold" disabled={state.coins < item.price} onPress={() => buy(item)} />
+                <Button title={`${item.price} moedas`} small variant="secondary" disabled={state.coins < item.price} onPress={() => buy(item)} />
               ) : has ? (
-                <Button title={wearing ? 'Tirar' : 'Vestir'} small variant={wearing ? 'secondary' : 'success'} onPress={() => actions.equip(item.id)} />
+                <Button title={wearing ? 'Tirar' : 'Vestir'} small variant={wearing ? 'ghost' : 'secondary'} onPress={() => actions.equip(item.id)} />
               ) : item.unlock ? (
-                <View style={{ paddingVertical: 8, paddingHorizontal: 8, borderRadius: 12, backgroundColor: t.surface2, alignItems: 'center' }}>
-                  <T v="caption" center>🔒 {item.unlock.label}</T>
+                <View style={{ paddingVertical: 8, alignItems: 'center' }}>
+                  <T v="caption" center>{item.unlock.label}</T>
                 </View>
               ) : (
                 <View style={{ gap: 4 }}>
-                  <Button title={`${item.price} 💶`} small variant="gold" disabled={!!missing} onPress={() => buy(item)} />
-                  {missing ? <T v="caption" center>Faltam {missing} 💶</T> : null}
+                  <Button title={`${item.price} moedas`} small variant="secondary" disabled={!!missing} onPress={() => buy(item)} />
+                  {missing ? <T v="caption" center>Faltam {missing} moedas</T> : null}
                 </View>
               )}
             </Pressable>

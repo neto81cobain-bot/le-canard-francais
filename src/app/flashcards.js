@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { View, Text, Animated, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { useTheme, fonts, radius, palette, shadow } from '../theme';
+import Icon from '../components/Icon';
 import { Screen, T, Button, Empty, Chip } from '../components/ui';
 import { AudioButton, SpeedChip } from '../components/extras';
 import { genderColor, VOCAB_THEMES } from '../content/vocab';
@@ -63,7 +64,7 @@ export default function Flashcards() {
       ))}
       <View style={{ flex: 1 }} />
       <Pressable onPress={() => { setAudioOnly((x) => !x); flip.setValue(0); setFlipped(false); }}>
-        <Chip label={audioOnly ? '🎧 Só áudio' : '👁️ Ver'} big bg={audioOnly ? t.primary : t.surface2} color={audioOnly ? '#fff' : t.text2} />
+        <Chip icon={audioOnly ? 'headphones' : 'eye'} label={audioOnly ? 'Só áudio' : 'Ver'} big bg={audioOnly ? t.primary : t.surface2} color={audioOnly ? '#fff' : t.text2} />
       </Pressable>
     </View>
   );
@@ -98,10 +99,10 @@ export default function Flashcards() {
         <SpeedChip />
       </View>
       <Pressable onPress={doFlip} style={{ height: 340 }}>
-        <Animated.View style={[face, shadow(t, 2), { backgroundColor: t.surface, borderWidth: 2, borderColor: t.border, transform: [{ perspective: 1000 }, { rotateY: front }] }]}>
+        <Animated.View style={[face, { backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, transform: [{ perspective: 1000 }, { rotateY: front }] }]}>
           {audioOnly ? (
             <>
-              <Text style={{ fontSize: 48 }}>🎧</Text>
+              <Icon name="headphones" size={40} color={t.text2} />
               <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
                 <AudioButton key={'ao' + i} text={c.fr} size={72} autoPlay />
                 <AudioButton text={c.fr} size={52} slow />
@@ -110,17 +111,16 @@ export default function Flashcards() {
             </>
           ) : (
             <>
-              {c.emoji ? <Text style={{ fontSize: 64 }}>{c.emoji}</Text> : null}
-              <Text style={{ fontFamily: fonts.displayItalic, fontSize: 30, color: genderColor(c.fr, t.text), textAlign: 'center' }}>{c.fr}</Text>
+                            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 30, color: genderColor(c.fr, t.text), textAlign: 'center' }}>{c.fr}</Text>
               <AudioButton text={c.fr} size={50} autoPlay={state.settings.autoAudio} />
               <T v="caption">Toque para virar</T>
             </>
           )}
         </Animated.View>
-        <Animated.View style={[face, { backgroundColor: t.primary, transform: [{ perspective: 1000 }, { rotateY: back }] }]}>
-          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: 'rgba(255,255,255,0.7)', letterSpacing: 1 }}>SIGNIFICA</Text>
-          <Text style={{ fontFamily: fonts.display, fontSize: 28, color: '#fff', textAlign: 'center' }}>{c.pt}</Text>
-          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, color: 'rgba(255,255,255,0.8)', textAlign: 'center' }}>{c.fr}</Text>
+        <Animated.View style={[face, { backgroundColor: t.ink, transform: [{ perspective: 1000 }, { rotateY: back }] }]}>
+          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.bg, opacity: 0.7, letterSpacing: 1 }}>SIGNIFICA</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: 28, color: t.bg, textAlign: 'center' }}>{c.pt}</Text>
+          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, color: t.bg, opacity: 0.8, textAlign: 'center' }}>{c.fr}</Text>
         </Animated.View>
       </Pressable>
       <View style={{ flexDirection: 'row', gap: 12, marginTop: 28 }}>

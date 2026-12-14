@@ -27,8 +27,8 @@ import { DesktopVoiceRow } from '../components/desktop';
 function Group({ title, children }) {
   const t = useTheme();
   return (
-    <View style={{ marginTop: 22 }}>
-      <T v="label" style={{ marginBottom: 8, marginLeft: 4 }}>{title}</T>
+    <View style={{ marginTop: 32 }}>
+      <T v="label" style={{ marginBottom: 8 }}>{title}</T>
       <Card padded={false}>{children}</Card>
     </View>
   );
@@ -37,7 +37,7 @@ function Group({ title, children }) {
 function Toggle({ icon, title, subtitle, value, onChange, last }) {
   const t = useTheme();
   return (
-    <Row icon={icon} title={title} subtitle={subtitle} last={last} right={<Switch value={!!value} onValueChange={onChange} trackColor={{ true: t.success, false: t.surface3 }} thumbColor="#fff" />} />
+    <Row icon={icon} title={title} subtitle={subtitle} last={last} right={<Switch value={!!value} onValueChange={onChange} trackColor={{ true: t.ink, false: t.surface3 }} thumbColor="#fff" />} />
   );
 }
 
@@ -46,8 +46,8 @@ function Choice({ options, value, onChange }) {
   return (
     <View style={{ flexDirection: 'row', gap: 8, padding: 14, paddingTop: 0, flexWrap: 'wrap' }}>
       {options.map(([v, l]) => (
-        <Pressable key={String(v)} onPress={() => onChange(v)} style={{ flexGrow: 1, alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, borderWidth: 2, borderColor: value === v ? t.sky : t.border, backgroundColor: value === v ? t.skySoft : t.surface }}>
-          <Text style={{ fontFamily: fonts.bodyHeavy, color: value === v ? t.text : t.text2, fontSize: 14 }}>{l}</Text>
+        <Pressable key={String(v)} onPress={() => onChange(v)} style={{ flexGrow: 1, alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: 8, borderWidth: value === v ? 1.5 : 1, borderColor: value === v ? t.text : t.border, backgroundColor: value === v ? t.surface2 : 'transparent' }}>
+          <Text style={{ fontFamily: fonts.bodyBold, color: value === v ? t.text : t.text2, fontSize: 14 }}>{l}</Text>
         </Pressable>
       ))}
     </View>
@@ -153,7 +153,7 @@ export default function Settings() {
                 <T v="bodyBold">{state.auth.name}</T>
                 <T v="small" numberOfLines={1}>{state.auth.email}</T>
               </View>
-              <Chip label="Online" color={t.success} bg={t.successSoft} />
+              <Chip label="Online" />
             </View>
             <Row icon="cloud" title="Sincronizar agora" subtitle={state.lastSyncError ? '⚠️ ' + (/trancada/.test(state.lastSyncError) ? 'Nuvem trancada: publique as regras do Firebase' : /internet/.test(state.lastSyncError) ? 'Sem internet na última tentativa' : state.lastSyncError.slice(0, 70)) : state.lastSyncAt ? `Última vez: ${new Date(state.lastSyncAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : 'Salva todo o progresso na nuvem'} onPress={syncNow} right={busy === 'sync' ? <ActivityIndicator color={t.primary} /> : undefined} />
             <Row icon="logout" iconColor={t.error} title="Sair da conta" onPress={() => Alert.alert('Sair?', 'Seu progresso continua salvo neste aparelho.', [{ text: 'Cancelar' }, { text: 'Sair', style: 'destructive', onPress: () => actions.setAuth(null) }])} last />
@@ -228,7 +228,7 @@ export default function Settings() {
         {s.sounds ? (
           <>
             <Row icon="sparkles" title="Estilo dos sons" subtitle="Toque para ouvir" />
-            <Choice options={[['canard', '🦆 Canard'], ['suave', '🔔 Suave'], ['classico', '🎮 Clássico']]} value={s.soundPack || 'canard'} onChange={(v) => { actions.setSettings({ soundPack: v }); fx.preview(v); }} />
+            <Choice options={[['canard', 'Canard'], ['suave', 'Suave'], ['classico', 'Clássico']]} value={s.soundPack || 'canard'} onChange={(v) => { actions.setSettings({ soundPack: v }); fx.preview(v); }} />
             <Toggle icon="check" title="Som ao marcar opção" subtitle="Um toque curtinho quando você escolhe" value={s.tapSound !== false} onChange={(v) => actions.setSettings({ tapSound: v })} />
           </>
         ) : null}
@@ -250,9 +250,7 @@ export default function Settings() {
       <Group title="Atualizações">
         <View style={{ padding: 16, gap: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: t.skySoft, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="download" size={22} color={t.sky} />
-            </View>
+            <Icon name="download" size={22} color={t.text2} />
             <View style={{ flex: 1 }}>
               <T v="bodyBold">Versão {info.version}</T>
               <T v="caption">{info.updateId && !info.embedded ? `Atualização ${String(info.updateId).slice(0, 8)} · ${info.createdAt ? new Date(info.createdAt).toLocaleDateString('pt-BR') : ''}` : 'Versão instalada original'}</T>
@@ -260,22 +258,22 @@ export default function Settings() {
           </View>
           <Button title="Buscar atualizações" icon="refresh" onPress={doCheck} loading={busy === 'update'} />
           {update ? (
-            <View style={{ backgroundColor: update.kind === 'none' ? t.successSoft : update.kind === 'error' ? t.errorSoft : t.goldSoft, borderRadius: 14, padding: 14, gap: 10 }}>
-              {update.kind === 'none' ? <T v="bodyBold" color={t.success}>✅ Você já está na versão mais recente!</T> : null}
+            <View style={{ borderLeftWidth: 2, borderLeftColor: update.kind === 'error' ? t.error : t.text, paddingLeft: 12, gap: 8 }}>
+              {update.kind === 'none' ? <T v="bodyBold">Você já está na versão mais recente.</T> : null}
               {update.kind === 'error' ? <T v="bodyBold" color={t.error}>{update.message}</T> : null}
               {update.kind === 'ota' ? (
                 <>
-                  <T v="bodyBold">🎉 Nova atualização disponível!</T>
+                  <T v="bodyBold">Nova atualização disponível</T>
                   <T v="small" color={t.text}>Ela é baixada em segundos e o app reinicia sozinho. Seu progresso é mantido.</T>
-                  <Button title="Baixar e reiniciar" variant="success" small loading={busy === 'apply'} onPress={async () => { setBusy('apply'); try { await applyOta(update.pending); } catch (e) { Alert.alert('Erro', e.message); setBusy(null); } }} />
+                  <Button title="Baixar e reiniciar" small loading={busy === 'apply'} onPress={async () => { setBusy('apply'); try { await applyOta(update.pending); } catch (e) { Alert.alert('Erro', e.message); setBusy(null); } }} />
                 </>
               ) : null}
               {update.kind === 'apk' ? (
                 <>
-                  <T v="bodyBold">🎉 Versão {update.version} disponível!</T>
+                  <T v="bodyBold">Versão {update.version} disponível</T>
                   {update.notes ? <T v="small" color={t.text} numberOfLines={6}>{update.notes}</T> : null}
                   <T v="small" color={t.text}>Esta versão traz mudanças maiores: baixe o APK e instale por cima (seu progresso é mantido).</T>
-                  <Button title="Baixar APK" variant="success" small onPress={() => openApk(update.url)} />
+                  <Button title="Baixar APK" small onPress={() => openApk(update.url)} />
                 </>
               ) : null}
             </View>
@@ -291,7 +289,6 @@ export default function Settings() {
         <Row
           icon="trash"
           iconColor={t.error}
-          iconBg={t.errorSoft}
           title="Apagar progresso"
           subtitle="Recomeçar do zero neste aparelho"
           last

@@ -26,8 +26,7 @@ function PairGame({ sound, onScore }) {
     const pct = Math.round((score / rounds.length) * 100);
     return (
       <View style={{ alignItems: 'center', gap: 8 }}>
-        <Text style={{ fontSize: 40 }}>{pct >= 80 ? '🎉' : '👂'}</Text>
-        <T v="h3">{score}/{rounds.length} acertos</T>
+        <T v="h3" style={{ fontVariant: ['tabular-nums'] }}>{score}/{rounds.length} acertos</T>
         <Button title="Jogar de novo" small variant="secondary" onPress={() => { setI(-1); setScore(0); }} />
       </View>
     );
@@ -80,25 +79,23 @@ export default function SoundScreen() {
         </Card>
       </Appear>
       <Appear delay={80}>
-        <View style={{ marginTop: 18, backgroundColor: s.color, borderRadius: radius.lg, padding: 16 }}>
-          <Text style={{ fontFamily: fonts.bodyHeavy, color: 'rgba(255,255,255,0.8)', fontSize: 12, letterSpacing: 1 }}>A REGRA</Text>
-          <Text style={{ fontFamily: fonts.bodyBold, color: '#fff', fontSize: 17, lineHeight: 24, marginTop: 4 }}>{s.rule}</Text>
+        <View style={{ marginTop: 32, gap: 8 }}>
+          <T v="label">A regra</T>
+          <Text style={{ fontFamily: fonts.display, color: t.text, fontSize: 20, lineHeight: 28 }}>{s.rule}</Text>
         </View>
       </Appear>
-      <T v="h3" style={{ marginTop: 22, marginBottom: 10 }}>Como fazer</T>
+      <T v="h3" style={{ marginTop: 32, marginBottom: 12 }}>Como fazer</T>
       <View style={{ gap: 8 }}>
         {s.how.map((h, i) => (
           <View key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-            <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: s.color, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: '#fff', fontFamily: fonts.bodyHeavy, fontSize: 13 }}>{i + 1}</Text>
-            </View>
+            <Text style={{ width: 20, color: t.text3, fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 24, fontVariant: ['tabular-nums'] }}>{i + 1}</Text>
             <View style={{ flex: 1 }}><Rich text={h} /></View>
           </View>
         ))}
       </View>
       {s.exception ? (
-        <View style={{ marginTop: 14, backgroundColor: t.goldSoft, borderRadius: radius.md, padding: 14 }}>
-          <Text style={{ fontFamily: fonts.bodyHeavy, color: t.mode === 'dark' ? t.gold : '#B0661C', fontSize: 12, letterSpacing: 1, marginBottom: 4 }}>ATENÇÃO</Text>
+        <View style={{ marginTop: 24, borderLeftWidth: 2, borderLeftColor: t.text, paddingLeft: 12 }}>
+          <T v="label" style={{ marginBottom: 4 }}>Atenção</T>
           <Rich text={s.exception} size={15} />
         </View>
       ) : null}

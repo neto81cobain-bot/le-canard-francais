@@ -82,13 +82,13 @@ export default function Reminders() {
         })}
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, marginTop: 10, borderRadius: radius.lg, backgroundColor: t.mode === 'dark' ? '#3B2A12' : '#F7EAD0', borderWidth: 1, borderColor: t.text }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 16, marginTop: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.border }}>
         <Duck size={54} mood="worried" noBadge />
         <View style={{ flex: 1 }}>
           <T v="bodyBold">Canard preocupado · 23h</T>
           <T v="small">Se o dia estiver acabando sem prática, ele fica aflito e te avisa.</T>
         </View>
-        <Switch value={state.settings.worriedPing !== false} onValueChange={(v) => actions.setSettings({ worriedPing: v })} trackColor={{ true: t.text }} />
+        <Switch value={state.settings.worriedPing !== false} onValueChange={(v) => actions.setSettings({ worriedPing: v })} trackColor={{ true: t.ink }} />
       </View>
 
       <Button title="Novo lembrete" icon="plus" style={{ marginTop: 16 }} onPress={openNew} />
@@ -100,8 +100,8 @@ export default function Reminders() {
             <Text style={{ fontFamily: fonts.display, fontSize: 21, color: t.text }}>{edit.isNew ? 'Novo lembrete' : 'Editar lembrete'}</Text>
 
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Pressable onPress={() => setEdit({ ...edit, auto: false })} style={{ flex: 1 }}><Chip label="⏰ Horário fixo" big bg={!edit.auto ? t.primary : t.surface2} color={!edit.auto ? '#fff' : t.text2} /></Pressable>
-              <Pressable onPress={() => setEdit({ ...edit, auto: true })} style={{ flex: 1 }}><Chip label="🧠 Meu horário" big bg={edit.auto ? t.primary : t.surface2} color={edit.auto ? '#fff' : t.text2} /></Pressable>
+              <Pressable onPress={() => setEdit({ ...edit, auto: false })} style={{ flex: 1 }}><Chip label="Horário fixo" big bg={!edit.auto ? t.primary : t.surface2} color={!edit.auto ? '#fff' : t.text2} /></Pressable>
+              <Pressable onPress={() => setEdit({ ...edit, auto: true })} style={{ flex: 1 }}><Chip label="Meu horário" big bg={edit.auto ? t.primary : t.surface2} color={edit.auto ? '#fff' : t.text2} /></Pressable>
             </View>
             {edit.auto ? (
               <T v="small">{usual != null ? `Você costuma estudar por volta das ${usual}h — o lembrete vem nesse horário.` : 'O Canard aprende seu horário depois de algumas sessões. Até lá, usa o horário abaixo.'}</T>
@@ -120,8 +120,8 @@ export default function Reminders() {
                 {DAYS.map((d, i) => {
                   const on = edit.days.includes(i);
                   return (
-                    <Pressable key={i} onPress={() => setEdit({ ...edit, days: on ? edit.days.filter((x) => x !== i) : [...edit.days, i] })} style={{ flex: 1, aspectRatio: 1, borderRadius: 99, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.primary : t.surface2 }}>
-                      <Text style={{ fontFamily: fonts.bodyHeavy, color: on ? '#fff' : t.text2 }}>{d}</Text>
+                    <Pressable key={i} onPress={() => setEdit({ ...edit, days: on ? edit.days.filter((x) => x !== i) : [...edit.days, i] })} style={{ flex: 1, aspectRatio: 1, borderRadius: 99, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.ink : 'transparent', borderWidth: on ? 0 : 1, borderColor: t.border }}>
+                      <Text style={{ fontFamily: fonts.bodyBold, color: on ? t.bg : t.text2 }}>{d}</Text>
                     </Pressable>
                   );
                 })}
@@ -136,8 +136,7 @@ export default function Reminders() {
             <View style={{ gap: 8 }}>
               <T v="label">Tipo de mensagem</T>
               {REMINDER_KINDS.map((k) => (
-                <Pressable key={k.id} onPress={() => setEdit({ ...edit, kind: k.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, borderWidth: 2, borderColor: edit.kind === k.id ? t.sky : t.border, backgroundColor: edit.kind === k.id ? t.skySoft : t.surface }}>
-                  <Text style={{ fontSize: 20 }}>{k.emoji}</Text>
+                <Pressable key={k.id} onPress={() => setEdit({ ...edit, kind: k.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 8, borderWidth: edit.kind === k.id ? 1.5 : 1, borderColor: edit.kind === k.id ? t.text : t.border, backgroundColor: edit.kind === k.id ? t.surface2 : t.surface }}>
                   <View style={{ flex: 1 }}>
                     <T v="bodyBold">{k.label}</T>
                     <T v="caption">{k.desc}</T>

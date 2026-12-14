@@ -176,7 +176,7 @@ export function Ring({ value = 0, size = 64, stroke = 4, color, track, children 
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={color === '#fff' || color === '#FFFFFF' ? color : t.ink}
+          stroke={color === '#fff' || color === '#FFFFFF' || color === t.error ? color : t.ink}
           strokeWidth={stroke}
           fill="none"
           strokeDasharray={`${c} ${c}`}

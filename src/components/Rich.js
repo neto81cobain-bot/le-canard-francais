@@ -43,7 +43,7 @@ export function TeachCard({ card, color }) {
       {card.title ? <T v="h2">{card.title}</T> : null}
       {card.text ? <Rich text={card.text} size={17} /> : null}
       {card.table ? (
-        <View style={{ borderRadius: radius.lg, overflow: 'hidden', borderWidth: 2, borderColor: t.border }}>
+        <View style={{ borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: t.border }}>
           {card.table.map((row, i) => {
             const header = card.table[0][0] === '' && i === 0;
             const sayable = row.slice(0, 2).filter(Boolean).join(' ').replace(/['’]\s/g, "'");

@@ -20,10 +20,10 @@ export default function VerbScreen() {
 
   return (
     <Screen title="Conjugação">
-      <Card style={{ gap: 6 }}>
+      <View style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 32, color: t.text }}>{v.inf}</Text>
+            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 36, lineHeight: 44, color: t.text }}>{v.inf}</Text>
             <T v="bodyBold" color={t.text2}>{v.pt}</T>
           </View>
           <AudioButton text={v.inf} size={52} />
@@ -34,7 +34,7 @@ export default function VerbScreen() {
           <Chip label={`Auxiliar: ${v.aux === 'etre' ? 'être' : 'avoir'}`} color={t.text2} />
           <Chip label={`Particípio: ${v.pp}`} />
         </View>
-      </Card>
+      </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 16 }} contentContainerStyle={{ gap: 8 }}>
         {TENSES.map((x) => (
@@ -50,23 +50,23 @@ export default function VerbScreen() {
       </View>
 
       {table ? (
-        <View style={{ marginTop: 12, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 2, borderColor: t.border }}>
+        <View style={{ marginTop: 12, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: t.border }}>
           {table.map((c, i) => (
             <Appear key={tense + i} delay={i * 40} from={6}>
               <Pressable onPress={() => speak(c.full.replace(/ !$/, ''))} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 13, paddingHorizontal: 14, gap: 10, backgroundColor: i % 2 ? t.surface : t.surface2 }}>
                 <Text style={{ width: 110, fontFamily: fonts.displayItalic, fontSize: 15, color: t.text2 }}>{c.subject}</Text>
-                <Text style={{ flex: 1, fontFamily: fonts.bodyHeavy, fontSize: 17, color: t.mode === 'dark' ? t.sky : t.primary }}>{c.form}</Text>
+                <Text style={{ flex: 1, fontFamily: fonts.bodyHeavy, fontSize: 17, color: t.text }}>{c.form}</Text>
                 <Text style={{ fontSize: 13 }}>🔊</Text>
               </Pressable>
             </Appear>
           ))}
         </View>
       ) : (
-        <Card style={{ marginTop: 12 }}><T v="body">Este verbo não tem imperativo.</T></Card>
+        <T v="body" style={{ marginTop: 12 }}>Este verbo não tem imperativo.</T>
       )}
 
       {etre ? (
-        <View style={{ marginTop: 12, backgroundColor: t.goldSoft, borderRadius: radius.md, padding: 14 }}>
+        <View style={{ marginTop: 12, borderLeftWidth: 2, borderLeftColor: t.text, paddingLeft: 12 }}>
           <Rich size={15} text={`Com *être*, o particípio concorda com o sujeito: *${v.pp}* (masc.), *${v.pp}e* (fem.), *${v.pp.endsWith('s') ? v.pp : v.pp + 's'}* (plural).`} />
         </View>
       ) : null}

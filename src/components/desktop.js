@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, ScrollView, useWindowDimensions } from 'react-native';
 import { router, useSegments } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette } from '../theme';
+import { useTheme, fonts, radius, palette, tnum } from '../theme';
 import { T, Ring, ProgressBar, Button, Row } from './ui';
 import Icon from './Icon';
 import Duck, { DuckAvatar, autoMood } from './Duck';
@@ -61,19 +61,17 @@ function NavItem({ active, label, icon, emoji, onPress, t }) {
         gap: 14,
         paddingVertical: icon ? 11 : 8,
         paddingHorizontal: 14,
-        borderRadius: 14,
-        borderWidth: 2,
-        borderColor: active ? (t.mode === 'dark' ? t.sky : t.primary) : 'transparent',
-        backgroundColor: active ? t.primarySoft : hovered ? t.surface2 : 'transparent',
+        borderRadius: 12,
+        backgroundColor: active ? t.surface2 : hovered ? t.surface2 : 'transparent',
         cursor: 'pointer',
       })}
     >
       {icon ? (
-        <Icon name={icon} size={22} color={active ? (t.mode === 'dark' ? t.sky : t.primary) : t.text2} stroke={active ? 2.6 : 2.1} />
+        <Icon name={icon} size={22} color={active ? t.text : t.text2} stroke={2} />
       ) : (
-        <Text style={{ fontSize: 17, width: 22, textAlign: 'center' }}>{emoji}</Text>
+        <View style={{ width: 22 }} />
       )}
-      <Text style={{ fontFamily: active ? fonts.bodyHeavy : fonts.bodyBold, fontSize: icon ? 15.5 : 14, letterSpacing: icon ? 0.3 : 0, color: active ? (t.mode === 'dark' ? t.sky : t.primary) : icon ? t.text : t.text2, textTransform: icon ? 'uppercase' : 'none' }}>{label}</Text>
+      <Text style={{ fontFamily: active ? fonts.bodyHeavy : fonts.bodyBold, fontSize: icon ? 15 : 14, color: active ? t.text : t.text2 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -85,7 +83,7 @@ export function Sidebar() {
   const current = seg[0] === '(tabs)' ? seg[1] || 'index' : seg[0];
   const go = (href) => router.navigate(href);
   return (
-    <View style={{ width: SIDEBAR_W, flexShrink: 0, borderRightWidth: 2, borderRightColor: t.border, backgroundColor: t.bg, paddingHorizontal: 14, paddingTop: 22, paddingBottom: 16 }}>
+    <View style={{ width: SIDEBAR_W, flexShrink: 0, borderRightWidth: 1, borderRightColor: t.border, backgroundColor: t.bg, paddingHorizontal: 14, paddingTop: 22, paddingBottom: 16 }}>
       <Pressable onPress={() => go('/')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 8, marginBottom: 22, cursor: 'pointer' }}>
         <Duck size={44} head noBadge />
         <View>
@@ -106,7 +104,7 @@ export function Sidebar() {
         <DuckAvatar size={36} photo={avatarOf(state)} mood={autoMood('happy', state)} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: t.text }}>{(state.profile?.name || 'Você').split(' ')[0]}</Text>
-          <Text numberOfLines={1} style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: t.text3 }}>{`${levelInfo(state.xp).emoji} ${levelInfo(state.xp).pt} · ${state.xp} XP`}</Text>
+          <Text numberOfLines={1} style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: t.text3 }}>{`${levelInfo(state.xp).pt} · ${state.xp} XP`}</Text>
         </View>
       </Pressable>
     </View>
@@ -114,7 +112,7 @@ export function Sidebar() {
 }
 
 function Panel({ t, children, style }) {
-  return <View style={[{ borderWidth: 2, borderColor: t.border, borderRadius: radius.lg, padding: 18, gap: 12, backgroundColor: t.surface }, style]}>{children}</View>;
+  return <View style={[{ borderTopWidth: 1, borderTopColor: t.border, paddingTop: 16, gap: 12 }, style]}>{children}</View>;
 }
 
 export function RightRail() {
@@ -141,28 +139,28 @@ export function RightRail() {
       <View style={{ flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 4 }}>
         {stats.map(([ic, v, c, l]) => (
           <Pressable key={ic} onPress={() => router.navigate('/perfil')} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, cursor: 'pointer' }} accessibilityLabel={`${v} ${l}`}>
-            <Icon name={ic} size={22} color={c} stroke={2.6} />
-            <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 17, color: t.text }}>{v}</Text>
+            <Icon name={ic} size={20} color={c} stroke={2} />
+            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 17, color: t.text }, tnum]}>{v}</Text>
           </Pressable>
         ))}
       </View>
 
       {next ? (
         <Panel t={t}>
-          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 11, letterSpacing: 1.2, color: '#C7D6FF' }}>{next.test ? 'PROVA DA UNIDADE' : `CONTINUAR · UNIDADE ${next.unit.number}`}</Text>
-          <Text style={{ fontFamily: fonts.display, fontSize: 21, color: '#fff' }} numberOfLines={2}>{next.test ? next.unit.title : next.lesson.title}</Text>
-          <Button title={next.test ? 'Fazer a prova' : 'Começar lição'} icon="play" onPress={startNext} color={t.text} small />
+          <T v="label">{next.test ? 'Prova da unidade' : `Continuar · Unidade ${next.unit.number}`}</T>
+          <Text style={{ fontFamily: fonts.display, fontSize: 21, lineHeight: 27, color: t.text }} numberOfLines={2}>{next.test ? next.unit.title : next.lesson.title}</Text>
+          <Button title={next.test ? 'Fazer a prova' : 'Começar lição'} icon="play" onPress={startNext} small />
         </Panel>
       ) : null}
 
       <Panel t={t}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Ring value={state.daily.xp / goal} size={62} stroke={8} color={state.daily.goalHit ? t.success : t.text}>
-            <Icon name={state.daily.goalHit ? 'check' : 'bolt'} size={22} color={state.daily.goalHit ? t.success : t.text} stroke={2.6} />
+          <Ring value={state.daily.xp / goal} size={56} stroke={4}>
+            <Icon name={state.daily.goalHit ? 'check' : 'bolt'} size={20} color={t.text} stroke={2} />
           </Ring>
           <View style={{ flex: 1, gap: 2 }}>
             <T v="bodyBold">Meta de hoje</T>
-            <T v="small">{Math.min(state.daily.xp, goal)} / {goal} XP{state.daily.goalHit ? ' · cumprida! 🔥' : ''}</T>
+            <T v="small" style={tnum}>{Math.min(state.daily.xp, goal)} / {goal} XP{state.daily.goalHit ? ' · cumprida' : ''}</T>
           </View>
         </View>
       </Panel>
@@ -170,18 +168,16 @@ export function RightRail() {
       <Panel t={t}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <T v="bodyBold">Missões do dia</T>
-          <Pressable onPress={() => router.navigate('/')} style={{ cursor: 'pointer' }}><Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.link }}>VER TUDO</Text></Pressable>
+          <Pressable onPress={() => router.navigate('/')} style={{ cursor: 'pointer' }}><Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.text2, textDecorationLine: 'underline' }}>Ver tudo</Text></Pressable>
         </View>
         {missions.map((m) => (
           <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={{ width: 30, height: 30, borderRadius: 9, backgroundColor: m.done ? t.successSoft : t.surface2, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={m.done ? 'check' : m.icon} size={16} color={m.done ? t.success : t.primary} stroke={2.4} />
-            </View>
+            <Icon name={m.done ? 'check' : m.icon} size={18} color={m.done ? t.text : t.text2} stroke={2} />
             <View style={{ flex: 1, gap: 4 }}>
               <T v="small" color={t.text} numberOfLines={1}>{m.title}</T>
-              <ProgressBar value={m.value / m.target} height={7} color={m.done ? t.success : t.text} />
+              <ProgressBar value={m.value / m.target} />
             </View>
-            <T v="caption">{m.value}/{m.target}</T>
+            <T v="caption" style={tnum}>{m.value}/{m.target}</T>
           </View>
         ))}
       </Panel>
@@ -191,10 +187,9 @@ export function RightRail() {
           <T v="bodyBold">Nível {lv.index + 1}</T>
           <T v="caption">{lv.next ? `faltam ${lv.toNext} XP` : 'nível máximo'}</T>
         </View>
-        <ProgressBar value={lv.progress} height={9} color={t.sky} />
+        <ProgressBar value={lv.progress} />
         <Pressable onPress={() => router.push('/placement')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-          <Text style={{ fontSize: 16 }}>🎯</Text>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13.5, color: t.link }}>Fazer o teste de nível (A1 → C1)</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13.5, color: t.text, textDecorationLine: 'underline' }}>Fazer o teste de nível (A1 → C1)</Text>
         </Pressable>
       </Panel>
 

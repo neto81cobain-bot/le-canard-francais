@@ -120,7 +120,7 @@ export default function StoryScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 }}>
-        <Pressable onPress={() => router.back()} hitSlop={12}><Icon name="close" size={26} color={t.text3} stroke={2.6} /></Pressable>
+        <Pressable onPress={() => router.back()} hitSlop={12}><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
         <View style={{ flex: 1 }} />
         <SpeedChip />
         <Pressable onPress={() => setGloss(true)} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: t.surface2 }}>
@@ -129,12 +129,9 @@ export default function StoryScreen() {
         </Pressable>
       </View>
       <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 4, paddingBottom: 140 }}>
-        <View style={{ alignItems: 'center', gap: 6, marginBottom: 18 }}>
-          <View style={{ width: 84, height: 84, borderRadius: 26, backgroundColor: color.main, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 44 }}>{story.emoji}</Text>
-          </View>
-          <Chip label={`${story.level} · Unidade ${story.unit}`} color="#fff" bg={color.main} />
-          <Text style={{ fontFamily: fonts.display, fontSize: 28, color: t.text, textAlign: 'center' }}>{story.title}</Text>
+        <View style={{ gap: 8, marginBottom: 24 }}>
+          <T v="label">{`${story.level} · Unidade ${story.unit}`}</T>
+          <Text style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: t.text }}>{story.title}</Text>
           <T v="small">{story.pt}</T>
         </View>
 
@@ -150,9 +147,9 @@ export default function StoryScreen() {
             const active = playing === i;
             const tr = showAll || open[i];
             return (
-              <Pressable key={i} onPress={() => playLine(i)} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', padding: 12, borderRadius: radius.lg, backgroundColor: active ? t.skySoft : t.surface, borderWidth: 2, borderColor: active ? t.sky : t.border }}>
+              <Pressable key={i} onPress={() => playLine(i)} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 12, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: active ? t.text : t.border }}>
                 <View style={{ flex: 1, gap: 4 }}>
-                  {l.who ? <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: color.main, letterSpacing: 0.5 }}>{l.who.toUpperCase()}</Text> : null}
+                  {l.who ? <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.text2, letterSpacing: 0.5 }}>{l.who.toUpperCase()}</Text> : null}
                   <Text style={{ fontFamily: fonts.displayItalic, fontSize: 19, lineHeight: 27, color: t.text }}>{l.fr}</Text>
                   {tr && l.pt ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20, color: t.text2 }}>{l.pt}</Text> : null}
                 </View>
@@ -168,7 +165,7 @@ export default function StoryScreen() {
       </ScrollView>
 
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 20, paddingBottom: 20 + insets.bottom, backgroundColor: t.bg, borderTopWidth: 1, borderTopColor: t.border }}>
-        <Button title={`Responder perguntas (${quiz.length})`} color={color.main} onPress={() => { playToken.current++; stopSpeaking(); setPlaying(-1); setPhase('quiz'); }} />
+        <Button title={`Responder perguntas (${quiz.length})`} onPress={() => { playToken.current++; stopSpeaking(); setPlaying(-1); setPhase('quiz'); }} />
       </View>
 
       <Sheet visible={gloss} onClose={() => setGloss(false)}>

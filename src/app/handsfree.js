@@ -71,10 +71,9 @@ export default function HandsFree() {
         <Duck size={110} mood={phase === 'think' ? 'think' : phase === 'fr' ? 'speak' : phase === 'done' ? 'celebrate' : 'listen'} />
         <T v="small" center>Ideal para o carro ou o ônibus: o Canard fala em português, você responde em francês <Text style={{ fontFamily: fonts.bodyHeavy }}>em voz alta</Text> e depois ouve a resposta.</T>
       </View>
-      <View style={{ marginTop: 18, borderRadius: radius.xl, padding: 20, minHeight: 190, backgroundColor: phase === 'fr' ? t.successSoft : t.surface, borderWidth: 2, borderColor: phase === 'think' ? t.text : t.border, alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+      <View style={{ marginTop: 18, borderRadius: radius.lg, padding: 20, minHeight: 190, backgroundColor: t.surface, borderWidth: phase === 'think' ? 1.5 : 0, borderColor: t.text, alignItems: 'center', justifyContent: 'center', gap: 10 }}>
         {phase === 'done' ? (
           <>
-            <Text style={{ fontSize: 44 }}>🎉</Text>
             <T v="h3" center>Revisão concluída!</T>
             <T v="small" center>{items.length} itens revisados só com a voz.</T>
           </>
