@@ -27,12 +27,21 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      # A descrição do commit entra por variável de ambiente, nunca colada no comando:
+      # assim aspas, crases ou $ na mensagem não quebram o shell. Só a 1ª linha vira a mensagem.
+      - name: Preparar mensagem da atualização
+        run: |
+          MSG="$(printf '%s' "$COMMIT_MSG" | head -n 1)"
+          echo "OTA_MSG=${MSG:-manual}" >> "$GITHUB_ENV"
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+
       - name: Publicar no canal production
-        run: npx --yes eas-cli@latest update --channel production --platform android --environment preview --message "${{ github.event.head_commit.message || 'manual' }}" --non-interactive
+        run: npx --yes eas-cli@latest update --channel production --platform android --environment preview --message "$OTA_MSG" --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
       - name: Publicar no canal preview
-        run: npx --yes eas-cli@latest update --channel preview --platform android --environment preview --message "${{ github.event.head_commit.message || 'manual' }}" --non-interactive
+        run: npx --yes eas-cli@latest update --channel preview --platform android --environment preview --message "$OTA_MSG" --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
