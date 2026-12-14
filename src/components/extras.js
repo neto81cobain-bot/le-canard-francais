@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Animated, Easing, Dimensions, Text, Pressable } from 'react-native';
-import { useTheme, fonts, palette } from '../theme';
+import { useTheme, fonts } from '../theme';
 import Icon from './Icon';
 import { Tap } from './ui';
 import { speak, setSpeechRate } from '../services/speech';
@@ -21,8 +21,8 @@ export function SpeedChip({ style }) {
     actions.setSettings({ speechRate: v });
   };
   return (
-    <Pressable onPress={next} hitSlop={8} style={[{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 99, backgroundColor: t.surface2, borderWidth: 1, borderColor: t.border }, style]}>
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.text2 }}>🔊 {SPEEDS[i][1]}</Text>
+    <Pressable onPress={next} hitSlop={8} style={[{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: t.border }, style]} accessibilityLabel="Velocidade do áudio">
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.text2, fontVariant: ['tabular-nums'] }}>{SPEEDS[i][1]}</Text>
     </Pressable>
   );
 }
@@ -53,23 +53,23 @@ export function AudioButton({ text, size = 52, slow, autoPlay, color, style }) {
     return () => l.stop();
   }, [playing]);
 
-  const bg = color || (slow ? t.surface2 : t.sky);
+  const bg = color || (slow ? 'transparent' : t.ink);
   return (
     <Tap onPress={run} style={style} accessibilityLabel={slow ? 'Ouvir devagar' : 'Ouvir'}>
       <Animated.View
         style={{
           width: size,
           height: size,
-          borderRadius: size * 0.3,
+          borderRadius: size / 2,
           backgroundColor: bg,
           alignItems: 'center',
           justifyContent: 'center',
-          borderBottomWidth: 3,
-          borderBottomColor: slow ? t.border : '#26407A',
+          borderWidth: slow ? 1 : 0,
+          borderColor: t.borderStrong,
           transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.07] }) }],
         }}
       >
-        <Icon name={slow ? 'turtle' : 'volume'} size={size * 0.48} color={slow ? t.text2 : '#fff'} stroke={2.3} />
+        <Icon name={slow ? 'turtle' : 'volume'} size={size * 0.48} color={slow ? t.text2 : t.bg} stroke={2} />
       </Animated.View>
     </Tap>
   );
@@ -107,14 +107,14 @@ export function SpeakableText({ text, style, color, gloss }) {
       <Text style={[{ fontFamily: fonts.displayItalic, fontSize: 22, lineHeight: 31, color: color || t.text }, style]}>
         {parts.map((p, i) =>
           /\s+/.test(p) ? p : (
-            <Text key={i} onPress={() => tap(p, i)} suppressHighlighting style={tip?.i === i ? { color: t.primary, textDecorationLine: 'underline' } : null}>
+            <Text key={i} onPress={() => tap(p, i)} suppressHighlighting style={tip?.i === i ? { textDecorationLine: 'underline' } : null}>
               {p}
             </Text>
           )
         )}
       </Text>
       {tip ? (
-        <View style={{ alignSelf: 'flex-start', flexDirection: 'row', gap: 6, marginTop: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, backgroundColor: t.skySoft }}>
+        <View style={{ alignSelf: 'flex-start', flexDirection: 'row', gap: 6, marginTop: 6, paddingVertical: 4, borderLeftWidth: 2, borderLeftColor: t.text, paddingLeft: 10 }}>
           <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: t.text }}>{tip.w}</Text>
           <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text2 }}>= {tip.g}</Text>
         </View>
@@ -124,7 +124,7 @@ export function SpeakableText({ text, style, color, gloss }) {
 }
 
 // ─── CONFETTI ─────────────────────────────────────────────
-const COLORS = [palette.red, palette.navy, palette.gold, palette.green, palette.sky, '#fff'];
+const COLORS = ['#26407A', '#1D1B17', '#B5442F', '#2F6F5A', '#E3AC3F', '#F6F2EA'];
 export function Confetti({ count = 40, run: runProp = true }) {
   const run = runProp && !a11y.reduceMotion;
   const { width, height } = Dimensions.get('window');
@@ -231,13 +231,13 @@ export function AccentBar({ onInsert }) {
   const open = !!state.settings.accentBar;
   return (
     <View style={{ marginTop: 10, gap: 8 }}>
-      <Pressable onPress={() => actions.setSettings({ accentBar: !open })} hitSlop={8} style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, backgroundColor: t.surface2 }}>
-        <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.text2 }}>{open ? 'Esconder acentos' : 'é à ç  Acentos'}</Text>
+      <Pressable onPress={() => actions.setSettings({ accentBar: !open })} hitSlop={8} style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4 }}>
+        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.text2, textDecorationLine: 'underline' }}>{open ? 'Esconder acentos' : 'Mostrar acentos (é à ç)'}</Text>
       </Pressable>
       {open ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {ACCENTS.map((c) => (
-            <Pressable key={c} onPress={() => onInsert(c)} style={{ minWidth: 38, height: 38, borderRadius: 10, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, borderBottomWidth: 3, alignItems: 'center', justifyContent: 'center' }}>
+            <Pressable key={c} onPress={() => onInsert(c)} style={{ minWidth: 38, height: 38, borderRadius: 8, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ fontFamily: fonts.bodyBold, fontSize: 17, color: t.text }}>{c}</Text>
             </Pressable>
           ))}

@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, unitColors, palette } from '../../theme';
-import { Screen, T, Button, Card } from '../../components/ui';
+import { useTheme, fonts, unitColors, tnum } from '../../theme';
+import { Screen, T, Button, ProgressBar } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { TeachCard } from '../../components/Rich';
 import { getUnit, lessonState, unitProgress, LEVEL_INFO } from '../../content';
@@ -25,77 +25,103 @@ export default function UnitGuide() {
 
   return (
     <Screen title={`Unidade ${unit.number}`}>
-      <View style={{ backgroundColor: color.main, borderRadius: radius.xl, padding: 20, gap: 4 }}>
-        <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, letterSpacing: 1, color: 'rgba(255,255,255,0.8)' }}>{LEVEL_INFO[unit.level].name.toUpperCase()}</Text>
-        <Text style={{ fontFamily: fonts.display, fontSize: 28, color: '#fff' }}>{unit.emoji} {unit.title}</Text>
-        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: 'rgba(255,255,255,0.92)' }}>{unit.desc}</Text>
-        <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: '#fff', marginTop: 8 }}>{prog.done}/{prog.total} lições · {prog.tested ? `teste: ${state.unitTests[unit.id]}% 🏆` : 'teste pendente'}</Text>
+      <View style={{ gap: 8 }}>
+        <T v="label">{LEVEL_INFO[unit.level].name}</T>
+        <T v="h1">{unit.title}</T>
+        <T v="body" color={t.text2}>{unit.desc}</T>
+        <View style={{ marginTop: 16, gap: 8 }}>
+          <T v="small" style={tnum}>
+            {prog.done} de {prog.total} lições · {prog.tested ? `teste: ${state.unitTests[unit.id]}%` : 'teste pendente'}
+          </T>
+          <ProgressBar value={prog.total ? prog.done / prog.total : 0} />
+        </View>
       </View>
 
-      <T v="h3" style={{ marginTop: 24, marginBottom: 12 }}>Lições</T>
-      <View style={{ gap: 10 }}>
-        {unit.lessons.map((l) => {
+      <T v="h3" style={{ marginTop: 32, marginBottom: 4 }}>Lições</T>
+      <View>
+        {unit.lessons.map((l, i) => {
           const st = lessonState(state, unit, l);
+          const locked = st === 'locked';
           return (
-            <Card key={l.id} onPress={() => st !== 'locked' && router.push({ pathname: '/lesson/[id]', params: { id: l.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, opacity: st === 'locked' ? 0.55 : 1 }}>
-              <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: st === 'done' ? t.goldSoft : color.soft, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontSize: 22 }}>{l.emoji}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
+            <Pressable
+              key={l.id}
+              disabled={locked}
+              onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: l.id } })}
+              accessibilityLabel={l.title}
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: t.border, opacity: locked ? 0.5 : pressed ? 0.7 : 1 })}
+            >
+              <Text style={[{ width: 24, fontFamily: fonts.bodyBold, fontSize: 15, color: t.text3 }, tnum]}>{i + 1}</Text>
+              <View style={{ flex: 1, gap: 2 }}>
                 <T v="bodyBold">{l.title}</T>
-                <T v="small">{l.goal}</T>
+                <T v="small" numberOfLines={2}>{l.goal}</T>
               </View>
-              {st === 'done' ? <Text>{'⭐'.repeat(state.lessons[l.id]?.stars || 1)}</Text> : st === 'locked' ? <Icon name="lock" size={18} color={t.text3} /> : <Icon name="play" size={18} color={color.main} fill={color.main} />}
-            </Card>
+              {st === 'done' ? (
+                <Icon name="check" size={20} color={t.text} stroke={2.4} />
+              ) : locked ? (
+                <Icon name="lock" size={18} color={t.text3} />
+              ) : (
+                <Icon name="chevron" size={20} color={t.text2} />
+              )}
+            </Pressable>
           );
         })}
       </View>
 
-      <T v="h3" style={{ marginTop: 28, marginBottom: 4 }}>Treinos da unidade</T>
-      <T v="small" style={{ marginBottom: 12 }}>{PRACTICE_FOCUS.length * PRACTICE_ROUNDS} treinos extras · cada rodada sorteia exercícios diferentes do banco de {bankSize} questões. O banco cresce a cada lição que você termina — só entra o que você já estudou.</T>
+      <T v="h3" style={{ marginTop: 32, marginBottom: 4 }}>Treinos da unidade</T>
+      <T v="small" style={{ marginBottom: 8 }}>{PRACTICE_FOCUS.length * PRACTICE_ROUNDS} treinos extras. Cada rodada sorteia exercícios diferentes do banco de {bankSize} questões, que cresce a cada lição que você termina.</T>
       {unitLocked ? (
-        <Card style={{ alignItems: 'center', gap: 6 }}><Icon name="lock" size={22} color={t.text3} /><T v="small" center>Os treinos liberam junto com a unidade.</T></Card>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12 }}>
+          <Icon name="lock" size={18} color={t.text3} />
+          <T v="small">Os treinos liberam junto com a unidade.</T>
+        </View>
       ) : (
-        <View style={{ gap: 10 }}>
-          {PRACTICE_FOCUS.map((f) => (
-            <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }}>
-              <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: f.color, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontSize: 20 }}>{f.emoji}</Text>
-              </View>
-              <T v="bodyBold" style={{ width: 82 }} numberOfLines={1}>{f.title}</T>
-              <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <View>
+          {PRACTICE_FOCUS.map((f, fi) => (
+            <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 10, borderTopWidth: fi ? 1 : 0, borderTopColor: t.border }}>
+              <T v="bodyBold" style={{ flex: 1 }} numberOfLines={1}>{f.title}</T>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
                 {Array.from({ length: PRACTICE_ROUNDS }).map((_, i) => {
                   const score = state.unitPractice?.[`${unit.id}:${f.id}:${i + 1}`];
                   const done = score != null;
+                  const good = done && score >= 0.8;
                   return (
-                    <Pressable key={i} onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'unit', unit: unit.id, focus: f.id, round: String(i + 1) } })} hitSlop={4} style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? (score >= 0.8 ? t.success : t.goldSoft) : t.surface2, borderWidth: 2, borderColor: done ? (score >= 0.8 ? t.success : palette.gold) : t.border }}>
-                      <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: done && score >= 0.8 ? '#fff' : t.text2 }}>{done && score >= 0.8 ? '✓' : i + 1}</Text>
+                    <Pressable
+                      key={i}
+                      onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'unit', unit: unit.id, focus: f.id, round: String(i + 1) } })}
+                      hitSlop={4}
+                      accessibilityLabel={`${f.title}, rodada ${i + 1}${done ? `, ${Math.round(score * 100)}%` : ''}`}
+                      style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: good ? t.ink : 'transparent', borderWidth: 1, borderColor: done ? t.text : t.border }}
+                    >
+                      {good ? (
+                        <Icon name="check" size={16} color={t.bg} stroke={2.4} />
+                      ) : (
+                        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 13, color: done ? t.text : t.text2 }, tnum]}>{i + 1}</Text>
+                      )}
                     </Pressable>
                   );
                 })}
               </View>
             </View>
           ))}
-          <Button title={`Banco da unidade · 20 de ${bankSize} questões`} icon="refresh" variant="secondary" onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'unitbank', unit: unit.id } })} />
+          <Button title={`Banco da unidade · 20 de ${bankSize} questões`} icon="refresh" variant="secondary" style={{ marginTop: 16 }} onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'unitbank', unit: unit.id } })} />
         </View>
       )}
 
-      <T v="h3" style={{ marginTop: 28, marginBottom: 6 }}>Resumo da gramática</T>
-      <T v="small" style={{ marginBottom: 12 }}>Consulte as explicações a qualquer momento — toque para abrir.</T>
-      <View style={{ gap: 10 }}>
-        {unit.lessons.filter((l) => !l.story).flatMap((l) => l.teach.map((c, ci) => ({ c, key: l.id + ci, lesson: l }))).map(({ c, key, lesson }) => (
-          <View key={key} style={{ backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: open === key ? color.main : t.border, overflow: 'hidden' }}>
-            <Pressable onPress={() => setOpen(open === key ? null : key)} style={{ flexDirection: 'row', alignItems: 'center', padding: 14, gap: 10 }}>
-              <Text style={{ fontSize: 18 }}>{lesson.emoji}</Text>
+      <T v="h3" style={{ marginTop: 32, marginBottom: 4 }}>Resumo da gramática</T>
+      <T v="small" style={{ marginBottom: 8 }}>Toque num tópico para abrir a explicação.</T>
+      <View>
+        {unit.lessons.filter((l) => !l.story).flatMap((l) => l.teach.map((c, ci) => ({ c, key: l.id + ci, lesson: l }))).map(({ c, key, lesson }, i) => (
+          <View key={key} style={{ borderTopWidth: i ? 1 : 0, borderTopColor: t.border }}>
+            <Pressable onPress={() => setOpen(open === key ? null : key)} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 52, paddingVertical: 12, gap: 12 }}>
               <T v="bodyBold" style={{ flex: 1 }}>{c.title || lesson.title}</T>
               <Icon name={open === key ? 'down' : 'chevron'} size={18} color={t.text3} />
             </Pressable>
-            {open === key ? <View style={{ padding: 14, paddingTop: 0 }}><TeachCard card={{ ...c, title: null }} color={color} /></View> : null}
+            {open === key ? <View style={{ paddingBottom: 16 }}><TeachCard card={{ ...c, title: null }} color={color} /></View> : null}
           </View>
         ))}
       </View>
 
-      <Button title={prog.tested ? 'Refazer o teste da unidade' : 'Fazer o teste da unidade'} icon="target" color={color.main} style={{ marginTop: 28 }} onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'test', unit: unit.id } })} />
+      <Button title={prog.tested ? 'Refazer o teste da unidade' : 'Fazer o teste da unidade'} icon="target" style={{ marginTop: 32 }} onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'test', unit: unit.id } })} />
     </Screen>
   );
 }

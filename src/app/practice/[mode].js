@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, palette, unitColors } from '../../theme';
+import { useTheme, fonts, tnum } from '../../theme';
 import { T, Button, Bubble, Empty, Screen } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
@@ -22,7 +22,6 @@ import { VOCAB_THEMES } from '../../content/vocab';
 import { SOUND_GROUPS } from '../../content/skills';
 import { STORY_LIST } from '../../content/stories';
 import { TENSES, VERBS, VERB_LEVELS, getVerb } from '../../content/verbs';
-import { Chip } from '../../components/ui';
 import { dueItems, weakestItems } from '../../store/logic';
 
 const MODES = {
@@ -34,11 +33,11 @@ const MODES = {
   verbs: { title: 'Treino de verbos', emoji: '🔤', mood: 'teach', intro: 'Escolha os tempos e o grupo de verbos. Digite a forma certa — o Canard aceita com ou sem o pronome.' },
   quick: { title: 'Treino de 5 minutos', emoji: '⚡', mood: 'proud', intro: 'Um pouco de tudo: revisão do que você está esquecendo, ouvido, escrita e uma frase em voz alta. Perfeito para manter o streak!' },
   listening: { title: 'Treino de escuta', emoji: '👂', mood: 'listen', intro: 'Sons parecidos, ditados e frases para montar de ouvido. Use fones se puder — e repita em voz alta o que ouvir!' },
-  writing: { title: 'Treino de escrita', emoji: '✍️', mood: 'teach', intro: 'Agora é você quem escreve! Traduza frases para o francês, complete lacunas e escreva ditados. Use a dica 💡 se travar.' },
+  writing: { title: 'Treino de escrita', emoji: '✍️', mood: 'teach', intro: 'Agora é você quem escreve! Traduza frases para o francês, complete lacunas e escreva ditados. Use a dica se travar.' },
   speaking: { title: 'Treino de pronúncia', emoji: '🗣️', mood: 'speak', intro: 'Ouça o modelo, grave sua voz e veja palavra por palavra o que saiu bem. No meio, alguns pares de sons para afinar o ouvido.' },
   vocab: { title: 'Trilha de vocabulário', emoji: '🗂️', mood: 'teach', intro: 'Imagem, som e escrita das palavras do tema. As cores ajudam: azul = masculino (le), vermelho = feminino (la).' },
   pairs: { title: 'Treino de sons', emoji: '🎧', mood: 'listen', intro: 'Ouça e escolha qual palavra foi dita. Treinar o ouvido é o primeiro passo para pronunciar bem!' },
-  dictation: { title: 'Ditado longo', emoji: '📝', mood: 'listen', intro: 'Ouça a frase inteira e escreva tudo. Use o botão 🐢 para ouvir devagar e compare palavra por palavra no final.' },
+  dictation: { title: 'Ditado longo', emoji: '📝', mood: 'listen', intro: 'Ouça a frase inteira e escreva tudo. Use o botão da tartaruga para ouvir devagar e compare palavra por palavra no final.' },
   unit: { title: 'Treino da unidade', emoji: '🎯', mood: 'teach', intro: 'Exercícios novos com o conteúdo desta unidade, focados numa habilidade. Cada rodada sorteia questões diferentes!' },
   unitbank: { title: 'Banco da unidade', emoji: '🗃️', mood: 'think', intro: 'Questões sorteadas do banco completo da unidade — cada vez sai uma combinação diferente.' },
   marathon: { title: 'Maratona', emoji: '🏃', mood: 'celebrate', intro: 'Tudo misturado, de todas as unidades que você já liberou. Vá até onde aguentar — o placar conta seus acertos seguidos!' },
@@ -66,7 +65,7 @@ export default function Practice() {
   const cfg = MODES[mode] || MODES.review;
   const unit = unitId ? getUnit(unitId) : null;
   const bankTopic = [...BANK_TOPICS, ...LESSON_TOPICS].find((b) => b.key === key);
-  const color = unit ? unitColors[(unit.number - 1) % unitColors.length].main : mode === 'timed' ? palette.gold : mode === 'daily' ? palette.red : t.primary;
+  const color = t.primary;
 
   const exercises = useMemo(() => {
     const learned = learnedLessons(state);
@@ -150,45 +149,41 @@ export default function Practice() {
 
   if (phase === 'intro') {
     const pf = PRACTICE_FOCUS.find((f) => f.id === focus);
-    const title = mode === 'unit' && pf ? `${pf.emoji} ${pf.title}${round ? ' · rodada ' + round : ''}` : mode === 'verbs' && verbParam ? `Treino: ${verbParam}` : mode === 'test' ? `Teste · Unidade ${unit.number}` : mode === 'tcf' ? `🎓 Simulado TCF · ${key || 'A1'}` : mode === 'song' ? `🎵 ${SONGS.find((x) => x.id === key)?.title || ''}` : mode === 'bank' ? bankTopic?.title : mode === 'pairs' && group ? `Sons: ${SOUND_GROUPS[group]?.title || group}` : cfg.title;
+    const title = mode === 'unit' && pf ? `${pf.title}${round ? ' · rodada ' + round : ''}` : mode === 'verbs' && verbParam ? `Treino: ${verbParam}` : mode === 'test' ? `Teste · Unidade ${unit.number}` : mode === 'tcf' ? `Simulado TCF · ${key || 'A1'}` : mode === 'song' ? `${SONGS.find((x) => x.id === key)?.title || ''}` : mode === 'bank' ? bankTopic?.title : mode === 'pairs' && group ? `Sons: ${SOUND_GROUPS[group]?.title || group}` : cfg.title;
     return (
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
         <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-          <Pressable onPress={() => router.back()} hitSlop={12}><Icon name="close" size={28} color={t.text3} stroke={2.6} /></Pressable>
+          <Pressable onPress={() => router.back()} hitSlop={12}><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
         </View>
-        <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: 140, alignItems: 'center' }}>
-          <Appear><Text style={{ fontSize: 72 }}>{cfg.emoji}</Text></Appear>
-          <Appear delay={100}>
-            <T v="h1" center style={{ marginTop: 8 }}>{title}</T>
-            {unit ? <T v="body" center color={t.text2}>{unit.title} · {unit.pt}</T> : null}
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 140 }}>
+          <Appear>
+            <T v="label">Treino</T>
+            <T v="h1" style={{ marginTop: 8 }}>{title}</T>
+            {unit ? <T v="body" color={t.text2} style={{ marginTop: 8 }}>{unit.title} · {unit.pt}</T> : null}
           </Appear>
           <Appear delay={200} style={{ alignSelf: 'stretch' }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, marginTop: 28 }}>
               <Duck mood={cfg.mood} size={110} />
-              <Bubble style={{ flex: 1, marginBottom: 24 }}><T v="bodyBold">{mode === 'song' && SONGS.find((x) => x.id === key) ? `🎯 ${SONGS.find((x) => x.id === key).focus} ${cfg.intro}` : cfg.intro}</T></Bubble>
+              <Bubble style={{ flex: 1, marginBottom: 24 }}><T v="bodyBold">{mode === 'song' && SONGS.find((x) => x.id === key) ? `${SONGS.find((x) => x.id === key).focus} ${cfg.intro}` : cfg.intro}</T></Bubble>
             </View>
           </Appear>
           {mode === 'verbs' ? (
-            <View style={{ alignSelf: 'stretch', marginTop: 20, gap: 10 }}>
+            <View style={{ alignSelf: 'stretch', marginTop: 32, gap: 8 }}>
               <T v="label">Tempos verbais</T>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {TENSES.map((x) => {
                   const on = vTenses.includes(x.id);
                   return (
-                    <Pressable key={x.id} onPress={() => setVTenses(on ? (vTenses.length > 1 ? vTenses.filter((y) => y !== x.id) : vTenses) : [...vTenses, x.id])}>
-                      <Chip label={`${x.name} · ${x.level}`} big bg={on ? t.primary : t.surface2} color={on ? '#fff' : t.text2} />
-                    </Pressable>
+                    <Toggle key={x.id} on={on} label={`${x.name} · ${x.level}`} onPress={() => setVTenses(on ? (vTenses.length > 1 ? vTenses.filter((y) => y !== x.id) : vTenses) : [...vTenses, x.id])} />
                   );
                 })}
               </View>
               {!verbParam ? (
                 <>
-                  <T v="label" style={{ marginTop: 8 }}>Verbos</T>
+                  <T v="label" style={{ marginTop: 16 }}>Verbos</T>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                    {[['top', '⭐ Essenciais'], ...VERB_LEVELS.map((l) => [l, 'Até ' + l]), ['all', `Todos (${VERBS.length})`]].map(([k, l]) => (
-                      <Pressable key={k} onPress={() => setVSet(k)}>
-                        <Chip label={l} big bg={vSet === k ? palette.red : t.surface2} color={vSet === k ? '#fff' : t.text2} />
-                      </Pressable>
+                    {[['top', 'Essenciais'], ...VERB_LEVELS.map((l) => [l, 'Até ' + l]), ['all', `Todos (${VERBS.length})`]].map(([k, l]) => (
+                      <Toggle key={k} on={vSet === k} label={l} onPress={() => setVSet(k)} />
                     ))}
                   </View>
                   <T v="caption">Seu nível atual: {myLevel}</T>
@@ -199,7 +194,7 @@ export default function Practice() {
             </View>
           ) : null}
           <Appear delay={300} style={{ alignSelf: 'stretch' }}>
-            <View style={{ flexDirection: 'row', gap: 10, marginTop: 24 }}>
+            <T v="small" style={[{ marginTop: 32, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border }, tnum]}>
               {(mode === 'verbs'
                 ? [{ e: '📝', l: '15 formas' }, { e: '⌨️', l: 'Digitar + escolher' }, { e: '🧠', l: 'Entra na revisão' }]
                 : mode === 'timed'
@@ -227,17 +222,12 @@ export default function Practice() {
                 : mode === 'daily'
                   ? [{ e: '🎯', l: '15 questões' }, { e: '⚡', l: 'XP em dobro' }, { e: state.daily.challengeDone ? '✅' : '📅', l: state.daily.challengeDone ? 'Feito hoje' : '1x por dia' }]
                   : [{ e: '📝', l: `${exercises.length} questões` }, { e: '🎯', l: 'Meta: 80%' }, { e: '🔓', l: 'Libera a próxima' }]
-              ).map((x) => (
-                <View key={x.l} style={{ flex: 1, alignItems: 'center', padding: 12, borderRadius: 16, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, gap: 4 }}>
-                  <Text style={{ fontSize: 24 }}>{x.e}</Text>
-                  <T v="caption" center>{x.l}</T>
-                </View>
-              ))}
-            </View>
+              ).map((x) => x.l).join('  ·  ')}
+            </T>
           </Appear>
         </ScrollView>
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 20, paddingBottom: 20 + insets.bottom, backgroundColor: t.bg }}>
-          <Button testID="kb-primary" title="Começar" color={color} onPress={() => setPhase('practice')} />
+          <Button testID="kb-primary" title="Começar" onPress={() => setPhase('practice')} />
         </View>
       </View>
     );
@@ -290,13 +280,13 @@ export default function Practice() {
   let passed = pct >= 50;
   if (mode === 'test') {
     passed = pct >= 80;
-    title = passed ? 'Unidade concluída! 🏆' : 'Quase lá!';
+    title = passed ? 'Unidade concluída!' : 'Quase lá!';
     subtitle = passed
       ? unit.number < UNITS.length ? `A unidade ${unit.number + 1} está liberada. Bon voyage !` : 'Você completou o curso inteiro. Incroyable !'
       : `Você fez ${pct}%. Precisa de 80% — revise as lições da unidade e tente de novo.`;
   } else if (mode === 'timed') {
     title = `${r.correct} acertos!`;
-    subtitle = r.correct > (state.stats.timedBest || 0) ? 'Novo recorde pessoal! 🎉' : `Seu recorde é ${state.stats.timedBest}.`;
+    subtitle = r.correct > (state.stats.timedBest || 0) ? 'Novo recorde pessoal!' : `Seu recorde é ${state.stats.timedBest}.`;
     passed = true;
   } else if (mode === 'review') {
     title = 'Memória refrescada!';
@@ -305,16 +295,16 @@ export default function Practice() {
     title = pct >= 80 ? 'Conjugação afiada!' : 'Bom treino!';
     subtitle = 'As formas que você errou voltam na revisão inteligente.';
   } else if (mode === 'quick') {
-    title = 'Treino feito! ⚡';
+    title = 'Treino feito!';
     subtitle = 'Cinco minutos por dia valem mais que uma hora por semana. À demain !';
   } else if (mode === 'listening') {
-    title = pct >= 80 ? 'Ouvido de francês! 👂' : 'Bom treino!';
+    title = pct >= 80 ? 'Ouvido de francês!' : 'Bom treino!';
     subtitle = 'Ouvir todo dia é o que faz o francês “destravar”. Volte amanhã!';
   } else if (mode === 'writing') {
-    title = pct >= 80 ? 'Escrita afiada! ✍️' : 'Bom treino!';
+    title = pct >= 80 ? 'Escrita afiada!' : 'Bom treino!';
     subtitle = 'Escrever fixa a ortografia e a gramática. Tente também o Diário!';
   } else if (mode === 'speaking') {
-    title = 'Sua voz em francês! 🗣️';
+    title = 'Sua voz em francês!';
     subtitle = 'Repita as frases difíceis algumas vezes ao longo do dia.';
   } else if (mode === 'mistakes') {
     title = pct >= 80 ? 'Erros corrigidos!' : 'Bom treino!';
@@ -326,4 +316,14 @@ export default function Practice() {
   if (['listening', 'writing', 'speaking', 'quick'].includes(mode)) acts.push({ title: 'Treinar de novo', icon: 'refresh', onPress: () => router.replace({ pathname: '/practice/[mode]', params: { mode } }) });
   if (mode === 'timed' || mode === 'bank') acts.push({ title: 'Jogar de novo', icon: 'refresh', onPress: () => router.replace({ pathname: '/practice/[mode]', params: { mode, key } }) });
   return <ResultView title={title} subtitle={subtitle} xp={r.xp} correct={r.correct} total={r.total} seconds={r.seconds} bestCombo={r.bestCombo} passed={passed} actions={acts} />;
+}
+
+// Opção selecionável: contorno fino; selecionada ganha tinta e fundo levemente mais escuro.
+function Toggle({ on, label, onPress }) {
+  const t = useTheme();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={{ minHeight: 36, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: on ? t.text : t.border, backgroundColor: on ? t.surface2 : 'transparent' }}>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: on ? t.text : t.text2 }}>{label}</Text>
+    </Pressable>
+  );
 }
