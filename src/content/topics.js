@@ -2,7 +2,7 @@
 const Q = (arr) => arr.map((s) => { const [q, a, o, why] = s.split('|'); return { q, a, o: [a, ...o.split(';')], why: why || '' }; });
 
 export const EXTRA_TOPICS = [
-  { key: 'articles', title: 'Artigos', emoji: '📰', sub: 'le, la, les, un, une, des', color: '#1E3A8A', level: 'A1', q: Q([
+  { key: 'articles', title: 'Artigos', emoji: '📰', sub: 'le, la, les, un, une, des', color: '#26407A', level: 'A1', q: Q([
     '___ soleil (o sol)|le|la;les;une|*Soleil* é masculino → le.',
     '___ lune (a lua)|la|le;un;les|*Lune* é feminino → la.',
     '___ hôtel (o hotel)|l\'|le;la;les|Antes de vogal ou h mudo: l\'.',
@@ -16,7 +16,7 @@ export const EXTRA_TOPICS = [
     '___ France est belle.|La|Le;Les;Une|Países terminados em -e geralmente são femininos: la France.',
     '___ Brésil est grand.|Le|La;Les;L\'|Le Brésil é masculino.',
   ]) },
-  { key: 'partitifs', title: 'Partitivos', emoji: '🧀', sub: 'du, de la, de l\', des', color: '#D9822B', level: 'A1', q: Q([
+  { key: 'partitifs', title: 'Partitivos', emoji: '🧀', sub: 'du, de la, de l\', des', color: '#8A5A14', level: 'A1', q: Q([
     'Je mange ___ pain. (pão, quantidade indefinida)|du|de la;le;des|Pain é masculino: du.',
     'Tu bois ___ eau ?|de l\'|du;de la;des|Antes de vogal: de l\'.',
     'Elle achète ___ confiture.|de la|du;des;le|Confiture é feminino: de la.',
@@ -30,7 +30,7 @@ export const EXTRA_TOPICS = [
     'Elle joue ___ guitare.|de la|du;la;à la|Jouer de + instrumento: de la guitare.',
     'Ils jouent ___ football.|au|du;le;de|Jouer à + esporte: au football.',
   ]) },
-  { key: 'negation', title: 'Negação', emoji: '🚫', sub: 'ne… pas, jamais, rien, personne', color: '#E63946', level: 'A1', q: Q([
+  { key: 'negation', title: 'Negação', emoji: '🚫', sub: 'ne… pas, jamais, rien, personne', color: '#B5442F', level: 'A1', q: Q([
     'Je ___ parle ___ allemand.|ne / pas|pas / ne;non / pas;ne / rien|Negação básica: ne + verbo + pas.',
     'Il ___ mange ___ de viande. (nunca)|ne / jamais|ne / pas;ne / rien;ne / plus|Nunca = ne… jamais.',
     'Je ne vois ___. (ninguém)|personne|rien;jamais;pas|Ninguém = ne… personne.',
@@ -44,7 +44,7 @@ export const EXTRA_TOPICS = [
     '« Pas du tout » significa…|de jeito nenhum|um pouco;tudo;sempre|Pas du tout = absolutamente não.',
     'Non, ___ ! (eu também não)|moi non plus|moi aussi;moi non;moi pas|Concordar com uma negação: moi non plus.',
   ]) },
-  { key: 'questions', title: 'Perguntas', emoji: '❓', sub: 'qui, que, où, quand, pourquoi…', color: '#7C5CFC', level: 'A1', q: Q([
+  { key: 'questions', title: 'Perguntas', emoji: '❓', sub: 'qui, que, où, quand, pourquoi…', color: '#6B3F63', level: 'A1', q: Q([
     '___ habites-tu ? (onde)|Où|Quand;Qui;Comment|Onde = où.',
     '___ est-ce ? — C\'est ma sœur.|Qui|Que;Où;Quel|Pessoa = qui.',
     '___ tu fais ? (o que)|Qu\'est-ce que|Qui est-ce qui;Où;Quand|O que (objeto) = qu\'est-ce que.',
@@ -58,7 +58,7 @@ export const EXTRA_TOPICS = [
     '« Est-ce que tu viens ? » é…|uma pergunta de sim ou não|uma exclamação;uma ordem;uma negação|Est-ce que transforma a frase em pergunta.',
     'Tu fais ___ ce soir ? (o quê, informal)|quoi|que;qui;quel|No fim da frase, informal: quoi.',
   ]) },
-  { key: 'prepositions', title: 'Preposições', emoji: '📍', sub: 'à, en, au, dans, chez, sur…', color: '#0E7490', level: 'A2', q: Q([
+  { key: 'prepositions', title: 'Preposições', emoji: '📍', sub: 'à, en, au, dans, chez, sur…', color: '#22606B', level: 'A2', q: Q([
     'J\'habite ___ Paris.|à|en;au;dans|Cidades: à.',
     'Il va ___ France.|en|à;au;dans|Países femininos: en.',
     'Nous allons ___ Brésil.|au|en;à;aux|Países masculinos: au.',
@@ -72,7 +72,7 @@ export const EXTRA_TOPICS = [
     'Je travaille ___ 9 h ___ 17 h.|de / à|à / de;en / à;depuis / jusqu\'|De… a… = de… à.',
     'La pharmacie est ___ la banque. (ao lado)|à côté de|en face;dans;sous|Ao lado de = à côté de.',
   ]) },
-  { key: 'possessifs', title: 'Possessivos e demonstrativos', emoji: '👜', sub: 'mon, ma, mes, ce, cette…', color: '#C2417B', level: 'A2', q: Q([
+  { key: 'possessifs', title: 'Possessivos e demonstrativos', emoji: '👜', sub: 'mon, ma, mes, ce, cette…', color: '#9E3D5B', level: 'A2', q: Q([
     'C\'est ___ frère. (meu)|mon|ma;mes;me|Masculino: mon.',
     'C\'est ___ sœur. (minha)|ma|mon;mes;ta|Feminino: ma.',
     'Ce sont ___ parents. (meus)|mes|mon;ma;ces|Plural: mes.',
@@ -86,7 +86,7 @@ export const EXTRA_TOPICS = [
     '___ chaussures sont chères. (estes)|Ces|Cette;Ce;Cet|Plural: ces.',
     'C\'est le tien ou ___ ? (o meu)|le mien|la mienne;mon;moi|Pronome possessivo masc.: le mien.',
   ]) },
-  { key: 'pronoms', title: 'Pronomes (le, lui, y, en)', emoji: '🔄', sub: 'Substituir sem repetir', color: '#2A9D8F', level: 'B1', q: Q([
+  { key: 'pronoms', title: 'Pronomes (le, lui, y, en)', emoji: '🔄', sub: 'Substituir sem repetir', color: '#2F6F5A', level: 'B1', q: Q([
     'Tu vois Marie ? — Oui, je ___ vois.|la|le;lui;y|Objeto direto feminino: la.',
     'Tu parles à Paul ? — Oui, je ___ parle.|lui|le;y;en|Parler à quelqu\'un → objeto indireto: lui.',
     'Tu téléphones à tes parents ? — Oui, je ___ téléphone.|leur|les;lui;y|Indireto plural: leur.',
@@ -114,7 +114,7 @@ export const EXTRA_TOPICS = [
     'Pendant que tu ___, j\'ai fait le ménage.|dormais|as dormi;dors;dormiras|Pendant que + pano de fundo: imparfait.',
     'Elle est ___ à 8 h. (chegou)|arrivée|arrivé;arrivait;arriva|Com être, o particípio concorda com o sujeito.',
   ]) },
-  { key: 'futur', title: 'Futuro e condicional', emoji: '🔮', sub: 'Je vais, je ferai, je ferais', color: '#1E3A8A', level: 'B1', q: Q([
+  { key: 'futur', title: 'Futuro e condicional', emoji: '🔮', sub: 'Je vais, je ferai, je ferais', color: '#26407A', level: 'B1', q: Q([
     'Demain, je ___ au cinéma. (vou)|vais aller|irais;allais;suis allé|Futur proche: aller + infinitivo.',
     'L\'année prochaine, nous ___ en France. (iremos)|irons|allons;irions;allions|Futur simple de aller: irons.',
     'Si j\'ai le temps, je te ___. (ligarei)|téléphonerai|téléphonerais;téléphonais;ai téléphoné|Si + presente → futur.',
@@ -128,7 +128,7 @@ export const EXTRA_TOPICS = [
     'À ta place, je ne ___ pas. (iria)|partirais|partirai;partais;pars|Hipótese: conditionnel.',
     'Si j\'avais su, je ___ venu.|serais|serai;étais;suis|Si + plus-que-parfait → conditionnel passé.',
   ]) },
-  { key: 'subjonctif', title: 'Subjuntivo', emoji: '🎯', sub: 'Il faut que, bien que…', color: '#7C5CFC', level: 'B2', q: Q([
+  { key: 'subjonctif', title: 'Subjuntivo', emoji: '🎯', sub: 'Il faut que, bien que…', color: '#6B3F63', level: 'B2', q: Q([
     'Il faut que tu ___ (venir).|viennes|viens;viendras;venais|Il faut que + subjonctif.',
     'Je veux que vous ___ (être) à l\'heure.|soyez|êtes;serez;étiez|Vouloir que + subjonctif.',
     'Bien qu\'il ___ (pleuvoir), on sort.|pleuve|pleut;pleuvra;pleuvait|Bien que + subjonctif.',
@@ -142,7 +142,7 @@ export const EXTRA_TOPICS = [
     'Avant que tu ___ (partir), mange.|partes|pars;partiras;partais|Avant que + subjonctif.',
     'Après qu\'il ___ parti, on a dîné.|est|soit;sera;serait|Après que usa indicativo (regra formal).',
   ]) },
-  { key: 'faux_amis', title: 'Falsos cognatos', emoji: '🪤', sub: 'Palavras que enganam', color: '#EF6F6C', level: 'A2', q: Q([
+  { key: 'faux_amis', title: 'Falsos cognatos', emoji: '🪤', sub: 'Palavras que enganam', color: '#A94A36', level: 'A2', q: Q([
     '« Une salade » também quer dizer…|alface|salada de frutas;salário;sala|Salade = salada e também alface.',
     '« Le collège » na França é…|o ensino fundamental II|a faculdade;o colégio particular;o colega|Collège = 11 a 15 anos.',
     '« Attendre » significa…|esperar|atender;entender;atentar|Atender = répondre/servir.',
@@ -156,7 +156,7 @@ export const EXTRA_TOPICS = [
     '« Exquis » significa…|requintado|esquisito;estranho;exigente|Esquisito = bizarre.',
     '« La journée » significa…|o dia (duração)|a jornada de trabalho;o jornal;a viagem|Jornal = journal.',
   ]) },
-  { key: 'temps', title: 'Horas, datas e clima', emoji: '🗓️', sub: 'Dias, meses, estações, tempo', color: '#0E7490', level: 'A1', q: Q([
+  { key: 'temps', title: 'Horas, datas e clima', emoji: '🗓️', sub: 'Dias, meses, estações, tempo', color: '#22606B', level: 'A1', q: Q([
     'Il est 14 h 30 → Il est…|deux heures et demie|quatorze et trente;deux heures trente minutes;deux et demi|Na fala: deux heures et demie (da tarde).',
     '« Mercredi » é…|quarta-feira|terça-feira;quinta-feira;sábado|Lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche.',
     '« Août » é o mês de…|agosto|abril;outubro;julho|Pronuncia-se “ut”.',
@@ -170,7 +170,7 @@ export const EXTRA_TOPICS = [
     'Tarde (period.) =|l\'après-midi|le soir;la nuit;le matin|Matin, après-midi, soir, nuit.',
     '« Dans deux jours » significa…|daqui a dois dias|há dois dias;durante dois dias;em dois dias atrás|Dans + tempo = daqui a.',
   ]) },
-  { key: 'argot', title: 'Gírias e francês falado', emoji: '😎', sub: 'Verlan e expressões', color: '#E63946', level: 'B2', q: Q([
+  { key: 'argot', title: 'Gírias e francês falado', emoji: '😎', sub: 'Verlan e expressões', color: '#B5442F', level: 'B2', q: Q([
     '« Ouf » (verlan) significa…|louco|ufa;bobo;cansado|Verlan de fou.',
     '« Relou » significa…|chato|legal;pesado de verdade;rápido|Verlan de lourd.',
     '« Le boulot » é…|o trabalho|o pão;o ônibus;o chefe|Boulot = travail.',
@@ -184,7 +184,7 @@ export const EXTRA_TOPICS = [
     '« T\'inquiète » quer dizer…|relaxa|cuidado;fica quieto;inquieto|Encurtamento de ne t\'inquiète pas.',
     '« Grave » como gíria significa…|muito, com certeza|sério;gravado;triste|C\'est grave bien = é muito bom.',
   ]) },
-  { key: 'connecteurs', title: 'Conectores', emoji: '🧩', sub: 'mais, donc, pourtant, alors…', color: '#2A9D8F', level: 'B2', q: Q([
+  { key: 'connecteurs', title: 'Conectores', emoji: '🧩', sub: 'mais, donc, pourtant, alors…', color: '#2F6F5A', level: 'B2', q: Q([
     'Il pleut, ___ je prends un parapluie.|donc|mais;pourtant;bien que|Consequência: donc.',
     'Il est riche, ___ il n\'est pas heureux.|mais|donc;car;alors|Oposição: mais.',
     'Je reste ici ___ il fait froid dehors.|car|donc;pourtant;mais|Causa: car.',
@@ -198,7 +198,7 @@ export const EXTRA_TOPICS = [
     '« Afin de » significa…|a fim de|ao fim;finalmente;apesar de|Finalidade: afin de + infinitivo.',
     '« Par contre » significa…|em compensação|contra;por isso;por causa|Muito usado na fala.',
   ]) },
-  { key: 'heure', title: 'As horas', emoji: '🕐', sub: 'Il est huit heures et quart', color: '#0E7490', level: 'A1', q: Q([
+  { key: 'heure', title: 'As horas', emoji: '🕐', sub: 'Il est huit heures et quart', color: '#22606B', level: 'A1', q: Q([
     '8h15 = Il est huit heures ___|et quart|moins le quart;et demie;quinze et|“Et quart” = e quinze.',
     '8h30 = Il est huit heures ___|et demie|et quart;moins le quart;trente et|“Et demie” = e meia.',
     '7h45 = Il est huit heures ___|moins le quart|et quart;et demie;moins quinze et|Oito menos um quarto = 7h45.',
@@ -212,7 +212,7 @@ export const EXTRA_TOPICS = [
     'Le cours commence ___ 9 heures.|à|en;dans;de|Horário: à + hora.',
     'J\'arrive ___ dix minutes.|dans|en;à;de|“Dans” = daqui a (futuro).',
   ]) },
-  { key: 'adjectifs', title: 'Adjetivos', emoji: '🎨', sub: 'Concordância e posição', color: '#C2417B', level: 'A1', q: Q([
+  { key: 'adjectifs', title: 'Adjetivos', emoji: '🎨', sub: 'Concordância e posição', color: '#9E3D5B', level: 'A1', q: Q([
     'Une maison ___ (grande)|grande|grand;grands;grandes|Feminino singular: grande.',
     'Des livres ___ (interessantes)|intéressants|intéressant;intéressante;intéressantes|Masculino plural: -s.',
     'Une fille ___ (feliz)|heureuse|heureux;heureuses;heureuxe|-eux → -euse no feminino.',
@@ -226,7 +226,7 @@ export const EXTRA_TOPICS = [
     'Une chemise ___ (azul)|bleue|bleu;bleus;bleues|Bleu → bleue.',
     'Qual vem DEPOIS do nome?|une voiture rouge|une rouge voiture;un rouge vin;une rouge pomme|Cores vêm depois do nome.',
   ]) },
-  { key: 'comparatif', title: 'Comparações', emoji: '⚖️', sub: 'plus, moins, aussi, le meilleur', color: '#2A9D8F', level: 'A2', q: Q([
+  { key: 'comparatif', title: 'Comparações', emoji: '⚖️', sub: 'plus, moins, aussi, le meilleur', color: '#2F6F5A', level: 'A2', q: Q([
     'Paris est ___ grand que Lyon.|plus|plus de;très;le plus|Comparativo de superioridade: plus … que.',
     'Il est ___ rapide que moi. (tão)|aussi|autant;si;comme|Igualdade com adjetivo: aussi … que.',
     'J\'ai ___ livres que toi. (tantos)|autant de|aussi;autant;tant que|Igualdade com nome: autant de … que.',
@@ -240,7 +240,7 @@ export const EXTRA_TOPICS = [
     'Elle travaille ___ que lui. (mais)|plus|plus de;autant de;meilleure|Com verbo: plus que.',
     'C\'est ___ pire idée ! (a pior)|la|le;une;plus|La pire = a pior.',
   ]) },
-  { key: 'pronoms_y_en', title: 'Y e en', emoji: '📍', sub: 'J\'y vais, j\'en veux', color: '#7C5CFC', level: 'B1', q: Q([
+  { key: 'pronoms_y_en', title: 'Y e en', emoji: '📍', sub: 'J\'y vais, j\'en veux', color: '#6B3F63', level: 'B1', q: Q([
     'Tu vas à Paris ? — Oui, j\'___ vais.|y|en;le;lui|Y substitui lugar (à Paris).',
     'Tu veux du café ? — Oui, j\'___ veux.|en|y;le;la|En substitui de + coisa.',
     'Tu penses à ton examen ? — Oui, j\'___ pense.|y|en;lui;le|Penser à + coisa → y.',
@@ -268,7 +268,7 @@ export const EXTRA_TOPICS = [
     'Il ___ minuit quand je suis arrivé. (era)|était|a été;est;sera|Hora como cenário → imparfait.',
     'Tout à coup, la lumière ___. (apagou)|s\'est éteinte|s\'éteignait;s\'éteint;s\'éteindra|“Tout à coup” → evento pontual.',
   ]) },
-  { key: 'conditionnel', title: 'Condicional', emoji: '💭', sub: 'je voudrais, si j\'avais…', color: '#1E3A8A', level: 'B1', q: Q([
+  { key: 'conditionnel', title: 'Condicional', emoji: '💭', sub: 'je voudrais, si j\'avais…', color: '#26407A', level: 'B1', q: Q([
     'Je ___ un café, s\'il vous plaît. (queria)|voudrais|veux;voulais;voudrai|Pedido educado → conditionnel.',
     'Si j\'avais de l\'argent, je ___ en France. (iria)|irais|vais;irai;allais|Si + imparfait → conditionnel.',
     'Tu ___ m\'aider ? (poderia)|pourrais|peux;pourras;pouvais|Pedido gentil: pourrais.',
@@ -282,7 +282,7 @@ export const EXTRA_TOPICS = [
     'J\'___ aimé venir. (teria)|aurais|avais;aurai;ai|Condicional passado: aurais + particípio.',
     'Il ___ mieux partir tôt. (valeria)|vaudrait|vaut;vaudra;valait|“Il vaudrait mieux” = seria melhor.',
   ]) },
-  { key: 'passive', title: 'Voz passiva', emoji: '🔄', sub: 'être + particípio + par', color: '#0F766E', level: 'B2', q: Q([
+  { key: 'passive', title: 'Voz passiva', emoji: '🔄', sub: 'être + particípio + par', color: '#2A5E58', level: 'B2', q: Q([
     'La tour Eiffel ___ construite en 1889.|a été|est été;était été;a|Passado: a été + particípio.',
     'Le livre est écrit ___ un Brésilien.|par|de;pour;avec|Agente da passiva: par.',
     'Les résultats ___ publiés demain.|seront|sont;étaient;auraient|Futuro: seront + particípio.',
@@ -296,7 +296,7 @@ export const EXTRA_TOPICS = [
     'Les enfants ___ par leurs parents. (são acompanhados)|sont accompagnés|sont accompagné;est accompagnés;ont accompagnés|Plural masculino: -és.',
     'Ce tableau ___ par Monet. (foi pintado)|a été peint|a peint;est peint par;était peindre|Peindre → peint.',
   ]) },
-  { key: 'discours', title: 'Discurso indireto', emoji: '🗨️', sub: 'Il a dit que…', color: '#E63946', level: 'B2', q: Q([
+  { key: 'discours', title: 'Discurso indireto', emoji: '🗨️', sub: 'Il a dit que…', color: '#B5442F', level: 'B2', q: Q([
     '“Je suis fatigué.” → Il dit qu\'il ___ fatigué.|est|était;sera;soit|Verbo introdutor no presente: mantém o tempo.',
     '“Je suis fatigué.” → Il a dit qu\'il ___ fatigué.|était|est;sera;serait été|Passado: presente → imparfait.',
     '“Je viendrai.” → Elle a dit qu\'elle ___.|viendrait|viendra;venait;vienne|Futuro → condicional.',
@@ -310,7 +310,7 @@ export const EXTRA_TOPICS = [
     '“Ici” vira…|là|ici;là-bas;y|Ici → là.',
     '“Je t\'aime.” → Il a dit qu\'il ___ aimait.|l\'|t\';m\';lui|O pronome muda conforme a pessoa: il l\'aimait.',
   ]) },
-  { key: 'gerondif', title: 'Gerúndio e particípio', emoji: '🏃', sub: 'en marchant, ayant fini', color: '#D9822B', level: 'B2', q: Q([
+  { key: 'gerondif', title: 'Gerúndio e particípio', emoji: '🏃', sub: 'en marchant, ayant fini', color: '#8A5A14', level: 'B2', q: Q([
     'J\'écoute de la musique ___ (correndo).|en courant|courant;en courir;à courir|Gérondif: en + participe présent.',
     'Participe présent de “faire”:|faisant|fesant;faiant;faisent|Raiz do “nous faisons” + -ant.',
     'Participe présent de “être”:|étant|êtant;soyant;étant été|Irregular: étant.',
@@ -324,7 +324,7 @@ export const EXTRA_TOPICS = [
     'Tout ___ (mesmo comendo), il regarde la télé.|en mangeant|mangeant;à manger;en manger|Tout en + gérondif = simultaneidade.',
     'Participe présent de “manger”:|mangeant|mangant;mangent;mangeent|-ger → -geant (mantém o som).',
   ]) },
-  { key: 'expressions', title: 'Expressões idiomáticas', emoji: '🗯️', sub: 'Avoir le cafard, poser un lapin…', color: '#C2417B', level: 'B2', q: Q([
+  { key: 'expressions', title: 'Expressões idiomáticas', emoji: '🗯️', sub: 'Avoir le cafard, poser un lapin…', color: '#9E3D5B', level: 'B2', q: Q([
     '“Avoir le cafard” significa…|estar deprimido|ter uma barata;estar com fome;ter sorte|Cafard = barata, mas a expressão é “estar na fossa”.',
     '“Poser un lapin” significa…|dar um bolo, não aparecer|dar um coelho;fazer mágica;ser rápido|Je l\'ai attendu, il m\'a posé un lapin !',
     '“Coûter les yeux de la tête” significa…|custar muito caro|doer os olhos;ser bonito;cansar a vista|= custar os olhos da cara.',

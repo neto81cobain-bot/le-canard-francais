@@ -6,7 +6,7 @@ import { Screen, T, Chip, Button } from '../components/ui';
 import Icon from '../components/Icon';
 import { VERBS, MODEL_LABEL, VERB_LEVELS } from '../content/verbs';
 
-const LEVEL_COLOR = { A1: '#2A9D8F', A2: '#D9822B', B1: '#7C5CFC', B2: '#E63946', C1: '#1E3A8A' };
+const LEVEL_COLOR = { A1: '#2F6F5A', A2: '#8A5A14', B1: '#6B3F63', B2: '#B5442F', C1: '#26407A' };
 
 export default function Verbs() {
   const t = useTheme();

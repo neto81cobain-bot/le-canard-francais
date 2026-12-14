@@ -1,109 +1,112 @@
 import React, { createContext, useContext, useMemo } from 'react';
 import { useColorScheme } from 'react-native';
 
+// Identidade "papel e tinta": papel creme, tinta escura, um azul de caneta-tinteiro
+// como cor principal, tijolo para ofensiva/erro e mostarda (o bico do Canard) para recompensas.
+// Nada de azul/roxo de template: cada cor tem um papel e aparece pouco.
 export const palette = {
-  navy: '#1E3A8A',
-  navyDark: '#172E6E',
-  sky: '#3B82F6',
-  skySoft: '#DBEAFE',
-  red: '#E63946',
-  redDark: '#B92D38',
-  redSoft: '#FDE2E4',
-  gold: '#F4A261',
-  goldDark: '#D9822B',
-  goldSoft: '#FDEBD9',
-  green: '#2A9D8F',
-  greenDark: '#1F7A6F',
-  greenSoft: '#D5F0EC',
-  coral: '#EF6F6C',
-  coralDark: '#D4504D',
-  coralSoft: '#FDE4E3',
-  purple: '#7C5CFC',
-  purpleSoft: '#ECE7FF',
+  navy: '#26407A', // encre (azul de tinta)
+  navyDark: '#1B2F5C',
+  sky: '#3F5C9C',
+  skySoft: '#E4E8F1',
+  red: '#B5442F', // brique
+  redDark: '#8E3322',
+  redSoft: '#F5E1DA',
+  gold: '#E3AC3F', // moutarde
+  goldDark: '#B9862A',
+  goldSoft: '#F7EAD0',
+  green: '#2F6F5A', // sauge
+  greenDark: '#24564A',
+  greenSoft: '#DDEAE2',
+  coral: '#C2553F',
+  coralDark: '#9C412F',
+  coralSoft: '#F5E1DA',
+  purple: '#6B3F63', // prune
+  purpleSoft: '#EEE2EA',
   white: '#FFFFFF',
-  cream: '#FBF7F0',
+  cream: '#F6F2EA',
 };
 
 const light = {
   mode: 'light',
-  bg: '#FBF7F0',
-  surface: '#FFFFFF',
-  surface2: '#F4EFE6',
-  surface3: '#EBE4D7',
-  border: '#E7DFD0',
-  borderStrong: '#D6CCB9',
-  text: '#1F2937',
-  text2: '#5B6472',
-  text3: '#636B78', // ≥4.5:1 sobre bg, surface e surface2 (era #8C93A0, 2.9:1)
-  link: '#1D4ED8', // texto clicável; o sky (#3B82F6) só passava 3.7:1
-  successText: '#1B6E64',
-  goldText: '#9A5710',
-  warnSoft: '#FFF4DC',
+  bg: '#F6F2EA',
+  surface: '#FFFDF8',
+  surface2: '#EFE9DE',
+  surface3: '#E4DCCD',
+  border: '#E4DBCB',
+  borderStrong: '#CFC4AF',
+  text: '#1D1B17',
+  text2: '#55504A',
+  text3: '#6B655C', // ≥4.5:1 sobre bg, surface e surface2
+  link: '#26407A',
+  successText: '#2E6B4E',
+  goldText: '#8A5A0B',
+  warnSoft: '#F7EAD0',
   primary: palette.navy,
   primaryDark: palette.navyDark,
-  primarySoft: '#E3E9F7',
+  primarySoft: '#E4E8F1',
   onPrimary: '#FFFFFF',
   accent: palette.red,
-  success: palette.green,
+  success: '#2F6F5A',
   successSoft: palette.greenSoft,
-  error: palette.coral,
-  errorSoft: palette.coralSoft,
+  error: '#B5442F',
+  errorSoft: palette.redSoft,
   gold: palette.gold,
   goldSoft: palette.goldSoft,
   sky: palette.sky,
   skySoft: palette.skySoft,
-  shadow: 'rgba(31, 41, 55, 0.08)',
-  overlay: 'rgba(15, 23, 42, 0.45)',
-  tabBar: '#FFFFFF',
+  shadow: 'rgba(29, 27, 23, 0.06)',
+  overlay: 'rgba(20, 19, 15, 0.45)',
+  tabBar: '#FFFDF8',
   statusBar: 'dark',
-  // Cores dos botões 3D: cada par fundo/texto passa 4.5:1
+  // Cores dos botões: cada par fundo/texto passa 4.5:1
   btn: {
     primary: { bg: palette.navy, ledge: palette.navyDark, fg: '#FFFFFF' },
-    success: { bg: '#1F7A6F', ledge: '#165C53', fg: '#FFFFFF' },
-    danger: { bg: '#D62F3D', ledge: palette.redDark, fg: '#FFFFFF' },
-    gold: { bg: palette.gold, ledge: palette.goldDark, fg: '#3B2208' },
-    error: { bg: '#BE3A37', ledge: '#962C2A', fg: '#FFFFFF' },
+    success: { bg: '#2F6F5A', ledge: '#24564A', fg: '#FFFFFF' },
+    danger: { bg: palette.red, ledge: palette.redDark, fg: '#FFFFFF' },
+    gold: { bg: palette.gold, ledge: palette.goldDark, fg: '#2B2416' },
+    error: { bg: palette.red, ledge: palette.redDark, fg: '#FFFFFF' },
   },
 };
 
 const dark = {
   mode: 'dark',
-  bg: '#0F172A',
-  surface: '#1E293B',
-  surface2: '#253248',
-  surface3: '#2E3C55',
-  border: '#334155',
-  borderStrong: '#46566F',
-  text: '#F1F5F9',
-  text2: '#AAB6C8',
-  text3: '#7A879B',
-  link: '#60A5FA',
-  successText: '#34B3A3',
-  goldText: '#F6B27A',
-  warnSoft: '#3B2A12',
-  primary: '#3B82F6',
-  primaryDark: '#2563EB',
-  primarySoft: '#1E3A5F',
+  bg: '#14130F',
+  surface: '#1D1B17',
+  surface2: '#26231E',
+  surface3: '#302C26',
+  border: '#34302A',
+  borderStrong: '#4A443B',
+  text: '#F1ECE2',
+  text2: '#BDB5A7',
+  text3: '#9A9284',
+  link: '#A3B5E0',
+  successText: '#7FBF9C',
+  goldText: '#F0B85A',
+  warnSoft: '#33281A',
+  primary: '#5470B2', // branco por cima passa 4.5:1; como ícone sobre o fundo passa 3:1 (texto longo usa link)
+  primaryDark: '#3F5A9C',
+  primarySoft: '#252C3D',
   onPrimary: '#FFFFFF',
-  accent: '#F25C66',
-  success: '#34B3A3',
-  successSoft: '#123A37',
-  error: '#F27F7C',
-  errorSoft: '#3D1F23',
-  gold: '#F6B27A',
-  goldSoft: '#3A2A1A',
-  sky: '#60A5FA',
-  skySoft: '#1B2F4F',
-  shadow: 'rgba(0,0,0,0.35)',
+  accent: '#E88B72',
+  success: '#7FBF9C',
+  successSoft: '#1E2C25',
+  error: '#E88B72',
+  errorSoft: '#3A221C',
+  gold: '#E3AC3F',
+  goldSoft: '#33281A',
+  sky: '#A3B5E0',
+  skySoft: '#232A38',
+  shadow: 'rgba(0,0,0,0.3)',
   overlay: 'rgba(0, 0, 0, 0.6)',
-  tabBar: '#16213A',
+  tabBar: '#1D1B17',
   statusBar: 'light',
   btn: {
-    primary: { bg: '#2563EB', ledge: '#1D4ED8', fg: '#FFFFFF' },
-    success: { bg: '#34B3A3', ledge: '#23877A', fg: '#0B2420' },
-    danger: { bg: '#F25C66', ledge: '#C2414B', fg: '#2A0E0E' },
-    gold: { bg: '#F6B27A', ledge: '#D9822B', fg: '#3B2208' },
-    error: { bg: '#F27F7C', ledge: '#D4504D', fg: '#2A0E0E' },
+    primary: { bg: '#5470B2', ledge: '#3F5A9C', fg: '#FFFFFF' },
+    success: { bg: '#7FBF9C', ledge: '#5E9C7B', fg: '#14130F' },
+    danger: { bg: '#E88B72', ledge: '#C26A53', fg: '#14130F' },
+    gold: { bg: '#E3AC3F', ledge: '#B9862A', fg: '#14130F' },
+    error: { bg: '#E88B72', ledge: '#C26A53', fg: '#14130F' },
   },
 };
 
@@ -115,10 +118,10 @@ export const fonts = {
   bodyRegular: 'Nunito_400Regular',
   bodySemi: 'Nunito_600SemiBold',
   bodyBold: 'Nunito_700Bold',
-  bodyHeavy: 'Nunito_800ExtraBold',
+  bodyHeavy: 'Nunito_700Bold', // o 800 deixava tudo com cara de botão de jogo
 };
 
-export const radius = { sm: 10, md: 14, lg: 20, xl: 28, pill: 999 };
+export const radius = { sm: 8, md: 12, lg: 16, xl: 20, pill: 999 };
 export const space = (n) => n * 4;
 // Texto legível sobre uma cor de fundo qualquer: branco se passar 4.5:1, senão tinta escura.
 export function readableOn(hex, fallback = '#FFFFFF') {
@@ -143,28 +146,22 @@ export const type = {
   bodyBold: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 23 },
   small: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20 },
   caption: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18 },
-  label: { fontFamily: fonts.bodyHeavy, fontSize: 12, lineHeight: 16, letterSpacing: 1.1, textTransform: 'uppercase' },
+  label: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, letterSpacing: 0.2 },
   fr: { fontFamily: fonts.displayItalic, fontSize: 22, lineHeight: 30 },
   frBig: { fontFamily: fonts.displayItalic, fontSize: 28, lineHeight: 36 },
   num: { fontFamily: fonts.bodyHeavy, fontSize: 22, lineHeight: 26 },
 };
 
-// Each unit gets its own colour so the trail feels alive.
+// Seis tons de tinta que se repetem pela trilha: variam sem virar arco-íris.
 // Todas passam 4.5:1 com texto branco (o cartão da unidade e o “Continuar” usam branco por cima).
 export const unitColors = [
-  { main: '#1E3A8A', soft: '#E3E9F7', dark: '#152B66' },
-  { main: '#D62F3D', soft: '#FDE2E4', dark: '#A8242F' },
-  { main: '#1F7A6F', soft: '#D5F0EC', dark: '#165C53' },
-  { main: '#A85F12', soft: '#FDEBD9', dark: '#83490D' },
-  { main: '#6E4FE8', soft: '#ECE7FF', dark: '#5236C4' },
-  { main: '#0E7490', soft: '#D7EFF5', dark: '#0A5A70' },
-  { main: '#C2417B', soft: '#F9E1EC', dark: '#9C2F60' },
-  { main: '#4D7C0F', soft: '#E5F0D3', dark: '#3A5E0B' },
-  { main: '#B45309', soft: '#FBE8D2', dark: '#8C3F06' },
-  { main: '#4338CA', soft: '#E3E1FA', dark: '#3329A0' },
-  { main: '#BE123C', soft: '#FADDE4', dark: '#940E2E' },
-  { main: '#0F766E', soft: '#D3EEEB', dark: '#0B5A54' },
-];
+  { main: '#26407A', soft: '#E4E8F1', dark: '#1B2F5C' }, // encre
+  { main: '#A94A36', soft: '#F5E1DA', dark: '#843826' }, // brique
+  { main: '#2F6F5A', soft: '#DDEAE2', dark: '#24564A' }, // sauge
+  { main: '#8A5A14', soft: '#F7EAD0', dark: '#6C460F' }, // ocre
+  { main: '#6B3F63', soft: '#EEE2EA', dark: '#53304C' }, // prune
+  { main: '#22606B', soft: '#DCEAEC', dark: '#1A4B54' }, // pétrole
+]
 
 const ThemeCtx = createContext(light);
 
@@ -179,12 +176,14 @@ export function ThemeProvider({ preference = 'light', children }) {
 
 export const useTheme = () => useContext(ThemeCtx);
 
+// Sombra quase imperceptível: a separação vem do espaço e da cor da superfície, não de sombra borrada.
 export function shadow(t, level = 1) {
+  if (t.mode === 'dark') return {};
   return {
-    shadowColor: '#1F2937',
-    shadowOpacity: t.mode === 'dark' ? 0.4 : 0.08 * level,
-    shadowRadius: 6 * level,
-    shadowOffset: { width: 0, height: 2 * level },
-    elevation: 2 * level,
+    shadowColor: '#1D1B17',
+    shadowOpacity: 0.04 * level,
+    shadowRadius: 3 * level,
+    shadowOffset: { width: 0, height: level },
+    elevation: level,
   };
 }

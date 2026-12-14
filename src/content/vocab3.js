@@ -6,7 +6,7 @@ export const VOCAB_THEMES_3_RAW = [
     "la carotte|a cenoura|🥕", "l'oignon (m)|a cebola|🧅", "l'ail (m)|o alho|🧄", "le poivron|o pimentão|🫑", "le concombre|o pepino|🥒",
     "la courgette|a abobrinha|🥒", "l'aubergine (f)|a berinjela|🍆", "le chou|o repolho|🥬", "les haricots|o feijão / a vagem|🫘", "le maïs|o milho|🌽",
   ] },
-  { id: "bebidas", title: "Bebidas", emoji: "🥤", color: "#0EA5E9", words: [
+  { id: "bebidas", title: "Bebidas", emoji: "🥤", color: "#2F6E86", words: [
     "le café|o café|☕", "le thé|o chá|🍵", "le lait|o leite|🥛", "l'eau gazeuse (f)|a água com gás|🫧", "le vin rouge|o vinho tinto|🍷",
     "la bière|a cerveja|🍺", "le chocolat chaud|o chocolate quente|☕", "la limonade|a limonada / soda|🍋", "le cidre|a sidra|🍏", "le champagne|o champanhe|🍾",
     "la tisane|o chá de ervas|🌿", "le soda|o refrigerante|🥤", "le glaçon|o cubo de gelo|🧊", "la paille|o canudo|🥤", "la canette|a lata|🥫",
@@ -36,7 +36,7 @@ export const VOCAB_THEMES_3_RAW = [
     "le phare|o farol|🗼", "la falaise|o penhasco|🏔️", "l'île (f)|a ilha|🏝️", "la vague|a onda|🌊", "le maître-nageur|o salva-vidas|🛟",
     "bronzer|bronzear|☀️", "se baigner|tomar banho (de mar)|🏊", "plonger|mergulhar|🤿", "faire du surf|surfar|🏄", "les vacances d'été|as férias de verão|🌞",
   ] },
-  { id: "inverno", title: "Inverno e montanha", emoji: "🏔️", color: "#3B82F6", words: [
+  { id: "inverno", title: "Inverno e montanha", emoji: "🏔️", color: "#3F5C9C", words: [
     "le ski|o esqui|⛷️", "la luge|o trenó|🛷", "le bonnet|o gorro|🧢", "la doudoune|a jaqueta acolchoada|🧥", "le chalet|o chalé|🏠",
     "le sommet|o cume|🏔️", "la pente|a encosta|⛰️", "le télésiège|o teleférico (cadeira)|🚡", "la station de ski|a estação de esqui|🎿", "le bonhomme de neige|o boneco de neve|⛄",
     "la boule de neige|a bola de neve|❄️", "le flocon|o floco de neve|❄️", "le verglas|o gelo na pista|🧊", "l'avalanche (f)|a avalanche|🏔️", "la raclette|a raclette (queijo derretido)|🧀",
@@ -48,7 +48,7 @@ export const VOCAB_THEMES_3_RAW = [
     "le décollage|a decolagem|🛫", "l'atterrissage (m)|a aterrissagem|🛬", "la correspondance|a conexão|🔁", "le retard|o atraso|⏳", "le contrôle de sécurité|a inspeção de segurança|🛂",
     "le tapis à bagages|a esteira de bagagens|🛄", "les turbulences|a turbulência|🌪️", "le siège|o assento|💺", "enregistrer|despachar (bagagem) / fazer check-in|🏷️", "annulé|cancelado|❌",
   ] },
-  { id: "carro", title: "Carro e estrada", emoji: "🚗", color: "#DC2626", words: [
+  { id: "carro", title: "Carro e estrada", emoji: "🚗", color: "#B5442F", words: [
     "le permis de conduire|a carteira de motorista|🪪", "l'essence (f)|a gasolina|⛽", "la station-service|o posto de gasolina|⛽", "le volant|o volante|🛞", "le frein|o freio|🛑",
     "le pneu|o pneu|🛞", "le moteur|o motor|⚙️", "le coffre|o porta-malas|🚙", "le rétroviseur|o retrovisor|🪞", "le klaxon|a buzina|📯",
     "le péage|o pedágio|💳", "le parking|o estacionamento|🅿️", "l'embouteillage (m)|o engarrafamento|🚦", "le carrefour|o cruzamento|✖️", "le rond-point|a rotatória|🔄",
@@ -60,13 +60,13 @@ export const VOCAB_THEMES_3_RAW = [
     "le rosier|a roseira|🌹", "le tournesol|o girassol|🌻", "la tulipe|a tulipa|🌷", "le cactus|o cacto|🌵", "le compost|o adubo orgânico|♻️",
     "semer|semear|🌱", "planter|plantar|🪴", "cueillir|colher (flores, frutas)|🧺", "fleurir|florescer|🌸", "tailler|podar|✂️",
   ] },
-  { id: "insetos", title: "Insetos e bichinhos", emoji: "🐞", color: "#B91C1C", words: [
+  { id: "insetos", title: "Insetos e bichinhos", emoji: "🐞", color: "#8E3322", words: [
     "le moustique|o mosquito|🦟", "la mouche|a mosca|🪰", "l'araignée (f)|a aranha|🕷️", "le ver de terre|a minhoca|🪱", "l'escargot (m)|o caracol|🐌",
     "la coccinelle|a joaninha|🐞", "la libellule|a libélula|🪽", "le criquet|o gafanhoto|🦗", "le scarabée|o besouro|🪲", "la guêpe|a vespa|🐝",
     "le grillon|o grilo|🦗", "la chenille|a lagarta|🐛", "la luciole|o vaga-lume|✨", "le cafard|a barata|🪳", "la grenouille|o sapo / a rã|🐸",
     "le lézard|o lagarto|🦎", "la chauve-souris|o morcego|🦇", "piquer|picar|💉", "ramper|rastejar|🐍", "bourdonner|zumbir|🔊",
   ] },
-  { id: "mar", title: "Mar e animais marinhos", emoji: "🐬", color: "#0E7490", words: [
+  { id: "mar", title: "Mar e animais marinhos", emoji: "🐬", color: "#22606B", words: [
     "le requin|o tubarão|🦈", "la baleine|a baleia|🐋", "le dauphin|o golfinho|🐬", "la pieuvre|o polvo|🐙", "le crabe|o caranguejo|🦀",
     "la crevette|o camarão|🦐", "la méduse|a água-viva|🪼", "l'étoile de mer (f)|a estrela-do-mar|⭐", "le corail|o coral|🪸", "l'algue (f)|a alga|🌿",
     "le phoque|a foca|🦭", "la mouette|a gaivota|🕊️", "le saumon|o salmão|🐟", "le thon|o atum|🐟", "la sardine|a sardinha|🐟",
@@ -78,7 +78,7 @@ export const VOCAB_THEMES_3_RAW = [
     "la galaxie|a galáxia|🌌", "la gravité|a gravidade|🍎", "la chimie|a química|⚗️", "la physique|a física|🧲", "la biologie|a biologia|🧬",
     "le vaccin|a vacina|💉", "mesurer|medir|📏", "observer|observar|👀", "analyser|analisar|📊", "prouver|provar / comprovar|✅",
   ] },
-  { id: "matematica", title: "Matemática e medidas", emoji: "➗", color: "#2563EB", words: [
+  { id: "matematica", title: "Matemática e medidas", emoji: "➗", color: "#26407A", words: [
     "le nombre|o número|🔢", "le chiffre|o algarismo|1️⃣", "la somme|a soma|➕", "la soustraction|a subtração|➖", "la multiplication|a multiplicação|✖️",
     "la division|a divisão|➗", "l'équation (f)|a equação|🟰", "le calcul|o cálculo|🧮", "le pourcentage|a porcentagem|💯", "la moitié|a metade|🌓",
     "le quart|o quarto (1/4)|🍕", "le double|o dobro|✌️", "la moyenne|a média|📊", "la fraction|a fração|½", "le rectangle|o retângulo|▭",
@@ -132,7 +132,7 @@ export const VOCAB_THEMES_3_RAW = [
     "le délit|o delito|🚫", "le crime|o crime|🚨", "le vol|o roubo|💰", "la victime|a vítima|🩹", "le droit|o direito|📜",
     "les droits de l'homme|os direitos humanos|🕊️", "la police|a polícia|🚓", "condamner|condenar|🔨", "juger|julgar|⚖️", "porter plainte|prestar queixa|📢",
   ] },
-  { id: "empresa", title: "Economia e empresa", emoji: "📈", color: "#0F766E", words: [
+  { id: "empresa", title: "Economia e empresa", emoji: "📈", color: "#2A5E58", words: [
     "l'entreprise (f)|a empresa|🏢", "la société|a sociedade / empresa|🏛️", "le client|o cliente|🧑", "le fournisseur|o fornecedor|🚚", "le chiffre d'affaires|o faturamento|💹",
     "le bénéfice|o lucro|💰", "la perte|o prejuízo|📉", "la dette|a dívida|🧾", "l'investissement (m)|o investimento|📊", "la concurrence|a concorrência|🏁",
     "le marché|o mercado|🛒", "la croissance|o crescimento|📈", "l'inflation (f)|a inflação|🎈", "l'action (f)|a ação (bolsa)|📃", "la bourse|a bolsa de valores|💹",

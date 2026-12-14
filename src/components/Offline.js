@@ -40,7 +40,7 @@ export function OfflineCard({ title = 'Sem internet por aqui', text, note, style
   };
   return (
     <View style={[{ borderRadius: radius.xl, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, overflow: 'hidden' }, style]}>
-      <View style={{ backgroundColor: t.mode === 'dark' ? '#1E293B' : '#E8EEF9', alignItems: 'center', paddingTop: compact ? 14 : 22, paddingBottom: 12 }}>
+      <View style={{ backgroundColor: t.mode === 'dark' ? '#1D1B17' : '#E4E8F1', alignItems: 'center', paddingTop: compact ? 14 : 22, paddingBottom: 12 }}>
         <View style={{ position: 'absolute', top: 14, right: 18, flexDirection: 'row', gap: 4, opacity: 0.6 }}>
           {[10, 16, 22].map((h, i) => (
             <View key={i} style={{ width: 6, height: h, borderRadius: 3, alignSelf: 'flex-end', backgroundColor: i === 0 ? t.text3 : t.border }} />
@@ -97,7 +97,7 @@ export function OfflineBanner() {
   const off = show === 'off';
   return (
     <Animated.View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 6, left: 0, right: 0, alignItems: 'center', transform: [{ translateY: y }], zIndex: 50, elevation: 50 }}>
-      <Pressable onPress={() => off && checkOnline({ force: true })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, backgroundColor: off ? (t.mode === 'dark' ? '#334155' : '#1F2937') : t.success, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 6 }}>
+      <Pressable onPress={() => off && checkOnline({ force: true })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, backgroundColor: off ? (t.mode === 'dark' ? '#3D3A35' : '#1D1B17') : t.success, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 6 }}>
         <Text style={{ fontSize: 14 }}>{off ? '📡' : '☁️'}</Text>
         <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: '#fff' }}>{off ? `Offline · seu progresso fica salvo ${Platform.OS === 'web' ? 'neste computador' : 'no celular'}` : 'De volta online!'}</Text>
       </Pressable>

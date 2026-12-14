@@ -43,23 +43,23 @@ export async function shareCertificate(state, level) {
   const date = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
   @page { size: A4 landscape; margin: 0; }
-  body { margin: 0; font-family: Georgia, 'Times New Roman', serif; background: #FBF7F0; }
+  body { margin: 0; font-family: Georgia, 'Times New Roman', serif; background: #F6F2EA; }
   .page { width: 297mm; height: 210mm; box-sizing: border-box; padding: 18mm; position: relative; }
-  .frame { position: absolute; inset: 10mm; border: 3px solid #1E3A8A; border-radius: 14px; }
-  .frame2 { position: absolute; inset: 13mm; border: 1px solid #E63946; border-radius: 10px; }
+  .frame { position: absolute; inset: 10mm; border: 3px solid #26407A; border-radius: 14px; }
+  .frame2 { position: absolute; inset: 13mm; border: 1px solid #B5442F; border-radius: 10px; }
   .flag { position: absolute; top: 10mm; left: 50%; transform: translateX(-50%); display: flex; width: 60mm; height: 4mm; }
   .flag div { flex: 1 } .content { position: relative; text-align: center; padding-top: 10mm; }
-  h1 { font-size: 40px; color: #1E3A8A; margin: 6px 0; letter-spacing: 1px; }
-  .sub { font-family: Helvetica, Arial, sans-serif; color: #6B7280; font-size: 14px; letter-spacing: 3px; text-transform: uppercase; }
-  .name { font-size: 46px; font-style: italic; color: #111827; margin: 14px 0 4px; }
-  .lvl { display: inline-block; font-family: Helvetica, Arial, sans-serif; font-weight: bold; color: #fff; background: #E63946; border-radius: 30px; padding: 8px 22px; font-size: 20px; margin: 10px 0; }
+  h1 { font-size: 40px; color: #26407A; margin: 6px 0; letter-spacing: 1px; }
+  .sub { font-family: Helvetica, Arial, sans-serif; color: #6B655C; font-size: 14px; letter-spacing: 3px; text-transform: uppercase; }
+  .name { font-size: 46px; font-style: italic; color: #14130F; margin: 14px 0 4px; }
+  .lvl { display: inline-block; font-family: Helvetica, Arial, sans-serif; font-weight: bold; color: #fff; background: #B5442F; border-radius: 30px; padding: 8px 22px; font-size: 20px; margin: 10px 0; }
   p { font-family: Helvetica, Arial, sans-serif; color: #374151; font-size: 15px; margin: 6px 0; }
   .stats { display: flex; justify-content: center; gap: 26px; margin-top: 14px; font-family: Helvetica, Arial, sans-serif; }
-  .stats b { display: block; font-size: 22px; color: #1E3A8A; } .stats span { font-size: 11px; color: #6B7280; text-transform: uppercase; letter-spacing: 1px; }
-  .duck { position: absolute; right: 22mm; bottom: 18mm; } .sign { position: absolute; left: 26mm; bottom: 22mm; text-align: left; font-family: Helvetica, Arial, sans-serif; color: #6B7280; font-size: 12px; }
-  .sign .s { font-family: Georgia, serif; font-style: italic; font-size: 22px; color: #1E3A8A; border-bottom: 1px solid #9CA3AF; padding-bottom: 2px; margin-bottom: 4px; }
+  .stats b { display: block; font-size: 22px; color: #26407A; } .stats span { font-size: 11px; color: #6B655C; text-transform: uppercase; letter-spacing: 1px; }
+  .duck { position: absolute; right: 22mm; bottom: 18mm; } .sign { position: absolute; left: 26mm; bottom: 22mm; text-align: left; font-family: Helvetica, Arial, sans-serif; color: #6B655C; font-size: 12px; }
+  .sign .s { font-family: Georgia, serif; font-style: italic; font-size: 22px; color: #26407A; border-bottom: 1px solid #9A9284; padding-bottom: 2px; margin-bottom: 4px; }
   </style></head><body><div class="page"><div class="frame"></div><div class="frame2"></div>
-  <div class="flag"><div style="background:#1E3A8A"></div><div style="background:#fff"></div><div style="background:#E63946"></div></div>
+  <div class="flag"><div style="background:#26407A"></div><div style="background:#fff"></div><div style="background:#B5442F"></div></div>
   <div class="content"><div class="sub">Le canard français · Certificat</div><h1>Certificado de conclusão</h1>
   <p>Certificamos que</p><div class="name">${name}</div>
   <p>concluiu todas as unidades do nível</p><div class="lvl">${level.level} · ${esc(level.name)}</div>

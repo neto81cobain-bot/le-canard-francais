@@ -65,7 +65,7 @@ export function AudioButton({ text, size = 52, slow, autoPlay, color, style }) {
           alignItems: 'center',
           justifyContent: 'center',
           borderBottomWidth: 3,
-          borderBottomColor: slow ? t.border : '#2563EB',
+          borderBottomColor: slow ? t.border : '#26407A',
           transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.07] }) }],
         }}
       >

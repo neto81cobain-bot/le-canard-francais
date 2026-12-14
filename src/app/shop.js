@@ -103,7 +103,7 @@ export default function Shop() {
                     <Text style={{ fontSize: 30 }}>{item.emoji}</Text>
                   </View>
                 )}
-                {wearing ? <Chip label="Vestindo" color={t.success} bg={t.successSoft} /> : has ? <Chip label="Seu" color={t.text2} bg={t.surface2} /> : item.unlock ? <Chip label="Exclusivo" color={palette.purple || '#7C5CFC'} bg={t.surface2} /> : null}
+                {wearing ? <Chip label="Vestindo" color={t.success} bg={t.successSoft} /> : has ? <Chip label="Seu" color={t.text2} bg={t.surface2} /> : item.unlock ? <Chip label="Exclusivo" color={palette.purple || '#6B3F63'} bg={t.surface2} /> : null}
               </View>
               <T v="bodyBold" numberOfLines={1}>{item.title}</T>
               <T v="caption" numberOfLines={2}>{item.kind === 'freeze' ? `${item.desc} · você tem ${state.streak.freezes || 0}` : item.desc}</T>

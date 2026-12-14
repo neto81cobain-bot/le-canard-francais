@@ -3,7 +3,7 @@ import { SCENARIOS_2 } from './scenarios2';
 
 export const SOUNDS = [
   {
-    id: 'finales', title: 'Consoantes finais mudas', emoji: '🔇', color: '#C2417B', mouth: 'neutral',
+    id: 'finales', title: 'Consoantes finais mudas', emoji: '🔇', color: '#9E3D5B', mouth: 'neutral',
     rule: 'Em geral, a consoante no fim da palavra NÃO é pronunciada.',
     how: ['Leia a palavra normalmente', 'Pare o som na última vogal', 'Exceção CaReFuL: C, R, F e L costumam soar'],
     exception: 'Regra CaReFuL: *sac, mer, chef, sel* — essas consoantes finais são pronunciadas.',
@@ -12,7 +12,7 @@ export const SOUNDS = [
     pairsNote: 'No feminino, o *-e* faz a consoante voltar a soar: *petit* (petí) × *petite* (petít).',
   },
   {
-    id: 'nasales', title: 'Vogais nasais', emoji: '👃', color: '#D9822B', mouth: 'nasal',
+    id: 'nasales', title: 'Vogais nasais', emoji: '👃', color: '#8A5A14', mouth: 'nasal',
     rule: 'Vogal + N ou M (sem vogal depois) vira um som nasal. O N/M não é pronunciado.',
     how: ['Comece a vogal', 'Deixe o ar sair também pelo nariz', 'Não encoste a língua no céu da boca (não diga o “n”)'],
     exception: 'Se vier vogal depois, o N volta: *bon* (bõ) × *bonne* (bón).',
@@ -21,7 +21,7 @@ export const SOUNDS = [
     pairsNote: 'São três nasais principais: *on* (bõ), *an/en* (tã) e *in/ain* (pẽ). Ouça a diferença!',
   },
   {
-    id: 'voyelles', title: 'Combinações de vogais', emoji: '🔤', color: '#1E3A8A', mouth: 'rounded',
+    id: 'voyelles', title: 'Combinações de vogais', emoji: '🔤', color: '#26407A', mouth: 'rounded',
     rule: 'Pares de vogais formam um único som — bem diferente do português.',
     how: ['*ou* = u brasileiro', '*eau / au* = ô', '*oi* = uá', '*ai / ei* = é', '*eu* = ö (diga “ê” com lábios em bico)'],
     exception: null,
@@ -30,7 +30,7 @@ export const SOUNDS = [
     pairsNote: '*u* (biquinho + i) × *ou* (u brasileiro): *tu* × *tout* mudam o significado!',
   },
   {
-    id: 'accents', title: 'Acentos e cedilha', emoji: '✏️', color: '#0E7490', mouth: 'spread',
+    id: 'accents', title: 'Acentos e cedilha', emoji: '✏️', color: '#22606B', mouth: 'spread',
     rule: 'Os acentos mudam o som da vogal. Ç sempre soa como S.',
     how: ['*é* = ê fechado (sorria levemente)', '*è / ê* = é aberto', '*ç* = s', '*e* sem acento no meio da palavra quase some'],
     exception: null,
@@ -48,7 +48,7 @@ export const SOUNDS = [
     pairsNote: '*les‿hôtels* (lê-zôtél) tem ligação; *les haricots* (lê ariko) não.',
   },
   {
-    id: 'liaison', title: 'Liaison', emoji: '🔗', color: '#7C5CFC', mouth: 'neutral',
+    id: 'liaison', title: 'Liaison', emoji: '🔗', color: '#6B3F63', mouth: 'neutral',
     rule: 'Consoante final muda + palavra começando com vogal → a consoante “acorda” e se liga.',
     how: ['Identifique: palavra terminando em consoante muda + vogal', 'S e X soam como Z', 'D soa como T; N liga como N'],
     exception: 'Só em grupos ligados: artigo+nome, pronome+verbo, adjetivo+nome. Nunca depois de *et*.',
@@ -57,7 +57,7 @@ export const SOUNDS = [
     pairsNote: 'A ligação em Z diferencia *ils‿ont* (têm) de *ils sont* (são).',
   },
   {
-    id: 'r', title: 'O R francês', emoji: '🗣️', color: '#E63946', mouth: 'open',
+    id: 'r', title: 'O R francês', emoji: '🗣️', color: '#B5442F', mouth: 'open',
     rule: 'O R é gutural, feito no fundo da garganta — parecido com o R carioca de “carro”, mas mais suave.',
     how: ['Abra a boca relaxada', 'Encoste a ponta da língua atrás dos dentes de baixo', 'Faça um leve “gargarejo” no fundo da garganta'],
     exception: 'Nunca faça o R “caipira” ou o R vibrado do espanhol.',
@@ -66,7 +66,7 @@ export const SOUNDS = [
     pairsNote: 'Treine alternando R e L: o R vem da garganta, o L da ponta da língua.',
   },
   {
-    id: 'e', title: 'O E que some', emoji: '👻', color: '#0F766E', mouth: 'rounded',
+    id: 'e', title: 'O E que some', emoji: '👻', color: '#2A5E58', mouth: 'rounded',
     rule: 'O *e* sem acento muitas vezes desaparece na fala: *samedi* → “sam-di”.',
     how: ['No fim da palavra, o *e* é mudo: *table* (tabl)', 'No meio, costuma cair: *maintenant* (mẽt-nã)', 'Em *je, le, ne*, soa como um “ö” curto'],
     exception: null,

@@ -6,12 +6,12 @@ import { useTheme, fonts } from '../theme';
 import { T, Card, Chip } from './ui';
 
 const SKILLS = [
-  ['xp', 'XP', '#E0A526'],
-  ['listen', 'Escuta', '#0E7490'],
-  ['written', 'Escrita', '#2E9E5B'],
-  ['spoken', 'Fala', '#E63946'],
-  ['lessons', 'Lições', '#1E3A8A'],
-  ['stories', 'Leitura', '#7C5CFC'],
+  ['xp', 'XP', '#8A5A14'],
+  ['listen', 'Escuta', '#22606B'],
+  ['written', 'Escrita', '#3D7A4E'],
+  ['spoken', 'Fala', '#B5442F'],
+  ['lessons', 'Lições', '#26407A'],
+  ['stories', 'Leitura', '#6B3F63'],
 ];
 
 export default function SkillHistory() {

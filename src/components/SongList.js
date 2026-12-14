@@ -31,7 +31,7 @@ export function SongList({ tier }) {
         return (
           <View key={s.id} style={{ backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: isOpen ? t.primary : t.border, overflow: 'hidden', opacity: locked ? 0.6 : 1 }}>
             <Pressable onPress={() => (locked ? toast(`🔒 Libera quando você chegar ao nível ${unlockAt(s.level)}`) : setOpen(isOpen ? null : s.id))} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
-              <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: locked ? t.surface3 : heard ? palette.green : '#C2417B', alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: locked ? t.surface3 : heard ? palette.green : '#9E3D5B', alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontSize: 22 }}>{locked ? '🔒' : heard ? '✓' : '🎵'}</Text>
               </View>
               <View style={{ flex: 1 }}>
@@ -61,9 +61,9 @@ export function SongList({ tier }) {
                   <Text>💡</Text>
                   <T v="small" color={t.text} style={{ flex: 1 }}>{s.tip}</T>
                 </View>
-                <Button title="Treinar as palavras da música" icon="target" small color="#C2417B" onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'song', key: s.id } })} />
+                <Button title="Treinar as palavras da música" icon="target" small color="#9E3D5B" onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'song', key: s.id } })} />
                 <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <Button title="YouTube" icon="play" small style={{ flex: 1 }} color="#DC2626" onPress={() => listen(s, 'yt')} />
+                  <Button title="YouTube" icon="play" small style={{ flex: 1 }} color="#B5442F" onPress={() => listen(s, 'yt')} />
                   <Button title="Spotify" icon="play" small style={{ flex: 1 }} color="#1DB954" onPress={() => listen(s, 'spotify')} />
                 </View>
               </View>

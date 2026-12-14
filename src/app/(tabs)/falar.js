@@ -53,7 +53,7 @@ export default function Speak() {
       ) : null}
 
       <View style={{ flexDirection: 'row', gap: 12, marginTop: 18 }}>
-        <Tap onPress={() => router.push('/speak')} style={[{ flex: 1, borderRadius: radius.lg, backgroundColor: palette.red, padding: 16, minHeight: 150, justifyContent: 'space-between' }, shadow(t, 1)]}>
+        <Tap onPress={() => router.push('/speak')} style={{ flex: 1, borderRadius: radius.lg, backgroundColor: t.btn.danger.bg, padding: 16, minHeight: 150, justifyContent: 'space-between' }}>
           <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="mic" size={24} color="#fff" />
           </View>
@@ -62,7 +62,7 @@ export default function Speak() {
             <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: 'rgba(255,255,255,0.9)' }}>Nota palavra por palavra</Text>
           </View>
         </Tap>
-        <Tap onPress={() => router.push('/translate')} style={[{ flex: 1, borderRadius: radius.lg, backgroundColor: t.primary, padding: 16, minHeight: 150, justifyContent: 'space-between' }, shadow(t, 1)]}>
+        <Tap onPress={() => router.push('/translate')} style={{ flex: 1, borderRadius: radius.lg, backgroundColor: t.btn.primary.bg, padding: 16, minHeight: 150, justifyContent: 'space-between' }}>
           <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="swap" size={24} color="#fff" />
           </View>
@@ -73,8 +73,8 @@ export default function Speak() {
         </Tap>
       </View>
 
-      <Tap onPress={() => router.push('/sounds')} style={{ marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 2, borderColor: t.border }}>
-        <Text style={{ fontSize: 30 }}>🎧</Text>
+      <Tap onPress={() => router.push('/sounds')} style={{ marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }}>
+        <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="wave" size={22} color={t.text2} /></View>
         <View style={{ flex: 1 }}>
           <T v="bodyBold">Mapa de sons</T>
           <T v="small">U × OU, nasais, É × È… com dica de boca e treino de cada par</T>
@@ -102,11 +102,11 @@ export default function Speak() {
         })}
       </View>
 
-      <Tap onPress={() => router.push('/guided')} style={{ marginTop: 22, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.lg, backgroundColor: '#7C5CFC' }}>
-        <Text style={{ fontSize: 32 }}>💬</Text>
+      <Tap onPress={() => router.push('/guided')} style={{ marginTop: 22, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.lg, backgroundColor: '#6B3F63' }}>
+        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}><Icon name="chat" size={22} color="#fff" /></View>
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: fonts.display, fontSize: 19, color: '#fff' }}>Conversas guiadas</Text>
-          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: 'rgba(255,255,255,0.9)' }}>{GUIDED.length} diálogos — você responde em francês. Sem IA, funciona offline.</Text>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: 'rgba(255,255,255,0.9)' }}>{GUIDED.length} diálogos, você responde em francês. Sem IA, funciona offline.</Text>
         </View>
         <Icon name="chevron" size={20} color="#fff" />
       </Tap>

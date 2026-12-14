@@ -36,11 +36,11 @@ export function levelInfo(xp = 0) {
 // ─── LEAGUES ───────────────────────────────────────────────
 export const LEAGUES = [
   { id: 'bronze', name: 'Bronze', color: '#B87333', emoji: '🥉' },
-  { id: 'prata', name: 'Prata', color: '#9CA3AF', emoji: '🥈' },
-  { id: 'ouro', name: 'Ouro', color: '#E0A526', emoji: '🥇' },
-  { id: 'safira', name: 'Safira', color: '#2563EB', emoji: '💎' },
+  { id: 'prata', name: 'Prata', color: '#9A9284', emoji: '🥈' },
+  { id: 'ouro', name: 'Ouro', color: '#8A5A14', emoji: '🥇' },
+  { id: 'safira', name: 'Safira', color: '#26407A', emoji: '💎' },
   { id: 'rubi', name: 'Rubi', color: '#E11D48', emoji: '❤️‍🔥' },
-  { id: 'eiffel', name: 'Tour Eiffel', color: '#1E3A8A', emoji: '🗼' },
+  { id: 'eiffel', name: 'Tour Eiffel', color: '#26407A', emoji: '🗼' },
 ];
 
 // ─── STREAK ────────────────────────────────────────────────

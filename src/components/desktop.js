@@ -148,7 +148,7 @@ export function RightRail() {
       </View>
 
       {next ? (
-        <Panel t={t} style={{ backgroundColor: t.mode === 'dark' ? '#1E3A8A' : palette.navy, borderColor: 'transparent' }}>
+        <Panel t={t} style={{ backgroundColor: t.mode === 'dark' ? '#26407A' : palette.navy, borderColor: 'transparent' }}>
           <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 11, letterSpacing: 1.2, color: '#C7D6FF' }}>{next.test ? 'PROVA DA UNIDADE' : `CONTINUAR · UNIDADE ${next.unit.number}`}</Text>
           <Text style={{ fontFamily: fonts.display, fontSize: 21, color: '#fff' }} numberOfLines={2}>{next.test ? next.unit.title : next.lesson.title}</Text>
           <Button title={next.test ? 'Fazer a prova' : 'Começar lição'} icon="play" onPress={startNext} color={palette.gold} small />

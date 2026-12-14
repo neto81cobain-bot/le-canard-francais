@@ -2,7 +2,7 @@
 const Q = (arr) => arr.map((s) => { const [q, a, o, why] = s.split('|'); return { q, a, o: [a, ...o.split(';')], why: why || '' }; });
 
 export const EXTRA_TOPICS_2 = [
-  { key: 'genre', title: 'Gênero dos substantivos', emoji: '⚧️', sub: 'masculino ou feminino?', color: '#DC2626', level: 'A1', q: Q([
+  { key: 'genre', title: 'Gênero dos substantivos', emoji: '⚧️', sub: 'masculino ou feminino?', color: '#B5442F', level: 'A1', q: Q([
     "___ table (a mesa)|la|le;l';les|*Table* é feminino.",
     "___ problème (o problema)|le|la;une;l'|Palavras em *-ème* costumam ser masculinas.",
     "___ voiture (o carro)|la|le;un;l'|*Voiture* é feminino, ao contrário do português.",

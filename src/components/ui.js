@@ -8,6 +8,7 @@ import { useTheme, fonts, radius, shadow, type, minTouch, readableOn } from '../
 import Icon from './Icon';
 import { fx } from '../services/feedback';
 import { useKeyboardOverlap, scrollFocusedIntoView } from './keyboard';
+import Duck from './Duck';
 
 // ─── TEXT ─────────────────────────────────────────────────
 export function T({ v = 'body', color, style, children, center, ...rest }) {
@@ -61,7 +62,7 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
   const v = color ? { ...base, fg: readableOn(color, base.fg) } : base;
   const bg = color || v.bg;
   const h = small ? 44 : 56;
-  const ledge = variant === 'ghost' ? 0 : 4;
+  const ledge = variant === 'ghost' ? 0 : 3;
   const off = disabled ? { bg: t.surface3, ledge: t.border, fg: t.text3 } : null;
   const ty = press.interpolate({ inputRange: [0, 1], outputRange: [0, ledge] });
   return (
@@ -85,7 +86,7 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
           height: h,
           borderRadius: radius.md,
           backgroundColor: off ? off.bg : bg,
-          borderWidth: v.border ? 2 : 0,
+          borderWidth: v.border ? 1 : 0,
           borderColor: v.border,
           alignItems: 'center',
           justifyContent: 'center',
@@ -100,7 +101,7 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
         ) : (
           <>
             {icon ? <Icon name={icon} size={small ? 18 : 20} color={off ? off.fg : v.fg} stroke={2.4} /> : null}
-            <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: small ? 15 : 17, color: off ? off.fg : v.fg, letterSpacing: 0.3 }}>{title}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: small ? 15 : 17, color: off ? off.fg : v.fg }}>{title}</Text>
           </>
         )}
       </Animated.View>
@@ -119,7 +120,6 @@ export function Card({ children, style, onPress, padded = true, tone }) {
       borderColor: t.border,
       padding: padded ? 16 : 0,
     },
-    shadow(t, 1),
     style,
   ];
   if (onPress) return <Tap onPress={onPress} style={st}>{children}</Tap>;
@@ -153,9 +153,7 @@ export function ProgressBar({ value = 0, color, height = 12, track, style }) {
           backgroundColor: color || t.success,
           width: w.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
         }}
-      >
-        <View style={{ position: 'absolute', top: 3, left: 8, right: 8, height: Math.max(2, height / 4), borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.35)' }} />
-      </Animated.View>
+      />
     </View>
   );
 }
@@ -223,7 +221,7 @@ export function Header({ title, back = true, right, onBack }) {
       {back ? (
         <Tap
           onPress={() => (onBack ? onBack() : router.canGoBack() ? router.back() : router.replace('/'))}
-          style={{ width: minTouch, height: minTouch, borderRadius: 14, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}
+          style={{ width: minTouch, height: minTouch, marginLeft: -10, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' }}
           accessibilityLabel="Voltar"
         >
           <Icon name="back" size={22} color={t.text} stroke={2.6} />
@@ -243,7 +241,7 @@ export function Section({ title, action, onAction, style }) {
       <T v="h3">{title}</T>
       {action ? (
         <Pressable onPress={onAction} hitSlop={14} accessibilityRole="button">
-          <Text style={{ fontFamily: fonts.bodyHeavy, color: t.link, fontSize: 14 }}>{action}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, color: t.link, fontSize: 14 }}>{action}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -296,7 +294,7 @@ export function Sheet({ visible, onClose, children }) {
 export function Bubble({ children, style, tail = 'left', tone }) {
   const t = useTheme();
   return (
-    <View style={[{ backgroundColor: tone || t.surface, borderRadius: 18, borderWidth: 2, borderColor: t.border, paddingVertical: 12, paddingHorizontal: 16 }, tail === 'left' && { borderBottomLeftRadius: 4 }, tail === 'top' && { borderTopLeftRadius: 4 }, style]}>
+    <View style={[{ backgroundColor: tone || t.surface, borderRadius: 18, borderWidth: 1, borderColor: t.border, paddingVertical: 12, paddingHorizontal: 16 }, tail === 'left' && { borderBottomLeftRadius: 4 }, tail === 'top' && { borderTopLeftRadius: 4 }, style]}>
       {children}
     </View>
   );
@@ -321,10 +319,22 @@ export function Divider({ style }) {
   return <View style={[{ height: 1, backgroundColor: t.border, marginVertical: 12 }, style]} />;
 }
 
-export function Empty({ emoji = '🦆', title, text, action, onAction }) {
+const EMPTY_ICON = { '📖': 'book', '📕': 'book', '📚': 'book', '🎉': 'check', '🃏': 'cards', '🗺️': 'map', '🎧': 'headphones', '🤝': 'users' };
+
+export function Empty({ emoji, icon, title, text, action, onAction }) {
+  const t = useTheme();
+  const ic = icon || EMPTY_ICON[emoji];
   return (
     <View style={{ alignItems: 'center', paddingVertical: 40, gap: 8 }}>
-      <Text style={{ fontSize: 48 }}>{emoji}</Text>
+      {ic ? (
+        <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center', marginBottom: 4 }}>
+          <Icon name={ic} size={32} color={t.text2} stroke={2} />
+        </View>
+      ) : emoji && emoji !== '🦆' ? (
+        <Text style={{ fontSize: 40 }}>{emoji}</Text>
+      ) : (
+        <Duck size={96} mood="think" noBadge />
+      )}
       <T v="h3" center>{title}</T>
       {text ? <T v="small" center style={{ maxWidth: 280 }}>{text}</T> : null}
       {action ? <Button title={action} onPress={onAction} small style={{ marginTop: 12, minWidth: 200 }} /> : null}

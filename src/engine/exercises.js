@@ -570,13 +570,13 @@ export function mkFixError(f, wrongPool = []) {
 
 // ─── Unit practice: 7 focuses × 5 rounds + a big bank ─────
 export const PRACTICE_FOCUS = [
-  { id: 'vocab', title: 'Vocabulário', emoji: '🔤', color: '#D9822B' },
-  { id: 'listen', title: 'Escuta', emoji: '👂', color: '#0E7490' },
-  { id: 'write', title: 'Escrita', emoji: '✍️', color: '#2A9D8F' },
-  { id: 'grammar', title: 'Gramática', emoji: '📐', color: '#1E3A8A' },
-  { id: 'speak', title: 'Fala', emoji: '🗣️', color: '#E63946' },
-  { id: 'dialog', title: 'Conversa', emoji: '💬', color: '#7C5CFC' },
-  { id: 'mix', title: 'Mistão', emoji: '🎲', color: '#C2417B' },
+  { id: 'vocab', title: 'Vocabulário', emoji: '🔤', color: '#8A5A14' },
+  { id: 'listen', title: 'Escuta', emoji: '👂', color: '#22606B' },
+  { id: 'write', title: 'Escrita', emoji: '✍️', color: '#2F6F5A' },
+  { id: 'grammar', title: 'Gramática', emoji: '📐', color: '#26407A' },
+  { id: 'speak', title: 'Fala', emoji: '🗣️', color: '#B5442F' },
+  { id: 'dialog', title: 'Conversa', emoji: '💬', color: '#6B3F63' },
+  { id: 'mix', title: 'Mistão', emoji: '🎲', color: '#9E3D5B' },
 ];
 export const PRACTICE_ROUNDS = 5;
 

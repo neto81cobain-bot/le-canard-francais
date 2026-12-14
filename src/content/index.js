@@ -79,11 +79,11 @@ export const getUnit = (id) => UNITS.find((u) => u.id === id);
 export const getLesson = (id) => LESSONS.find((l) => l.id === id);
 
 export const LEVEL_INFO = {
-  A1: { name: 'A1 · Iniciante', color: '#2A9D8F' },
-  A2: { name: 'A2 · Básico', color: '#D9822B' },
-  B1: { name: 'B1 · Intermediário', color: '#7C5CFC' },
-  B2: { name: 'B2 · Avançado', color: '#E63946' },
-  C1: { name: 'C1 · Fluente', color: '#1E3A8A' },
+  A1: { name: 'A1 · Iniciante', color: '#2F6F5A' },
+  A2: { name: 'A2 · Básico', color: '#8A5A14' },
+  B1: { name: 'B1 · Intermediário', color: '#6B3F63' },
+  B2: { name: 'B2 · Avançado', color: '#B5442F' },
+  C1: { name: 'C1 · Fluente', color: '#26407A' },
 };
 
 // Is a lesson available? Lessons unlock in order inside an unlocked unit.
@@ -123,17 +123,17 @@ export function unitItems(unit) {
 
 // ─── LEGACY QUESTION BANK (do app 1.0) ─────────────────────
 export const BANK_TOPICS = [
-  { key: 'avoir', title: 'Avoir', emoji: '🤝', sub: 'Conjugação e expressões com ter', color: '#D9822B' },
-  { key: 'etre', title: 'Être', emoji: '✨', sub: 'Conjugação e expressões com ser/estar', color: '#0E7490' },
-  { key: 'avoir_etre', title: 'Avoir vs Être', emoji: '⚖️', sub: 'Escolha o verbo certo', color: '#E63946' },
-  { key: 'fill_in', title: 'Completar frases', emoji: '✍️', sub: 'Preencha o verbo certo', color: '#7C5CFC' },
-  { key: 'numbers', title: 'Nombres', emoji: '🔢', sub: 'Números em francês', color: '#2A9D8F' },
-  { key: 'pronon', title: 'Pronúncia', emoji: '🗣️', sub: 'Regras de leitura', color: '#C2417B' },
+  { key: 'avoir', title: 'Avoir', emoji: '🤝', sub: 'Conjugação e expressões com ter', color: '#8A5A14' },
+  { key: 'etre', title: 'Être', emoji: '✨', sub: 'Conjugação e expressões com ser/estar', color: '#22606B' },
+  { key: 'avoir_etre', title: 'Avoir vs Être', emoji: '⚖️', sub: 'Escolha o verbo certo', color: '#B5442F' },
+  { key: 'fill_in', title: 'Completar frases', emoji: '✍️', sub: 'Preencha o verbo certo', color: '#6B3F63' },
+  { key: 'numbers', title: 'Nombres', emoji: '🔢', sub: 'Números em francês', color: '#2F6F5A' },
+  { key: 'pronon', title: 'Pronúncia', emoji: '🗣️', sub: 'Regras de leitura', color: '#9E3D5B' },
   ...EXTRA_TOPICS.map(({ q, ...t }) => t),
 ];
 
 // One extra topic per lesson: its quiz + fill-in questions, reshuffled (≈100 topics)
-const UCOLORS = ['#1E3A8A', '#E63946', '#2A9D8F', '#D9822B', '#7C5CFC', '#0E7490', '#C2417B', '#B87333'];
+const UCOLORS = ['#26407A', '#B5442F', '#2F6F5A', '#8A5A14', '#6B3F63', '#22606B', '#9E3D5B', '#B87333'];
 export const LESSON_TOPICS = UNITS.flatMap((u) => u.lessons.filter((l) => !l.story && (l.vocab || []).length + (l.quiz || []).length >= 5).map((l) => ({
   key: 'l:' + l.id, title: l.title, emoji: l.emoji, sub: `Unidade ${u.number} · ${l.goal}`, color: UCOLORS[(u.number - 1) % UCOLORS.length], level: u.level, unit: u.number,
 })));

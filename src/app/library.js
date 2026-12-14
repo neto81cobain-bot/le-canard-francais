@@ -94,7 +94,7 @@ export default function Library() {
                 sub={locked ? `Libera na unidade ${s.unit}` : `${s.level} · ${s.pt}`}
                 locked={locked}
                 lockText={`🔒 Libera na unidade ${s.unit}`}
-                right={done ? <Chip label={'★'.repeat(done.stars || 1)} color="#E0A526" /> : null}
+                right={done ? <Chip label={'★'.repeat(done.stars || 1)} color="#8A5A14" /> : null}
                 onPress={() => router.push({ pathname: '/story/[id]', params: { id: s.id } })}
               />
             );
@@ -106,8 +106,8 @@ export default function Library() {
             const done = state.adventures?.[a.id];
             const locked = !levelOpen(a.level, state);
             return (
-              <Row key={a.id} emoji={a.emoji} color="#7C5CFC" title={a.title} sub={`${a.level} · ${a.desc}`} locked={locked} lockText={`🔒 Libera no nível ${unlockAt(a.level)}`}
-                right={done ? <Chip label={done.best ? '🌟' : '✓'} color={done.best ? '#E0A526' : t.success} /> : null}
+              <Row key={a.id} emoji={a.emoji} color="#6B3F63" title={a.title} sub={`${a.level} · ${a.desc}`} locked={locked} lockText={`🔒 Libera no nível ${unlockAt(a.level)}`}
+                right={done ? <Chip label={done.best ? '🌟' : '✓'} color={done.best ? '#8A5A14' : t.success} /> : null}
                 onPress={() => router.push({ pathname: '/adventure/[id]', params: { id: a.id } })} />
             );
           })}
@@ -119,8 +119,8 @@ export default function Library() {
             const done = state.stories?.[s.id];
             const locked = !levelOpen(s.level, state);
             return (
-              <Row key={s.id} emoji={s.emoji} color="#0E7490" title={s.title} sub={`${s.level} · ${s.pt}`} locked={locked} lockText={`🔒 Libera no nível ${unlockAt(s.level)}`}
-                right={done ? <Chip label={'★'.repeat(done.stars || 1)} color="#E0A526" /> : null}
+              <Row key={s.id} emoji={s.emoji} color="#22606B" title={s.title} sub={`${s.level} · ${s.pt}`} locked={locked} lockText={`🔒 Libera no nível ${unlockAt(s.level)}`}
+                right={done ? <Chip label={'★'.repeat(done.stars || 1)} color="#8A5A14" /> : null}
                 onPress={() => router.push({ pathname: '/story/[id]', params: { id: s.id } })} />
             );
           })}

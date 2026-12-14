@@ -82,7 +82,7 @@ export default function Reminders() {
         })}
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, marginTop: 10, borderRadius: radius.lg, backgroundColor: t.mode === 'dark' ? '#3B2A12' : '#FFF4DC', borderWidth: 1, borderColor: palette.gold }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, marginTop: 10, borderRadius: radius.lg, backgroundColor: t.mode === 'dark' ? '#3B2A12' : '#F7EAD0', borderWidth: 1, borderColor: palette.gold }}>
         <Duck size={54} mood="worried" noBadge />
         <View style={{ flex: 1 }}>
           <T v="bodyBold">Canard preocupado · 23h</T>

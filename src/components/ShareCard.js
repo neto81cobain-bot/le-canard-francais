@@ -22,13 +22,13 @@ try { FS = require('expo-file-system'); } catch { FS = null; }
 const W = 1080;
 const H = 1920;
 const NAVY = '#14296B';
-const GOLD = '#F4A261';
-const RED = '#E63946';
-const CREAM = '#FBF7F0';
+const GOLD = '#E3AC3F';
+const RED = '#B5442F';
+const CREAM = '#F6F2EA';
 const DISPLAY = fonts.display;
 const HEAVY = fonts.bodyHeavy;
 const BOLD = fonts.bodyBold;
-const TILE_COLORS = ['#3B82F6', '#2A9D8F', '#7C5CFC', '#EF6F6C', '#F4A261', '#22B8CF'];
+const TILE_COLORS = ['#3F5C9C', '#2F6F5A', '#6B3F63', '#A94A36', '#E3AC3F', '#22B8CF'];
 const DOW = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 
 const TAGS = { path: Path, circle: Circle, ellipse: Ellipse, rect: Rect, g: G };
@@ -185,7 +185,7 @@ export function ShareArt({ data, wear, size, svgRef }) {
         </G>
       ) : data.bar ? (
         <G>
-          {[[data.bar.label, data.bar.value, 1650, GOLD], [data.bar.goal, data.bar.goalValue, 1740, '#2A9D8F']].map(([l, v, y, c]) => (
+          {[[data.bar.label, data.bar.value, 1650, GOLD], [data.bar.goal, data.bar.goalValue, 1740, '#2F6F5A']].map(([l, v, y, c]) => (
             <G key={l}>
               <SvgText x={gx} y={y - 18} fill="#FFFFFF" fontFamily={HEAVY} fontSize="32">{l}</SvgText>
               <Rect x={gx} y={y} width={W - 2 * gx} height="26" rx="13" fill="#FFFFFF" opacity={0.14} />
