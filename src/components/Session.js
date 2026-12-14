@@ -298,8 +298,8 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
         <Animated.View key={idx} style={shakeStyle}>
           {stats.current.retried.has(idx) && ex.type !== 'speak' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-              <Icon name="refresh" size={16} color={palette.goldDark} />
-              <Text style={{ fontFamily: fonts.bodyHeavy, color: palette.goldDark, fontSize: 13 }}>ERRO ANTERIOR — TENTE DE NOVO</Text>
+              <Icon name="refresh" size={16} color={t.goldText} />
+              <Text style={{ fontFamily: fonts.bodyHeavy, color: t.goldText, fontSize: 13 }}>ERRO ANTERIOR — TENTE DE NOVO</Text>
             </View>
           ) : null}
           {ex.item?.key && !state.srs?.[ex.item.key] && !stats.current.retried.has(idx) && ['image', 'mcq', 'translate', 'build', 'listen', 'write'].includes(ex.type) ? (
@@ -342,7 +342,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
               {result.words?.length ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
                   {result.words.map((w, i) => (
-                    <Text key={i} style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden', color: w.status === 'good' ? t.success : w.status === 'close' ? palette.goldDark : t.error, backgroundColor: t.surface }}>{w.display}</Text>
+                    <Text key={i} style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden', color: w.status === 'good' ? t.success : w.status === 'close' ? t.goldText : t.error, backgroundColor: t.surface }}>{w.display}</Text>
                   ))}
                 </View>
               ) : null}

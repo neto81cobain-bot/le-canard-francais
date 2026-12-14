@@ -99,7 +99,7 @@ export default function Shop() {
                 {drawn ? (
                   <DuckAvatar size={56} outfit={{ [item.slot]: item.id }} />
                 ) : (
-                  <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: item.kind === 'freeze' ? t.skySoft : palette.goldSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: item.kind === 'freeze' ? t.skySoft : t.goldSoft, alignItems: 'center', justifyContent: 'center' }}>
                     <Text style={{ fontSize: 30 }}>{item.emoji}</Text>
                   </View>
                 )}

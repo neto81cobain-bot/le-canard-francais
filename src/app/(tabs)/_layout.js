@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Tabs, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, fonts } from '../../theme';
+import { useTheme, fonts, minTouch } from '../../theme';
 import Icon from '../../components/Icon';
 import { fx } from '../../services/feedback';
 import { useDesktop } from '../../components/desktop';
@@ -30,8 +30,9 @@ function TabBar({ state, navigation, emitter, navigateToTab }) {
         return (
           <Pressable
             key={route.key}
-            accessibilityRole="button"
+            accessibilityRole="tab"
             accessibilityLabel={cfg.label}
+            accessibilityState={{ selected: focused }}
             onPress={() => {
               fx.tap();
               // expo-router 58 passes `emitter` + `navigateToTab` (no `navigation` anymore)
@@ -46,12 +47,12 @@ function TabBar({ state, navigation, emitter, navigateToTab }) {
               else if (navigation?.navigate) navigation.navigate(route.name);
               else router.navigate(route.name === 'index' ? '/' : '/' + route.name);
             }}
-            style={{ flex: 1, alignItems: 'center', gap: 3, paddingVertical: 4 }}
+            style={{ flex: 1, alignItems: 'center', gap: 3, paddingVertical: 4, minHeight: minTouch }}
           >
             <View style={{ paddingHorizontal: 16, paddingVertical: 5, borderRadius: 14, backgroundColor: focused ? t.primarySoft : 'transparent' }}>
               <Icon name={cfg.icon} size={23} color={t.mode === 'dark' && focused ? t.sky : color} stroke={focused ? 2.5 : 2} />
             </View>
-            <Text style={{ fontFamily: focused ? fonts.bodyHeavy : fonts.bodySemi, fontSize: 11.5, color: t.mode === 'dark' && focused ? t.sky : color }}>{cfg.label}</Text>
+            <Text style={{ fontFamily: focused ? fonts.bodyHeavy : fonts.bodySemi, fontSize: 12, color: t.mode === 'dark' && focused ? t.sky : color }}>{cfg.label}</Text>
           </Pressable>
         );
       })}

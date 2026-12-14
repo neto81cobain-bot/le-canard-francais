@@ -170,7 +170,7 @@ export function RightRail() {
       <Panel t={t}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <T v="bodyBold">Missões do dia</T>
-          <Pressable onPress={() => router.navigate('/')} style={{ cursor: 'pointer' }}><Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.sky }}>VER TUDO</Text></Pressable>
+          <Pressable onPress={() => router.navigate('/')} style={{ cursor: 'pointer' }}><Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.link }}>VER TUDO</Text></Pressable>
         </View>
         {missions.map((m) => (
           <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -194,7 +194,7 @@ export function RightRail() {
         <ProgressBar value={lv.progress} height={9} color={t.sky} />
         <Pressable onPress={() => router.push('/placement')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
           <Text style={{ fontSize: 16 }}>🎯</Text>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13.5, color: t.sky }}>Fazer o teste de nível (A1 → C1)</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13.5, color: t.link }}>Fazer o teste de nível (A1 → C1)</Text>
         </Pressable>
       </Panel>
 

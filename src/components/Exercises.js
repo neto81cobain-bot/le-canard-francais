@@ -227,7 +227,7 @@ export function FillEx({ ex, value, onChange, locked }) {
           ) : null}
           <Text style={{ fontFamily: fonts.displayItalic, fontSize: 21, lineHeight: 30, color: t.text }}>
             {before}
-            <Text style={{ color: t.sky, textDecorationLine: 'underline' }}>{value ? ' ' + value + ' ' : ' ______ '}</Text>
+            <Text style={{ color: t.link, textDecorationLine: 'underline' }}>{value ? ' ' + value + ' ' : ' ______ '}</Text>
             {after}
           </Text>
           {ex.pt ? <T v="small">{ex.pt}</T> : null}
@@ -411,8 +411,8 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
       {result?.words?.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center', marginBottom: 14 }}>
           {result.words.map((w, i) => (
-            <Pressable key={i} onPress={() => speak(w.display)} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: w.status === 'good' ? t.successSoft : w.status === 'close' ? palette.goldSoft : t.errorSoft }}>
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: w.status === 'good' ? t.success : w.status === 'close' ? palette.goldDark : t.error }}>{w.display}</Text>
+            <Pressable key={i} onPress={() => speak(w.display)} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: w.status === 'good' ? t.successSoft : w.status === 'close' ? t.goldSoft : t.errorSoft }}>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: w.status === 'good' ? t.success : w.status === 'close' ? t.goldText : t.error }}>{w.display}</Text>
             </Pressable>
           ))}
         </View>
@@ -440,7 +440,7 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
                 <View style={{ flexDirection: 'row', gap: 10 }}>
                   <Pressable onPress={() => speak(ex.fr)} style={{ flex: 1, alignItems: 'center', gap: 6, padding: 12, borderRadius: radius.lg, backgroundColor: t.skySoft, borderWidth: 2, borderColor: t.sky }}>
                     <Text style={{ fontSize: 26 }}>🦆</Text>
-                    <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: t.sky }}>Modelo</Text>
+                    <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: t.link }}>Modelo</Text>
                   </Pressable>
                   {result.uri ? (
                     <Pressable onPress={() => playMine(result.uri)} style={{ flex: 1, alignItems: 'center', gap: 6, padding: 12, borderRadius: radius.lg, backgroundColor: palette.redSoft, borderWidth: 2, borderColor: palette.red }}>
@@ -454,7 +454,7 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
               <T v="bodyBold" center color={t.error}>{result.tip}</T>
             ) : (
               <>
-                <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 40, color: score >= 80 ? t.success : score >= 50 ? palette.goldDark : t.error }}>{score}%</Text>
+                <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 40, color: score >= 80 ? t.success : score >= 50 ? t.goldText : t.error }}>{score}%</Text>
                 {result.heard ? <T v="small" center>Entendi: “{result.heard}”</T> : null}
                 {result.tip ? <T v="body" center>{result.tip}</T> : null}
               </>
@@ -543,10 +543,10 @@ export function WriteEx({ ex, value, onChange, locked }) {
         <View style={{ backgroundColor: t.surface, borderWidth: 2, borderColor: t.border, borderRadius: 18, padding: 14, gap: 8 }}>
           <T v="bodyBold" style={{ fontSize: 18 }}>{ex.prompt}</T>
           {hint ? (
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, letterSpacing: 1, color: t.sky }}>{hintText}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, letterSpacing: 1, color: t.link }}>{hintText}</Text>
           ) : !locked ? (
             <Pressable onPress={() => setHint(true)} hitSlop={8}>
-              <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: t.sky }}>💡 Mostrar dica</Text>
+              <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: t.link }}>💡 Mostrar dica</Text>
             </Pressable>
           ) : null}
         </View>

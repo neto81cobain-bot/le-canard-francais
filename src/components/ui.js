@@ -4,7 +4,7 @@ import { View, Text, Pressable, Animated, StyleSheet, ScrollView, Modal, Activit
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Svg, { Circle } from 'react-native-svg';
-import { useTheme, fonts, radius, shadow, palette } from '../theme';
+import { useTheme, fonts, radius, shadow, type, minTouch, readableOn } from '../theme';
 import Icon from './Icon';
 import { fx } from '../services/feedback';
 import { useKeyboardOverlap, scrollFocusedIntoView } from './keyboard';
@@ -12,20 +12,7 @@ import { useKeyboardOverlap, scrollFocusedIntoView } from './keyboard';
 // ─── TEXT ─────────────────────────────────────────────────
 export function T({ v = 'body', color, style, children, center, ...rest }) {
   const t = useTheme();
-  const base = {
-    h1: { fontFamily: fonts.display, fontSize: 30, lineHeight: 36, color: t.text },
-    h2: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30, color: t.text },
-    h3: { fontFamily: fonts.displaySemi, fontSize: 19, lineHeight: 25, color: t.text },
-    title: { fontFamily: fonts.bodyHeavy, fontSize: 17, lineHeight: 23, color: t.text },
-    body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: t.text },
-    bodyBold: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 23, color: t.text },
-    small: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20, color: t.text2 },
-    caption: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: t.text3 },
-    label: { fontFamily: fonts.bodyHeavy, fontSize: 12, lineHeight: 16, letterSpacing: 1.1, color: t.text3, textTransform: 'uppercase' },
-    fr: { fontFamily: fonts.displayItalic, fontSize: 22, lineHeight: 30, color: t.text },
-    frBig: { fontFamily: fonts.displayItalic, fontSize: 28, lineHeight: 36, color: t.text },
-    num: { fontFamily: fonts.bodyHeavy, fontSize: 22, lineHeight: 26, color: t.text },
-  }[v];
+  const base = { ...(type[v] || type.body), color: v === 'small' ? t.text2 : v === 'caption' || v === 'label' ? t.text3 : t.text };
   const k = a11y.textScale;
   const scaled = k !== 1 ? { fontSize: base.fontSize * k, lineHeight: base.lineHeight * k } : null;
   return (
@@ -38,12 +25,14 @@ export function T({ v = 'body', color, style, children, center, ...rest }) {
 // ─── PRESSABLE WITH SPRING ────────────────────────────────
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-export function Tap({ onPress, style, children, disabled, haptic = true, scaleTo = 0.97, ...rest }) {
+export function Tap({ onPress, style, children, disabled, haptic = true, scaleTo = 0.97, accessibilityRole = 'button', ...rest }) {
   const s = useRef(new Animated.Value(1)).current;
-  const to = (v) => Animated.spring(s, { toValue: v, useNativeDriver: true, speed: 40, bounciness: 6 }).start();
+  const to = (v) => (a11y.reduceMotion ? s.setValue(v) : Animated.spring(s, { toValue: v, useNativeDriver: true, speed: 40, bounciness: 6 }).start());
   return (
     <AnimatedPressable
       disabled={disabled}
+      accessibilityRole={accessibilityRole}
+      accessibilityState={{ disabled: !!disabled }}
       onPressIn={() => to(scaleTo)}
       onPressOut={() => to(1)}
       onPress={(e) => {
@@ -63,15 +52,13 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
   const t = useTheme();
   const press = useRef(new Animated.Value(0)).current;
   const variants = {
-    primary: { bg: t.primary, ledge: t.primaryDark, fg: t.onPrimary },
-    success: { bg: t.success, ledge: palette.greenDark, fg: '#fff' },
-    danger: { bg: t.accent, ledge: palette.redDark, fg: '#fff' },
-    gold: { bg: palette.gold, ledge: palette.goldDark, fg: '#fff' },
-    error: { bg: t.error, ledge: palette.coralDark, fg: '#fff' },
-    secondary: { bg: t.surface, ledge: t.borderStrong, fg: t.primary, border: t.border },
+    ...t.btn,
+    secondary: { bg: t.surface, ledge: t.borderStrong, fg: t.mode === 'dark' ? t.link : t.primary, border: t.border },
     ghost: { bg: 'transparent', ledge: 'transparent', fg: t.text2 },
   };
-  const v = variants[variant] || variants.primary;
+  const base = variants[variant] || variants.primary;
+  // Cor personalizada: escolhe texto branco ou escuro conforme o contraste
+  const v = color ? { ...base, fg: readableOn(color, base.fg) } : base;
   const bg = color || v.bg;
   const h = small ? 44 : 56;
   const ledge = variant === 'ghost' ? 0 : 4;
@@ -80,6 +67,9 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
   return (
     <Pressable
       testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
       disabled={disabled || loading}
       onPressIn={() => Animated.timing(press, { toValue: 1, duration: 70, useNativeDriver: true }).start()}
       onPressOut={() => Animated.timing(press, { toValue: 0, duration: 110, useNativeDriver: true }).start()}
@@ -233,7 +223,7 @@ export function Header({ title, back = true, right, onBack }) {
       {back ? (
         <Tap
           onPress={() => (onBack ? onBack() : router.canGoBack() ? router.back() : router.replace('/'))}
-          style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}
+          style={{ width: minTouch, height: minTouch, borderRadius: 14, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}
           accessibilityLabel="Voltar"
         >
           <Icon name="back" size={22} color={t.text} stroke={2.6} />
@@ -252,8 +242,8 @@ export function Section({ title, action, onAction, style }) {
     <View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 24, marginBottom: 12 }, style]}>
       <T v="h3">{title}</T>
       {action ? (
-        <Pressable onPress={onAction} hitSlop={10}>
-          <Text style={{ fontFamily: fonts.bodyHeavy, color: t.sky, fontSize: 14 }}>{action}</Text>
+        <Pressable onPress={onAction} hitSlop={14} accessibilityRole="button">
+          <Text style={{ fontFamily: fonts.bodyHeavy, color: t.link, fontSize: 14 }}>{action}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -277,7 +267,7 @@ export function Row({ icon, iconBg, iconColor, title, subtitle, right, onPress, 
       {right !== undefined ? right : onPress ? <Icon name="chevron" size={20} color={t.text3} /> : null}
     </View>
   );
-  if (onPress) return <Pressable onPress={onPress} android_ripple={{ color: t.surface2 }}>{inner}</Pressable>;
+  if (onPress) return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title} android_ripple={{ color: t.surface2 }}>{inner}</Pressable>;
   return inner;
 }
 
@@ -290,7 +280,7 @@ export function Sheet({ visible, onClose, children }) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View ref={ref} style={{ flex: 1, paddingBottom: overlap, backgroundColor: t.overlay }}>
-        <Pressable style={{ flex: 1 }} onPress={onClose} />
+        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" />
         <View style={[{ backgroundColor: t.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 12, maxHeight: '88%' }, Platform.OS === 'web' ? { width: '100%', maxWidth: 620, alignSelf: 'center' } : null]}>
           <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: t.border, alignSelf: 'center', marginBottom: 6 }} />
           <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 10, paddingBottom: 24 + (overlap ? 0 : insets.bottom) }} keyboardShouldPersistTaps="handled" bounces={false}>

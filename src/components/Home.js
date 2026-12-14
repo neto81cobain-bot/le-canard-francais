@@ -51,11 +51,11 @@ export function HomeTabs({ value, onChange }) {
   // Emoji e nome em Texts separados, numa linha só: evita o bug do Android que
   // cortava o nome ("Explorar" sumia) quando o estilo da aba mudava.
   return (
-    <View style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.lg, backgroundColor: t.surface2 }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.lg, backgroundColor: t.surface2 }}>
       {tabs.map(([id, e, l]) => {
         const on = value === id;
         return (
-          <Pressable key={id} onPress={() => onChange(id)} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 9, paddingHorizontal: 4, borderRadius: radius.md || 12, backgroundColor: on ? t.surface : 'transparent' }}>
+          <Pressable key={id} onPress={() => onChange(id)} accessibilityRole="tab" accessibilityLabel={l} accessibilityState={{ selected: on }} style={{ flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 9, paddingHorizontal: 4, borderRadius: radius.md || 12, backgroundColor: on ? t.surface : 'transparent' }}>
             <Text style={{ fontSize: 14, lineHeight: 20 }}>{e}</Text>
             <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ flexShrink: 1, fontFamily: fonts.bodyHeavy, fontSize: 14, lineHeight: 20, color: on ? t.text : t.text2 }}>{l}</Text>
           </Pressable>
@@ -70,7 +70,7 @@ function ActTile({ id, size = 'md', done }) {
   const a = ACTIVITIES[id];
   if (!a) return null;
   return (
-    <Tap onPress={a.go} style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: size === 'md' ? 12 : 10 }}>
+    <Tap onPress={a.go} accessibilityLabel={done ? `${a.label}, feito hoje` : a.label} style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: size === 'md' ? 12 : 10 }}>
       <View style={[{ width: 54, height: 54, borderRadius: 18, backgroundColor: a.color, alignItems: 'center', justifyContent: 'center' }, shadow(t, 1)]}>
         <Text style={{ fontSize: 26 }}>{a.emoji}</Text>
         {done ? <View style={{ position: 'absolute', right: -4, top: -4, width: 20, height: 20, borderRadius: 10, backgroundColor: t.success, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={12} color="#fff" stroke={3} /></View> : null}
@@ -91,7 +91,7 @@ export function Shortcuts() {
     <View style={{ marginTop: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <T v="label" style={{ flex: 1 }}>Seus atalhos</T>
-        <Pressable onPress={() => { setDraft(list); setEdit(true); }} hitSlop={8}><Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.sky }}>Editar</Text></Pressable>
+        <Pressable onPress={() => { setDraft(list); setEdit(true); }} hitSlop={16} accessibilityRole="button" accessibilityLabel="Editar atalhos"><Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: t.link }}>Editar</Text></Pressable>
       </View>
       <View style={{ flexDirection: 'row', gap: 4, marginTop: 4 }}>
         {list.map((id) => <ActTile key={id} id={id} done={(state.daily.kinds || []).includes(ACTIVITIES[id].kind)} />)}
@@ -103,7 +103,7 @@ export function Shortcuts() {
           {Object.entries(ACTIVITIES).map(([id, a]) => {
             const on = draft.includes(id);
             return (
-              <Pressable key={id} onPress={() => setDraft(on ? draft.filter((x) => x !== id) : draft.length < 4 ? [...draft, id] : [...draft.slice(1), id])} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 99, borderWidth: 2, borderColor: on ? a.color : t.border, backgroundColor: on ? a.color + '22' : t.surface }}>
+              <Pressable key={id} onPress={() => setDraft(on ? draft.filter((x) => x !== id) : draft.length < 4 ? [...draft, id] : [...draft.slice(1), id])} accessibilityRole="checkbox" accessibilityLabel={a.label} accessibilityState={{ checked: on }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, minHeight: 44, borderRadius: 99, borderWidth: 2, borderColor: on ? a.color : t.border, backgroundColor: on ? a.color + '22' : t.surface }}>
                 <Text>{a.emoji}</Text>
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.text }}>{a.label}</Text>
               </Pressable>
@@ -191,7 +191,7 @@ export function MilestoneCard({ style }) {
   if (!m) return null;
   return (
     <Tap onPress={() => router.push('/shop')} style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }, style]}>
-      <View style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: palette.goldSoft, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: t.goldSoft, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ fontSize: 26 }}>{m.emoji}</Text>
       </View>
       <View style={{ flex: 1, gap: 4 }}>

@@ -141,8 +141,8 @@ export default function SpeakScreen() {
                 <T v="h3" center>{score >= 90 ? 'Parfait ! 🇫🇷' : score >= 70 ? 'Très bien !' : score >= 50 ? 'Pas mal !' : 'Continue tentando!'}</T>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
                   {res.words.map((w, k) => (
-                    <Pressable key={k} onPress={() => speak(w.display)} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: w.status === 'good' ? t.successSoft : w.status === 'close' ? palette.goldSoft : t.errorSoft }}>
-                      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: w.status === 'good' ? t.success : w.status === 'close' ? palette.goldDark : t.error }}>{w.display}</Text>
+                    <Pressable key={k} onPress={() => speak(w.display)} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: w.status === 'good' ? t.successSoft : w.status === 'close' ? t.goldSoft : t.errorSoft }}>
+                      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: w.status === 'good' ? t.success : w.status === 'close' ? t.goldText : t.error }}>{w.display}</Text>
                     </Pressable>
                   ))}
                 </View>

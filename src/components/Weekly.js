@@ -28,11 +28,11 @@ export function WeeklyChallengeCard({ style }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Text style={{ fontSize: 30 }}>{claimed ? '🏅' : p.emoji}</Text>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 11, letterSpacing: 1, color: palette.goldDark }}>DESAFIO DA SEMANA</Text>
+          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 11, letterSpacing: 1, color: t.goldText }}>DESAFIO DA SEMANA</Text>
           <T v="bodyBold">{p.title}</T>
           <T v="small">{p.desc}</T>
         </View>
-        <Chip label={claimed ? 'Feito!' : `+${p.coins} 💶`} color={claimed ? t.success : palette.goldDark} bg={claimed ? t.successSoft : palette.goldSoft} />
+        <Chip label={claimed ? 'Feito!' : `+${p.coins} 💶`} color={claimed ? t.success : t.goldText} bg={claimed ? t.successSoft : t.goldSoft} />
       </View>
       <ProgressBar value={p.pct} color={claimed ? t.success : palette.gold} height={10} />
       <T v="caption">{Math.min(p.value, p.target)}/{p.target}{claimed ? ' · medalha garantida' : ''}</T>

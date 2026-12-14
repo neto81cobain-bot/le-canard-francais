@@ -19,6 +19,7 @@ import { STORY_LIST } from '../../content/stories';
 import { goalXP, missionProgress, dueItems } from '../../store/logic';
 import { dayKey } from '../../store/dates';
 import { fx } from '../../services/feedback';
+import { a11y } from '../../services/a11y';
 
 function dayIndex() {
   const d = new Date();
@@ -30,7 +31,7 @@ function Node({ lesson, status, color, offset, onPress, needsReview, stars }) {
   const t = useTheme();
   const pulse = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    if (status !== 'current') return;
+    if (status !== 'current' || a11y.reduceMotion) return;
     const l = Animated.loop(Animated.sequence([
       Animated.timing(pulse, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
       Animated.timing(pulse, { toValue: 0, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
@@ -48,7 +49,11 @@ function Node({ lesson, status, color, offset, onPress, needsReview, stars }) {
       {status === 'current' ? (
         <Animated.View style={{ position: 'absolute', top: -6, width: size + 18, height: size + 18, borderRadius: (size + 18) / 2, borderWidth: 4, borderColor: color.main, opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.25, 0.7] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.95, 1.05] }) }] }} />
       ) : null}
-      <Pressable onPress={onPress} accessibilityLabel={lesson.title}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={[lesson.title, done ? `concluída${stars ? `, ${stars} de 3 estrelas` : ''}` : locked ? 'bloqueada' : 'próxima lição', needsReview ? 'precisa revisar' : null].filter(Boolean).join(', ')}
+      >
         {({ pressed }) => (
           <View style={{ width: size, height: size + 6 }}>
             <View style={{ position: 'absolute', bottom: 0, width: size, height: size, borderRadius: size / 2, backgroundColor: ledge }} />
@@ -64,8 +69,8 @@ function Node({ lesson, status, color, offset, onPress, needsReview, stars }) {
         </View>
       ) : null}
       {needsReview ? (
-        <View style={{ position: 'absolute', right: -6, top: 0, backgroundColor: t.error, borderRadius: 10, paddingHorizontal: 6, paddingVertical: 2 }}>
-          <Text style={{ fontFamily: fonts.bodyHeavy, color: '#fff', fontSize: 10 }}>REVISAR</Text>
+        <View style={{ position: 'absolute', right: -6, top: 0, backgroundColor: t.btn.error.bg, borderRadius: 10, paddingHorizontal: 6, paddingVertical: 2 }}>
+          <Text style={{ fontFamily: fonts.bodyHeavy, color: t.btn.error.fg, fontSize: 11 }}>REVISAR</Text>
         </View>
       ) : null}
       <T v="caption" center style={{ marginTop: 6, maxWidth: 140, color: locked ? t.text3 : t.text2 }} numberOfLines={1}>{lesson.title}</T>
@@ -78,7 +83,7 @@ function ChestNode({ open, available, offset, onPress }) {
   const t = useTheme();
   return (
     <View style={{ alignItems: 'center', transform: [{ translateX: offset }], marginVertical: 6 }}>
-      <Tap onPress={onPress} disabled={open} style={{ width: 64, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: open ? t.surface2 : available ? palette.goldSoft : t.surface2, borderWidth: 2, borderColor: available && !open ? palette.gold : t.border }}>
+      <Tap onPress={onPress} disabled={open} accessibilityLabel={open ? 'Baú já aberto' : available ? 'Abrir baú' : 'Baú bloqueado'} style={{ width: 64, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: open ? t.surface2 : available ? t.goldSoft : t.surface2, borderWidth: 2, borderColor: available && !open ? palette.gold : t.border }}>
         <Text style={{ fontSize: 30, opacity: open ? 0.4 : available ? 1 : 0.55 }}>{open ? '📭' : '🎁'}</Text>
       </Tap>
     </View>
@@ -142,15 +147,20 @@ export default function Learn() {
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       {/* HEADER */}
       <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: 12, backgroundColor: t.bg, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderBottomColor: t.border }}>
-        <Pressable onPress={() => router.push('/(tabs)/perfil')}>
+        <Pressable onPress={() => router.push('/(tabs)/perfil')} hitSlop={4} accessibilityRole="button" accessibilityLabel="Abrir perfil">
           <DuckAvatar size={42} photo={avatarOf(state)} mood={duckMood} />
         </Pressable>
         <View style={{ flex: 1, minWidth: 0 }}>
           <T v="caption" numberOfLines={1}>{duckMood === 'worried' ? 'O Canard está preocupado… 😟' : duckMood === 'sad' ? 'O Canard sentiu sua falta 🥺' : duckMood === 'sleep' ? 'O Canard cochilou esperando… 💤' : greet + ','}</T>
-          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontFamily: fonts.display, fontSize: 22, color: t.text }}>{firstName}!</Text>
+          <T v="h3" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontFamily: fonts.display, fontSize: 22 }}>{firstName}!</T>
         </View>
         {/* Contadores juntos numa pílula compacta: sobra espaço para o nome */}
-        <Pressable onPress={() => router.push('/(tabs)/perfil')} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, borderRadius: radius.pill, paddingHorizontal: 4, paddingVertical: 4 }}>
+        <Pressable
+          onPress={() => router.push('/(tabs)/perfil')}
+          hitSlop={6}
+          accessibilityRole="button"
+          accessibilityLabel={`Ofensiva de ${state.streak.count} dias, ${state.xp} XP${state.settings.hearts ? `, ${state.hearts.count} vidas` : ''}. Abrir perfil`}
+          style={{ flexDirection: 'row', alignItems: 'center', minHeight: 36, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, borderRadius: radius.pill, paddingHorizontal: 4, paddingVertical: 4 }}>
           {[
             ['flame', String(state.streak.count), state.streak.lastDay === dayKey() ? palette.red : t.text3],
             ['bolt', String(state.xp), palette.gold],
@@ -194,7 +204,10 @@ export default function Learn() {
         {/* CONTINUE */}
         {next ? (
           <Appear delay={80}>
-            <Tap onPress={startNext} style={[{ marginTop: 14, borderRadius: radius.xl, backgroundColor: unitColors[(next.unit.number - 1) % unitColors.length].main, padding: 20, flexDirection: 'row', alignItems: 'center', gap: 14, overflow: 'hidden' }, shadow(t, 2)]}>
+            <Tap
+              onPress={startNext}
+              accessibilityLabel={`${state.lastLessonId ? 'Continuar' : 'Começar'}: unidade ${next.unit.number}, ${next.test ? 'teste da unidade' : next.lesson.title}`}
+              style={[{ marginTop: 14, borderRadius: radius.xl, backgroundColor: unitColors[(next.unit.number - 1) % unitColors.length].main, padding: 20, flexDirection: 'row', alignItems: 'center', gap: 14, overflow: 'hidden' }, shadow(t, 2)]}>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: fonts.bodyHeavy, color: 'rgba(255,255,255,0.75)', fontSize: 12, letterSpacing: 1 }}>UNIDADE {next.unit.number} · {next.unit.level}</Text>
                 <Text style={{ fontFamily: fonts.display, color: '#fff', fontSize: 24, marginTop: 2 }}>{next.test ? 'Teste da unidade' : next.lesson.title}</Text>
@@ -218,12 +231,12 @@ export default function Learn() {
         <Shortcuts />
         {duckMood === 'worried' ? (
           <Appear delay={60}>
-            <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.xl, backgroundColor: t.mode === 'dark' ? '#3B2A12' : '#FFF4DC', borderWidth: 2, borderColor: palette.gold }}>
+            <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.xl, backgroundColor: t.warnSoft, borderWidth: 2, borderColor: palette.gold }}>
               <Duck size={74} mood="worried" />
               <View style={{ flex: 1, gap: 2 }}>
                 <T v="bodyBold">Ei… você ainda não praticou hoje!</T>
                 <T v="small" color={t.text}>{state.streak.count > 0 ? `Seu streak de ${state.streak.count} dias está em risco. ` : ''}5 minutinhos e o Canard dorme tranquilo. 🙏</T>
-                <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: palette.goldDark, marginTop: 2 }}>Fazer o treino de 5 min →</Text>
+                <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: t.goldText, marginTop: 2 }}>Fazer o treino de 5 min →</Text>
               </View>
             </Tap>
           </Appear>
@@ -248,9 +261,9 @@ export default function Learn() {
               </View>
             </View>
             {state.daily.xp > 0 ? (
-              <Pressable onPress={() => setShareOpen(true)} hitSlop={6} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 12, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14, backgroundColor: t.skySoft }}>
-                <Icon name="send" size={14} color={palette.navy} />
-                <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: palette.navy }}>Compartilhar meu dia</Text>
+              <Pressable onPress={() => setShareOpen(true)} hitSlop={6} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 12, paddingHorizontal: 14, minHeight: 40, borderRadius: 14, backgroundColor: t.skySoft }}>
+                <Icon name="send" size={16} color={t.link} />
+                <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: t.link }}>Compartilhar meu dia</Text>
               </Pressable>
             ) : null}
             <View style={{ height: 1, backgroundColor: t.border, marginVertical: 14 }} />
@@ -264,10 +277,12 @@ export default function Learn() {
                   fx.chest();
                   setChest(r);
                 }}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, backgroundColor: allMissions && !state.daily.chestOpened ? palette.goldSoft : t.surface2 }}
+                hitSlop={6}
+                accessibilityLabel={state.daily.chestOpened ? 'Baú das missões já aberto' : allMissions ? 'Abrir baú das missões' : 'Baú das missões, complete as missões para abrir'}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, minHeight: 36, borderRadius: 12, backgroundColor: allMissions && !state.daily.chestOpened ? t.goldSoft : t.surface2 }}
               >
                 <Text style={{ fontSize: 18 }}>{state.daily.chestOpened ? '📭' : '🎁'}</Text>
-                <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: allMissions && !state.daily.chestOpened ? palette.goldDark : t.text3 }}>{state.daily.chestOpened ? 'Aberto' : allMissions ? 'Abrir!' : 'Baú'}</Text>
+                <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: allMissions && !state.daily.chestOpened ? t.goldText : t.text3 }}>{state.daily.chestOpened ? 'Aberto' : allMissions ? 'Abrir!' : 'Baú'}</Text>
               </Tap>
             </View>
             {missions.map((m) => (
@@ -299,10 +314,15 @@ export default function Learn() {
         {/* PHRASE OF THE DAY */}
         <Appear delay={140}>
           <Card style={{ marginTop: 16, padding: 0, overflow: 'hidden' }}>
-            <View style={{ backgroundColor: t.primary, paddingHorizontal: 18, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <View style={{ backgroundColor: t.btn.primary.bg, paddingHorizontal: 18, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={{ fontSize: 18 }}>{phrase.emoji}</Text>
               <Text style={{ fontFamily: fonts.bodyHeavy, color: '#fff', fontSize: 12, letterSpacing: 1.2, flex: 1 }}>FRASE DO DIA</Text>
-              <Pressable onPress={() => actions.toggleSaved({ fr: phrase.fr, pt: phrase.meaning })} hitSlop={8}>
+              <Pressable
+                onPress={() => actions.toggleSaved({ fr: phrase.fr, pt: phrase.meaning })}
+                hitSlop={14}
+                accessibilityRole="button"
+                accessibilityLabel={state.saved.find((c) => c.fr === phrase.fr) ? 'Remover frase dos salvos' : 'Salvar frase'}
+              >
                 <Icon name="bookmark" size={20} color="#fff" fill={state.saved.find((c) => c.fr === phrase.fr) ? '#fff' : 'none'} />
               </Pressable>
             </View>
@@ -315,15 +335,15 @@ export default function Learn() {
                     <T v="bodyBold" color={t.success} style={{ marginTop: 2 }}>💡 {phrase.meaning}</T>
                   </>
                 ) : (
-                  <Pressable onPress={() => setReveal(true)} style={{ marginTop: 8 }}>
-                    <Text style={{ fontFamily: fonts.bodyHeavy, color: t.sky }}>Toque para ver a tradução</Text>
+                  <Pressable onPress={() => setReveal(true)} accessibilityRole="button" hitSlop={8} style={{ marginTop: 4, minHeight: 36, justifyContent: 'center' }}>
+                    <Text style={{ fontFamily: fonts.bodyHeavy, color: t.link }}>Toque para ver a tradução</Text>
                   </Pressable>
                 )}
               </View>
               <AudioButton text={phrase.fr} size={48} />
             </View>
-            <Pressable onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'wordquiz' } })} style={{ marginHorizontal: 18, marginBottom: 16, paddingVertical: 10, borderRadius: 12, alignItems: 'center', backgroundColor: state.daily.wordQuiz ? t.successSoft : t.skySoft }}>
-              <Text style={{ fontFamily: fonts.bodyHeavy, color: state.daily.wordQuiz ? t.success : t.sky }}>{state.daily.wordQuiz ? '✓ Mini-quiz feito' : '🎯 Fazer o mini-quiz (3 perguntas)'}</Text>
+            <Pressable onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'wordquiz' } })} accessibilityRole="button" style={{ marginHorizontal: 18, marginBottom: 16, paddingVertical: 12, minHeight: 48, justifyContent: 'center', borderRadius: 12, alignItems: 'center', backgroundColor: state.daily.wordQuiz ? t.successSoft : t.skySoft }}>
+              <Text style={{ fontFamily: fonts.bodyHeavy, color: state.daily.wordQuiz ? t.successText : t.link }}>{state.daily.wordQuiz ? '✓ Mini-quiz feito' : '🎯 Fazer o mini-quiz (3 perguntas)'}</Text>
             </Pressable>
           </Card>
         </Appear>
@@ -372,7 +392,10 @@ export default function Learn() {
           const culture = CULTURE[ui % CULTURE.length];
           return (
             <View key={unit.id} onLayout={(e) => (unitY.current[unit.id] = e.nativeEvent.layout.y)} style={{ marginTop: 28 }}>
-              <Tap onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })} style={[{ backgroundColor: unitLocked ? t.surface2 : color.main, borderRadius: radius.lg, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }, !unitLocked && shadow(t, 1)]}>
+              <Tap
+                onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })}
+                accessibilityLabel={`Guia da unidade ${unit.number}, ${unit.title}, ${prog.done} de ${prog.total} lições${unitLocked ? ', bloqueada' : ''}`}
+                style={[{ backgroundColor: unitLocked ? t.surface2 : color.main, borderRadius: radius.lg, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }, !unitLocked && shadow(t, 1)]}>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontFamily: fonts.bodyHeavy, color: unitLocked ? t.text3 : 'rgba(255,255,255,0.8)', fontSize: 12, letterSpacing: 1 }}>
                     {LEVEL_INFO[unit.level].name.toUpperCase()} · UNIDADE {unit.number}
@@ -392,7 +415,7 @@ export default function Learn() {
               <View style={{ alignItems: 'center', marginBottom: 8 }}>
                 <Tap
                   onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'test', unit: unit.id } })}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 18, borderWidth: 2, borderBottomWidth: 4, borderColor: prog.tested ? palette.gold : testAvailable ? color.main : t.border, backgroundColor: prog.tested ? palette.goldSoft : t.surface }}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 18, borderWidth: 2, borderBottomWidth: 4, borderColor: prog.tested ? palette.gold : testAvailable ? color.main : t.border, backgroundColor: prog.tested ? t.goldSoft : t.surface }}
                 >
                   <Text style={{ fontSize: 22 }}>{prog.tested ? '🏆' : '🎯'}</Text>
                   <View>
@@ -434,7 +457,7 @@ export default function Learn() {
           <Text style={{ fontSize: 64 }}>🎁</Text>
           <T v="h2" center>Baú aberto!</T>
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
-            <Chip icon="bolt" label={`+${chest?.xp || 0} XP`} color={palette.goldDark} bg={palette.goldSoft} big />
+            <Chip icon="bolt" label={`+${chest?.xp || 0} XP`} color={t.goldText} bg={t.goldSoft} big />
             <Chip label={`+${chest?.coins || 0} 💶`} color={t.success} bg={t.successSoft} big />
             {chest?.freeze ? <Chip label="+1 🥐" color={t.sky} bg={t.skySoft} big /> : null}
           </View>

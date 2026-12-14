@@ -4,7 +4,7 @@ import { View, Text, TextInput, Pressable, ActivityIndicator } from 'react-nativ
 import { Alert, toast } from '../services/dialog';
 import { useOnline } from '../services/net';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette } from '../theme';
+import { useTheme, fonts, radius } from '../theme';
 import { T, Screen, Card, Button, Chip } from '../components/ui';
 import Duck from '../components/Duck';
 import { AccentBar, AudioButton } from '../components/extras';
@@ -118,7 +118,7 @@ export default function Diary() {
         <Text style={{ fontFamily: fonts.displayItalic, fontSize: 16, color: t.text2 }}>{prompt.fr}</Text>
         {!res ? (
           <Pressable onPress={() => reset(true)} hitSlop={8} style={{ marginTop: 4 }}>
-            <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: t.sky }}>🔀 Outro tema</Text>
+            <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: t.link }}>🔀 Outro tema</Text>
           </Pressable>
         ) : null}
       </Card>
@@ -177,7 +177,7 @@ export default function Diary() {
           ) : (
             <>
               <Card style={{ alignItems: 'center', gap: 4 }}>
-                <Text style={{ fontFamily: fonts.display, fontSize: 44, color: res.score >= 80 ? t.success : res.score >= 50 ? palette.goldDark : t.error }}>{res.score}</Text>
+                <Text style={{ fontFamily: fonts.display, fontSize: 44, color: res.score >= 80 ? t.success : res.score >= 50 ? t.goldText : t.error }}>{res.score}</Text>
                 <T v="caption">nota para o nível {level}</T>
                 {res.praise ? <T v="body" center style={{ marginTop: 4 }}>{res.praise}</T> : null}
               </Card>
@@ -203,7 +203,7 @@ export default function Diary() {
                   ))}
                 </Card>
               ) : null}
-              {res.tip ? <Card tone={t.goldSoft}><T v="bodyBold" color={t.mode === 'dark' ? palette.gold : palette.goldDark}>💡 {res.tip}</T></Card> : null}
+              {res.tip ? <Card tone={t.goldSoft}><T v="bodyBold" color={t.goldText}>💡 {res.tip}</T></Card> : null}
             </>
           )}
           <T v="small" center>+{res.xp} XP</T>
@@ -222,7 +222,7 @@ export default function Diary() {
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <T v="caption" style={{ flex: 1 }}>{new Date(d.at).toLocaleDateString('pt-BR')} · {d.level}</T>
                     {d.pending ? <Chip label="⏳ correção pendente" color={t.text2} bg={t.surface2} /> : null}
-                    {d.score != null ? <Chip label={`${d.score}`} color={d.score >= 80 ? t.success : palette.goldDark} /> : null}
+                    {d.score != null ? <Chip label={`${d.score}`} color={d.score >= 80 ? t.success : t.goldText} /> : null}
                   </View>
                   <T v="small" color={t.text2}>{d.prompt}</T>
                   <T v="body" numberOfLines={isOpen ? undefined : 3}>{d.corrected || d.text}</T>
@@ -236,7 +236,7 @@ export default function Diary() {
                           {e.why ? <T v="caption">{e.why}</T> : null}
                         </View>
                       ))}
-                      {d.tip ? <T v="small" color={palette.goldDark}>💡 {d.tip}</T> : null}
+                      {d.tip ? <T v="small" color={t.goldText}>💡 {d.tip}</T> : null}
                     </View>
                   ) : null}
                 </Card>

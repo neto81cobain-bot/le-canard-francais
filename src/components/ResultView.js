@@ -44,7 +44,7 @@ export default function ResultView({ title, subtitle, xp, correct, total, second
         <Appear delay={240} style={{ alignSelf: 'stretch' }}>
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 24 }}>
             <Tile icon="bolt" color={palette.gold} label="XP">
-              <CountUp to={xp} style={{ fontFamily: fonts.bodyHeavy, fontSize: 22, color: palette.goldDark }} prefix="+" />
+              <CountUp to={xp} style={{ fontFamily: fonts.bodyHeavy, fontSize: 22, color: t.goldText }} prefix="+" />
             </Tile>
             <Tile icon="target" color={pct >= 80 ? t.success : pct >= 50 ? t.sky : t.error} label="PRECISÃO">
               <CountUp to={pct} style={{ fontFamily: fonts.bodyHeavy, fontSize: 22, color: t.text }} suffix="%" />

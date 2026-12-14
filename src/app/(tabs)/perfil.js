@@ -72,7 +72,7 @@ export default function Profile() {
               <T v="title">{lvl.name} <Text style={{ fontFamily: fonts.bodySemi, color: t.text3, fontSize: 14 }}>· {lvl.pt}</Text></T>
               <T v="small">{lvl.next ? `${lvl.toNext} XP para ${lvl.next.name}` : 'Nível máximo!'}</T>
             </View>
-            <T v="num" color={palette.goldDark}>{state.xp}</T>
+            <T v="num" color={t.goldText}>{state.xp}</T>
           </View>
           <ProgressBar value={lvl.progress} color={palette.gold} />
         </Card>
@@ -210,7 +210,7 @@ export default function Profile() {
 
         {/* MENU */}
         <Card padded={false} style={{ marginTop: 20 }}>
-          <Row icon="shop" iconBg={palette.goldSoft} iconColor={palette.goldDark} title="Loja do Canard" subtitle={`Você tem ${state.coins} 💶`} onPress={() => router.push('/shop')} />
+          <Row icon="shop" iconBg={t.goldSoft} iconColor={t.goldText} title="Loja do Canard" subtitle={`Você tem ${state.coins} 💶`} onPress={() => router.push('/shop')} />
           <Row icon="gear" title="Configurações" subtitle="Conta, meta, lembretes, aparência" onPress={() => router.push('/settings')} />
           <Row icon="heart" iconBg={palette.redSoft} iconColor={palette.red} title="Apoiar o projeto" subtitle="Ajude com um PIX de qualquer valor" onPress={() => router.push('/support')} last />
         </Card>
