@@ -3,8 +3,8 @@ import { View, Text, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, palette, shadow } from '../../theme';
-import { T, Card, Tap, Section, Chip } from '../../components/ui';
+import { useTheme, fonts, tnum } from '../../theme';
+import { T, Tap, Section, Row, Button } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { Appear } from '../../components/extras';
@@ -33,100 +33,67 @@ export default function Speak() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1 }}>
           <T v="h1">Falar</T>
-          <T v="body" color={t.text2}>Pronúncia, conversação e tradução por voz.</T>
+          <T v="body" color={t.text2} style={{ marginTop: 4 }}>Pronúncia, conversação e tradução por voz.</T>
         </View>
-        <Duck mood="speak" size={86} />
+        <Duck mood="speak" size={72} />
       </View>
 
       {!ai ? (
-        <Card style={{ marginTop: 14 }} tone={t.goldSoft}>
+        <View style={{ marginTop: 24, paddingLeft: 16, borderLeftWidth: 2, borderLeftColor: t.borderStrong }}>
           <AiSetup compact feature="A nota de pronúncia, a conversa e o tradutor" />
-        </Card>
+        </View>
       ) : !online ? (
-        <Card style={{ marginTop: 14, flexDirection: 'row', gap: 12, alignItems: 'center' }} tone={t.surface2}>
+        <View style={{ marginTop: 24, flexDirection: 'row', gap: 16, alignItems: 'center' }}>
           <Duck mood="offline" size={56} />
           <View style={{ flex: 1, gap: 2 }}>
             <T v="bodyBold">Você está offline</T>
-            <T v="small" color={t.text}>A pronúncia vira modo “comparar” (modelo × sua voz). Conversa e tradução por voz voltam com a internet; texto digitado eu traduzo depois.</T>
+            <T v="small">A pronúncia vira modo “comparar” (modelo × sua voz). Conversa e tradução por voz voltam com a internet; texto digitado eu traduzo depois.</T>
           </View>
-        </Card>
+        </View>
       ) : null}
 
-      <View style={{ flexDirection: 'row', gap: 12, marginTop: 18 }}>
-        <Tap onPress={() => router.push('/speak')} style={{ flex: 1, borderRadius: radius.lg, backgroundColor: t.btn.danger.bg, padding: 16, minHeight: 150, justifyContent: 'space-between' }}>
-          <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="mic" size={24} color="#fff" />
-          </View>
-          <View>
-            <Text style={{ fontFamily: fonts.display, fontSize: 19, color: '#fff' }}>Avaliação de fala</Text>
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: 'rgba(255,255,255,0.9)' }}>Nota palavra por palavra</Text>
-          </View>
-        </Tap>
-        <Tap onPress={() => router.push('/translate')} style={{ flex: 1, borderRadius: radius.lg, backgroundColor: t.btn.primary.bg, padding: 16, minHeight: 150, justifyContent: 'space-between' }}>
-          <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="swap" size={24} color="#fff" />
-          </View>
-          <View>
-            <Text style={{ fontFamily: fonts.display, fontSize: 19, color: '#fff' }}>Falar e traduzir</Text>
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: 'rgba(255,255,255,0.9)' }}>PT ⇄ FR por voz</Text>
-          </View>
-        </Tap>
+      {/* CTA principal + atalhos em linhas */}
+      <View style={{ marginTop: 32, gap: 4 }}>
+        <T v="h3">Avaliação de fala</T>
+        <T v="small">Grave uma frase e receba nota palavra por palavra.</T>
+        <Button title="Gravar e avaliar" icon="mic" onPress={() => router.push('/speak')} style={{ marginTop: 12 }} />
       </View>
 
-      <Tap onPress={() => router.push('/sounds')} style={{ marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }}>
-        <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name="wave" size={22} color={t.text2} /></View>
-        <View style={{ flex: 1 }}>
-          <T v="bodyBold">Mapa de sons</T>
-          <T v="small">U × OU, nasais, É × È… com dica de boca e treino de cada par</T>
-        </View>
-        <Icon name="chevron" size={20} color={t.text3} />
-      </Tap>
+      <View style={{ marginTop: 24 }}>
+        <Row icon="swap" title="Falar e traduzir" subtitle="PT ⇄ FR por voz" onPress={() => router.push('/translate')} />
+        <Row icon="wave" title="Mapa de sons" subtitle="U × OU, nasais, É × È… com dica de boca" onPress={() => router.push('/sounds')} />
+        <Row icon="chat" title="Conversas guiadas" subtitle={`${GUIDED.length} diálogos, sem IA, funciona offline`} onPress={() => router.push('/guided')} last />
+      </View>
 
       <Section title="Sons do francês" />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-        {SOUNDS.map((s, i) => {
-          const best = state.soundBest?.[s.id];
-          return (
-            <Appear key={s.id} delay={i * 40} style={{ width: '47%', flexGrow: 1 }}>
-              <Tap onPress={() => router.push({ pathname: '/sound/[id]', params: { id: s.id } })} style={{ backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 14, gap: 8, minHeight: 120 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: s.color, alignItems: 'center', justifyContent: 'center' }}>
-                    <Text style={{ fontSize: 22 }}>{s.emoji}</Text>
-                  </View>
-                  {best != null ? <Chip label={`${best}%`} color={best >= 80 ? t.success : t.text2} bg={best >= 80 ? t.successSoft : t.surface2} /> : null}
-                </View>
-                <T v="bodyBold">{s.title}</T>
-              </Tap>
-            </Appear>
-          );
-        })}
-      </View>
-
-      <Tap onPress={() => router.push('/guided')} style={{ marginTop: 22, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.lg, backgroundColor: '#6B3F63' }}>
-        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}><Icon name="chat" size={22} color="#fff" /></View>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.display, fontSize: 19, color: '#fff' }}>Conversas guiadas</Text>
-          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: 'rgba(255,255,255,0.9)' }}>{GUIDED.length} diálogos, você responde em francês. Sem IA, funciona offline.</Text>
-        </View>
-        <Icon name="chevron" size={20} color="#fff" />
-      </Tap>
+      {SOUNDS.map((s, i) => {
+        const best = state.soundBest?.[s.id];
+        return (
+          <Tap key={s.id} scaleTo={0.99} onPress={() => router.push({ pathname: '/sound/[id]', params: { id: s.id } })} accessibilityLabel={best != null ? `${s.title}, melhor nota ${best}%` : s.title} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 52, borderBottomWidth: i === SOUNDS.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
+            <T v="body" style={{ flex: 1 }}>{s.title}</T>
+            {best != null ? <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2 }, tnum]}>{best}%</Text> : null}
+            <Icon name="chevron" size={18} color={t.text3} />
+          </Tap>
+        );
+      })}
 
       <Section title="Conversa com o Canard" />
-      <T v="small" style={{ marginTop: -6, marginBottom: 12 }}>Situações reais: você fala, o Canard responde e corrige com gentileza.</T>
+      <T v="small" style={{ marginBottom: 16 }}>Situações reais: você fala, o Canard responde e corrige com gentileza.</T>
       <TierTabs tiers={SC_TIERS} value={scTier} onChange={setScTier} counts={Object.fromEntries(SC_TIERS.map((x) => [x.id, SCENARIOS.filter((s) => tierOf(s.level).id === x.id).length]))} />
-      <View style={{ height: 10 }} />
-      <Card padded={false}>
-        {scList.map((s, i) => (
-          <Tap key={s.id} scaleTo={0.99} onPress={() => (levelOpen(s.level, state) ? router.push({ pathname: '/conversation/[id]', params: { id: s.id } }) : toast(`🔒 Libera no nível ${unlockAt(s.level)}`))} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderBottomWidth: i === scList.length - 1 ? 0 : 1, borderBottomColor: t.border, opacity: levelOpen(s.level, state) ? 1 : 0.5 }}>
-            <Text style={{ fontSize: 30 }}>{s.emoji}</Text>
+      <View style={{ height: 8 }} />
+      {scList.map((s, i) => {
+        const open = levelOpen(s.level, state);
+        return (
+          <Tap key={s.id} scaleTo={0.99} accessibilityLabel={`${s.title}, nível ${s.level}${open ? '' : ', bloqueada'}`} onPress={() => (open ? router.push({ pathname: '/conversation/[id]', params: { id: s.id } }) : toast(`Libera no nível ${unlockAt(s.level)}`))} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12, borderBottomWidth: i === scList.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
+            <Text style={{ fontSize: 22, opacity: open ? 1 : 0.4 }}>{s.emoji}</Text>
             <View style={{ flex: 1 }}>
-              <T v="bodyBold">{s.title}</T>
+              <T v="bodyBold" color={open ? t.text : t.text3}>{s.title}</T>
               <T v="small" numberOfLines={1}>{s.goal}</T>
             </View>
-            <Chip label={s.level} color={t.primary} bg={t.primarySoft} />
+            {open ? <T v="caption">{s.level}</T> : <Icon name="lock" size={16} color={t.text3} />}
           </Tap>
-        ))}
-      </Card>
+        );
+      })}
     </ScrollView>
   );
 }

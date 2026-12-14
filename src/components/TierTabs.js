@@ -11,19 +11,24 @@ export default function TierTabs({ tiers, value, onChange, counts = {}, allLabel
   const { state } = useStore();
   const t = useTheme();
   const opts = allLabel ? [{ id: 'all', label: allLabel, emoji: '📚' }, ...tiers] : tiers;
+  // Abas de texto com traço embaixo da ativa, como as da tela inicial.
   return (
-    <View style={{ flexDirection: 'row', gap: 6, padding: 4, borderRadius: radius.lg, backgroundColor: t.surface2 }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 20, borderBottomWidth: 1, borderBottomColor: t.border }}>
       {opts.map((o) => {
         const open = !o.level || levelOpen(o.level, state);
         const on = value === o.id;
         return (
           <Pressable
             key={o.id}
-            onPress={() => (open ? onChange(o.id) : toast(`🔒 ${o.label} libera quando você chegar ao nível ${unlockAt(o.level)}`))}
-            style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: radius.md || 12, backgroundColor: on ? t.surface : 'transparent', opacity: open ? 1 : 0.55 }}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on, disabled: !open }}
+            accessibilityLabel={`${o.label}${counts[o.id] != null ? `, ${counts[o.id]}` : ''}${open ? '' : ', bloqueado'}`}
+            onPress={() => (open ? onChange(o.id) : toast(`${o.label} libera quando você chegar ao nível ${unlockAt(o.level)}`))}
+            style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 }}
           >
-            <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: on ? t.text : t.text2 }}>{open ? o.emoji : '🔒'} {o.label}</Text>
-            {counts[o.id] != null ? <Text style={{ fontFamily: fonts.bodyBold, fontSize: 11, color: t.text3 }}>{counts[o.id]}</Text> : null}
+            <Text style={{ fontFamily: on ? fonts.bodyBold : fonts.bodySemi, fontSize: 15, color: on ? t.text : open ? t.text2 : t.text3 }}>{o.label}</Text>
+            {counts[o.id] != null ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3, fontVariant: ['tabular-nums'] }}>{open ? counts[o.id] : '·'}</Text> : null}
+            <View style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: 2, backgroundColor: on ? t.text : 'transparent' }} />
           </Pressable>
         );
       })}

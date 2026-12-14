@@ -1,9 +1,10 @@
 // Level certificates (PDF) — earned by finishing every unit of a level.
 import React, { useState } from 'react';
-import { View, Text, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator, Pressable } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette } from '../theme';
-import { T, Card, Button } from './ui';
+import { useTheme, fonts } from '../theme';
+import { T } from './ui';
+import Icon from './Icon';
 import { levelStatus, shareCertificate } from '../services/export';
 import { Alert } from '../services/dialog';
 
@@ -23,20 +24,23 @@ export default function Certificates() {
     }
   };
   return (
-    <Card style={{ gap: 10 }}>
+    <View style={{ gap: 8 }}>
       <T v="small">Termine todas as unidades de um nível para ganhar um certificado em PDF para guardar ou compartilhar.</T>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        {levels.map((lv) => (
-          <View key={lv.level} style={{ flex: 1, alignItems: 'center', gap: 4, padding: 10, borderRadius: radius.md || 12, backgroundColor: lv.done ? t.goldSoft : t.surface2, opacity: lv.done ? 1 : 0.6 }}>
-            <Text style={{ fontSize: 22 }}>{lv.done ? '📜' : '🔒'}</Text>
-            <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: t.text }}>{lv.level}</Text>
+      <View style={{ marginTop: 8 }}>
+        {levels.map((lv, i) => (
+          <View key={lv.level} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 52, borderBottomWidth: i === levels.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: lv.done ? t.text : t.text3, width: 32 }}>{lv.level}</Text>
+            <T v="small" style={{ flex: 1 }}>{lv.done ? 'Conquistado' : 'Ainda não'}</T>
+            {lv.done ? (
+              <Pressable onPress={() => go(lv)} disabled={!!busy} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Baixar certificado ${lv.level}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44 }}>
+                {busy === lv.level ? <ActivityIndicator color={t.text2} /> : <Icon name="download" size={16} color={t.text} />}
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text }}>{busy === lv.level ? 'Gerando…' : 'Baixar'}</Text>
+              </Pressable>
+            ) : <Icon name="lock" size={16} color={t.text3} />}
           </View>
         ))}
       </View>
-      {levels.filter((l) => l.done).map((lv) => (
-        <Button key={lv.level} title={busy === lv.level ? 'Gerando…' : `Baixar certificado ${lv.level}`} icon="download" small variant="secondary" disabled={!!busy} onPress={() => go(lv)} />
-      ))}
-      {!levels.some((l) => l.done) ? <T v="caption">O primeiro certificado chega ao terminar a unidade 5 (A1). Bora! 💪</T> : null}
-    </Card>
+      {!levels.some((l) => l.done) ? <T v="caption">O primeiro certificado chega ao terminar a unidade 5 (A1).</T> : null}
+    </View>
   );
 }
