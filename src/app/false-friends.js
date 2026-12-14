@@ -24,15 +24,9 @@ export default function FalseFriends() {
                   <Text style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: 22, color: t.text }}>{f.fr}</Text>
                   <AudioButton text={f.fr} size={38} />
                 </View>
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <View style={{ flex: 1, backgroundColor: t.errorSoft, borderRadius: 12, padding: 10 }}>
-                    <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 11, color: t.error }}>PARECE ❌</Text>
-                    <T v="bodyBold">{f.looks}</T>
-                  </View>
-                  <View style={{ flex: 1, backgroundColor: t.successSoft, borderRadius: 12, padding: 10 }}>
-                    <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 11, color: t.success }}>SIGNIFICA ✓</Text>
-                    <T v="bodyBold">{f.means}</T>
-                  </View>
+                <View style={{ gap: 4 }}>
+                  <T v="body" color={t.text2}>Parece: <Text style={{ color: t.error, textDecorationLine: 'line-through' }}>{f.looks}</Text></T>
+                  <T v="bodyBold">Significa: {f.means}</T>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <AudioButton text={exFr} size={30} />

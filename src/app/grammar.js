@@ -35,9 +35,8 @@ export default function Grammar() {
         {list.map((g) => {
           const isOpen = open === g.id;
           return (
-            <View key={g.id} style={{ backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: isOpen ? t.primary : t.border, overflow: 'hidden' }}>
+            <View key={g.id} style={{ backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: isOpen ? t.text : t.border, overflow: 'hidden' }}>
               <Pressable onPress={() => setOpen(isOpen ? null : g.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
-                <Text style={{ fontSize: 26 }}>{g.emoji}</Text>
                 <View style={{ flex: 1 }}>
                   <T v="bodyBold">{g.title}</T>
                 </View>
@@ -76,8 +75,8 @@ export default function Grammar() {
                     );
                   })}
                   {g.tip ? (
-                    <View style={{ flexDirection: 'row', gap: 8, padding: 10, borderRadius: 12, backgroundColor: t.goldSoft }}>
-                      <Text>💡</Text>
+                    <View style={{ flexDirection: 'row', gap: 8, paddingLeft: 12, paddingVertical: 2, borderLeftWidth: 2, borderLeftColor: t.text }}>
+                      
                       <T v="small" color={t.text} style={{ flex: 1 }}>{g.tip}</T>
                     </View>
                   ) : null}

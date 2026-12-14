@@ -40,7 +40,7 @@ export default function PhotoSheet({ visible, onClose }) {
         <T v="bodyBold">{title}</T>
         {sub ? <T v="small">{sub}</T> : null}
       </View>
-      {active ? <Icon name="check" size={20} color={t.sky} /> : null}
+      {active ? <Icon name="check" size={20} color={t.text2} /> : null}
     </Pressable>
   );
   return (

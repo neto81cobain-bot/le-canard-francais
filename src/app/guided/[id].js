@@ -95,7 +95,7 @@ export default function GuidedConversation() {
 
   return (
     <KeyboardAwareView style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
-      <Header title={`${g.emoji} ${g.title}`} />
+      <Header title={g.title} />
       <View style={{ marginHorizontal: 20, marginBottom: 6, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: t.surface2, overflow: 'hidden' }}>
           <View style={{ width: `${((turn + (done ? 1 : 0)) / g.turns.length) * 100}%`, height: 8, backgroundColor: t.primary }} />
@@ -114,7 +114,7 @@ export default function GuidedConversation() {
                 <SpeakableText text={m.fr} style={{ fontSize: 17, lineHeight: 24 }} />
                 {showPt[i] ? <Text style={{ fontFamily: fonts.bodySemi, color: t.text2, fontSize: 14 }}>{m.pt}</Text> : null}
                 <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-                  <Pressable onPress={() => speak(m.fr)} hitSlop={8}><Icon name="volume" size={18} color={t.sky} /></Pressable>
+                  <Pressable onPress={() => speak(m.fr)} hitSlop={8}><Icon name="volume" size={18} color={t.text2} /></Pressable>
                   <Pressable onPress={() => speak(m.fr, { slow: true })} hitSlop={8}><Icon name="turtle" size={18} color={t.text3} /></Pressable>
                   <Pressable onPress={() => setShowPt({ ...showPt, [i]: !showPt[i] })} hitSlop={8}>
                     <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.text3 }}>{showPt[i] ? 'OCULTAR' : 'TRADUZIR'}</Text>
@@ -149,7 +149,7 @@ export default function GuidedConversation() {
         ) : res ? (
           <View style={{ gap: 8 }}>
             <View style={{ backgroundColor: res.ok ? t.successSoft : t.errorSoft, borderRadius: 14, padding: 12, gap: 6 }}>
-              <T v="bodyBold" color={res.ok ? t.success : t.error}>{res.ok ? (res.note ? 'Quase perfeito!' : 'Perfeito! 🎉') : res.revealed ? 'Uma resposta possível:' : 'Ainda não…'}</T>
+              <T v="bodyBold" color={res.ok ? t.success : t.error}>{res.ok ? (res.note ? 'Quase perfeito!' : 'Perfeito!') : res.revealed ? 'Uma resposta possível:' : 'Ainda não…'}</T>
               {!res.ok && !res.revealed && res.words?.length ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
                   {res.words.map((w, i) => (
@@ -171,7 +171,7 @@ export default function GuidedConversation() {
           </View>
         ) : (
           <>
-            <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: t.goldSoft, borderRadius: 12, padding: 10 }}>
+            <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', borderLeftWidth: 2, borderLeftColor: t.text, paddingLeft: 12, paddingVertical: 2 }}>
               <Text>💬</Text>
               <T v="small" color={t.text} style={{ flex: 1 }}>{cur.hint}</T>
             </View>

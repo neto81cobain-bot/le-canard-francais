@@ -272,7 +272,7 @@ export function DesktopVoiceRow() {
   return (
     <View>
       <Row icon="volume" title="Voz francesa" subtitle={sub} onPress={() => desk.voice.install().then(setSt).catch(() => {})} />
-      {st?.state === 'downloading' ? <ProgressBar value={st.progress / 100} height={6} color={t.sky} style={{ marginHorizontal: 16, marginBottom: 12 }} /> : null}
+      {st?.state === 'downloading' ? <ProgressBar value={st.progress / 100} height={6} color={t.text2} style={{ marginHorizontal: 16, marginBottom: 12 }} /> : null}
     </View>
   );
 }

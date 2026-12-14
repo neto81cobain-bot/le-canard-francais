@@ -44,7 +44,7 @@ export default function Adventure() {
   };
 
   return (
-    <Screen title={`${adv.emoji} ${adv.title}`} scroll={false} right={<SpeedChip />}>
+    <Screen title={adv.title} scroll={false} right={<SpeedChip />}>
       <ScrollView ref={sv} contentContainerStyle={{ paddingBottom: 30, gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Chip label={adv.level} color={t.primary} bg={t.primarySoft} />
@@ -70,16 +70,16 @@ export default function Adventure() {
                   <View style={{ backgroundColor: t.primary, borderRadius: 16, borderBottomRightRadius: 4, padding: 12 }}>
                     <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: '#fff' }}>{step.chose.fr}</Text>
                   </View>
-                  {step.chose.tip ? <View style={{ flexDirection: 'row', gap: 6, padding: 8, borderRadius: 10, backgroundColor: t.goldSoft }}><Text>💡</Text><T v="caption" color={t.text} style={{ flex: 1 }}>{step.chose.tip}</T></View> : null}
+                  {step.chose.tip ? <View style={{ flexDirection: 'row', gap: 6, paddingLeft: 12, paddingVertical: 2, borderLeftWidth: 2, borderLeftColor: t.text }}><T v="caption" color={t.text} style={{ flex: 1 }}>{step.chose.tip}</T></View> : null}
                 </View>
               ) : null}
             </View>
           );
         })}
         {node?.end ? (
-          <View style={{ alignItems: 'center', gap: 8, padding: 16, borderRadius: radius.xl, backgroundColor: node.end === 'best' ? t.successSoft : t.surface2 }}>
+          <View style={{ alignItems: 'center', gap: 8, paddingVertical: 24, borderTopWidth: 1, borderTopColor: t.border }}>
             <Duck size={100} mood="celebrate" />
-            <T v="h3" center>{node.end === 'best' ? 'Final perfeito! 🌟' : 'Fim da aventura!'}</T>
+            <T v="h3" center>{node.end === 'best' ? 'Final perfeito!' : 'Fim da aventura!'}</T>
             <T v="small" center>{node.end === 'best' ? 'Você escolheu as frases mais naturais e educadas.' : 'Deu certo! Tente de novo e descubra o final perfeito.'}</T>
             <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>
               <Button title="Jogar de novo" icon="refresh" small variant="secondary" style={{ flex: 1 }} onPress={() => setPath([{ node: adv.start }])} />
@@ -90,7 +90,7 @@ export default function Adventure() {
           <View style={{ gap: 8, marginTop: 4 }}>
             <T v="label">O que você diz?</T>
             {node?.choices?.map((c) => (
-              <Pressable key={c.fr} onPress={() => choose(c)} style={{ padding: 14, borderRadius: radius.lg, borderWidth: 1, borderColor: t.sky, backgroundColor: t.skySoft, gap: 2 }}>
+              <Pressable key={c.fr} onPress={() => choose(c)} style={{ minHeight: 52, paddingHorizontal: 16, paddingVertical: 12, borderRadius: radius.md, borderWidth: 1, borderColor: t.border, backgroundColor: t.surface, gap: 2 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, color: t.text }}>{c.fr}</Text>
                   <AudioButton text={c.fr} size={32} />

@@ -4,8 +4,9 @@ import { View, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
 import { useTheme, fonts, radius } from '../theme';
-import { T, Screen, Tap, Chip, Button, Sheet } from '../components/ui';
+import { T, Screen, Tap, Chip, Button, Sheet, ProgressBar } from '../components/ui';
 import Duck from '../components/Duck';
+import Icon from '../components/Icon';
 import { AudioButton } from '../components/extras';
 import { VOCAB_THEMES, genderColor, GENDER_COLORS } from '../content/vocab';
 
@@ -22,27 +23,23 @@ export default function Vocab() {
         <Duck mood="teach" size={80} />
         <View style={{ flex: 1, gap: 4 }}>
           <T v="bodyBold">Palavras por assunto, com imagem e som.</T>
-          <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-            <Chip label="le · masculino" color="#fff" bg={GENDER_COLORS.m} />
-            <Chip label="la · feminino" color="#fff" bg={GENDER_COLORS.f} />
+          <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap' }}>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: GENDER_COLORS.m }}>le · masculino</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: GENDER_COLORS.f }}>la · feminino</Text>
           </View>
         </View>
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 12 }}>
-        {VOCAB_THEMES.map((th) => {
+      <View style={{ marginTop: 24 }}>
+        {VOCAB_THEMES.map((th, i) => {
           const k = known(th);
           return (
-            <Tap key={th.id} onPress={() => setOpen(th.id)} style={{ width: '47%', flexGrow: 1, backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 14, gap: 8 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: th.color, alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ fontSize: 24 }}>{th.emoji}</Text>
-                </View>
-                <Chip label={`${k}/${th.words.length}`} color={k >= th.words.length ? t.success : t.text2} bg={k >= th.words.length ? t.successSoft : t.surface2} />
+            <Tap key={th.id} onPress={() => setOpen(th.id)} scaleTo={0.99} style={{ paddingVertical: 14, gap: 8, borderTopWidth: i ? 1 : 0, borderTopColor: t.border }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                <T v="bodyBold" style={{ flex: 1 }}>{th.title}</T>
+                <Chip label={`${k}/${th.words.length}`} />
+                <Icon name="chevron" size={18} color={t.text3} />
               </View>
-              <T v="bodyBold">{th.title}</T>
-              <View style={{ height: 6, borderRadius: 3, backgroundColor: t.surface2, overflow: 'hidden' }}>
-                <View style={{ width: `${Math.round((k / th.words.length) * 100)}%`, height: 6, backgroundColor: th.color }} />
-              </View>
+              <ProgressBar value={k / th.words.length} />
             </Tap>
           );
         })}
@@ -52,14 +49,13 @@ export default function Vocab() {
         {theme ? (
           <>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-              <Text style={{ fontSize: 34 }}>{theme.emoji}</Text>
               <T v="h3" style={{ flex: 1 }}>{theme.title}</T>
             </View>
-            <Button title="Treinar esta trilha" color={theme.color} onPress={() => { setOpen(null); router.push({ pathname: '/practice/[mode]', params: { mode: 'vocab', key: theme.id } }); }} />
+            <Button title="Treinar esta trilha" onPress={() => { setOpen(null); router.push({ pathname: '/practice/[mode]', params: { mode: 'vocab', key: theme.id } }); }} />
             <View style={{ gap: 6, marginTop: 12 }}>
               {theme.words.map((w) => (
-                <View key={w.fr} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, borderRadius: 12, backgroundColor: t.bg }}>
-                  <Text style={{ fontSize: 24, width: 32, textAlign: 'center' }}>{w.emoji}</Text>
+                <View key={w.fr} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
+                  <Text style={{ fontSize: 22, width: 30, textAlign: 'center' }}>{w.emoji}</Text>
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 16, color: genderColor(w.fr, t.text) }}>{w.fr}</Text>
                     <T v="small">{w.pt}</T>

@@ -49,7 +49,6 @@ export default function Mistakes() {
           return (
             <View key={g.id} style={{ backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, overflow: 'hidden' }}>
               <Pressable onPress={() => setOpen(isOpen ? null : g.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
-                <Text style={{ fontSize: 26 }}>{g.emoji}</Text>
                 <T v="bodyBold" style={{ flex: 1 }}>{g.title}</T>
                 <Chip label={String(g.items.length)} color={t.error} bg={'transparent'} />
                 <Icon name={isOpen ? 'down' : 'chevron'} size={18} color={t.text3} />

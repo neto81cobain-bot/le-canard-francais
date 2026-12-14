@@ -111,7 +111,8 @@ export default function Flashcards() {
             </>
           ) : (
             <>
-                            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 30, color: genderColor(c.fr, t.text), textAlign: 'center' }}>{c.fr}</Text>
+                            {c.emoji ? <Text style={{ fontSize: 56 }}>{c.emoji}</Text> : null}
+              <Text style={{ fontFamily: fonts.displayItalic, fontSize: 30, color: genderColor(c.fr, t.text), textAlign: 'center' }}>{c.fr}</Text>
               <AudioButton text={c.fr} size={50} autoPlay={state.settings.autoAudio} />
               <T v="caption">Toque para virar</T>
             </>

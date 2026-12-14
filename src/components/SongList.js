@@ -42,7 +42,7 @@ export function SongList({ tier }) {
             </Pressable>
             {isOpen ? (
               <View style={{ paddingHorizontal: 14, paddingBottom: 14, gap: 10 }}>
-                <View style={{ flexDirection: 'row', gap: 8, padding: 10, borderRadius: 12, backgroundColor: t.skySoft }}>
+                <View style={{ flexDirection: 'row', gap: 8, paddingLeft: 12, paddingVertical: 2, borderLeftWidth: 2, borderLeftColor: t.text }}>
                   <Text>🎯</Text>
                   <T v="small" color={t.text} style={{ flex: 1 }}>{s.focus}</T>
                 </View>
@@ -57,8 +57,8 @@ export function SongList({ tier }) {
                     </View>
                   );
                 })}
-                <View style={{ flexDirection: 'row', gap: 8, padding: 10, borderRadius: 12, backgroundColor: t.goldSoft }}>
-                  <Text>💡</Text>
+                <View style={{ flexDirection: 'row', gap: 8, paddingLeft: 12, paddingVertical: 2, borderLeftWidth: 2, borderLeftColor: t.text }}>
+                  
                   <T v="small" color={t.text} style={{ flex: 1 }}>{s.tip}</T>
                 </View>
                 <Button title="Treinar as palavras da música" icon="target" small color="#9E3D5B" onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'song', key: s.id } })} />

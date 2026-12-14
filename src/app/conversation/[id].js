@@ -102,7 +102,7 @@ export default function Conversation() {
   if (!online && msgs.length <= 1) {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
-        <Header title={`${sc.emoji} ${sc.title}`} />
+        <Header title={sc.title} />
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
           <OfflineCard
             title="O Canard precisa de internet para conversar"
@@ -116,10 +116,9 @@ export default function Conversation() {
 
   return (
     <KeyboardAwareView style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
-      <Header title={`${sc.emoji} ${sc.title}`} />
-      <View style={{ marginHorizontal: 20, marginBottom: 8, backgroundColor: done ? t.successSoft : t.goldSoft, borderRadius: radius.md, padding: 12, flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-        <Text style={{ fontSize: 18 }}>{done ? '✅' : '🎯'}</Text>
-        <T v="small" color={t.text} style={{ flex: 1 }}>{done ? 'Missão cumprida! +25 XP. Pode continuar conversando.' : sc.goal}</T>
+      <Header title={sc.title} />
+      <View style={{ marginHorizontal: 20, marginBottom: 8, paddingLeft: 12, paddingVertical: 2, borderLeftWidth: 2, borderLeftColor: t.text, flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+        <T v="small" color={t.text} style={{ flex: 1 }}>{done ? 'Missão cumprida: +25 XP. Pode continuar conversando.' : sc.goal}</T>
       </View>
       <ScrollView ref={scroll} contentContainerStyle={{ padding: 20, gap: 12 }} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}>
         {msgs.map((m, i) =>
@@ -130,7 +129,7 @@ export default function Conversation() {
                 <Text style={{ fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 24, color: t.text }}>{m.text}</Text>
                 {showPt[i] && m.pt ? <Text style={{ fontFamily: fonts.bodySemi, color: t.text2, fontSize: 14 }}>{m.pt}</Text> : null}
                 <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-                  <Pressable onPress={() => speak(m.text)} hitSlop={8}><Icon name="volume" size={18} color={t.sky} /></Pressable>
+                  <Pressable onPress={() => speak(m.text)} hitSlop={8}><Icon name="volume" size={18} color={t.text2} /></Pressable>
                   <Pressable onPress={() => speak(m.text, { slow: true })} hitSlop={8}><Icon name="turtle" size={18} color={t.text3} /></Pressable>
                   {m.pt ? (
                     <Pressable onPress={() => setShowPt({ ...showPt, [i]: !showPt[i] })} hitSlop={8}>
@@ -146,7 +145,7 @@ export default function Conversation() {
                 <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: '#fff' }}>{m.text}</Text>
               </View>
               {m.correction ? (
-                <View style={{ backgroundColor: t.goldSoft, borderRadius: 12, padding: 10, flexDirection: 'row', gap: 6 }}>
+                <View style={{ borderLeftWidth: 2, borderLeftColor: t.text, paddingLeft: 12, paddingVertical: 2, flexDirection: 'row', gap: 6 }}>
                   <Text>✏️</Text>
                   <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 13, color: t.text }}>{m.correction}</Text>
                 </View>

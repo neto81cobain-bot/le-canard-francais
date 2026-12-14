@@ -436,9 +436,9 @@ export default function Learn() {
           <Icon name="gift" size={44} color={t.text} stroke={1.6} />
           <T v="h2" center>Baú aberto</T>
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
-            <Chip icon="bolt" label={`+${chest?.xp || 0} XP`} color={t.goldText} bg={t.goldSoft} big />
-            <Chip label={`+${chest?.coins || 0} moedas`} color={t.success} bg={t.successSoft} big />
-            {chest?.freeze ? <Chip label="+1 🥐" color={t.sky} bg={t.skySoft} big /> : null}
+            <Chip icon="bolt" label={`+${chest?.xp || 0} XP`} big />
+            <Chip icon="gem" label={`+${chest?.coins || 0} moedas`} big />
+            {chest?.freeze ? <Chip label="+1 proteção de streak" big /> : null}
           </View>
           {chest?.freeze ? <T v="small" center>Você ganhou um Croissant de reserva: ele protege seu streak se você perder um dia!</T> : null}
           <Button title="Pegar" onPress={() => setChest(null)} style={{ alignSelf: 'stretch', marginTop: 8 }} />
