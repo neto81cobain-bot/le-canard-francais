@@ -82,13 +82,13 @@ export default function Reminders() {
         })}
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, marginTop: 10, borderRadius: radius.lg, backgroundColor: t.mode === 'dark' ? '#3B2A12' : '#F7EAD0', borderWidth: 1, borderColor: palette.gold }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, marginTop: 10, borderRadius: radius.lg, backgroundColor: t.mode === 'dark' ? '#3B2A12' : '#F7EAD0', borderWidth: 1, borderColor: t.text }}>
         <Duck size={54} mood="worried" noBadge />
         <View style={{ flex: 1 }}>
           <T v="bodyBold">Canard preocupado · 23h</T>
           <T v="small">Se o dia estiver acabando sem prática, ele fica aflito e te avisa.</T>
         </View>
-        <Switch value={state.settings.worriedPing !== false} onValueChange={(v) => actions.setSettings({ worriedPing: v })} trackColor={{ true: palette.gold }} />
+        <Switch value={state.settings.worriedPing !== false} onValueChange={(v) => actions.setSettings({ worriedPing: v })} trackColor={{ true: t.text }} />
       </View>
 
       <Button title="Novo lembrete" icon="plus" style={{ marginTop: 16 }} onPress={openNew} />

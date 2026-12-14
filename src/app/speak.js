@@ -104,7 +104,7 @@ export default function SpeakScreen() {
           <Text style={{ fontFamily: fonts.bodyHeavy, color: t.text3, fontSize: 12 }}>{(i % pool.length) + 1}/{pool.length}</Text>
         </View>
         <SpeakableText text={phrase.fr} style={{ fontSize: 28, lineHeight: 38 }} />
-        {phrase.read ? <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: palette.red }}>🗣️ {phrase.read}</Text> : null}
+        {phrase.read ? <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text2 }}>Leia: {phrase.read}</Text> : null}
         <T v="small">{phrase.pt}</T>
       </Card>
 
@@ -135,7 +135,7 @@ export default function SpeakScreen() {
               </>
             ) : (
               <>
-                <Ring value={score / 100} size={110} stroke={11} color={score >= 80 ? t.success : score >= 50 ? palette.gold : t.error}>
+                <Ring value={score / 100} size={110} stroke={11} color={score >= 80 ? t.success : score >= 50 ? t.text : t.error}>
                   <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 28, color: t.text }}>{score}</Text>
                 </Ring>
                 <T v="h3" center>{score >= 90 ? 'Parfait ! 🇫🇷' : score >= 70 ? 'Très bien !' : score >= 50 ? 'Pas mal !' : 'Continue tentando!'}</T>
@@ -160,9 +160,9 @@ export default function SpeakScreen() {
           </Card>
         ) : (
           <>
-            {rec.recording ? <Waveform level={rec.level} active color={t.accent} /> : <View style={{ height: 50 }} />}
+            {rec.recording ? <Waveform level={rec.level} active color={t.text} /> : <View style={{ height: 50 }} />}
             <Pressable onPress={() => (rec.recording ? rec.stop() : rec.start())}>
-              <View style={{ width: 110, height: 110, borderRadius: 55, backgroundColor: rec.recording ? t.accent : t.primary, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 6, borderBottomColor: rec.recording ? palette.redDark : t.primaryDark }}>
+              <View style={{ width: 110, height: 110, borderRadius: 55, backgroundColor: rec.recording ? t.error : t.primary, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name={rec.recording ? 'stop' : 'mic'} size={46} color="#fff" stroke={2.3} fill={rec.recording ? '#fff' : 'none'} />
               </View>
             </Pressable>

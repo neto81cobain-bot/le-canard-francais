@@ -56,7 +56,7 @@ function PairGame({ sound, onScore }) {
         {r.pair.map((w) => {
           const st = picked ? (w === r.answer ? 'ok' : w === picked ? 'bad' : null) : null;
           return (
-            <Pressable key={w} onPress={() => choose(w)} style={{ flex: 1, alignItems: 'center', padding: 18, borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 4, borderColor: st === 'ok' ? t.success : st === 'bad' ? t.error : t.border, backgroundColor: st === 'ok' ? t.successSoft : st === 'bad' ? t.errorSoft : t.surface }}>
+            <Pressable key={w} onPress={() => choose(w)} style={{ flex: 1, alignItems: 'center', padding: 18, borderRadius: radius.lg, borderWidth: 1, borderColor: st === 'ok' ? t.success : st === 'bad' ? t.error : t.border, backgroundColor: st === 'ok' ? t.successSoft : st === 'bad' ? t.errorSoft : t.surface }}>
               <Text style={{ fontFamily: fonts.displayItalic, fontSize: 22, color: t.text }}>{w}</Text>
             </Pressable>
           );

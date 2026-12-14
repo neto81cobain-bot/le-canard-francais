@@ -65,7 +65,6 @@ export default function StoryScreen() {
       <Session
         exercises={buildShadowing(story.lines)}
         kind="speaking"
-        color={palette.red}
         onFinish={(r) => {
           actions.finishSession({ correct: r.correct, total: r.total, seconds: r.seconds, xp: r.correct * 2 + 5, perfect: r.perfect, kind: 'speaking' });
           setPhase('read');
@@ -186,7 +185,7 @@ export default function StoryScreen() {
                 <T v="small">{w.pt}</T>
               </View>
               <Pressable onPress={() => actions.toggleSaved({ fr: w.fr, pt: w.pt })} hitSlop={8}>
-                <Icon name="bookmark" size={20} color={palette.gold} fill={state.saved.find((c) => c.fr === w.fr) ? palette.gold : 'none'} />
+                <Icon name="bookmark" size={20} color={t.text} fill={state.saved.find((c) => c.fr === w.fr) ? t.text : 'none'} />
               </Pressable>
             </View>
           ))}

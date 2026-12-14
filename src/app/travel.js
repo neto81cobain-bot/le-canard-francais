@@ -46,7 +46,7 @@ export default function Travel() {
               </View>
               <Pressable onPress={() => setShow({ fr, pt })} hitSlop={8}><Text style={{ fontSize: 20 }}>🔍</Text></Pressable>
               <Pressable onPress={() => actions.toggleSaved({ fr, pt })} hitSlop={8}>
-                <Icon name="bookmark" size={20} color={palette.gold} fill={saved ? palette.gold : 'none'} />
+                <Icon name="bookmark" size={20} color={t.text} fill={saved ? t.text : 'none'} />
               </Pressable>
             </Pressable>
           );

@@ -180,7 +180,7 @@ export default function Conversation() {
               <Icon name="send" size={22} color="#fff" />
             </Pressable>
           ) : (
-            <Pressable disabled={busy} onPress={() => (rec.recording ? rec.stop() : rec.start())} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: rec.recording ? t.accent : palette.red, alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.5 : 1 }}>
+            <Pressable disabled={busy} onPress={() => (rec.recording ? rec.stop() : rec.start())} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: rec.recording ? t.error : t.primary, alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.5 : 1 }}>
               <Icon name={rec.recording ? 'stop' : 'mic'} size={24} color="#fff" fill={rec.recording ? '#fff' : 'none'} />
             </Pressable>
           )}

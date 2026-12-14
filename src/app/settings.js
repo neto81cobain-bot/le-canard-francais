@@ -47,7 +47,7 @@ function Choice({ options, value, onChange }) {
     <View style={{ flexDirection: 'row', gap: 8, padding: 14, paddingTop: 0, flexWrap: 'wrap' }}>
       {options.map(([v, l]) => (
         <Pressable key={String(v)} onPress={() => onChange(v)} style={{ flexGrow: 1, alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, borderWidth: 2, borderColor: value === v ? t.sky : t.border, backgroundColor: value === v ? t.skySoft : t.surface }}>
-          <Text style={{ fontFamily: fonts.bodyHeavy, color: value === v ? (t.mode === 'dark' ? '#fff' : palette.navy) : t.text2, fontSize: 14 }}>{l}</Text>
+          <Text style={{ fontFamily: fonts.bodyHeavy, color: value === v ? t.text : t.text2, fontSize: 14 }}>{l}</Text>
         </Pressable>
       ))}
     </View>

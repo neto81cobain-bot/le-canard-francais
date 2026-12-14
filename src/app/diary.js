@@ -4,7 +4,8 @@ import { View, Text, TextInput, Pressable, ActivityIndicator } from 'react-nativ
 import { Alert, toast } from '../services/dialog';
 import { useOnline } from '../services/net';
 import { useStore } from '../store';
-import { useTheme, fonts, radius } from '../theme';
+import { useTheme, fonts, radius, tnum } from '../theme';
+import Icon from '../components/Icon';
 import { T, Screen, Card, Button, Chip } from '../components/ui';
 import Duck from '../components/Duck';
 import { AccentBar, AudioButton } from '../components/extras';
@@ -104,7 +105,7 @@ export default function Diary() {
         </View>
       </View>
 
-      <View style={{ flexDirection: 'row', gap: 6, marginTop: 16, flexWrap: 'wrap' }}>
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 24, flexWrap: 'wrap' }}>
         {LEVELS.map((l) => (
           <Pressable key={l} onPress={() => { setLevel(l); setPi(0); reset(false); }}>
             <Chip label={l} big bg={level === l ? t.primary : t.surface2} color={level === l ? '#fff' : t.text2} />
@@ -112,16 +113,16 @@ export default function Diary() {
         ))}
       </View>
 
-      <Card style={{ marginTop: 14, gap: 6 }} tone={t.skySoft}>
+      <View style={{ marginTop: 32, gap: 8 }}>
         <T v="label">Tema de hoje</T>
         <T v="h3">{prompt.pt}</T>
         <Text style={{ fontFamily: fonts.displayItalic, fontSize: 16, color: t.text2 }}>{prompt.fr}</Text>
         {!res ? (
           <Pressable onPress={() => reset(true)} hitSlop={8} style={{ marginTop: 4 }}>
-            <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: t.link }}>🔀 Outro tema</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text, textDecorationLine: 'underline' }}>Outro tema</Text>
           </Pressable>
         ) : null}
-      </Card>
+      </View>
 
       {!res ? (
         <>
@@ -135,62 +136,62 @@ export default function Diary() {
             autoCorrect={false}
             spellCheck={false}
             autoCapitalize="sentences"
-            style={{ marginTop: 14, minHeight: 170, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 18, lineHeight: 26, color: t.text, backgroundColor: t.surface, borderWidth: 2, borderColor: t.border, borderRadius: radius.lg, padding: 16 }}
+            style={{ marginTop: 14, minHeight: 170, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 18, lineHeight: 26, color: t.text, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, borderRadius: radius.md, padding: 16 }}
           />
           <AccentBar onInsert={insert} />
           <T v="caption" style={{ marginTop: 6 }}>{words} palavra{words === 1 ? '' : 's'} · meta: {level === 'A1' ? 15 : level === 'A2' ? 25 : 40}+</T>
           {ai && !online ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, padding: 10, borderRadius: 12, backgroundColor: t.surface2 }}>
-              <Text>📡</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 }}>
+              <Icon name="cloud" size={18} color={t.text2} />
               <T v="small" style={{ flex: 1 }}>Sem internet: pode escrever normalmente! Eu guardo o texto e corrijo assim que a conexão voltar.</T>
             </View>
           ) : null}
           <Button title={busy ? 'Corrigindo…' : ai && !online ? 'Guardar e corrigir depois' : ai ? 'Corrigir meu texto' : 'Terminei — comparar'} icon="check" loading={busy} disabled={busy} style={{ marginTop: 14 }} onPress={submit} />
           <Pressable onPress={() => setShowModel((x) => !x)} style={{ alignSelf: 'center', marginTop: 12 }}>
-            <Text style={{ fontFamily: fonts.bodyHeavy, color: t.text3 }}>{showModel ? 'Esconder exemplo' : 'Travou? Ver um exemplo'}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2, textDecorationLine: 'underline' }}>{showModel ? 'Esconder exemplo' : 'Travou? Ver um exemplo'}</Text>
           </Pressable>
           {showModel ? <ModelCard prompt={prompt} /> : null}
         </>
       ) : (
-        <View style={{ marginTop: 14, gap: 12 }}>
-          <Card style={{ gap: 6 }}>
+        <View style={{ marginTop: 24 }}>
+          <View style={{ gap: 6 }}>
             <T v="label">Seu texto</T>
             <T v="body">{text}</T>
-          </Card>
+          </View>
           {res.queued ? (
-            <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }} tone={t.skySoft}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 24, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border }}>
               <Duck mood="offline" size={64} />
               <View style={{ flex: 1, gap: 2 }}>
-                <T v="bodyBold">Texto guardado! ⏳</T>
+                <T v="bodyBold">Texto guardado</T>
                 <T v="small" color={t.text}>Assim que a internet voltar, o Canard corrige e te avisa. A correção aparece em “Seus textos”, aqui embaixo.</T>
               </View>
-            </Card>
+            </View>
           ) : null}
           {res.self ? (
             <>
               <ModelCard prompt={prompt} />
-              <Card style={{ gap: 6 }}>
-                <T v="bodyBold">Compare com calma:</T>
+              <View style={{ gap: 6, marginTop: 24, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border }}>
+                <T v="bodyBold">Compare com calma</T>
                 <T v="small">• Os verbos estão conjugados com o sujeito certo?{'\n'}• Usou os artigos (le, la, un, une, du…)?{'\n'}• Os adjetivos concordam (grand / grande)?{res.queued ? '' : '\nPara correção automática, configure o servidor de IA em Configurações → Avançado.'}</T>
-              </Card>
+              </View>
             </>
           ) : (
             <>
-              <Card style={{ alignItems: 'center', gap: 4 }}>
-                <Text style={{ fontFamily: fonts.display, fontSize: 44, color: res.score >= 80 ? t.success : res.score >= 50 ? t.goldText : t.error }}>{res.score}</Text>
+              <View style={{ gap: 4, marginTop: 24, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border }}>
+                <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 40, lineHeight: 46, color: res.score < 50 ? t.error : t.text }, tnum]}>{res.score}</Text>
                 <T v="caption">nota para o nível {level}</T>
-                {res.praise ? <T v="body" center style={{ marginTop: 4 }}>{res.praise}</T> : null}
-              </Card>
-              <Card style={{ gap: 8 }}>
+                {res.praise ? <T v="body" style={{ marginTop: 8 }}>{res.praise}</T> : null}
+              </View>
+              <View style={{ gap: 8, marginTop: 24, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <T v="label" style={{ flex: 1 }}>Versão corrigida</T>
                   <AudioButton text={res.corrected} size={36} />
                 </View>
                 <Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, lineHeight: 26, color: t.text }}>{res.corrected}</Text>
-              </Card>
+              </View>
               {res.errors.length ? (
-                <Card style={{ gap: 10 }}>
-                  <T v="label">O que corrigir ({res.errors.length})</T>
+                <View style={{ gap: 12, marginTop: 24, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border }}>
+                  <T v="label" style={tnum}>O que corrigir ({res.errors.length})</T>
                   {res.errors.map((e, i) => (
                     <View key={i} style={{ gap: 2 }}>
                       <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15 }}>
@@ -201,28 +202,28 @@ export default function Diary() {
                       {e.why ? <T v="small">{e.why}</T> : null}
                     </View>
                   ))}
-                </Card>
+                </View>
               ) : null}
-              {res.tip ? <Card tone={t.goldSoft}><T v="bodyBold" color={t.goldText}>💡 {res.tip}</T></Card> : null}
+              {res.tip ? <View style={{ marginTop: 24, borderLeftWidth: 2, borderLeftColor: t.text, paddingLeft: 12 }}><T v="body">{res.tip}</T></View> : null}
             </>
           )}
-          <T v="small" center>+{res.xp} XP</T>
-          <Button title="Escrever outro texto" icon="edit" onPress={() => reset(true)} />
+          <T v="small" style={[{ marginTop: 24 }, tnum]}>+{res.xp} XP</T>
+          <Button title="Escrever outro texto" icon="edit" style={{ marginTop: 16 }} onPress={() => reset(true)} />
         </View>
       )}
 
       {(state.diary || []).length ? (
-        <View style={{ marginTop: 26, gap: 10 }}>
-          <T v="label">Seus textos ({state.diary.length})</T>
-          {state.diary.slice(0, 8).map((d) => {
+        <View style={{ marginTop: 32 }}>
+          <T v="label" style={[{ marginBottom: 4 }, tnum]}>Seus textos ({state.diary.length})</T>
+          {state.diary.slice(0, 8).map((d, di) => {
             const isOpen = openEntry === d.at;
             return (
               <Pressable key={d.at} onPress={() => setOpenEntry(isOpen ? null : d.at)}>
-                <Card style={{ gap: 4 }}>
+                <View style={{ gap: 4, paddingVertical: 16, borderTopWidth: di ? 1 : 0, borderTopColor: t.border }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <T v="caption" style={{ flex: 1 }}>{new Date(d.at).toLocaleDateString('pt-BR')} · {d.level}</T>
-                    {d.pending ? <Chip label="⏳ correção pendente" color={t.text2} bg={t.surface2} /> : null}
-                    {d.score != null ? <Chip label={`${d.score}`} color={d.score >= 80 ? t.success : t.goldText} /> : null}
+                    {d.pending ? <Chip label="correção pendente" /> : null}
+                    {d.score != null ? <Chip label={`${d.score}`} /> : null}
                   </View>
                   <T v="small" color={t.text2}>{d.prompt}</T>
                   <T v="body" numberOfLines={isOpen ? undefined : 3}>{d.corrected || d.text}</T>
@@ -231,15 +232,15 @@ export default function Diary() {
                       <T v="label">Você escreveu</T>
                       <T v="small" color={t.text2}>{d.text}</T>
                       {(d.errors || []).map((e, i) => (
-                        <View key={i} style={{ padding: 8, borderRadius: 10, backgroundColor: t.bg, gap: 2 }}>
+                        <View key={i} style={{ paddingVertical: 4, gap: 2 }}>
                           <T v="small"><Text style={{ color: t.error, textDecorationLine: 'line-through' }}>{e.wrong}</Text>  →  <Text style={{ color: t.success, fontFamily: fonts.bodyHeavy }}>{e.right}</Text></T>
                           {e.why ? <T v="caption">{e.why}</T> : null}
                         </View>
                       ))}
-                      {d.tip ? <T v="small" color={t.goldText}>💡 {d.tip}</T> : null}
+                      {d.tip ? <T v="small" color={t.text}>{d.tip}</T> : null}
                     </View>
                   ) : null}
-                </Card>
+                </View>
               </Pressable>
             );
           })}
@@ -252,12 +253,12 @@ export default function Diary() {
 function ModelCard({ prompt }) {
   const t = useTheme();
   return (
-    <Card style={{ marginTop: 12, gap: 6 }} tone={t.successSoft}>
+    <View style={{ marginTop: 16, gap: 6, borderLeftWidth: 2, borderLeftColor: t.text, paddingLeft: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <T v="label" style={{ flex: 1 }}>Exemplo do Canard</T>
         <AudioButton text={prompt.model} size={34} />
       </View>
       <Text style={{ fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 25, color: t.text }}>{prompt.model}</Text>
-    </Card>
+    </View>
   );
 }

@@ -117,8 +117,21 @@ export function Card({ children, style, onPress, padded = true, tone }) {
 
 // ─── CHIP ─────────────────────────────────────────────────
 // Metadado em texto, sem pílula colorida. Só a cor de erro passa adiante (é estado, não enfeite).
-export function Chip({ label, color, icon, style, big }) {
+// Com `big` e `bg` é um filtro tocável: contorno fino; selecionado = borda de tinta e fundo levemente mais escuro.
+export function Chip({ label, color, icon, style, big, bg }) {
   const t = useTheme();
+  if (big && bg !== undefined) {
+    const on = !!bg && ![t.surface, t.surface2, t.surface3, t.bg, 'transparent'].includes(bg);
+    return (
+      <View
+        accessibilityState={{ selected: on }}
+        style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: on ? t.text : t.border, backgroundColor: on ? t.surface2 : 'transparent' }, style]}
+      >
+        {icon ? <Icon name={icon} size={16} color={on ? t.text : t.text2} stroke={2} /> : null}
+        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: on ? t.text : t.text2 }, tnum]}>{label}</Text>
+      </View>
+    );
+  }
   const c = color && (color === t.error || color === t.btn.error.bg) ? t.error : t.text2;
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 4 }, style]}>

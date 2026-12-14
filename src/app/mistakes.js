@@ -51,7 +51,7 @@ export default function Mistakes() {
               <Pressable onPress={() => setOpen(isOpen ? null : g.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
                 <Text style={{ fontSize: 26 }}>{g.emoji}</Text>
                 <T v="bodyBold" style={{ flex: 1 }}>{g.title}</T>
-                <Chip label={String(g.items.length)} color={palette.coralDark} bg={palette.coralSoft} />
+                <Chip label={String(g.items.length)} color={t.error} bg={'transparent'} />
                 <Icon name={isOpen ? 'down' : 'chevron'} size={18} color={t.text3} />
               </Pressable>
               {isOpen ? (

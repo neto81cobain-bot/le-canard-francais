@@ -31,7 +31,7 @@ export default function VerbScreen() {
         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
           <Chip label={`Nível ${v.level}`} />
           <Chip label={MODEL_LABEL[v.m]} />
-          <Chip label={`Auxiliar: ${v.aux === 'etre' ? 'être' : 'avoir'}`} color={v.aux === 'etre' ? palette.red : t.text2} />
+          <Chip label={`Auxiliar: ${v.aux === 'etre' ? 'être' : 'avoir'}`} color={t.text2} />
           <Chip label={`Particípio: ${v.pp}`} />
         </View>
       </Card>

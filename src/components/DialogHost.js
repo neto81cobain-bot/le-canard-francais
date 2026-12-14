@@ -102,11 +102,11 @@ export default function DialogHost() {
       {content}
       {toastMsg ? (
         <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 20, right: 20, bottom: insets.bottom + 96, alignItems: 'center', transform: [{ translateY: toastY }] }]}>
-          <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.mode === 'dark' ? '#EDEFF7' : palette.navy, borderRadius: radius.pill || 999, paddingVertical: 12, paddingHorizontal: 18 }, shadow(t, 3)]}>
+          <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.ink, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 18 }, shadow(t, 3)]}>
             <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: kindColor, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={toastMsg.kind === 'error' ? 'close' : 'check'} size={15} color="#fff" stroke={3} />
             </View>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.mode === 'dark' ? palette.navy : '#fff' }}>{toastMsg.text}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.bg }}>{toastMsg.text}</Text>
           </View>
         </Animated.View>
       ) : null}

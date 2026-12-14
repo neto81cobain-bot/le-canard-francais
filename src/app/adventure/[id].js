@@ -90,7 +90,7 @@ export default function Adventure() {
           <View style={{ gap: 8, marginTop: 4 }}>
             <T v="label">O que você diz?</T>
             {node?.choices?.map((c) => (
-              <Pressable key={c.fr} onPress={() => choose(c)} style={{ padding: 14, borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 4, borderColor: t.sky, backgroundColor: t.skySoft, gap: 2 }}>
+              <Pressable key={c.fr} onPress={() => choose(c)} style={{ padding: 14, borderRadius: radius.lg, borderWidth: 1, borderColor: t.sky, backgroundColor: t.skySoft, gap: 2 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, color: t.text }}>{c.fr}</Text>
                   <AudioButton text={c.fr} size={32} />

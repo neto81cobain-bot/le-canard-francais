@@ -6,8 +6,8 @@ import React, { useState } from 'react';
 import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette } from '../theme';
-import { T, Screen, Button, ProgressBar, Card, Tap } from '../components/ui';
+import { useTheme, fonts, radius, tnum } from '../theme';
+import { T, Screen, Button, ProgressBar, Tap } from '../components/ui';
 import Duck from '../components/Duck';
 import { PLACEMENT_BANK, PLACEMENT_LEVELS } from '../content/placement2';
 import { UNITS } from '../content';
@@ -107,29 +107,29 @@ export default function Placement() {
     const last = state.placement;
     return (
       <Screen title="Teste de nível">
-        <View style={{ alignItems: 'center', gap: 10, marginTop: 10 }}>
-          <Duck mood="think" size={120} />
-          <T v="h2" center>Descubra seu nível real</T>
-          <T v="body" center color={t.text2}>No estilo do TCF: tudo em francês, do A1 ao C1. Cada nível tem 9 questões, e você só sobe se acertar pelo menos 7. Na escuta, o texto não aparece e você pode ouvir no máximo 2 vezes — como no DELF.</T>
+        <View style={{ gap: 8 }}>
+          <Duck mood="think" size={96} />
+          <T v="h1" style={{ marginTop: 8 }}>Descubra seu nível real</T>
+          <T v="body" color={t.text2}>No estilo do TCF: tudo em francês, do A1 ao C1. Cada nível tem 9 questões, e você só sobe se acertar pelo menos 7. Na escuta, o texto não aparece e você pode ouvir no máximo 2 vezes — como no DELF.</T>
         </View>
-        <View style={{ gap: 8, marginTop: 18 }}>
-          {Object.values(SKILLS).map((s) => (
-            <View key={s.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }}>
-              <Text style={{ fontSize: 24 }}>{s.emoji}</Text>
+        <View style={{ marginTop: 32 }}>
+          <T v="label" style={{ marginBottom: 4 }}>O que o teste avalia</T>
+          {Object.values(SKILLS).map((s, si) => (
+            <View key={s.label} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingVertical: 12, borderTopWidth: si ? 1 : 0, borderTopColor: t.border }}>
               <T v="bodyBold">{s.long}</T>
             </View>
           ))}
         </View>
-        <Card style={{ marginTop: 14 }} tone={t.goldSoft}>
-          <T v="small" color={t.text}>💡 Não sabe? Toque em <T v="small" color={t.text} style={{ fontFamily: fonts.bodyHeavy }}>Não sei</T> em vez de chutar — assim o resultado fica fiel ao seu nível.</T>
-        </Card>
+        <View style={{ marginTop: 24, borderLeftWidth: 2, borderLeftColor: t.text, paddingLeft: 12 }}>
+          <T v="small" color={t.text}>Não sabe? Toque em <T v="small" color={t.text} style={{ fontFamily: fonts.bodyHeavy }}>Não sei</T> em vez de chutar — assim o resultado fica fiel ao seu nível.</T>
+        </View>
         {last ? (
-          <Card style={{ marginTop: 12 }}>
+          <View style={{ marginTop: 24, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border }}>
             <T v="label">Último resultado · {new Date(last.at).toLocaleDateString('pt-BR')}</T>
             <T v="bodyBold" style={{ marginTop: 4 }}>{last.v === 3 ? (last.level ? `Nível ${last.level}` : 'Iniciante') : `Unidade sugerida: ${last.unit}`}</T>
-          </Card>
+          </View>
         ) : null}
-        <Button title="Começar o teste" style={{ marginTop: 18 }} onPress={start} />
+        <Button title="Começar o teste" style={{ marginTop: 32 }} onPress={start} />
       </Screen>
     );
   }
@@ -141,15 +141,15 @@ export default function Placement() {
     const weakest = Object.entries(SKILLS).map(([k, s]) => [s, r.skills?.[s.key]]).filter(([, v]) => v != null).sort((a, b) => a[1] - b[1])[0];
     return (
       <Screen title="Seu resultado">
-        <View style={{ alignItems: 'center', gap: 6 }}>
-          <Duck mood={reached ? 'celebrate' : 'happy'} size={104} />
-          <Text style={{ fontFamily: fonts.display, fontSize: 46, color: t.primary }}>{reached || 'A1'}</Text>
-          <T v="bodyBold" center>{reached ? `${LEVEL_NAME[reached]} — você domina o ${reached}` : 'Iniciante — vamos construir a base juntos'}</T>
-          {!r.passedAll ? <T v="small" center>Agora você está trabalhando o nível <T v="small" style={{ fontFamily: fonts.bodyHeavy }}>{r.working}</T>.</T> : <T v="small" center>Você passou em todos os blocos. Impressionante!</T>}
+        <View style={{ gap: 8 }}>
+          <Duck mood={reached ? 'celebrate' : 'happy'} size={96} />
+          <Text style={{ fontFamily: fonts.display, fontSize: 48, lineHeight: 54, color: t.text }}>{reached || 'A1'}</Text>
+          <T v="bodyBold">{reached ? `${LEVEL_NAME[reached]} — você domina o ${reached}` : 'Iniciante — vamos construir a base juntos'}</T>
+          {!r.passedAll ? <T v="small">Agora você está trabalhando o nível <T v="small" style={{ fontFamily: fonts.bodyHeavy }}>{r.working}</T>.</T> : <T v="small">Você passou em todos os blocos. Impressionante!</T>}
         </View>
 
-        <T v="label" style={{ marginTop: 20, marginBottom: 8 }}>Blocos por nível</T>
-        <View style={{ gap: 8 }}>
+        <T v="label" style={{ marginTop: 32, marginBottom: 12 }}>Blocos por nível</T>
+        <View style={{ gap: 12 }}>
           {PLACEMENT_LEVELS.map((l) => {
             const sc = r.levels?.[l];
             const ok = sc != null && sc >= PASS;
@@ -157,40 +157,40 @@ export default function Placement() {
               <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <Text style={{ width: 30, fontFamily: fonts.bodyHeavy, color: t.text }}>{l}</Text>
                 <View style={{ flex: 1 }}>
-                  <ProgressBar value={sc != null ? sc / BLOCK : 0} color={ok ? t.success : sc != null ? palette.gold : t.surface2} height={10} />
+                  <ProgressBar value={sc != null ? sc / BLOCK : 0} height={6} />
                 </View>
-                <Text style={{ width: 70, textAlign: 'right', fontFamily: fonts.bodyBold, fontSize: 13, color: sc == null ? t.text3 : ok ? t.success : t.text2 }}>{sc == null ? 'não feito' : `${sc}/${BLOCK} ${ok ? '✓' : ''}`}</Text>
+                <Text style={[{ width: 72, textAlign: 'right', fontFamily: fonts.bodyBold, fontSize: 13, color: sc == null ? t.text3 : ok ? t.text : t.text2 }, tnum]}>{sc == null ? 'não feito' : `${sc}/${BLOCK}${ok ? ' ✓' : ''}`}</Text>
               </View>
             );
           })}
         </View>
 
-        <T v="label" style={{ marginTop: 20, marginBottom: 8 }}>Por habilidade</T>
-        <View style={{ gap: 10 }}>
+        <T v="label" style={{ marginTop: 32, marginBottom: 12 }}>Por habilidade</T>
+        <View style={{ gap: 16 }}>
           {Object.values(SKILLS).map((s) => {
             const v = r.skills?.[s.key];
             if (v == null) return null;
             return (
               <View key={s.key} style={{ gap: 6 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <T v="bodyBold">{s.emoji} {s.label}</T>
-                  <T v="bodyBold" color={v >= 70 ? t.success : v >= 40 ? palette.gold : t.error}>{v}%</T>
+                  <T v="bodyBold">{s.label}</T>
+                  <T v="bodyBold" color={v < 40 ? t.error : t.text} style={tnum}>{v}%</T>
                 </View>
-                <ProgressBar value={v / 100} color={v >= 70 ? t.success : v >= 40 ? palette.gold : t.error} height={8} />
+                <ProgressBar value={v / 100} color={v < 40 ? t.error : undefined} height={6} />
               </View>
             );
           })}
         </View>
 
         {weakest ? (
-          <Card style={{ marginTop: 16 }} tone={t.goldSoft}>
-            <T v="small" color={t.text}>💡 Seu ponto mais fraco: <T v="small" color={t.text} style={{ fontFamily: fonts.bodyHeavy }}>{weakest[0].long.toLowerCase()}</T>. O plano da semana vai dar mais peso a isso.</T>
-          </Card>
+          <View style={{ marginTop: 24, borderLeftWidth: 2, borderLeftColor: t.text, paddingLeft: 12 }}>
+            <T v="small" color={t.text}>Seu ponto mais fraco: <T v="small" color={t.text} style={{ fontFamily: fonts.bodyHeavy }}>{weakest[0].long.toLowerCase()}</T>. O plano da semana vai dar mais peso a isso.</T>
+          </View>
         ) : null}
         {canUnlock ? (
-          <Button title={`Começar na unidade ${r.unit} (${r.working})`} style={{ marginTop: 18 }} onPress={() => { actions.completeOnboarding({}, r.unit); fx.complete(); toast(`Unidades liberadas até a ${r.unit}! 🎉`); router.back(); }} />
+          <Button title={`Começar na unidade ${r.unit} (${r.working})`} style={{ marginTop: 32 }} onPress={() => { actions.completeOnboarding({}, r.unit); fx.complete(); toast(`Unidades liberadas até a ${r.unit}!`); router.back(); }} />
         ) : (
-          <T v="small" center style={{ marginTop: 16 }}>Você já está na unidade {state.unlockedUnit} — continue de onde parou!</T>
+          <T v="small" style={{ marginTop: 32 }}>Você já está na unidade {state.unlockedUnit} — continue de onde parou!</T>
         )}
         <Button title="Compartilhar resultado" icon="send" variant="secondary" style={{ marginTop: 10 }} onPress={() => setShare(true)} />
         <Button title="Refazer o teste" variant="ghost" style={{ marginTop: 4 }} onPress={start} />
@@ -211,24 +211,23 @@ export default function Placement() {
   return (
     <Screen title={`Nível ${level}`}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View style={{ flex: 1 }}><ProgressBar value={(lv * BLOCK + i) / (PLACEMENT_LEVELS.length * BLOCK)} color={t.sky} height={10} /></View>
-        <T v="caption">{level} · {i + 1}/{BLOCK}</T>
+        <View style={{ flex: 1 }}><ProgressBar value={(lv * BLOCK + i) / (PLACEMENT_LEVELS.length * BLOCK)} height={6} /></View>
+        <T v="caption" style={tnum}>{level} · {i + 1}/{BLOCK}</T>
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14 }}>
-        <Text style={{ fontSize: 15 }}>{sk.emoji}</Text>
+      <View style={{ marginTop: 24 }}>
         <T v="label">{sk.long}</T>
       </View>
 
       {/* documento */}
       {q.skill === 'reading' && q.text ? (
-        <View style={{ marginTop: 10, backgroundColor: t.surface2, borderRadius: 16, padding: 14, borderLeftWidth: 4, borderLeftColor: t.primary }}>
+        <View style={{ marginTop: 12, backgroundColor: t.surface, borderRadius: radius.md, padding: 16 }}>
           <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 23, color: t.text }}>{q.text}</Text>
         </View>
       ) : null}
       {q.skill === 'listening' ? (
-        <View style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: t.surface2, borderRadius: 16, padding: 14 }}>
-          <Tap onPress={play} disabled={plays >= MAX_PLAYS} style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: plays >= MAX_PLAYS ? t.border : t.sky, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="volume" size={28} color="#fff" />
+        <View style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+          <Tap onPress={play} disabled={plays >= MAX_PLAYS} accessibilityLabel="Ouvir" style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: plays >= MAX_PLAYS ? t.surface3 : t.ink, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="volume" size={26} color={plays >= MAX_PLAYS ? t.text3 : t.bg} />
           </Tap>
           <View style={{ flex: 1 }}>
             <T v="bodyBold">{plays === 0 ? 'Toque para ouvir' : plays < MAX_PLAYS ? 'Pode ouvir mais 1 vez' : 'Audições esgotadas'}</T>
@@ -245,7 +244,6 @@ export default function Placement() {
         </View>
       ) : (
         <View style={{ marginTop: 16, marginBottom: 4, flexDirection: 'row', gap: 8 }}>
-          <Text style={{ fontFamily: fonts.display, fontSize: 22, color: t.primary }}>?</Text>
           <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 19, lineHeight: 26, color: t.text }}>{q.q}</Text>
         </View>
       )}
@@ -254,11 +252,11 @@ export default function Placement() {
         {q.options.map((o, k) => {
           const on = sel === o;
           return (
-            <Tap testID="kb-opt" key={o} onPress={() => { setSel(o); fx.select(); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 4, borderColor: on ? t.sky : t.border, backgroundColor: on ? t.skySoft : t.surface }}>
-              <View style={{ width: 30, height: 30, borderRadius: 9, backgroundColor: on ? t.sky : t.surface2, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: on ? '#fff' : t.text2 }}>{letters[k]}</Text>
+            <Tap testID="kb-opt" key={o} onPress={() => { setSel(o); fx.select(); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: on ? 1.5 : 1, borderColor: on ? t.text : t.border, backgroundColor: on ? t.surface2 : t.surface }}>
+              <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: on ? t.ink : 'transparent', borderWidth: on ? 0 : 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: on ? t.bg : t.text2 }}>{letters[k]}</Text>
               </View>
-              <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 21, color: on && t.mode !== 'dark' ? palette.navy : t.text }}>{o}</Text>
+              <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 21, color: t.text }}>{o}</Text>
             </Tap>
           );
         })}

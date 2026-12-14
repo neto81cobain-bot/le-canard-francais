@@ -5,7 +5,7 @@ import { Alert } from '../services/dialog';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette } from '../theme';
+import { useTheme, fonts, radius, tnum } from '../theme';
 import { T, Button, ProgressBar, Tap, Bubble } from '../components/ui';
 import Duck from '../components/Duck';
 import Icon from '../components/Icon';
@@ -46,13 +46,12 @@ const TIMES = [
 function Option({ selected, onPress, emoji, label, sub, style }) {
   const t = useTheme();
   return (
-    <Tap onPress={onPress} style={[{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 4, borderColor: selected ? t.sky : t.border, backgroundColor: selected ? t.skySoft : t.surface }, style]}>
-      {emoji ? <Text style={{ fontSize: 28 }}>{emoji}</Text> : null}
-      <View style={{ flex: 1 }}>
-        <T v="bodyBold" color={selected ? (t.mode === 'dark' ? '#fff' : palette.navy) : t.text}>{label}</T>
+    <Tap onPress={onPress} accessibilityState={{ selected }} style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 12, paddingHorizontal: 16, borderRadius: radius.md, borderWidth: selected ? 1.5 : 1, borderColor: selected ? t.text : t.border, backgroundColor: selected ? t.surface2 : t.surface }, style]}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <T v="bodyBold">{label}</T>
         {sub ? <T v="small">{sub}</T> : null}
       </View>
-      {selected ? <Icon name="check" size={22} color={t.sky} stroke={3} /> : null}
+      {selected ? <Icon name="check" size={20} color={t.text} stroke={2.4} /> : null}
     </Tap>
   );
 }
@@ -146,22 +145,22 @@ export default function Onboarding() {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top + 12, paddingHorizontal: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Pressable onPress={() => { setPlacing(false); }} hitSlop={10}><Icon name="close" size={26} color={t.text3} /></Pressable>
-          <ProgressBar value={pi / placement.length} style={{ flex: 1 }} color={t.sky} />
+          <Pressable onPress={() => { setPlacing(false); }} hitSlop={10}><Icon name="close" size={24} color={t.text2} /></Pressable>
+          <ProgressBar value={pi / placement.length} style={{ flex: 1 }} height={6} />
         </View>
-        <T v="label" style={{ marginTop: 24 }}>Teste de nivelamento · {pi + 1}/{placement.length}</T>
+        <T v="label" style={[{ marginTop: 24 }, tnum]}>Teste de nivelamento · {pi + 1}/{placement.length}</T>
         <T v="h2" style={{ marginTop: 8, marginBottom: 24 }}>{q.q}</T>
         <View style={{ gap: 12 }}>
           {q.o.map((o) => {
             const st = chosen ? (o === q.a ? 'ok' : o === chosen ? 'bad' : null) : null;
             return (
-              <Tap key={o} onPress={() => answer(o)} style={{ padding: 18, borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 4, borderColor: st === 'ok' ? t.success : st === 'bad' ? t.error : t.border, backgroundColor: st === 'ok' ? t.successSoft : st === 'bad' ? t.errorSoft : t.surface }}>
+              <Tap key={o} onPress={() => answer(o)} style={{ minHeight: 56, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 14, borderRadius: radius.md, borderWidth: 1, borderColor: st === 'ok' ? t.success : st === 'bad' ? t.error : t.border, backgroundColor: st === 'ok' ? t.successSoft : st === 'bad' ? t.errorSoft : t.surface }}>
                 <T v="bodyBold">{o}</T>
               </Tap>
             );
           })}
         </View>
-        <T v="small" center style={{ marginTop: 24 }}>Não sabe? Tudo bem — chute! O teste se adapta a você.</T>
+        <T v="small" style={{ marginTop: 24 }}>Não sabe? Tudo bem, chute. O teste se adapta a você.</T>
       </View>
     );
   }
@@ -170,9 +169,9 @@ export default function Onboarding() {
     <KeyboardAwareView style={{ flex: 1, backgroundColor: t.bg }}>
       <View style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         {step > 0 ? (
-          <Pressable onPress={() => setStep(step - 1)} hitSlop={10}><Icon name="back" size={26} color={t.text3} stroke={2.6} /></Pressable>
-        ) : <View style={{ width: 26 }} />}
-        <ProgressBar value={(step + 1) / total} style={{ flex: 1 }} color={t.sky} />
+          <Pressable onPress={() => setStep(step - 1)} hitSlop={10}><Icon name="back" size={24} color={t.text2} stroke={2} /></Pressable>
+        ) : <View style={{ width: 24 }} />}
+        <ProgressBar value={(step + 1) / total} style={{ flex: 1 }} height={6} />
       </View>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 140 }} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginBottom: 24 }}>
@@ -190,7 +189,7 @@ export default function Onboarding() {
               placeholder="Seu nome"
               placeholderTextColor={t.text3}
               autoFocus
-              style={{ fontFamily: fonts.bodyBold, fontSize: 20, color: t.text, backgroundColor: t.surface, borderWidth: 2, borderColor: t.border, borderRadius: radius.lg, padding: 18 }}
+              style={{ fontFamily: fonts.bodyBold, fontSize: 20, color: t.text, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 14 }}
             />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 }}>
               <View style={{ flex: 1, height: 1, backgroundColor: t.border }} />
@@ -203,44 +202,39 @@ export default function Onboarding() {
         )}
 
         {step === 1 && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-            {REASONS.map((r) => (
-              <Tap key={r.id} onPress={() => setReason(r.id)} style={{ width: '47%', flexGrow: 1, alignItems: 'center', gap: 6, paddingVertical: 20, borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 4, borderColor: reason === r.id ? t.sky : t.border, backgroundColor: reason === r.id ? t.skySoft : t.surface }}>
-                <Text style={{ fontSize: 36 }}>{r.emoji}</Text>
-                <T v="bodyBold" center>{r.label}</T>
-              </Tap>
-            ))}
+          <View style={{ gap: 8 }}>
+            {REASONS.map((r) => <Option key={r.id} selected={reason === r.id} onPress={() => setReason(r.id)} label={r.label} />)}
           </View>
         )}
 
         {step === 2 && (
-          <View style={{ gap: 12 }}>
-            {LEVELS.map((l) => <Option key={l.id} selected={level === l.id} onPress={() => setLevel(l.id)} emoji={l.emoji} label={l.label} sub={l.sub} />)}
+          <View style={{ gap: 8 }}>
+            {LEVELS.map((l) => <Option key={l.id} selected={level === l.id} onPress={() => setLevel(l.id)} label={l.label} sub={l.sub} />)}
             {unlocked > 1 ? (
-              <View style={{ backgroundColor: t.successSoft, padding: 14, borderRadius: radius.md, marginTop: 6 }}>
-                <T v="bodyBold" color={t.success}>Resultado do teste: começar pela unidade {unlocked} 🎉</T>
-              </View>
+              <T v="bodyBold" style={{ marginTop: 16 }}>Resultado do teste: começar pela unidade {unlocked}.</T>
             ) : null}
           </View>
         )}
 
         {step === 3 && (
-          <View style={{ gap: 12 }}>
-            {MINUTES.map((m) => <Option key={m.v} selected={minutes === m.v} onPress={() => setMinutes(m.v)} label={m.label} sub={m.sub} emoji={{ 5: '☕', 10: '🥐', 15: '📚', 20: '🔥' }[m.v]} />)}
+          <View style={{ gap: 8 }}>
+            {MINUTES.map((m) => <Option key={m.v} selected={minutes === m.v} onPress={() => setMinutes(m.v)} label={m.label} sub={m.sub} />)}
           </View>
         )}
 
         {step === 4 && (
           <View style={{ gap: 14 }}>
-            <Option selected={remind} onPress={() => setRemind(!remind)} emoji="🔔" label="Sim, me lembre" sub="Um lembrete por dia, no horário que você escolher" />
+            <Option selected={remind} onPress={() => setRemind(!remind)} label="Sim, me lembre" sub="Um lembrete por dia, no horário que você escolher" />
             {remind ? (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-                {TIMES.map((tm) => (
-                  <Tap key={tm.label} onPress={() => setTime(tm)} style={{ flexGrow: 1, width: '45%', alignItems: 'center', padding: 14, borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4, borderColor: time.label === tm.label ? t.sky : t.border, backgroundColor: time.label === tm.label ? t.skySoft : t.surface }}>
-                    <Text style={{ fontSize: 22 }}>{tm.emoji}</Text>
-                    <T v="title">{tm.label}</T>
-                  </Tap>
-                ))}
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {TIMES.map((tm) => {
+                  const on = time.label === tm.label;
+                  return (
+                    <Tap key={tm.label} onPress={() => setTime(tm)} accessibilityState={{ selected: on }} style={{ flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderWidth: on ? 1.5 : 1, borderColor: on ? t.text : t.border, backgroundColor: on ? t.surface2 : t.surface }}>
+                      <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 16, color: on ? t.text : t.text2 }, tnum]}>{tm.label}</Text>
+                    </Tap>
+                  );
+                })}
               </View>
             ) : null}
           </View>

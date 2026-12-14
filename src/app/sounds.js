@@ -12,7 +12,7 @@ import Mouth from '../components/Mouth';
 const MOUTH = { 'u-ou': 'rounded', 'in-an': 'nasal', 'in-on': 'nasal', 'an-on': 'nasal', 'o-on': 'nasal', 'e-é': 'spread', 'é-è': 'spread', 'eu-é': 'rounded', 'eu-è': 'rounded', 'eu-u': 'rounded', 'ch-j': 'rounded', 's-z': 'spread' };
 import { SOUND_GROUPS, MINIMAL_PAIRS } from '../content/skills';
 
-const COLORS = ['#6B3F63', '#22606B', '#8A5A14', '#9E3D5B', '#26407A', '#4D7C0F', '#B5442F', '#2A5E58'];
+const COLORS = ['#6B3F63', '#22606B', '#8A5A14', t.text2, '#26407A', '#4D7C0F', '#B5442F', '#2A5E58'];
 
 export default function Sounds() {
   const t = useTheme();

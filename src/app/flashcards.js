@@ -63,7 +63,7 @@ export default function Flashcards() {
       ))}
       <View style={{ flex: 1 }} />
       <Pressable onPress={() => { setAudioOnly((x) => !x); flip.setValue(0); setFlipped(false); }}>
-        <Chip label={audioOnly ? '🎧 Só áudio' : '👁️ Ver'} big bg={audioOnly ? palette.red : t.surface2} color={audioOnly ? '#fff' : t.text2} />
+        <Chip label={audioOnly ? '🎧 Só áudio' : '👁️ Ver'} big bg={audioOnly ? t.primary : t.surface2} color={audioOnly ? '#fff' : t.text2} />
       </Pressable>
     </View>
   );

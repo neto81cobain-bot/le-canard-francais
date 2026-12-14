@@ -131,9 +131,9 @@ export function RightRail() {
     else router.push({ pathname: '/lesson/[id]', params: { id: next.lesson.id } });
   };
   const stats = [
-    ['flame', state.streak.count, today ? palette.red : t.text3, 'dias'],
-    ['bolt', state.xp, palette.gold, 'XP'],
-    ...(state.settings.hearts ? [['heart', state.hearts.count, palette.coral, 'vidas']] : []),
+    ['flame', state.streak.count, today ? t.text : t.text3, 'dias'],
+    ['bolt', state.xp, t.text, 'XP'],
+    ...(state.settings.hearts ? [['heart', state.hearts.count, t.error, 'vidas']] : []),
   ];
   return (
     <View style={{ width: RAIL_W, flexShrink: 0, flexGrow: 0 }}>
@@ -148,17 +148,17 @@ export function RightRail() {
       </View>
 
       {next ? (
-        <Panel t={t} style={{ backgroundColor: t.mode === 'dark' ? '#26407A' : palette.navy, borderColor: 'transparent' }}>
+        <Panel t={t}>
           <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 11, letterSpacing: 1.2, color: '#C7D6FF' }}>{next.test ? 'PROVA DA UNIDADE' : `CONTINUAR · UNIDADE ${next.unit.number}`}</Text>
           <Text style={{ fontFamily: fonts.display, fontSize: 21, color: '#fff' }} numberOfLines={2}>{next.test ? next.unit.title : next.lesson.title}</Text>
-          <Button title={next.test ? 'Fazer a prova' : 'Começar lição'} icon="play" onPress={startNext} color={palette.gold} small />
+          <Button title={next.test ? 'Fazer a prova' : 'Começar lição'} icon="play" onPress={startNext} color={t.text} small />
         </Panel>
       ) : null}
 
       <Panel t={t}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Ring value={state.daily.xp / goal} size={62} stroke={8} color={state.daily.goalHit ? t.success : palette.gold}>
-            <Icon name={state.daily.goalHit ? 'check' : 'bolt'} size={22} color={state.daily.goalHit ? t.success : palette.gold} stroke={2.6} />
+          <Ring value={state.daily.xp / goal} size={62} stroke={8} color={state.daily.goalHit ? t.success : t.text}>
+            <Icon name={state.daily.goalHit ? 'check' : 'bolt'} size={22} color={state.daily.goalHit ? t.success : t.text} stroke={2.6} />
           </Ring>
           <View style={{ flex: 1, gap: 2 }}>
             <T v="bodyBold">Meta de hoje</T>
@@ -179,7 +179,7 @@ export function RightRail() {
             </View>
             <View style={{ flex: 1, gap: 4 }}>
               <T v="small" color={t.text} numberOfLines={1}>{m.title}</T>
-              <ProgressBar value={m.value / m.target} height={7} color={m.done ? t.success : palette.gold} />
+              <ProgressBar value={m.value / m.target} height={7} color={m.done ? t.success : t.text} />
             </View>
             <T v="caption">{m.value}/{m.target}</T>
           </View>
@@ -206,7 +206,7 @@ export function RightRail() {
           ['Esc', 'voltar'],
         ].map(([k, v]) => (
           <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.text, borderWidth: 1.5, borderBottomWidth: 3, borderColor: t.border, borderRadius: 7, paddingHorizontal: 7, paddingVertical: 2, minWidth: 48, textAlign: 'center' }}>{k}</Text>
+            <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.text, borderWidth: 1, borderColor: t.border, borderRadius: 7, paddingHorizontal: 7, paddingVertical: 2, minWidth: 48, textAlign: 'center' }}>{k}</Text>
             <T v="small">{v}</T>
           </View>
         ))}
