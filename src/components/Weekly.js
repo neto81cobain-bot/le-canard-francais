@@ -2,8 +2,9 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Share } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette } from '../theme';
-import { T, Card, ProgressBar, Button, Chip } from './ui';
+import { useTheme, fonts, radius, tnum } from '../theme';
+import { T, ProgressBar, Button } from './ui';
+import Icon from './Icon';
 import { weeklyProgress, weeklyChallenge, SHOP } from '../store/logic';
 import { mondayKey, addDays, dayKey } from '../store/dates';
 import { Alert } from '../services/dialog';
@@ -24,19 +25,16 @@ export function WeeklyChallengeCard({ style }) {
     }
   }, [p.done, claimed]);
   return (
-    <Card style={[{ gap: 8 }, style]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Text style={{ fontSize: 30 }}>{claimed ? '🏅' : p.emoji}</Text>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 11, letterSpacing: 1, color: t.goldText }}>DESAFIO DA SEMANA</Text>
-          <T v="bodyBold">{p.title}</T>
-          <T v="small">{p.desc}</T>
-        </View>
-        <Chip label={claimed ? 'Feito!' : `+${p.coins} 💶`} color={claimed ? t.success : t.goldText} bg={claimed ? t.successSoft : t.goldSoft} />
+    <View style={[{ gap: 8 }, style]}>
+      <T v="label">Desafio da semana</T>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+        <T v="h3" style={{ flex: 1 }}>{p.title}</T>
+        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2 }, tnum]}>{claimed ? 'Feito' : `+${p.coins} moedas`}</Text>
       </View>
-      <ProgressBar value={p.pct} color={claimed ? t.success : palette.gold} height={10} />
-      <T v="caption">{Math.min(p.value, p.target)}/{p.target}{claimed ? ' · medalha garantida' : ''}</T>
-    </Card>
+      <T v="small">{p.desc}</T>
+      <ProgressBar value={p.pct} style={{ marginTop: 4 }} />
+      <T v="caption" style={tnum}>{Math.min(p.value, p.target)}/{p.target}{claimed ? ' · medalha garantida' : ''}</T>
+    </View>
   );
 }
 
@@ -69,24 +67,20 @@ export function WeeklySummaryCard({ week, title = 'Resumo da semana passada', st
     Share.share({ message: text }).catch(() => {});
   };
   return (
-    <Card style={[{ gap: 10 }, style]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text style={{ fontSize: 22 }}>📊</Text>
-        <T v="bodyBold" style={{ flex: 1 }}>{title}</T>
-        {medal ? <Text style={{ fontSize: 20 }}>🏅</Text> : null}
+    <View style={[{ gap: 8 }, style]}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+        <T v="h3" style={{ flex: 1 }}>{title}</T>
+        {medal ? <T v="caption">Medalha conquistada</T> : null}
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {rows.map(([e, l, v]) => (
-          <View key={l} style={{ width: '23%', flexGrow: 1, alignItems: 'center', padding: 8, borderRadius: radius.md || 12, backgroundColor: t.bg }}>
-            <Text style={{ fontSize: 18 }}>{e}</Text>
-            <Text style={{ fontFamily: fonts.display, fontSize: 18, color: t.text }}>{v}</Text>
-            <T v="caption" center numberOfLines={1}>{l}</T>
-          </View>
-        ))}
-      </View>
-      <Button title={isNow ? 'Compartilhar imagem' : 'Compartilhar'} icon="send" small variant="secondary" onPress={share} />
+      {rows.map(([e, l, v], i) => (
+        <View key={l} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40, borderBottomWidth: i === rows.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
+          <T v="body" color={t.text2} style={{ flex: 1 }}>{l}</T>
+          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text }, tnum]}>{v}</Text>
+        </View>
+      ))}
+      <Button title={isNow ? 'Compartilhar imagem' : 'Compartilhar'} icon="send" small variant="secondary" onPress={share} style={{ marginTop: 8 }} />
       {isNow ? <ShareSheet visible={open} onClose={() => setOpen(false)} initial="semana" /> : null}
-    </Card>
+    </View>
   );
 }
 
@@ -113,15 +107,15 @@ export function WeeklyChestCard({ style }) {
     Alert.alert(item ? `${item.emoji} Item raro!` : '🎁 Baú da semana!', item ? `Você ganhou: ${item.title}! Vista o Canard na Loja. (+${r.coins} 💶, +${r.xp} XP)` : `+${r.coins} 💶 e +${r.xp} XP. Semana que vem tem mais!`);
   };
   return (
-    <Card style={[{ flexDirection: 'row', alignItems: 'center', gap: 12 }, style]} tone={ready ? t.goldSoft : undefined}>
-      <Text style={{ fontSize: 34, opacity: ready ? 1 : 0.5 }}>🎁</Text>
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 16 }, style]}>
+      <Icon name="gift" size={24} color={ready ? t.text : t.text3} stroke={1.8} />
       <View style={{ flex: 1, gap: 4 }}>
         <T v="bodyBold">Baú surpresa da semana</T>
-        <T v="small">{ready ? 'Pronto para abrir! Pode ter um item raro.' : `Estude em 3 dias diferentes da semana · ${days}/3`}</T>
-        {!ready ? <ProgressBar value={days / 3} color={palette.gold} height={8} /> : null}
+        <T v="small" style={tnum}>{ready ? 'Pronto para abrir. Pode ter um item raro.' : `Estude em 3 dias diferentes da semana · ${days}/3`}</T>
+        {!ready ? <ProgressBar value={days / 3} style={{ marginTop: 4 }} /> : null}
       </View>
-      {ready ? <Button title="Abrir" small variant="gold" onPress={open} /> : null}
-    </Card>
+      {ready ? <Button title="Abrir" small variant="secondary" onPress={open} /> : null}
+    </View>
   );
 }
 
@@ -150,22 +144,21 @@ export function WeeklyPlanCard({ style }) {
   const plan = weeklyPlan(state);
   const done = plan.filter((p) => p.done).length;
   return (
-    <Card style={[{ gap: 8 }, style]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text style={{ fontSize: 20 }}>🗓️</Text>
-        <T v="bodyBold" style={{ flex: 1 }}>Seu plano da semana</T>
-        <Chip label={`${done}/${plan.length}`} color={done === plan.length ? t.success : t.text2} bg={done === plan.length ? t.successSoft : t.surface2} />
+    <View style={[{ gap: 4 }, style]}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 4 }}>
+        <T v="h3" style={{ flex: 1 }}>Seu plano da semana</T>
+        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2 }, tnum]}>{done}/{plan.length}</Text>
       </View>
-      {plan.map((p) => (
-        <View key={p.field} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Text style={{ fontSize: 16, width: 22 }}>{p.done ? '✅' : p.emoji}</Text>
-          <View style={{ flex: 1, gap: 3 }}>
-            <T v="small" color={t.text}>{Math.min(p.value, p.target)}/{p.target} {p.label}{p.boost ? ' · foco 🎯' : ''}</T>
-            <ProgressBar value={Math.min(1, p.value / p.target)} color={p.done ? t.success : p.boost ? palette.red : t.sky} height={6} />
+      {plan.map((p, i) => (
+        <View key={p.field} style={{ gap: 8, paddingVertical: 12, borderBottomWidth: i === plan.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+            <T v="body" color={p.done ? t.text3 : t.text} style={{ flex: 1 }}>{p.label.charAt(0).toUpperCase() + p.label.slice(1)}{p.boost ? ' · seu foco' : ''}</T>
+            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2 }, tnum]}>{Math.min(p.value, p.target)}/{p.target}</Text>
           </View>
+          <ProgressBar value={Math.min(1, p.value / p.target)} />
         </View>
       ))}
-      {!state.placement ? <T v="caption">Faça o teste de nível para o plano focar no seu ponto fraco.</T> : null}
-    </Card>
+      {!state.placement ? <T v="caption" style={{ marginTop: 4 }}>Faça o teste de nível para o plano focar no seu ponto fraco.</T> : null}
+    </View>
   );
 }
