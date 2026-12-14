@@ -4,7 +4,7 @@ import { View, Text, Pressable, Animated, StyleSheet, ScrollView, Modal, Activit
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Svg, { Circle } from 'react-native-svg';
-import { useTheme, fonts, radius, shadow, type, minTouch, readableOn } from '../theme';
+import { useTheme, fonts, radius, type, minTouch, readableOn, tnum } from '../theme';
 import Icon from './Icon';
 import { fx } from '../services/feedback';
 import { useKeyboardOverlap, scrollFocusedIntoView } from './keyboard';
@@ -48,64 +48,54 @@ export function Tap({ onPress, style, children, disabled, haptic = true, scaleTo
   );
 }
 
-// ─── 3D BUTTON ────────────────────────────────────────────
+// ─── BUTTON ───────────────────────────────────────────────
+// Plano, sem degrau 3D. A cor de ação (primary) é para o CTA principal da tela.
 export function Button({ title, onPress, variant = 'primary', icon, disabled, loading, style, small, color, testID }) {
   const t = useTheme();
-  const press = useRef(new Animated.Value(0)).current;
   const variants = {
     ...t.btn,
-    secondary: { bg: t.surface, ledge: t.borderStrong, fg: t.mode === 'dark' ? t.link : t.primary, border: t.border },
-    ghost: { bg: 'transparent', ledge: 'transparent', fg: t.text2 },
+    secondary: { bg: 'transparent', fg: t.text, border: t.borderStrong },
+    ghost: { bg: 'transparent', fg: t.text2 },
   };
   const base = variants[variant] || variants.primary;
   // Cor personalizada: escolhe texto branco ou escuro conforme o contraste
   const v = color ? { ...base, fg: readableOn(color, base.fg) } : base;
   const bg = color || v.bg;
-  const h = small ? 44 : 56;
-  const ledge = variant === 'ghost' ? 0 : 3;
-  const off = disabled ? { bg: t.surface3, ledge: t.border, fg: t.text3 } : null;
-  const ty = press.interpolate({ inputRange: [0, 1], outputRange: [0, ledge] });
+  const h = small ? 44 : 52;
+  const off = disabled ? { bg: t.surface2, fg: t.text3 } : null;
   return (
-    <Pressable
+    <Tap
       testID={testID}
-      accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
       disabled={disabled || loading}
-      onPressIn={() => Animated.timing(press, { toValue: 1, duration: 70, useNativeDriver: true }).start()}
-      onPressOut={() => Animated.timing(press, { toValue: 0, duration: 110, useNativeDriver: true }).start()}
-      onPress={() => {
-        fx.tap();
-        onPress && onPress();
-      }}
-      style={[{ height: h + ledge }, style]}
-    >
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: h, borderRadius: radius.md, backgroundColor: off ? off.ledge : color ? 'rgba(0,0,0,0.25)' : v.ledge }} />
-      <Animated.View
-        style={{
+      onPress={onPress}
+      scaleTo={0.98}
+      style={[
+        {
           height: h,
           borderRadius: radius.md,
           backgroundColor: off ? off.bg : bg,
-          borderWidth: v.border ? 1 : 0,
+          borderWidth: v.border && !off ? 1 : 0,
           borderColor: v.border,
           alignItems: 'center',
           justifyContent: 'center',
           flexDirection: 'row',
           gap: 8,
-          paddingHorizontal: 18,
-          transform: [{ translateY: ty }],
-        }}
-      >
-        {loading ? (
-          <ActivityIndicator color={off ? off.fg : v.fg} />
-        ) : (
-          <>
-            {icon ? <Icon name={icon} size={small ? 18 : 20} color={off ? off.fg : v.fg} stroke={2.4} /> : null}
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: small ? 15 : 17, color: off ? off.fg : v.fg }}>{title}</Text>
-          </>
-        )}
-      </Animated.View>
-    </Pressable>
+          paddingHorizontal: 20,
+        },
+        style,
+      ]}
+    >
+      {loading ? (
+        <ActivityIndicator color={off ? off.fg : v.fg} />
+      ) : (
+        <>
+          {icon ? <Icon name={icon} size={small ? 18 : 20} color={off ? off.fg : v.fg} stroke={2.2} /> : null}
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: small ? 15 : 16, color: off ? off.fg : v.fg }}>{title}</Text>
+        </>
+      )}
+    </Tap>
   );
 }
 
@@ -114,10 +104,9 @@ export function Card({ children, style, onPress, padded = true, tone }) {
   const t = useTheme();
   const st = [
     {
+      // O único nível de container (DESIGN.md): superfície, sem borda, sem sombra.
       backgroundColor: tone || t.surface,
       borderRadius: radius.lg,
-      borderWidth: 1,
-      borderColor: t.border,
       padding: padded ? 16 : 0,
     },
     style,
@@ -127,18 +116,20 @@ export function Card({ children, style, onPress, padded = true, tone }) {
 }
 
 // ─── CHIP ─────────────────────────────────────────────────
-export function Chip({ label, color, bg, icon, style, big }) {
+// Metadado em texto, sem pílula colorida. Só a cor de erro passa adiante (é estado, não enfeite).
+export function Chip({ label, color, icon, style, big }) {
   const t = useTheme();
+  const c = color && (color === t.error || color === t.btn.error.bg) ? t.error : t.text2;
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: big ? 12 : 9, paddingVertical: big ? 6 : 4, borderRadius: radius.pill, backgroundColor: bg || t.surface2 }, style]}>
-      {icon ? <Icon name={icon} size={big ? 16 : 13} color={color || t.text2} stroke={2.5} /> : null}
-      <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: big ? 14 : 12, color: color || t.text2 }}>{label}</Text>
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 4 }, style]}>
+      {icon ? <Icon name={icon} size={big ? 16 : 14} color={c} stroke={2} /> : null}
+      <Text style={[{ fontFamily: fonts.bodyBold, fontSize: big ? 15 : 13, color: c }, tnum]}>{label}</Text>
     </View>
   );
 }
 
 // ─── PROGRESS BAR ─────────────────────────────────────────
-export function ProgressBar({ value = 0, color, height = 12, track, style }) {
+export function ProgressBar({ value = 0, color, height = 4, track, style }) {
   const t = useTheme();
   const w = useRef(new Animated.Value(value)).current;
   useEffect(() => {
@@ -150,7 +141,8 @@ export function ProgressBar({ value = 0, color, height = 12, track, style }) {
         style={{
           height,
           borderRadius: height,
-          backgroundColor: color || t.success,
+          // Tinta. Só acerto/erro mantêm a cor de estado.
+          backgroundColor: color === t.error ? t.error : t.ink,
           width: w.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
         }}
       />
@@ -159,7 +151,7 @@ export function ProgressBar({ value = 0, color, height = 12, track, style }) {
 }
 
 // ─── RING ─────────────────────────────────────────────────
-export function Ring({ value = 0, size = 64, stroke = 8, color, track, children }) {
+export function Ring({ value = 0, size = 64, stroke = 4, color, track, children }) {
   const t = useTheme();
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -171,7 +163,7 @@ export function Ring({ value = 0, size = 64, stroke = 8, color, track, children 
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={color || t.success}
+          stroke={color === '#fff' || color === '#FFFFFF' ? color : t.ink}
           strokeWidth={stroke}
           fill="none"
           strokeDasharray={`${c} ${c}`}
@@ -237,11 +229,11 @@ export function Header({ title, back = true, right, onBack }) {
 export function Section({ title, action, onAction, style }) {
   const t = useTheme();
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 24, marginBottom: 12 }, style]}>
+    <View style={[{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 32, marginBottom: 8 }, style]}>
       <T v="h3">{title}</T>
       {action ? (
         <Pressable onPress={onAction} hitSlop={14} accessibilityRole="button">
-          <Text style={{ fontFamily: fonts.bodyBold, color: t.link, fontSize: 14 }}>{action}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: 14 }}>{action}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -252,10 +244,10 @@ export function Section({ title, action, onAction, style }) {
 export function Row({ icon, iconBg, iconColor, title, subtitle, right, onPress, last, emoji }) {
   const t = useTheme();
   const inner = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, gap: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.border }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, gap: 16, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.border }}>
       {icon || emoji ? (
-        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: iconBg || t.surface2, alignItems: 'center', justifyContent: 'center' }}>
-          {emoji ? <Text style={{ fontSize: 20 }}>{emoji}</Text> : <Icon name={icon} size={20} color={iconColor || t.primary} />}
+        <View style={{ width: 24, alignItems: 'center' }}>
+          {emoji ? <Text style={{ fontSize: 20 }}>{emoji}</Text> : <Icon name={icon} size={22} color={t.text2} stroke={2} />}
         </View>
       ) : null}
       <View style={{ flex: 1 }}>
@@ -279,8 +271,8 @@ export function Sheet({ visible, onClose, children }) {
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View ref={ref} style={{ flex: 1, paddingBottom: overlap, backgroundColor: t.overlay }}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" />
-        <View style={[{ backgroundColor: t.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 12, maxHeight: '88%' }, Platform.OS === 'web' ? { width: '100%', maxWidth: 620, alignSelf: 'center' } : null]}>
-          <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: t.border, alignSelf: 'center', marginBottom: 6 }} />
+        <View style={[{ backgroundColor: t.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 12, maxHeight: '88%' }, Platform.OS === 'web' ? { width: '100%', maxWidth: 620, alignSelf: 'center' } : null]}>
+          <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: t.borderStrong, alignSelf: 'center', marginBottom: 6 }} />
           <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 10, paddingBottom: 24 + (overlap ? 0 : insets.bottom) }} keyboardShouldPersistTaps="handled" bounces={false}>
             {children}
           </ScrollView>
@@ -300,16 +292,17 @@ export function Bubble({ children, style, tail = 'left', tone }) {
   );
 }
 
-// ─── STAT TILE ────────────────────────────────────────────
-export function Stat({ icon, color, value, label, style }) {
+// ─── STAT ─────────────────────────────────────────────────
+// Número grande e legenda, sem caixa: a tipografia faz a hierarquia.
+export function Stat({ icon, value, label, style }) {
   const t = useTheme();
   return (
-    <View style={[{ flex: 1, backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 1, borderColor: t.border, padding: 14, gap: 4 }, style]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Icon name={icon} size={18} color={color} stroke={2.4} fill={icon === 'flame' || icon === 'bolt' || icon === 'gem' ? color : 'none'} />
-        <T v="num">{value}</T>
+    <View style={[{ flex: 1, gap: 2, paddingVertical: 4 }, style]}>
+      <T v="num" style={{ fontSize: 24, lineHeight: 30 }}>{value}</T>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        {icon ? <Icon name={icon} size={13} color={t.text3} stroke={2} /> : null}
+        <T v="caption">{label}</T>
       </View>
-      <T v="caption">{label}</T>
     </View>
   );
 }
@@ -327,9 +320,7 @@ export function Empty({ emoji, icon, title, text, action, onAction }) {
   return (
     <View style={{ alignItems: 'center', paddingVertical: 40, gap: 8 }}>
       {ic ? (
-        <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center', marginBottom: 4 }}>
-          <Icon name={ic} size={32} color={t.text2} stroke={2} />
-        </View>
+        <Icon name={ic} size={36} color={t.text3} stroke={1.8} style={{ marginBottom: 8 }} />
       ) : emoji && emoji !== '🦆' ? (
         <Text style={{ fontSize: 40 }}>{emoji}</Text>
       ) : (

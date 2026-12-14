@@ -26,7 +26,7 @@ function TabBar({ state, navigation, emitter, navigateToTab }) {
         const cfg = TABS[route.name];
         if (!cfg) return null;
         const focused = state.index === i;
-        const color = focused ? t.primary : t.text3;
+        const color = focused ? (t.mode === 'dark' ? '#A3B5E0' : t.primary) : t.text3;
         return (
           <Pressable
             key={route.key}
@@ -49,10 +49,8 @@ function TabBar({ state, navigation, emitter, navigateToTab }) {
             }}
             style={{ flex: 1, alignItems: 'center', gap: 3, paddingVertical: 4, minHeight: minTouch }}
           >
-            <View style={{ paddingHorizontal: 16, paddingVertical: 5, borderRadius: 14, backgroundColor: focused ? t.primarySoft : 'transparent' }}>
-              <Icon name={cfg.icon} size={23} color={t.mode === 'dark' && focused ? t.sky : color} stroke={focused ? 2.5 : 2} />
-            </View>
-            <Text style={{ fontFamily: focused ? fonts.bodyHeavy : fonts.bodySemi, fontSize: 12, color: t.mode === 'dark' && focused ? t.sky : color }}>{cfg.label}</Text>
+            <Icon name={cfg.icon} size={24} color={color} stroke={focused ? 2.2 : 1.8} style={{ marginTop: 4 }} />
+            <Text style={{ fontFamily: focused ? fonts.bodyBold : fonts.bodySemi, fontSize: 12, color }}>{cfg.label}</Text>
           </Pressable>
         );
       })}

@@ -38,23 +38,25 @@ const light = {
   text: '#1D1B17',
   text2: '#55504A',
   text3: '#6B655C', // ≥4.5:1 sobre bg, surface e surface2
-  link: '#26407A',
+  link: '#1D1B17', // links são tinta em negrito: a cor de ação fica só no CTA e na aba ativa
   successText: '#2E6B4E',
-  goldText: '#8A5A0B',
-  warnSoft: '#F7EAD0',
+  goldText: '#55504A', // recompensa não ganha cor própria
+  warnSoft: '#EFE9DE',
   primary: palette.navy,
   primaryDark: palette.navyDark,
-  primarySoft: '#E4E8F1',
+  primarySoft: '#EFE9DE',
   onPrimary: '#FFFFFF',
   accent: palette.red,
   success: '#2F6F5A',
   successSoft: palette.greenSoft,
   error: '#B5442F',
   errorSoft: palette.redSoft,
-  gold: palette.gold,
-  goldSoft: palette.goldSoft,
-  sky: palette.sky,
-  skySoft: palette.skySoft,
+  gold: '#55504A',
+  goldSoft: '#EFE9DE',
+  sky: '#55504A',
+  skySoft: '#EFE9DE',
+  ink: '#1D1B17', // preenchimento de progresso e marcas neutras
+  line: '#E4DBCB',
   shadow: 'rgba(29, 27, 23, 0.06)',
   overlay: 'rgba(20, 19, 15, 0.45)',
   tabBar: '#FFFDF8',
@@ -64,7 +66,7 @@ const light = {
     primary: { bg: palette.navy, ledge: palette.navyDark, fg: '#FFFFFF' },
     success: { bg: '#2F6F5A', ledge: '#24564A', fg: '#FFFFFF' },
     danger: { bg: palette.red, ledge: palette.redDark, fg: '#FFFFFF' },
-    gold: { bg: palette.gold, ledge: palette.goldDark, fg: '#2B2416' },
+    gold: { bg: palette.navy, ledge: palette.navyDark, fg: '#FFFFFF' },
     error: { bg: palette.red, ledge: palette.redDark, fg: '#FFFFFF' },
   },
 };
@@ -80,23 +82,25 @@ const dark = {
   text: '#F1ECE2',
   text2: '#BDB5A7',
   text3: '#9A9284',
-  link: '#A3B5E0',
+  link: '#F1ECE2',
   successText: '#7FBF9C',
-  goldText: '#F0B85A',
-  warnSoft: '#33281A',
+  goldText: '#BDB5A7',
+  warnSoft: '#26231E',
   primary: '#5470B2', // branco por cima passa 4.5:1; como ícone sobre o fundo passa 3:1 (texto longo usa link)
   primaryDark: '#3F5A9C',
-  primarySoft: '#252C3D',
+  primarySoft: '#26231E',
   onPrimary: '#FFFFFF',
   accent: '#E88B72',
   success: '#7FBF9C',
   successSoft: '#1E2C25',
   error: '#E88B72',
   errorSoft: '#3A221C',
-  gold: '#E3AC3F',
-  goldSoft: '#33281A',
-  sky: '#A3B5E0',
-  skySoft: '#232A38',
+  gold: '#BDB5A7',
+  goldSoft: '#26231E',
+  sky: '#BDB5A7',
+  skySoft: '#26231E',
+  ink: '#F1ECE2',
+  line: '#34302A',
   shadow: 'rgba(0,0,0,0.3)',
   overlay: 'rgba(0, 0, 0, 0.6)',
   tabBar: '#1D1B17',
@@ -105,7 +109,7 @@ const dark = {
     primary: { bg: '#5470B2', ledge: '#3F5A9C', fg: '#FFFFFF' },
     success: { bg: '#7FBF9C', ledge: '#5E9C7B', fg: '#14130F' },
     danger: { bg: '#E88B72', ledge: '#C26A53', fg: '#14130F' },
-    gold: { bg: '#E3AC3F', ledge: '#B9862A', fg: '#14130F' },
+    gold: { bg: '#5470B2', ledge: '#3F5A9C', fg: '#FFFFFF' },
     error: { bg: '#E88B72', ledge: '#C26A53', fg: '#14130F' },
   },
 };
@@ -121,7 +125,9 @@ export const fonts = {
   bodyHeavy: 'Nunito_700Bold', // o 800 deixava tudo com cara de botão de jogo
 };
 
-export const radius = { sm: 8, md: 12, lg: 16, xl: 20, pill: 999 };
+export const radius = { sm: 8, md: 12, lg: 16, xl: 16, pill: 999 };
+// Números alinhados (XP, dias, placar, %): use em qualquer Text que mostre número.
+export const tnum = { fontVariant: ['tabular-nums'] };
 export const space = (n) => n * 4;
 // Texto legível sobre uma cor de fundo qualquer: branco se passar 4.5:1, senão tinta escura.
 export function readableOn(hex, fallback = '#FFFFFF') {
@@ -149,19 +155,14 @@ export const type = {
   label: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, letterSpacing: 0.2 },
   fr: { fontFamily: fonts.displayItalic, fontSize: 22, lineHeight: 30 },
   frBig: { fontFamily: fonts.displayItalic, fontSize: 28, lineHeight: 36 },
-  num: { fontFamily: fonts.bodyHeavy, fontSize: 22, lineHeight: 26 },
+  num: { fontFamily: fonts.bodyHeavy, fontSize: 22, lineHeight: 26, fontVariant: ['tabular-nums'] },
 };
 
 // Seis tons de tinta que se repetem pela trilha: variam sem virar arco-íris.
 // Todas passam 4.5:1 com texto branco (o cartão da unidade e o “Continuar” usam branco por cima).
-export const unitColors = [
-  { main: '#26407A', soft: '#E4E8F1', dark: '#1B2F5C' }, // encre
-  { main: '#A94A36', soft: '#F5E1DA', dark: '#843826' }, // brique
-  { main: '#2F6F5A', soft: '#DDEAE2', dark: '#24564A' }, // sauge
-  { main: '#8A5A14', soft: '#F7EAD0', dark: '#6C460F' }, // ocre
-  { main: '#6B3F63', soft: '#EEE2EA', dark: '#53304C' }, // prune
-  { main: '#22606B', soft: '#DCEAEC', dark: '#1A4B54' }, // pétrole
-]
+// A trilha não muda de cor por unidade: tudo é tinta, e a cor de ação marca só onde você está.
+const unitInk = { main: '#26407A', soft: '#EFE9DE', dark: '#1B2F5C' };
+export const unitColors = [unitInk, unitInk, unitInk, unitInk, unitInk, unitInk];
 
 const ThemeCtx = createContext(light);
 
@@ -177,13 +178,6 @@ export function ThemeProvider({ preference = 'light', children }) {
 export const useTheme = () => useContext(ThemeCtx);
 
 // Sombra quase imperceptível: a separação vem do espaço e da cor da superfície, não de sombra borrada.
-export function shadow(t, level = 1) {
-  if (t.mode === 'dark') return {};
-  return {
-    shadowColor: '#1D1B17',
-    shadowOpacity: 0.04 * level,
-    shadowRadius: 3 * level,
-    shadowOffset: { width: 0, height: level },
-    elevation: level,
-  };
+export function shadow() {
+  return {}; // DESIGN.md: sem sombra. A separação vem do espaço e das linhas.
 }
