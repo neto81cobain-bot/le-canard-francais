@@ -302,7 +302,7 @@ export function DailyPlanCard({ style }) {
         <View style={{ flex: 1 }}>
           <T v="h3">Plano de hoje</T>
         </View>
-        <Text style={[{ fontFamily: fonts.sign, fontSize: 16, letterSpacing: 0.8, color: done === plan.length ? t.successText : t.text2 }, tnum]}>{done === plan.length ? 'TERMINUS' : `${done} DE ${plan.length}`}</Text>
+        <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: done === plan.length ? t.successText : t.text3 }, tnum]}>{done === plan.length ? 'Tudo feito' : `${done} de ${plan.length}`}</Text>
       </View>
       {/* O plano do dia é um itinerário: as atividades são paradas numa linha. Sem caixa em volta; o espaço separa. */}
       <Itinerary items={plan.map((p) => ({ id: p.id, label: p.label, done: p.done, icon: p.icon, onPress: p.go }))} />
@@ -411,15 +411,16 @@ export function UnitDrillsRow({ style }) {
   const done = PRACTICE_FOCUS.reduce((n, f) => n + Array.from({ length: PRACTICE_ROUNDS }, (_, i) => state.unitPractice?.[`${unit.id}:${f.id}:${i + 1}`] != null).filter(Boolean).length, 0);
   const line = METRO[(unit.number - 1) % METRO.length];
   return (
-    <TicketRow style={style} color={PLAQUE.bg} onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })} label={`Treinos da unidade ${unit.number}, ${unit.title}: ${done} de ${total} rodadas. Abrir`}
-      stub={<View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: line, borderWidth: 2, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}><Text style={[{ fontFamily: fonts.sign, fontSize: 24, lineHeight: 28, color: onLine(line) }, tnum]}>{unit.number}</Text></View>}>
-      <View style={{ flex: 1 }}>
-        <SignLabel>Treinos da unidade</SignLabel>
-        <Text numberOfLines={1} style={{ fontFamily: fonts.sign, fontSize: 22, lineHeight: 26, color: t.text, textTransform: 'uppercase' }}>{unit.title}</Text>
-        <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text2, marginTop: 2 }, tnum]}>{done} de {total} rodadas · guia e teste</Text>
+    <Pressable onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })} accessibilityRole="button" accessibilityLabel={`Treinos da unidade ${unit.number}, ${unit.title}: ${done} de ${total} rodadas. Abrir`} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline, opacity: pressed ? 0.7 : 1 }, style]}>
+      <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: line, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: onLine(line) }, tnum]}>{unit.number}</Text>
       </View>
-      <Icon name="chevron" size={18} color={t.text3} />
-    </TicketRow>
+      <View style={{ flex: 1 }}>
+        <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: t.text }}>Treinos da unidade · {unit.title}</Text>
+        <Text style={[{ fontFamily: fonts.body, fontSize: 13, color: t.text3 }, tnum]}>{done} de {total} rodadas</Text>
+      </View>
+      <Icon name="chevron" size={14} color={t.text3} />
+    </Pressable>
   );
 }
 

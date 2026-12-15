@@ -131,32 +131,33 @@ function ChestNode({ open, available, offset, onPress }) {
 // pendurado dentro do vagão) e o nome da estação fica ao lado, em letreiro. A linha inteira é tocável
 // (alvo grande, Fitts), não só a bolinha.
 function Station({ name, sub, status, line, first, last, reachedAbove, reachedBelow, onPress, label, stars, needsReview, icon }) {
+  // Minimalista: linha de 4 px, bolinhas de 14 (a atual 18, laranja), nome em texto de interface (15–16),
+  // sem pato e sem letreiro gigante. A trilha vira uma lista que se lê de relance.
   const t = useTheme();
   const done = status === 'done';
   const locked = status === 'locked';
   const current = status === 'current';
-  const grey = t.mode === 'dark' ? t.surface3 : t.borderStrong;
-  const size = current ? 34 : 24;
+  const grey = t.mode === 'dark' ? t.surface3 : t.border;
+  const size = current ? 18 : 14;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'stretch', minHeight: current ? 92 : 64, opacity: pressed ? 0.7 : 1 })}>
-      <View style={{ width: 64, alignItems: 'center' }}>
-        <View style={{ position: 'absolute', top: 0, height: '50%', width: 10, backgroundColor: first ? 'transparent' : reachedAbove ? line : grey }} />
-        <View style={{ position: 'absolute', bottom: 0, height: '50%', width: 10, backgroundColor: last ? 'transparent' : reachedBelow ? line : grey }} />
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'stretch', minHeight: current ? 60 : 50, opacity: pressed ? 0.6 : 1 })}>
+      <View style={{ width: 28, alignItems: 'center' }}>
+        <View style={{ position: 'absolute', top: 0, height: '50%', width: 4, backgroundColor: first ? 'transparent' : reachedAbove ? line : grey }} />
+        <View style={{ position: 'absolute', bottom: 0, height: '50%', width: 4, backgroundColor: last ? 'transparent' : reachedBelow ? line : grey }} />
         <View style={{ flex: 1, justifyContent: 'center' }}>
-          <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: current ? t.accent : t.surface, borderWidth: current ? 5 : 4, borderColor: current ? t.surface : locked ? grey : line, alignItems: 'center', justifyContent: 'center', ...(current ? { boxShadow: `0px 0px 0px 3px ${t.accent}` } : null) }}>
-            {icon ? <Icon name={icon} size={12} color={locked ? t.text3 : t.text} stroke={2.6} /> : done ? <Icon name="check" size={12} color={t.text} stroke={3} /> : null}
-          </View>
+          <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: current ? t.accent : done ? line : t.bg, borderWidth: current || done ? 0 : 2, borderColor: locked ? grey : line, ...(current ? { boxShadow: `0px 0px 0px 4px ${t.mode === 'dark' ? 'rgba(255,162,76,0.25)' : 'rgba(243,154,61,0.25)'}` } : null) }} />
         </View>
       </View>
-      <View style={{ flex: 1, justifyContent: 'center', paddingVertical: 8, paddingRight: 8 }}>
-        {current ? <Text style={{ fontFamily: fonts.sign, fontSize: 13, letterSpacing: 1.2, color: t.link }}>VOUS ÊTES ICI · PRÓXIMA LIÇÃO</Text> : null}
-        <Text numberOfLines={2} style={{ fontFamily: current ? fonts.sign : fonts.signSemi, fontSize: current ? 26 : 20, lineHeight: current ? 30 : 24, letterSpacing: 0.2, color: locked ? t.text3 : t.text }}>{name}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          {sub ? <Text numberOfLines={1} style={{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: locked ? t.text3 : t.text2 }}>{sub}</Text> : null}
-          {needsReview ? <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.error }}>Revisar</Text> : done && stars ? <Text importantForAccessibility="no" accessibilityElementsHidden style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.goldText, letterSpacing: 1 }}>{'★'.repeat(stars)}{'☆'.repeat(3 - stars)}</Text> : null}
+      <View style={{ flex: 1, justifyContent: 'center', paddingVertical: 6, paddingLeft: 12, paddingRight: 8 }}>
+        {current ? <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 16, color: t.accentText || t.link }}>Próxima lição</Text> : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          {icon ? <Icon name={icon} size={14} color={locked ? t.text3 : t.text2} /> : null}
+          <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: current ? fonts.bodyBold : fonts.bodySemi, fontSize: current ? 16 : 15, lineHeight: 21, color: locked ? t.text3 : t.text }}>{name}</Text>
+          {needsReview ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: t.error }}>· revisar</Text> : done && stars ? <Text importantForAccessibility="no" accessibilityElementsHidden style={{ fontFamily: fonts.body, fontSize: 11, color: t.goldText, letterSpacing: 1 }}>{'★'.repeat(stars)}{'☆'.repeat(3 - stars)}</Text> : null}
         </View>
+        {sub ? <Text numberOfLines={1} style={{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: t.text3 }}>{sub}</Text> : null}
       </View>
-      {current ? <View pointerEvents="none" style={{ justifyContent: 'center', paddingRight: 4 }}><Duck size={64} /></View> : null}
+      {!locked ? <View style={{ justifyContent: 'center' }}><Icon name="chevron" size={14} color={t.text3} /></View> : null}
     </Pressable>
   );
 }
@@ -269,7 +270,7 @@ export default function Learn() {
           <View style={{ marginTop: 4, marginBottom: 8 }}>
             <Eyebrow>{todayLabel()}</Eyebrow>
             {/* Saudação numa linha (quebra só se o nome for longo): o destaque da lição sobe para a primeira dobra. */}
-            <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 36, letterSpacing: -0.7, color: t.text, marginTop: 2 }}>
+            <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.4, color: t.text, marginTop: 2 }}>
               {duckMood === 'sad' ? 'Que bom te ver,' : duckMood === 'sleep' ? 'Bonne nuit,' : greet + ','}{' '}
               <Text style={{ fontFamily: fonts.displayItalic, color: t.link }}>{firstName}.</Text>
             </Text>
@@ -326,33 +327,15 @@ export default function Learn() {
           </View>
         )}
 
-        {/* META DO DIA numa faixa só: anel, XP e missões, sem rolar */}
+        {/* Meta do dia: uma linha de texto e uma barra fina (antes: bilhete com canhoto colorido). Toque abre as missões. */}
         <Appear i={1}>
-          {/* Meta do dia = bilhete deitado: o canhoto mostra o XP como o número carimbado, o corpo diz o que falta. */}
-          <TicketRow
-            style={{ marginTop: 12 }}
-            color={state.daily.goalHit ? '#2F7A45' : '#94620F' /* fixas: texto branco legível nos dois temas */}
-            onPress={() => router.push('/(tabs)/liga')}
-            label={`${Math.min(state.daily.xp, goal)} de ${goal} XP hoje, ${missions.filter((m) => m.done).length} de ${missions.length} missões`}
-            stub={
-              <>
-                <Text style={[{ fontFamily: fonts.sign, fontSize: 30, lineHeight: 32, color: '#FFFFFF' }, tnum]}>{Math.min(state.daily.xp, goal)}</Text>
-                <Text style={[{ fontFamily: fonts.signSemi, fontSize: 13, letterSpacing: 1, color: 'rgba(255,255,255,0.95)' }, tnum]}>DE {goal} XP</Text>
-              </>
-            }
-          >
-            <View style={{ flex: 1 }}>
-              <SignLabel color={state.daily.goalHit ? t.successText : t.text2}>{state.daily.goalHit ? 'Meta cumprida' : 'Meta do dia'}</SignLabel>
-              <Text numberOfLines={2} style={{ fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: t.text }}>{state.daily.goalHit ? 'Ofensiva garantida hoje' : `Faltam ${goal - state.daily.xp} XP para a ofensiva`}</Text>
+          <Pressable onPress={() => router.push('/(tabs)/liga')} accessibilityRole="button" accessibilityLabel={`${Math.min(state.daily.xp, goal)} de ${goal} XP hoje, ${missions.filter((m) => m.done).length} de ${missions.length} missões. Ver missões`} style={({ pressed }) => ({ marginTop: 16, gap: 8, opacity: pressed ? 0.6 : 1 })}>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+              <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 14, color: t.text }}>{state.daily.goalHit ? 'Meta do dia cumprida' : 'Meta do dia'}</Text>
+              <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }, tnum]}>{Math.min(state.daily.xp, goal)}/{goal} XP · {missions.filter((m) => m.done).length}/{missions.length} missões</Text>
             </View>
-            <View style={{ alignItems: 'center' }}>
-              <Text style={[{ fontFamily: fonts.sign, fontSize: 24, lineHeight: 26, color: t.text }, tnum]}>{missions.filter((m) => m.done).length}/{missions.length}</Text>
-              <Text style={{ fontFamily: fonts.signSemi, fontSize: 12, letterSpacing: 1, color: t.text3 }}>MISSÕES</Text>
-            </View>
-            {state.daily.goalHit ? (
-              <Pressable onPress={() => setShareOpen(true)} hitSlop={13} accessibilityRole="button" accessibilityLabel="Compartilhar meu dia"><Icon name="send" size={18} color={t.link} /></Pressable>
-            ) : null}
-          </TicketRow>
+            <ProgressBar value={Math.min(1, state.daily.xp / goal)} height={4} color={state.daily.goalHit ? t.success : t.xp} />
+          </Pressable>
         </Appear>
 
         {duckMood === 'worried' ? (
@@ -426,23 +409,16 @@ export default function Learn() {
           return (
             <View key={unit.id} onLayout={(e) => (unitY.current[unit.id] = e.nativeEvent.layout.y)} style={{ marginTop: 32 }}>
               <Plaque unit={unit} line={line} locked={unitLocked} prog={prog}>
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <Tap
-                    onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })}
-                    scaleTo={0.97}
-                    accessibilityLabel={`Guia da unidade ${unit.number}, ${unit.title}`}
-                    style={{ flex: 1, minHeight: 48, borderRadius: radius.btn, borderWidth: 1.5, borderColor: PLAQUE.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                    <Icon name="book" size={17} color={PLAQUE.text} />
-                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: PLAQUE.text }}>Guia</Text>
-                  </Tap>
-                  <Tap
-                    onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'test', unit: unit.id } })}
-                    scaleTo={0.97}
-                    accessibilityLabel={prog.tested ? `Refazer teste da unidade, nota ${state.unitTests[unit.id]}%` : unitLocked ? 'Fazer o teste para pular até esta unidade' : 'Teste da unidade'}
-                    style={{ flex: 1.4, minHeight: 48, borderRadius: radius.btn, backgroundColor: testAvailable && !prog.tested ? t.accent : 'transparent', borderWidth: testAvailable && !prog.tested ? 0 : 1.5, borderColor: PLAQUE.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                    <Icon name={prog.tested ? 'trophy' : unitLocked ? 'lock' : 'target'} size={17} color={testAvailable && !prog.tested ? t.onAccent : PLAQUE.text} />
-                    <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: testAvailable && !prog.tested ? t.onAccent : PLAQUE.text }, tnum]}>{prog.tested ? `Teste · ${state.unitTests[unit.id]}%` : unitLocked ? 'Pular pra cá' : 'Teste da unidade'}</Text>
-                  </Tap>
+                {/* ações da unidade como links pequenos (44 px de altura de toque, texto de 14) */}
+                <View style={{ flexDirection: 'row', gap: 20, paddingLeft: 40 }}>
+                  <Pressable onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Guia da unidade ${unit.number}, ${unit.title}`} style={({ pressed }) => ({ minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.5 : 1 })}>
+                    <Icon name="book" size={15} color={t.link} />
+                    <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: t.link }}>Guia</Text>
+                  </Pressable>
+                  <Pressable onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'test', unit: unit.id } })} hitSlop={6} accessibilityRole="button" accessibilityLabel={prog.tested ? `Refazer teste da unidade, nota ${state.unitTests[unit.id]}%` : unitLocked ? 'Fazer o teste para pular até esta unidade' : 'Teste da unidade'} style={({ pressed }) => ({ minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.5 : 1 })}>
+                    <Icon name={prog.tested ? 'trophy' : unitLocked ? 'lock' : 'target'} size={15} color={testAvailable && !prog.tested ? t.accent : t.link} />
+                    <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 14, color: testAvailable && !prog.tested ? t.accent : t.link }, tnum]}>{prog.tested ? `Teste · ${state.unitTests[unit.id]}%` : unitLocked ? 'Pular pra cá' : testAvailable ? 'Fazer o teste' : 'Teste da unidade'}</Text>
+                  </Pressable>
                 </View>
               </Plaque>
               {/* Unidades bloqueadas ficam recolhidas: só a placa e uma linha. A trilha encolhe de ~16 para ~6 telas
@@ -458,13 +434,9 @@ export default function Learn() {
               )}
               {/* culture note */}
               {unit.id === next?.unit?.id ? (
-                <View style={{ ...elevation(t, 1), marginTop: 24, padding: 20, borderRadius: radius.lg, backgroundColor: t.surface, flexDirection: 'row', gap: 14 }}>
-                  <IconTile icon="croissant" size={40} tone="streak" />
-                  <View style={{ flex: 1 }}>
-                  <Eyebrow>Nota cultural</Eyebrow>
-                  <T v="h3" style={{ marginTop: 4 }}>{culture.title}</T>
-                  <T v="small" style={{ marginTop: 4 }}>{culture.text.replace(/\*/g, '')}</T>
-                  </View>
+                <View style={{ marginTop: 16, marginLeft: 40, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: t.border }}>
+                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: t.text3 }}>Nota cultural · {culture.title}</Text>
+                  <Text style={{ fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: t.text2, marginTop: 2 }}>{culture.text.replace(/\*/g, '')}</Text>
                 </View>
               ) : null}
             </View>
@@ -483,12 +455,12 @@ export default function Learn() {
             onPress={() => router.push({ pathname: '/unit/[id]', params: { id: u.id } })}
             scaleTo={0.99}
             accessibilityLabel={`Unidade ${u.number}, ${u.title}. Abrir guia`}
-            style={{ position: 'absolute', top: 0, left: 12, right: 12, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.lg, backgroundColor: lockedU ? t.surface2 : t.hero, flexDirection: 'row', alignItems: 'center', gap: 10, ...elevation(t, 2), borderWidth: 0 }}>
+            style={{ position: 'absolute', top: 0, left: 12, right: 12, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.md, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: 10, ...elevation(t, 2) }}>
             <View style={{ flex: 1 }}>
-              <T v="caption" color={lockedU ? t.text3 : t.heroText2} style={tnum}>Unidade {u.number} · {pr.done}/{pr.total}</T>
-              <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 20, lineHeight: 26, color: lockedU ? t.text2 : t.heroText }}>{u.title}</Text>
+              <T v="caption" color={t.text3} style={tnum}>Unidade {u.number} · {pr.done}/{pr.total}</T>
+              <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: lockedU ? t.text2 : t.text }}>{u.title}</Text>
             </View>
-            <Icon name="book" size={20} color={lockedU ? t.text2 : t.heroText} />
+            <Icon name="book" size={18} color={t.text2} />
           </Tap>
         );
       })() : null}

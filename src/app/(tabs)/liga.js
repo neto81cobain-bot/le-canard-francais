@@ -208,23 +208,18 @@ export default function League() {
       <TabTitle title="Clube" fr="Le club" />
       {/* Assinatura do Clube: cartaz. Faixa tricolor larga no topo e o nome da divisão enorme; o troféu sai,
           a escada das divisões vira o elemento visual. Papel, não azul-pato: o azul com ondas é só da lição. */}
-      <View style={{ ...elevation(t, 1), marginTop: 20, borderRadius: radius.xl, backgroundColor: t.surface, overflow: 'hidden' }}>
-        <View style={{ flexDirection: 'row', height: 8 }} accessible={false}>
-          {tricolore.map((c) => <View key={c} style={{ flex: 1, backgroundColor: c === tricolore[1] ? t.surface2 : c }} />)}
+      {/* Divisão: cartão liso. Nome em 22, prazo numa linha, e a escada das divisões como uma régua segmentada fina. */}
+      <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, padding: 16 }}>
+        <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }, tnum]}>Divisão {tier + 1} de {LEAGUES.length} · termina em {days}d {hours}h</Text>
+        <Text numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, color: t.text, marginTop: 2 }}>{league.name}</Text>
+        <View style={{ flexDirection: 'row', gap: 3, marginTop: 12 }} accessibilityLabel={`Divisão ${tier + 1} de ${LEAGUES.length}`}>
+          {LEAGUES.map((l, i) => (
+            <View key={l.id} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < tier ? t.ink : i === tier ? t.accent : t.border }} />
+          ))}
         </View>
-        <View style={{ padding: 22, paddingTop: 18, gap: 4 }}>
-          <Eyebrow color={t.link}>Sua divisão · {tier + 1} de {LEAGUES.length}</Eyebrow>
-          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: fonts.sign, fontSize: 44, lineHeight: 48, letterSpacing: 0.5, color: t.ink, textTransform: 'uppercase' }}>{league.name}</Text>
-          <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20, color: t.text2 }, tnum]}>Bata a meta da semana para subir · termina em {days}d {hours}h</Text>
-          {/* Escada das divisões: degraus que sobem. Feito = tinta, atual = bico, à frente = trilho. Nome embaixo. */}
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, marginTop: 16 }} accessibilityLabel={`Divisão ${tier + 1} de ${LEAGUES.length}`}>
-            {LEAGUES.map((l, i) => (
-              <View key={l.id} style={{ flex: 1, gap: 6 }}>
-                <View style={{ height: 8 + i * 5, borderRadius: 4, backgroundColor: i < tier ? t.ink : i === tier ? t.accent : t.surface3 }} />
-                <Text numberOfLines={1} style={{ fontFamily: i === tier ? fonts.bodyBold : fonts.bodySemi, fontSize: 12, color: i === tier ? t.text : t.text3, textAlign: 'center' }}>{l.id === 'eiffel' ? 'Eiffel' : l.name}</Text>
-              </View>
-            ))}
-          </View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
+          <Text style={{ fontFamily: fonts.body, fontSize: 12, color: t.text3 }}>{LEAGUES[0].name}</Text>
+          <Text style={{ fontFamily: fonts.body, fontSize: 12, color: t.text3 }}>{LEAGUES[LEAGUES.length - 1].id === 'eiffel' ? 'Eiffel' : LEAGUES[LEAGUES.length - 1].name}</Text>
         </View>
       </View>
     </View>
@@ -235,10 +230,10 @@ export default function League() {
     const diff = weekXP - lastSoFar;
     return (
       <View style={{ marginTop: 24 }}>
-        <View style={{ ...elevation(t, 1), padding: 20, borderRadius: radius.lg, backgroundColor: t.surface }}>
-        <Eyebrow>Meta da semana</Eyebrow>
+        <View style={{ ...elevation(t, 1), padding: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }}>Meta da semana</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-          <Text style={[{ fontFamily: fonts.display, fontSize: 36, lineHeight: 42, letterSpacing: -1, color: t.text }, tnum]}>{weekXP}</Text>
+          <Text style={[{ fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.3, color: t.text }, tnum]}>{weekXP}</Text>
           <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text3 }, tnum]}>/ {target} XP</Text>
         </View>
         <ProgressBar value={pct} style={{ marginTop: 8 }} />

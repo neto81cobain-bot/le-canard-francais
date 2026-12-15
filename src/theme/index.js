@@ -80,6 +80,7 @@ const light = {
   pressed: 'rgba(16, 41, 44, 0.05)', // véu de toque sobre superfícies
   shadowRgb: '16, 41, 44',
   shadow: 'rgba(16, 41, 44, 0.08)',
+  accentText: '#A4500C', // laranja escurecido para texto pequeno (5:1 no papel)
   overlay: 'rgba(8, 24, 26, 0.5)',
   // Superfície de gaveta, diálogo e comemoração (acima de tudo). No claro a sombra separa; no escuro, não há
   // sombra visível, então a elevação vem de um tom mais claro + borda (Material 3: mais alto = mais claro).
@@ -147,6 +148,7 @@ const dark = {
   pressed: 'rgba(238, 241, 236, 0.06)',
   shadowRgb: '0, 0, 0',
   shadow: 'rgba(0,0,0,0.4)',
+  accentText: '#FFA24C',
   overlay: 'rgba(0, 0, 0, 0.65)',
   raised: '#1F2E30',
   raisedBorder: '#33464A',
@@ -233,23 +235,23 @@ export const minTouch = 48;
 
 // Escala tipográfica única: o componente <T v="..."> lê daqui.
 export const type = {
-  // Escala fechada (razão ~1.2): 12 · 13 · 14 · 16 · 18 · 20 · 24 · 28 · 32 · 40. Fraunces só de 18 para cima,
-  // com o espaçamento entre letras apertando conforme cresce (texto grande pede menos ar entre letras).
-  display: { fontFamily: fonts.display, fontSize: 40, lineHeight: 44, letterSpacing: -1 },
-  h1: { fontFamily: fonts.display, fontSize: 32, lineHeight: 38, letterSpacing: -0.7 },
-  h2: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },
-  h3: { fontFamily: fonts.displaySemi, fontSize: 20, lineHeight: 26, letterSpacing: -0.2 },
-  title: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22 },
-  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24 },
-  bodyBold: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 24 },
-  small: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20 },
-  caption: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18 },
-  label: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20 },
-  fr: { fontFamily: fonts.displayItalic, fontSize: 22, lineHeight: 30 },
-  frBig: { fontFamily: fonts.displayItalic, fontSize: 28, lineHeight: 36, letterSpacing: -0.3 },
-  num: { fontFamily: fonts.display, fontSize: 24, lineHeight: 28, letterSpacing: -0.3, fontVariant: ['lining-nums', 'tabular-nums'] },
-  // Rótulo acima de título = letreiro (placa de metrô): condensado, maiúsculo, espaçado. Vale para o app inteiro.
-  eyebrow: { fontFamily: fonts.sign, fontSize: 14, lineHeight: 18, letterSpacing: 1.2, textTransform: 'uppercase' },
+  // Escala minimalista (iOS como referência): 12 · 13 · 15 · 17 · 20 · 22 · 28. Serifa (Fraunces) só nos títulos;
+  // o resto é texto de interface, sem gritar. Antes ia até 40 e tinha números de 64.
+  display: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.5 },
+  h1: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },
+  h2: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26, letterSpacing: -0.2 },
+  h3: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22 },
+  title: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 21 },
+  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
+  bodyBold: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 22 },
+  small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
+  caption: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16 },
+  label: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18 },
+  fr: { fontFamily: fonts.displayItalic, fontSize: 20, lineHeight: 26 },
+  frBig: { fontFamily: fonts.displayItalic, fontSize: 24, lineHeight: 30, letterSpacing: -0.2 },
+  num: { fontFamily: fonts.display, fontSize: 20, lineHeight: 24, letterSpacing: -0.2, fontVariant: ['lining-nums', 'tabular-nums'] },
+  // Rótulo pequeno acima de título: condensado e maiúsculo, mas discreto (12 pt, cinza).
+  eyebrow: { fontFamily: fonts.signSemi, fontSize: 12, lineHeight: 16, letterSpacing: 1, textTransform: 'uppercase' },
 };
 
 // Seis tons de tinta que se repetem pela trilha: variam sem virar arco-íris.
@@ -279,18 +281,14 @@ export function shadow() {
 // ─── ELEVAÇÃO ─────────────────────────────────────────────
 // Três níveis, sempre com luz de cima: 0 = chapado no fundo; 1 = cartão (contorno fino + sombra curta em duas camadas);
 // 2 = o que flutua (folha, segmento ativo, barra fixa). No escuro a sombra some e o contorno claro faz o trabalho.
+// Minimalista: superfícies chapadas. Nível 1 = só um fio de contorno (nada de sombra em cartão comum);
+// nível 2 (gaveta, diálogo, botão flutuante) = uma sombra bem suave. Quem separa é o espaço, não a sombra.
 export function elevation(t, level = 1) {
   if (!level) return null;
-  const dark = t.mode === 'dark';
   const border = { borderWidth: 1, borderColor: t.hairline };
-  if (dark) return level >= 2 ? { ...border, boxShadow: '0px 12px 32px -12px rgba(0,0,0,0.6)' } : border;
-  const c = t.shadowRgb;
-  return {
-    ...border,
-    boxShadow: level >= 2
-      ? `0px 1px 2px rgba(${c},0.06), 0px 14px 32px -10px rgba(${c},0.22)`
-      : `0px 1px 1px rgba(${c},0.04), 0px 4px 14px -6px rgba(${c},0.12)`,
-  };
+  if (level < 2) return border;
+  if (t.mode === 'dark') return { ...border, boxShadow: '0px 12px 32px -12px rgba(0,0,0,0.6)' };
+  return { ...border, boxShadow: `0px 8px 24px -12px rgba(${t.shadowRgb},0.18)` };
 }
 
 // ─── MOVIMENTO ────────────────────────────────────────────

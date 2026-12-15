@@ -134,3 +134,10 @@ Diga o que a pessoa ganha ("uma rodada de 5 minutos já conta") e celebre marcos
 - **Tamanho.** Listas de opções são linhas de 56 px agrupadas num cartão (como Ajustes do iOS), não grade de cartões de ~120 px. Números de destaque no máximo 44 pt fora do painel da lição.
 - **Minimalismo.** A identidade Paris fica nos elementos de assinatura (painel de partidas, placas de unidade, passe, bilhetes de ofensiva e carteira). O resto é liso: cartões de treino sem canhoto colorido (só o ícone na cor da família), missões sem quadrado cheio, um título por seção (sem rótulo em francês em cima), nota cultural só na unidade atual, unidades bloqueadas recolhidas.
 - **Cor cheia no escuro.** Blocos grandes de cor passam por `solidFor(t, cor)`: 22% misturado ao fundo no escuro. O pato fica 8% mais apagado no escuro.
+
+## Minimalismo (base)
+
+- **Escala de letras:** 12 · 13 · 15 · 17 · 20 · 22 · 28. Título de aba 28; título de cartão 22; nada acima disso (antes ia a 64).
+- **Sem sombra em cartão comum:** só um fio de contorno. Sombra suave só em gaveta, diálogo e botão flutuante. Botões chapados.
+- **Uma cor de destaque:** laranja só para a ação principal e "você está aqui"; ícones de lista em uma cor só (bleu canard). Cor de linha do metrô só na bolinha da unidade e na trilha.
+- **Peças de assinatura em versão fina:** o painel de partidas virou cartão liso com a linha de estações; a placa da unidade virou cabeçalho com bolinha numerada; o passe virou uma linha com foto, nome e barra; bilhetes viraram uma régua de números.
