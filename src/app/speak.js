@@ -160,7 +160,7 @@ export default function SpeakScreen() {
         ) : (
           <>
             {rec.recording ? <Waveform level={rec.level} active color={t.text} /> : <View style={{ height: 50 }} />}
-            <Pressable onPress={() => (rec.recording ? rec.stop() : rec.start())}>
+            <Pressable onPress={() => (rec.recording ? rec.stop() : rec.start())} accessibilityRole="button" accessibilityLabel={rec.recording ? 'Parar gravação' : 'Gravar'}>
               <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: rec.recording ? t.error : t.hero, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name={rec.recording ? 'stop' : 'mic'} size={40} color="#fff" stroke={2} fill={rec.recording ? '#fff' : 'none'} />
               </View>

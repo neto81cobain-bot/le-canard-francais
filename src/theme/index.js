@@ -39,6 +39,7 @@ const light = {
   surface3: '#E3DCCF',
   border: '#E8E1D5',
   borderStrong: '#CEC5B4',
+  inputBorder: '#8C8577', // contorno de campo: 3:1 no branco e no papel (WCAG 1.4.11)
   text: '#121A33',
   text2: '#454E68',
   text3: '#5E6780',
@@ -52,9 +53,10 @@ const light = {
   primarySoft: '#FFF1DC',
   onPrimary: '#1A1206',
   accent: '#FF9F2E',
-  success: '#1F9D5C',
+  // Verde e vermelho também viram texto ("Resposta certa", palavras da pronúncia): ≥ 4.5:1 no branco, no papel e no fundo suave.
+  success: '#1F7A4D',
   successSoft: '#E1F4EA',
-  error: '#D93D4A',
+  error: '#B42A38',
   errorSoft: '#FCE6E8',
   gold: '#E0A000',
   goldSoft: '#FFF3DA',
@@ -93,6 +95,7 @@ const dark = {
   surface3: '#2F343E',
   border: '#262A33',
   borderStrong: '#3B414D',
+  inputBorder: '#767B88',
   text: '#F3F4F7',
   text2: '#B9BEC9',
   text3: '#8F95A2',

@@ -114,10 +114,10 @@ export default function GuidedConversation() {
                 <SpeakableText text={m.fr} style={{ fontSize: 17, lineHeight: 24 }} />
                 {showPt[i] ? <Text style={{ fontFamily: fonts.bodySemi, color: t.text2, fontSize: 14 }}>{m.pt}</Text> : null}
                 <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-                  <Pressable onPress={() => speak(m.fr)} hitSlop={8}><Icon name="volume" size={18} color={t.text2} /></Pressable>
-                  <Pressable onPress={() => speak(m.fr, { slow: true })} hitSlop={8}><Icon name="turtle" size={18} color={t.text3} /></Pressable>
-                  <Pressable onPress={() => setShowPt({ ...showPt, [i]: !showPt[i] })} hitSlop={8}>
-                    <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.text3 }}>{showPt[i] ? 'OCULTAR' : 'TRADUZIR'}</Text>
+                  <Pressable onPress={() => speak(m.fr)} hitSlop={13} accessibilityRole="button" accessibilityLabel="Ouvir"><Icon name="volume" size={18} color={t.text2} /></Pressable>
+                  <Pressable onPress={() => speak(m.fr, { slow: true })} hitSlop={13} accessibilityRole="button" accessibilityLabel="Ouvir devagar"><Icon name="turtle" size={18} color={t.text3} /></Pressable>
+                  <Pressable onPress={() => setShowPt({ ...showPt, [i]: !showPt[i] })} hitSlop={12} accessibilityRole="button" accessibilityState={{ expanded: !!showPt[i] }}>
+                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.link }}>{showPt[i] ? 'Ocultar' : 'Traduzir'}</Text>
                   </Pressable>
                 </View>
               </View>
@@ -185,7 +185,7 @@ export default function GuidedConversation() {
               autoCorrect={false}
               onSubmitEditing={check}
               returnKeyType="send"
-              style={{ backgroundColor: t.surface, borderRadius: 14, padding: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text, borderWidth: 1.5, borderColor: t.border }}
+              style={{ backgroundColor: t.surface, borderRadius: 14, padding: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text, borderWidth: 1.5, borderColor: t.inputBorder }}
             />
             <AccentBar onInsert={(c) => setText(text + c)} />
             <View style={{ flexDirection: 'row', gap: 10 }}>

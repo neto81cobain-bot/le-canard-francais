@@ -31,7 +31,7 @@ const MODES = {
   daily: { title: 'Desafio diário', emoji: '⚡', mood: 'proud', intro: 'Questões mais difíceis, misturando tudo o que você já estudou. XP em dobro hoje!' },
   test: { title: 'Teste da unidade', emoji: '🏆', mood: 'teach', intro: 'Mostre o que aprendeu! Com 80% de acerto você conclui a unidade e libera a próxima.' },
   verbs: { title: 'Treino de verbos', emoji: '🔤', mood: 'teach', intro: 'Escolha os tempos e o grupo de verbos. Digite a forma certa — o Canard aceita com ou sem o pronome.' },
-  quick: { title: 'Treino de 5 minutos', emoji: '⚡', mood: 'proud', intro: 'Um pouco de tudo: revisão do que você está esquecendo, ouvido, escrita e uma frase em voz alta. Perfeito para manter o streak!' },
+  quick: { title: 'Treino de 5 minutos', emoji: '⚡', mood: 'proud', intro: 'Um pouco de tudo: revisão do que você está esquecendo, ouvido, escrita e uma frase em voz alta. Já conta para a sua ofensiva.' },
   listening: { title: 'Treino de escuta', emoji: '👂', mood: 'listen', intro: 'Sons parecidos, ditados e frases para montar de ouvido. Use fones se puder — e repita em voz alta o que ouvir!' },
   writing: { title: 'Treino de escrita', emoji: '✍️', mood: 'teach', intro: 'Agora é você quem escreve! Traduza frases para o francês, complete lacunas e escreva ditados. Use a dica se travar.' },
   speaking: { title: 'Treino de pronúncia', emoji: '🗣️', mood: 'speak', intro: 'Ouça o modelo, grave sua voz e veja palavra por palavra o que saiu bem. No meio, alguns pares de sons para afinar o ouvido.' },
@@ -153,7 +153,7 @@ export default function Practice() {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
         <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-          <Pressable onPress={() => router.back()} hitSlop={12}><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
+          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
         </View>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 140 }}>
           <Appear>

@@ -129,11 +129,11 @@ export default function Conversation() {
                 <Text style={{ fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 24, color: t.text }}>{m.text}</Text>
                 {showPt[i] && m.pt ? <Text style={{ fontFamily: fonts.bodySemi, color: t.text2, fontSize: 14 }}>{m.pt}</Text> : null}
                 <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-                  <Pressable onPress={() => speak(m.text)} hitSlop={8}><Icon name="volume" size={18} color={t.text2} /></Pressable>
-                  <Pressable onPress={() => speak(m.text, { slow: true })} hitSlop={8}><Icon name="turtle" size={18} color={t.text3} /></Pressable>
+                  <Pressable onPress={() => speak(m.text)} hitSlop={13} accessibilityRole="button" accessibilityLabel="Ouvir"><Icon name="volume" size={18} color={t.text2} /></Pressable>
+                  <Pressable onPress={() => speak(m.text, { slow: true })} hitSlop={13} accessibilityRole="button" accessibilityLabel="Ouvir devagar"><Icon name="turtle" size={18} color={t.text3} /></Pressable>
                   {m.pt ? (
-                    <Pressable onPress={() => setShowPt({ ...showPt, [i]: !showPt[i] })} hitSlop={8}>
-                      <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.text3 }}>{showPt[i] ? 'OCULTAR' : 'TRADUZIR'}</Text>
+                    <Pressable onPress={() => setShowPt({ ...showPt, [i]: !showPt[i] })} hitSlop={12} accessibilityRole="button" accessibilityState={{ expanded: !!showPt[i] }}>
+                      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.link }}>{showPt[i] ? 'Ocultar' : 'Traduzir'}</Text>
                     </Pressable>
                   ) : null}
                 </View>
@@ -175,11 +175,11 @@ export default function Conversation() {
             style={{ flex: 1, backgroundColor: t.bg, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}
           />
           {text.trim() ? (
-            <Pressable onPress={() => send(text)} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }}>
+            <Pressable onPress={() => send(text)} accessibilityRole="button" accessibilityLabel="Enviar" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="send" size={22} color="#fff" />
             </Pressable>
           ) : (
-            <Pressable disabled={busy} onPress={() => (rec.recording ? rec.stop() : rec.start())} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: rec.recording ? t.error : t.hero, alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.5 : 1 }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={rec.recording ? 'Parar gravação' : 'Falar a frase'} disabled={busy} onPress={() => (rec.recording ? rec.stop() : rec.start())} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: rec.recording ? t.error : t.hero, alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.5 : 1 }}>
               <Icon name={rec.recording ? 'stop' : 'mic'} size={24} color="#fff" fill={rec.recording ? '#fff' : 'none'} />
             </Pressable>
           )}

@@ -145,7 +145,7 @@ export default function Onboarding() {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top + 12, paddingHorizontal: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Pressable onPress={() => { setPlacing(false); }} hitSlop={10}><Icon name="close" size={24} color={t.text2} /></Pressable>
+          <Pressable onPress={() => { setPlacing(false); }} hitSlop={12} accessibilityRole="button" accessibilityLabel="Fechar o teste"><Icon name="close" size={24} color={t.text2} /></Pressable>
           <ProgressBar value={pi / placement.length} style={{ flex: 1 }} height={6} />
         </View>
         <T v="label" style={[{ marginTop: 24 }, tnum]}>Teste de nivelamento · {pi + 1}/{placement.length}</T>
@@ -169,7 +169,7 @@ export default function Onboarding() {
     <KeyboardAwareView style={{ flex: 1, backgroundColor: t.bg }}>
       <View style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         {step > 0 ? (
-          <Pressable onPress={() => setStep(step - 1)} hitSlop={10}><Icon name="back" size={24} color={t.text2} stroke={2} /></Pressable>
+          <Pressable onPress={() => setStep(step - 1)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Voltar"><Icon name="back" size={24} color={t.text2} stroke={2} /></Pressable>
         ) : <View style={{ width: 24 }} />}
         <ProgressBar value={(step + 1) / total} style={{ flex: 1 }} height={6} />
       </View>
@@ -189,7 +189,7 @@ export default function Onboarding() {
               placeholder="Seu nome"
               placeholderTextColor={t.text3}
               autoFocus
-              style={{ fontFamily: fonts.bodyBold, fontSize: 20, color: t.text, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 14 }}
+              style={{ fontFamily: fonts.bodyBold, fontSize: 20, color: t.text, backgroundColor: t.surface, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 14 }}
             />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 }}>
               <View style={{ flex: 1, height: 1, backgroundColor: t.border }} />

@@ -83,7 +83,7 @@ export default function Reminders() {
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 16, marginTop: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.border }}>
-        <Duck size={54} mood="worried" noBadge />
+        <Duck size={54} mood="sleep" noBadge />
         <View style={{ flex: 1 }}>
           <T v="bodyBold">Último lembrete · 23h</T>
           <T v="small">Se o dia estiver acabando sem prática, o Canard te lembra com calma.</T>
@@ -92,7 +92,7 @@ export default function Reminders() {
       </View>
 
       <Button title="Novo lembrete" icon="plus" style={{ marginTop: 16 }} onPress={openNew} />
-      <T v="caption" center style={{ marginTop: 10 }}>Dica: o “Proteger o streak” só toca nos dias em que você ainda não estudou.</T>
+      <T v="caption" center style={{ marginTop: 10 }}>Dica: o “Proteger a ofensiva” só toca nos dias em que você ainda não estudou.</T>
 
       <Sheet visible={!!edit} onClose={() => setEdit(null)}>
         {edit ? (

@@ -34,10 +34,10 @@ export async function ensurePermission() {
 // reminder: { id, enabled, hour, minute, auto, days: [0..6] (0 = domingo), kind, text, label }
 // kind: smart | phrase | review | streak | custom
 export const REMINDER_KINDS = [
-  { id: 'smart', emoji: '🧠', label: 'Inteligente', desc: 'Muda conforme o dia: streak, revisões ou frase do dia' },
+  { id: 'smart', emoji: '🧠', label: 'Inteligente', desc: 'Muda conforme o dia: ofensiva, revisões ou frase do dia' },
   { id: 'phrase', emoji: '💬', label: 'Frase do dia', desc: 'Uma expressão francesa nova' },
   { id: 'review', emoji: '🔁', label: 'Revisão', desc: 'Quantas palavras estão esperando' },
-  { id: 'streak', emoji: '🔥', label: 'Proteger o streak', desc: 'Só avisa se você ainda não estudou' },
+  { id: 'streak', emoji: '🔥', label: 'Proteger a ofensiva', desc: 'Só avisa se você ainda não estudou' },
   { id: 'custom', emoji: '✏️', label: 'Minha mensagem', desc: 'Você escreve o texto' },
 ];
 
@@ -57,7 +57,7 @@ function contentFor(r, night, { practicedToday, streakCount, due }) {
     case 'worried': {
       if (today && practicedToday) return null;
       const [title, body] = WORRIED[dayIdx(d) % WORRIED.length];
-      return { title, body: streakCount > 0 ? `${body} Seu streak de ${streakCount} dias agradece. 🔥` : body };
+      return { title, body: streakCount > 0 ? `${body} Sua ofensiva de ${streakCount} dias continua com uma lição. 🔥` : body };
     }
     case 'custom':
       return { title: r.label || 'Le canard français 🦆', body: r.text || 'Hora do francês!' };
@@ -67,16 +67,16 @@ function contentFor(r, night, { practicedToday, streakCount, due }) {
       return { title: '🔁 Hora de revisar', body: due ? `${due} palavras estão quase esquecidas. 2 minutinhos resolvem!` : 'Uma revisão rápida mantém tudo fresquinho na memória.' };
     case 'streak':
       if (today && practicedToday) return null;
-      return { title: streakCount > 0 ? `🔥 ${streakCount} dias seguidos. Hoje também?` : '🔥 Comece um streak hoje!', body: 'Uma lição rápida já conta. Bora? 🦆' };
+      return { title: streakCount > 0 ? `🔥 ${streakCount} dias seguidos. Hoje também?` : '🔥 Comece uma ofensiva hoje', body: 'Uma lição rápida já conta. Bora? 🦆' };
     default: // smart
       if (today && !practicedToday) {
         return {
-          title: r.usual ? '⏰ Seu horário de francês!' : streakCount > 0 ? `🔥 ${streakCount} dias seguidos — falta o de hoje!` : '🌙 Ainda dá tempo de estudar hoje',
+          title: r.usual ? '⏰ Seu horário de francês!' : streakCount > 0 ? `🔥 ${streakCount} dias seguidos. Hoje também conta.` : '🌙 Ainda dá tempo de estudar hoje',
           body: `${due ? `${due} palavras esperando revisão. ` : ''}5 minutinhos e pronto. 🦆`,
         };
       }
       if (today) return { title: '🌙 Mandou bem hoje!', body: `Frase para dormir pensando: “${ph.fr}” — ${ph.meaning}` };
-      return { title: streakCount > 0 ? '🦆 Bora manter o streak? 🔥' : '🦆 Um pouquinho de francês?', body: `“${ph.fr}” = ${ph.pt}` };
+      return { title: streakCount > 0 ? '🦆 Bora manter a ofensiva? 🔥' : '🦆 Um pouquinho de francês?', body: `“${ph.fr}” = ${ph.pt}` };
   }
 }
 

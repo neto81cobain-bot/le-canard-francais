@@ -1,6 +1,6 @@
 // Runs a sequence of exercises: progress, checking, feedback, retries, hearts, combo, timer.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Animated, Easing, BackHandler, Keyboard } from 'react-native';
+import { View, Text, Pressable, ScrollView, Animated, Easing, BackHandler, Keyboard, AccessibilityInfo } from 'react-native';
 import { Alert } from '../services/dialog';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -225,6 +225,12 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
     record(g.ok, g.note, g.words ? { words: g.words } : {});
   };
 
+  useEffect(() => {
+    if (!result || !ex) return;
+    const msg = result.ok ? `Certo. ${result.praise || ''}` : `Ainda não. Resposta certa: ${correctText(ex)}`;
+    try { AccessibilityInfo.announceForAccessibility(msg); } catch {}
+  }, [result]);
+
   if (!ex) return null;
   const progress = (idx + (result ? 1 : 0)) / queue.length;
   const locked = !!result;
@@ -299,12 +305,12 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
           {stats.current.retried.has(idx) && ex.type !== 'speak' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
               <Icon name="refresh" size={14} color={t.text2} />
-              <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: 13 }}>Você errou esta antes. Tente de novo.</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: 14 }}>Segunda chance nesta questão</Text>
             </View>
           ) : null}
           {ex.item?.key && !state.srs?.[ex.item.key] && !stats.current.retried.has(idx) && ['image', 'mcq', 'translate', 'build', 'listen', 'write'].includes(ex.type) ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-              <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: 13 }}>Novo para você</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: 14 }}>Novo para você</Text>
             </View>
           ) : null}
           <ExerciseBoundary key={'eb' + idx} color={color} onSkip={() => advance()}>{body}</ExerciseBoundary>
@@ -319,16 +325,16 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
       ) : null}
 
       {result && !result.flash ? (
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: kb, padding: 20, paddingBottom: kb ? 12 : 20 + insets.bottom, backgroundColor: fbBg, borderTopWidth: 1, borderTopColor: fbColor, gap: 8 }}>
-          {/* the duck reacts: celebrates combos, comforts mistakes, gets sad when a heart is lost */}
+        <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 0, right: 0, bottom: kb, padding: 20, paddingBottom: kb ? 12 : 20 + insets.bottom, backgroundColor: fbBg, borderTopWidth: 1, borderTopColor: fbColor, gap: 8 }}>
+          {/* o pato reage: comemora sequências e consola no erro. Nunca fica triste com vida perdida (DESIGN.md: sem culpa) */}
           <View pointerEvents="none" style={{ position: 'absolute', right: 14, top: -58 }}>
-            <Duck size={66} noBadge mood={result.ok ? (combo >= 5 ? 'celebrate' : combo >= 3 ? 'proud' : 'happy') : heartsOn ? 'sad' : 'comfort'} />
+            <Duck size={66} noBadge mood={result.ok ? (combo >= 5 ? 'celebrate' : combo >= 3 ? 'proud' : 'happy') : 'comfort'} />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Icon name={result.ok ? 'check' : 'close'} size={24} color={fbColor} stroke={2.6} />
             <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 22, color: fbColor }}>{result.praise}</Text>
             {audio ? <AudioButton text={audio} size={40} color={fbColor} /> : null}
-            <Pressable onPress={() => { actions.set((s) => ({ reports: [...(s.reports || []), { ex: snapshot(ex), at: Date.now() }].slice(-50) })); Alert.alert('Obrigado!', 'Esta questão foi marcada para revisão.'); }} hitSlop={10} accessibilityRole="button" accessibilityLabel="Marcar questão com problema">
+            <Pressable onPress={() => { actions.set((s) => ({ reports: [...(s.reports || []), { ex: snapshot(ex), at: Date.now() }].slice(-50) })); Alert.alert('Obrigado!', 'Esta questão foi marcada para revisão.'); }} hitSlop={12} accessibilityRole="button" accessibilityLabel="Marcar questão com problema">
               <Icon name="flag" size={20} color={t.text2} />
             </Pressable>
           </View>
@@ -352,7 +358,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
             </View>
           ) : null}
           {!result.ok && grammarId && GRAMMAR_BY_ID[grammarId] && RULE_TYPES.includes(ex.type) ? (
-            <Pressable onPress={() => router.push({ pathname: '/grammar', params: { open: grammarId } })} hitSlop={6} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }}>
+            <Pressable onPress={() => router.push({ pathname: '/grammar', params: { open: grammarId } })} hitSlop={6} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}>
               <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text, textDecorationLine: 'underline' }}>Revisar a regra: {GRAMMAR_BY_ID[grammarId].title}</Text>
             </Pressable>
           ) : null}

@@ -136,7 +136,7 @@ export default function Diary() {
             autoCorrect={false}
             spellCheck={false}
             autoCapitalize="sentences"
-            style={{ marginTop: 14, minHeight: 170, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 18, lineHeight: 26, color: t.text, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, borderRadius: radius.md, padding: 16 }}
+            style={{ marginTop: 14, minHeight: 170, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 18, lineHeight: 26, color: t.text, backgroundColor: t.surface, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, padding: 16 }}
           />
           <AccentBar onInsert={insert} />
           <T v="caption" style={{ marginTop: 6 }}>{words} palavra{words === 1 ? '' : 's'} · meta: {level === 'A1' ? 15 : level === 'A2' ? 25 : 40}+</T>

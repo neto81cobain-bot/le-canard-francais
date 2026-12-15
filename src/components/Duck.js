@@ -90,10 +90,15 @@ export function autoMood(mood, state) {
   return mood;
 }
 
+// O humor serve para o texto (saudação); o rosto mostrado nunca cobra: triste e aflito viram aceno.
+export function friendlyFace(mood) {
+  return mood === 'sad' || mood === 'worried' ? 'wave' : mood;
+}
+
 export default function Duck({ size = 120, mood = 'happy', head = false, style, outfit, noBadge, scene = false, live = false }) {
   const { state } = useStore() || {};
   const a = useRef(new Animated.Value(0)).current;
-  const realMood = live ? autoMood(mood, state) : mood;
+  const realMood = live ? friendlyFace(autoMood(mood, state)) : mood;
   const m = MOODS[realMood] || MOODS.happy;
   const wear = resolveWear(outfit, state?.inventory);
 
@@ -157,7 +162,7 @@ export function DuckAvatar({ size = 44, photo, style, outfit, mood = 'happy' }) 
   const wear = resolveWear(outfit, state?.inventory);
   return (
     <View style={[{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: '#F4EFE6' }, style]}>
-      <DuckArt size={size} mood={mood} wear={wear} head scene />
+      <DuckArt size={size} mood={friendlyFace(mood)} wear={wear} head scene />
     </View>
   );
 }

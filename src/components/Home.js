@@ -116,7 +116,7 @@ export function GridCard({ icon, emoji, title, sub, fr, onPress, badge, done, di
         ) : null}
       </View>
       <View style={{ gap: 2 }}>
-        <Text numberOfLines={1} style={{ fontFamily: fonts.bodyHeavy, fontSize: 15, lineHeight: 20, color: t.text }}>{title}</Text>
+        <Text numberOfLines={2} style={{ fontFamily: fonts.bodyHeavy, fontSize: 15, lineHeight: 20, color: t.text }}>{title}</Text>
         {fr ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 14, lineHeight: 19, color: t.text2 }}>{fr}</Text> : null}
         {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 17, color: t.text3 }, tnum]}>{sub}</Text> : null}
       </View>
@@ -298,8 +298,8 @@ export function nextMilestone(state) {
   const read = Object.keys(state.stories || {}).filter((k) => /^s\d/.test(k)).length;
   const medals = Object.keys(state.medals || {}).length;
   const cands = [
-    cur < 7 && { icon: 'moon', emoji: '🌙', title: 'Cenário Noite estrelada', sub: `${7 - cur} dias de streak`, v: cur, max: 7, show: s < 7 },
-    cur < 30 && { icon: 'star', emoji: '👑', title: 'Coroa exclusiva', sub: `${30 - cur} dias de streak`, v: cur, max: 30, show: s < 30 && cur >= 7 },
+    cur < 7 && { icon: 'moon', emoji: '🌙', title: 'Cenário Noite estrelada', sub: `Faltam ${7 - cur} dias de ofensiva`, v: cur, max: 7, show: s < 7 },
+    cur < 30 && { icon: 'star', emoji: '👑', title: 'Coroa exclusiva', sub: `Faltam ${30 - cur} dias de ofensiva`, v: cur, max: 30, show: s < 30 && cur >= 7 },
     read < 10 && { icon: 'eye', emoji: '🧐', title: 'Monóculo exclusivo', sub: `Leia mais ${10 - read} histórias`, v: read, max: 10, show: true },
     medals < 1 && { icon: 'medal', emoji: '🥇', title: 'Medalha de ouro', sub: 'Complete um desafio semanal', v: 0, max: 1, show: true },
     (state.unlockedUnit || 1) < 10 && { icon: 'trophy', emoji: '🎓', title: 'Capelo do B1', sub: `Chegue à unidade 10 (faltam ${10 - (state.unlockedUnit || 1)})`, v: state.unlockedUnit || 1, max: 10, show: true },

@@ -47,7 +47,7 @@ export default function LessonScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
         <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-          <Pressable onPress={() => router.back()} hitSlop={12}><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
+          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair da lição"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
         </View>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 160 }}>
           <Appear>
@@ -118,7 +118,7 @@ export default function LessonScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
-          <Pressable onPress={() => router.back()} hitSlop={12}><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
+          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair da lição"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
           <ProgressBar value={(card + 1) / (lesson.teach.length + 1)} style={{ flex: 1 }} height={6} />
         </View>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 160 }}>
@@ -182,7 +182,7 @@ export default function LessonScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
-          <Pressable onPress={() => router.back()} hitSlop={12}><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
+          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair da lição"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
           <T v="h3" style={{ flex: 1 }} numberOfLines={1}>{lesson.title}</T>
           <Pressable onPress={() => setShowPt(!showPt)} hitSlop={8} accessibilityLabel="Mostrar tradução" style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: showPt ? t.text : t.border, backgroundColor: showPt ? t.surface2 : 'transparent' }}>
             <Text style={{ fontFamily: fonts.bodyBold, color: showPt ? t.text : t.text2, fontSize: 13 }}>PT</Text>

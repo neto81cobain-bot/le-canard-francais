@@ -23,7 +23,7 @@ export default function ResultView({ title, subtitle, xp, correct, total, second
   const insets = useSafeAreaInsets();
   const pct = Math.round((correct / Math.max(1, total)) * 100);
   useEffect(() => {
-    passed ? fx.complete() : fx.wrong();
+    if (passed) fx.complete(); // não passar não ganha som de erro: o fim da sessão é o pico-fim
   }, []);
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
@@ -33,7 +33,7 @@ export default function ResultView({ title, subtitle, xp, correct, total, second
       <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: 40 + insets.bottom, alignItems: 'center' }}>
         <Appear><Duck mood={mood || (passed ? (pct === 100 ? 'proud' : 'celebrate') : 'comfort')} size={140} /></Appear>
         <Appear delay={120}>
-          <T v="h1" center style={{ marginTop: 10 }} color={passed ? t.text : t.error}>{title}</T>
+          <T v="h1" center style={{ marginTop: 10 }}>{title}</T>
           {subtitle ? <T v="body" center color={t.text2} style={{ marginTop: 6, maxWidth: 320 }}>{subtitle}</T> : null}
         </Appear>
         <Appear delay={240} style={{ alignSelf: 'stretch' }}>

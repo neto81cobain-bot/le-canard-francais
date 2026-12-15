@@ -372,7 +372,7 @@ export default function League() {
                 <Avatar photo={f.photo} wear={f.wear} me={f.me} size={40} />
                 <View style={{ flex: 1 }}>
                   <T v="bodyBold" numberOfLines={1}>{f.me ? `${f.name} (você)` : f.name}</T>
-                  <T v="caption" style={tnum}>{f.weekXP || 0} XP na semana · {f.streak || 0} dias de streak{!f.me && f.tier != null ? ` · ${LEAGUES[f.tier || 0].name}` : ''}</T>
+                  <T v="caption" style={tnum}>{f.weekXP || 0} XP na semana · {f.streak || 0} dias de ofensiva{!f.me && f.tier != null ? ` · ${LEAGUES[f.tier || 0].name}` : ''}</T>
                 </View>
                 {!f.me ? (
                   <>

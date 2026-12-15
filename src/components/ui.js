@@ -125,9 +125,9 @@ export function Chip({ label, color, icon, style, big, bg }) {
     return (
       <View
         accessibilityState={{ selected: on }}
-        style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: on ? t.primary : t.border, backgroundColor: on ? t.primarySoft : 'transparent' }, style]}
+        style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: on ? 1.5 : 1, borderColor: on ? t.ink : t.borderStrong, backgroundColor: on ? t.skySoft : 'transparent' }, style]}
       >
-        {icon ? <Icon name={icon} size={16} color={on ? t.link : t.text2} stroke={2} /> : null}
+        {on ? <Icon name="check" size={14} color={t.link} stroke={2.6} /> : icon ? <Icon name={icon} size={16} color={t.text2} stroke={2} /> : null}
         <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: on ? t.link : t.text2 }, tnum]}>{label}</Text>
       </View>
     );
@@ -145,11 +145,13 @@ export function Chip({ label, color, icon, style, big, bg }) {
 export function ProgressBar({ value = 0, color, height = 6, track, style }) {
   const t = useTheme();
   const w = useRef(new Animated.Value(value)).current;
+  const v = Math.max(0, Math.min(1, value));
   useEffect(() => {
-    Animated.timing(w, { toValue: Math.max(0, Math.min(1, value)), duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    if (a11y.reduceMotion) w.setValue(v);
+    else Animated.timing(w, { toValue: v, duration: 300, easing: Easing.bezier(0.2, 0, 0, 1), useNativeDriver: false }).start();
   }, [value]);
   return (
-    <View style={[{ height, borderRadius: height, backgroundColor: track || t.surface3, overflow: 'hidden' }, style]}>
+    <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(v * 100) }} style={[{ height, borderRadius: height, backgroundColor: track || t.surface3, overflow: 'hidden' }, style]}>
       <Animated.View
         style={{
           height,
@@ -245,7 +247,7 @@ export function Section({ title, action, onAction, style }) {
       <T v="h3">{title}</T>
       {action ? (
         <Pressable onPress={onAction} hitSlop={14} accessibilityRole="button">
-          <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: 14 }}>{action}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, color: t.link, fontSize: 14 }}>{action}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -280,7 +282,7 @@ export function Sheet({ visible, onClose, children }) {
   const ref = useRef(null);
   const overlap = useKeyboardOverlap(ref);
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={visible} transparent animationType={a11y.reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose} statusBarTranslucent>
       <View ref={ref} style={{ flex: 1, paddingBottom: overlap, backgroundColor: t.overlay }}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" />
         <View style={[{ backgroundColor: t.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 12, maxHeight: '88%' }, Platform.OS === 'web' ? { width: '100%', maxWidth: 620, alignSelf: 'center' } : null]}>

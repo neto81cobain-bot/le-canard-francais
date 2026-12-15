@@ -76,7 +76,7 @@ function Node({ lesson, status, color, offset, onPress, needsReview, stars, inde
           </View>
         )}
       </Pressable>
-      <Text numberOfLines={1} style={{ marginTop: 6, maxWidth: 170, textAlign: 'center', fontFamily: fonts.displayItalic, fontSize: current ? 18 : 15, lineHeight: current ? 24 : 20, color: current ? t.text : t.text2 }}>{lesson.title}</Text>
+      <Text numberOfLines={2} style={{ marginTop: 6, maxWidth: 170, textAlign: 'center', fontFamily: fonts.displayItalic, fontSize: current ? 18 : 15, lineHeight: current ? 24 : 20, color: current ? t.text : t.text2 }}>{lesson.title}</Text>
       {needsReview ? <T v="caption" center color={t.error} style={{ marginTop: 2 }}>Revisar</T> : done && stars ? <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.xp, marginTop: 2, letterSpacing: 1 }]}>{'★'.repeat(stars)}{'☆'.repeat(3 - stars)}</Text> : null}
     </View>
   );
@@ -257,7 +257,7 @@ export default function Learn() {
                         <Text style={{ fontFamily: fonts.displayItalic, fontSize: 13, color: t.hero }}>{up.done ? 'On continue ?' : 'On y va ?'}</Text>
                         </View>
                       </View>
-                      <Duck size={56} mood={duckMood === 'worried' ? 'worried' : 'wave'} noBadge />
+                      <Duck size={56} mood="wave" noBadge />
                     </View>
                   </View>
                   <ProgressBar value={up.done / up.total} track={t.heroTrack} style={{ marginTop: 10 }} />
@@ -294,7 +294,7 @@ export default function Learn() {
               <T v="caption">missões</T>
             </View>
             {state.daily.goalHit ? (
-              <Pressable onPress={() => setShareOpen(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Compartilhar meu dia"><Icon name="send" size={18} color={t.link} /></Pressable>
+              <Pressable onPress={() => setShareOpen(true)} hitSlop={13} accessibilityRole="button" accessibilityLabel="Compartilhar meu dia"><Icon name="send" size={18} color={t.link} /></Pressable>
             ) : null}
           </View>
         </Appear>
@@ -305,7 +305,7 @@ export default function Learn() {
             <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} scaleTo={0.99} style={{ marginTop: 24, flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, borderRadius: radius.lg, backgroundColor: t.warnSoft }}>
               <Icon name="flame" size={28} color={t.streak} fill={t.streak} />
               <View style={{ flex: 1, gap: 2 }}>
-                <T v="bodyBold">{state.streak.count > 0 ? `Mantenha seus ${state.streak.count} dias seguidos` : 'Comece sua sequência hoje'}</T>
+                <T v="bodyBold">{state.streak.count > 0 ? `Mantenha seus ${state.streak.count} dias seguidos` : 'Comece sua ofensiva hoje'}</T>
                 <T v="small" color={t.text}>Uma rodada de 5 minutos já conta para hoje.</T>
                 <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 15, color: t.link, marginTop: 4 }}>Fazer o treino de 5 min</Text>
               </View>
@@ -322,7 +322,7 @@ export default function Learn() {
         <Appear delay={100}>
           <View style={{ marginTop: 22 }}>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', marginBottom: 8 }}>
-              <Text style={{ flex: 1, fontFamily: fonts.bodyHeavy, fontSize: 18, color: t.text }}>Missões do dia</Text>
+              <T v="h3" style={{ flex: 1 }}>Missões do dia</T>
               <Pressable
                 onPress={() => {
                   if (state.daily.chestOpened) return;
@@ -570,9 +570,9 @@ export default function Learn() {
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
             <Chip icon="bolt" label={`+${chest?.xp || 0} XP`} big />
             <Chip icon="gem" label={`+${chest?.coins || 0} moedas`} big />
-            {chest?.freeze ? <Chip label="+1 proteção de streak" big /> : null}
+            {chest?.freeze ? <Chip label="+1 proteção de ofensiva" big /> : null}
           </View>
-          {chest?.freeze ? <T v="small" center>Você ganhou um Croissant de reserva: ele protege seu streak se você perder um dia!</T> : null}
+          {chest?.freeze ? <T v="small" center>Você ganhou um Croissant de reserva: ele protege sua ofensiva num dia sem estudo.</T> : null}
           <Button title="Pegar" onPress={() => setChest(null)} style={{ alignSelf: 'stretch', marginTop: 8 }} />
         </View>
       </Sheet>

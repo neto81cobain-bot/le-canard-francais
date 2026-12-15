@@ -85,7 +85,7 @@ export default function Translate() {
       <Header
         title="Falar e traduzir"
         right={state.translateHistory.length ? (
-          <Pressable onPress={() => actions.clearTranslations()} hitSlop={10}><Icon name="trash" size={22} color={t.text3} /></Pressable>
+          <Pressable onPress={() => actions.clearTranslations()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Apagar histórico de traduções"><Icon name="trash" size={22} color={t.text3} /></Pressable>
         ) : null}
       />
       {/* direction */}
@@ -119,7 +119,7 @@ export default function Translate() {
                   <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.surface, borderWidth: 1, borderStyle: 'dashed', borderColor: t.border, borderRadius: 18, borderBottomLeftRadius: 4, paddingHorizontal: 14, paddingVertical: 10 }}>
                     <Text>⏳</Text>
                     <T v="small">{online ? 'Traduzindo…' : 'Traduzo quando a internet voltar'}</T>
-                    <Pressable hitSlop={8} onPress={() => actions.set((st) => ({ outbox: (st.outbox || []).filter((o) => o.id !== item.id) }))}><Icon name="close" size={14} color={t.text3} /></Pressable>
+                    <Pressable hitSlop={15} accessibilityRole="button" accessibilityLabel="Remover da fila" onPress={() => actions.set((st) => ({ outbox: (st.outbox || []).filter((o) => o.id !== item.id) }))}><Icon name="close" size={14} color={t.text3} /></Pressable>
                   </View>
                 </View>
               );
@@ -137,7 +137,7 @@ export default function Translate() {
                     <AudioButton text={item.fr} size={36} color="rgba(255,255,255,0.25)" />
                     <AudioButton text={item.fr} size={30} slow />
                     <View style={{ flex: 1 }} />
-                    <Pressable onPress={() => actions.toggleSaved({ fr: item.fr, pt: item.pt })} hitSlop={8}>
+                    <Pressable onPress={() => actions.toggleSaved({ fr: item.fr, pt: item.pt })} hitSlop={12} accessibilityRole="button" accessibilityLabel={saved ? 'Remover dos salvos' : 'Salvar frase'}>
                       <Icon name="bookmark" size={22} color="#fff" fill={saved ? '#fff' : 'none'} />
                     </Pressable>
                   </View>
@@ -171,11 +171,11 @@ export default function Translate() {
             {busy ? (
               <ActivityIndicator color={t.link} style={{ width: 52 }} />
             ) : text.trim() ? (
-              <Pressable onPress={sendText} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }}>
+              <Pressable onPress={sendText} accessibilityRole="button" accessibilityLabel="Traduzir" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="send" size={22} color="#fff" />
               </Pressable>
             ) : (
-              <Pressable onPress={() => (!online && !rec.recording ? toast('📡 A tradução por voz precisa de internet. Digite a frase que eu guardo para depois!') : rec.recording ? rec.stop() : rec.start())} style={{ width: 52, height: 52, borderRadius: 26, opacity: online ? 1 : 0.5, backgroundColor: rec.recording ? t.error : t.hero, alignItems: 'center', justifyContent: 'center' }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={rec.recording ? 'Parar gravação' : 'Falar a frase'} onPress={() => (!online && !rec.recording ? toast('📡 A tradução por voz precisa de internet. Digite a frase que eu guardo para depois!') : rec.recording ? rec.stop() : rec.start())} style={{ width: 52, height: 52, borderRadius: 26, opacity: online ? 1 : 0.5, backgroundColor: rec.recording ? t.error : t.hero, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name={rec.recording ? 'stop' : 'mic'} size={24} color="#fff" fill={rec.recording ? '#fff' : 'none'} />
               </Pressable>
             )}

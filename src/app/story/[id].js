@@ -120,7 +120,7 @@ export default function StoryScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 }}>
-        <Pressable onPress={() => router.back()} hitSlop={12}><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
+        <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Fechar a história"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
         <View style={{ flex: 1 }} />
         <SpeedChip />
         <Pressable onPress={() => setGloss(true)} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: t.surface2 }}>
@@ -181,7 +181,7 @@ export default function StoryScreen() {
                 <T v="bodyBold" color={genderColor(w.fr, t.text)}>{w.fr}</T>
                 <T v="small">{w.pt}</T>
               </View>
-              <Pressable onPress={() => actions.toggleSaved({ fr: w.fr, pt: w.pt })} hitSlop={8}>
+              <Pressable onPress={() => actions.toggleSaved({ fr: w.fr, pt: w.pt })} hitSlop={12} accessibilityRole="button" accessibilityLabel={`Salvar ${w.fr}`}>
                 <Icon name="bookmark" size={20} color={t.text} fill={state.saved.find((c) => c.fr === w.fr) ? t.text : 'none'} />
               </Pressable>
             </View>

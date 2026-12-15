@@ -298,7 +298,7 @@ export function chestReward(seedStr) {
 // slot = where it goes on the duck (drawn in components/duckArt.js; held/ground are emoji).
 // unlock = can't be bought: it is earned (test receives the whole state).
 export const SHOP = [
-  { id: 'freeze', title: 'Croissant de reserva', desc: 'Protege seu streak por 1 dia perdido', price: 60, emoji: '🥐', kind: 'freeze' },
+  { id: 'freeze', title: 'Croissant de reserva', desc: 'Protege sua ofensiva num dia sem estudo', price: 60, emoji: '🥐', kind: 'freeze' },
   // the classic Parisian look
   { id: 'boina', title: 'Boina francesa', desc: 'O clássico de Paris', price: 60, emoji: '🎨', icon: 'boina', kind: 'outfit', slot: 'head' },
   { id: 'mustache', title: 'Bigode de mosqueteiro', desc: 'Très distingué', price: 40, emoji: '🥸', icon: 'mustache', kind: 'outfit', slot: 'face' },

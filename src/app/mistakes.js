@@ -62,7 +62,7 @@ export default function Mistakes() {
                         <T v="bodyBold" color={t.success} numberOfLines={2}>✓ {String(m.answer || '')}</T>
                       </View>
                       <T v="caption">{ago(m.at)}</T>
-                      <Pressable hitSlop={8} onPress={() => actions.clearMistake(m.id)}><Icon name="close" size={16} color={t.text3} /></Pressable>
+                      <Pressable hitSlop={14} accessibilityRole="button" accessibilityLabel="Tirar do caderno de erros" onPress={() => actions.clearMistake(m.id)}><Icon name="close" size={16} color={t.text3} /></Pressable>
                     </View>
                   ))}
                   {g.items.length > 15 ? <T v="caption">+ {g.items.length - 15} outros</T> : null}

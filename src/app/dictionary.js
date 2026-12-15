@@ -48,7 +48,7 @@ export default function Dictionary() {
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
           ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
           renderItem={({ item: w }) => (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 1, borderColor: t.border, padding: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 1, borderColor: t.inputBorder, padding: 12 }}>
               <Text style={{ fontSize: 26, width: 34, textAlign: 'center' }}>{w.emoji || '🔹'}</Text>
               <View style={{ flex: 1, gap: 3 }}>
                 <Text style={{ fontFamily: fonts.displayItalic, fontSize: 17, color: genderColor(w.fr, t.text) }}>{w.fr}</Text>

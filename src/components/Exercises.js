@@ -19,7 +19,7 @@ export function OptionCard({ label, sub, emoji, selected, status, onPress, disab
   const border = status === 'ok' ? t.success : status === 'bad' ? t.error : selected ? t.text : t.borderStrong;
   const bg = status === 'ok' ? t.successSoft : status === 'bad' ? t.errorSoft : selected ? t.surface2 : t.surface;
   return (
-    <Tap testID="kb-opt" onPress={onPress} disabled={disabled} style={[{ borderRadius: radius.md, borderWidth: selected || status ? 1.5 : 1, borderColor: border, backgroundColor: bg, paddingVertical: big ? 18 : 15, paddingHorizontal: 16, alignItems: emoji ? 'center' : 'flex-start', justifyContent: 'center', gap: 6 }, style]}>
+    <Tap testID="kb-opt" onPress={onPress} disabled={disabled} accessibilityLabel={[label, sub, status === 'ok' ? 'certa' : status === 'bad' ? 'errada' : null].filter(Boolean).join(', ')} accessibilityState={{ selected: !!selected, disabled: !!disabled }} style={[{ borderRadius: radius.md, borderWidth: selected || status ? 1.5 : 1, borderColor: border, backgroundColor: bg, paddingVertical: big ? 18 : 15, paddingHorizontal: 16, alignItems: emoji ? 'center' : 'flex-start', justifyContent: 'center', gap: 6 }, style]}>
       {emoji ? <Text style={{ fontSize: 40 }}>{emoji}</Text> : null}
       <Text style={{ fontFamily: fonts.bodyBold, fontSize: 17, color: selected && !status ? t.text : t.text, textAlign: emoji ? 'center' : 'left' }}>{label}</Text>
       {sub ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text2 }}>{sub}</Text> : null}
@@ -139,7 +139,7 @@ export function BuildEx({ ex, value: rawValue, onChange, locked, autoAudio }) {
     onChange(value.filter((v) => v.id !== tile.id));
   };
   const Tile = ({ tile, onPress, ghost }) => (
-    <Pressable onPress={onPress} disabled={ghost} style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: ghost ? 'transparent' : t.borderStrong, backgroundColor: ghost ? t.surface2 : t.surface }}>
+    <Pressable onPress={onPress} disabled={ghost} accessibilityElementsHidden={ghost} importantForAccessibility={ghost ? 'no-hide-descendants' : 'auto'} accessibilityRole="button" accessibilityLabel={tile.w} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1, borderColor: ghost ? 'transparent' : t.borderStrong, backgroundColor: ghost ? t.surface2 : t.surface }}>
       <Text style={{ fontFamily: fonts.bodyBold, fontSize: 17, color: ghost ? 'transparent' : t.text }}>{tile.w}</Text>
     </Pressable>
   );
@@ -189,12 +189,13 @@ function TypeBox({ value, onChange, locked, placeholder }) {
         onSelectionChange={(e) => setSel(e.nativeEvent.selection)}
         editable={!locked}
         placeholder={placeholder}
+        accessibilityLabel={placeholder ? placeholder.replace('…', '') : 'Sua resposta'}
         placeholderTextColor={t.text3}
         autoCapitalize="none"
         autoCorrect={false}
         spellCheck={false}
         multiline
-        style={{ minHeight: 110, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 19, color: t.text, backgroundColor: t.surface2, borderRadius: radius.md, padding: 16 }}
+        style={{ minHeight: 110, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 19, color: t.text, backgroundColor: t.surface2, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, padding: 16 }}
       />
       {!locked ? <AccentBar onInsert={insert} /> : null}
     </View>
@@ -274,6 +275,8 @@ export function MatchEx({ ex, onComplete }) {
       <Tap
         key={side + item.id}
         disabled={isDone}
+        accessibilityLabel={item.text + (isDone ? ', par feito' : '')}
+        accessibilityState={{ selected: sel, disabled: isDone }}
         onPress={() => {
           if (side === 'L') { setSelL(item.id); speak(item.text); } else setSelR(item.id);
         }}
@@ -305,7 +308,7 @@ export function DialogueEx({ ex, value: rawValue, onChange, locked }) {
       <T v="small" style={{ marginBottom: 14 }}>Toque nas falas na sequência certa da conversa.</T>
       <View style={{ gap: 8, minHeight: 60, marginBottom: 16 }}>
         {value.map((l, i) => (
-          <Pressable key={'p' + l.id} disabled={locked} onPress={() => onChange(value.filter((v) => v.id !== l.id))} style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          <Pressable key={'p' + l.id} disabled={locked} onPress={() => onChange(value.filter((v) => v.id !== l.id))} accessibilityRole="button" accessibilityLabel={`${i + 1}. ${l.who}: ${l.fr}. Tocar para tirar`} style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
             <Text style={{ width: 20, color: t.text2, fontFamily: fonts.bodyBold, fontSize: 15, fontVariant: ['tabular-nums'] }}>{i + 1}</Text>
             <View style={{ flex: 1, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: t.border }}>
               <T v="caption">{l.who}</T>
@@ -316,7 +319,7 @@ export function DialogueEx({ ex, value: rawValue, onChange, locked }) {
       </View>
       <View style={{ gap: 8 }}>
         {ex.shuffled.filter((l) => !placed.includes(l.id)).map((l) => (
-          <Tap key={l.id} disabled={locked} onPress={() => { fx.select(); speak(l.fr); onChange([...value, l]); }} style={{ backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 1, borderColor: t.borderStrong, padding: 12 }}>
+          <Tap key={l.id} disabled={locked} accessibilityLabel={`${l.who}: ${l.fr}`} onPress={() => { fx.select(); speak(l.fr); onChange([...value, l]); }} style={{ backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 1, borderColor: t.borderStrong, padding: 12 }}>
             <T v="caption">{l.who}</T>
             <Text style={{ fontFamily: fonts.displayItalic, fontSize: 16, color: t.text }}>{l.fr}</Text>
           </Tap>
@@ -483,8 +486,8 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
           </>
         )}
         {!result && !busy ? (
-          <Pressable onPress={onSkip} hitSlop={10} style={{ marginTop: 6 }}>
-            <Text style={{ fontFamily: fonts.bodyHeavy, color: t.text3, fontSize: 14 }}>NÃO POSSO FALAR AGORA</Text>
+          <Pressable onPress={onSkip} accessibilityRole="button" style={{ marginTop: 6, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }}>
+            <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: 15 }}>Não posso falar agora</Text>
           </Pressable>
         ) : null}
       </View>
@@ -543,8 +546,9 @@ export function WriteEx({ ex, value, onChange, locked }) {
           {hint ? (
             <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, letterSpacing: 1, color: t.link }}>{hintText}</Text>
           ) : !locked ? (
-            <Pressable onPress={() => setHint(true)} hitSlop={8}>
-              <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: t.link }}>💡 Mostrar dica</Text>
+            <Pressable onPress={() => setHint(true)} accessibilityRole="button" style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
+              <Icon name="sparkles" size={16} color={t.link} />
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.link }}>Mostrar dica</Text>
             </Pressable>
           ) : null}
         </View>

@@ -20,8 +20,9 @@ tamanho ou raio solto numa tela. Se algo aqui conflitar com o gosto do momento, 
 | Link, ícone, progresso | `link` `icon` `ink` | `#2E4FC7` | `#AFC0FF` `#8FA8FF` `#7C9BFF` |
 | Ofensiva | `streak` | `#F26A1B` | `#FF7A2F` |
 | XP e recompensa | `xp` | `#A87400` | `#FFC23D` |
-| Erro | `error`, `btn.error` | `#D93D4A` | `#FF6B76` |
-| Acerto | `success` | `#1F9D5C` | `#3DCB82` |
+| Erro | `error`, `btn.error` | `#B42A38` | `#FF6B76` |
+| Acerto | `success` | `#1F7A4D` | `#3DCB82` |
+| Contorno de campo | `inputBorder` | `#8C8577` | `#767B88` |
 
 Cor por família de treino (`toneOf` em `Home.js`): escuta verde-água, escrita verde, fala coral,
 palavras e gramática ocre, provas e viagem ameixa, rapidez azul. Ícone na cor, círculo com 12% (claro) ou 16% (escuro) dela.
@@ -43,10 +44,14 @@ Números sempre com `tnum`. Nada abaixo de 12. Texto que informa não é cortado
 - Cards em grade de 2 colunas para treinos; listas com linha de 1px para consulta (sons, configurações).
 
 ## Estados
+- Todo botão só de ícone tem `accessibilityLabel`; alvo de toque ≥ 44 (use `hitSlop`).
+- Opção, peça e par anunciam o estado (`accessibilityState.selected`); o resultado de cada questão é anunciado ao leitor de tela.
 - Bloqueado = cadeado, nunca só um ponto ou só cor.
 - Feito hoje = check verde no card. Pendente = selo com número.
 - Vazio explica o porquê e oferece a ação (`Empty` em `ui.js`).
 
 ## Motivação sem culpa
+O pato mostrado nunca fica triste ou aflito (`friendlyFace` em `Duck.js`). Errar ou não passar não toca som de erro no fim nem pinta o título de vermelho.
+Uma palavra para os dias seguidos: **ofensiva** (nunca "streak"). Texto de botão em caixa normal, nunca em caixa alta.
 Sem "está em risco", "não perca", pato aflito ou triste por falta de prática.
 Diga o que a pessoa ganha ("uma rodada de 5 minutos já conta") e celebre marcos.

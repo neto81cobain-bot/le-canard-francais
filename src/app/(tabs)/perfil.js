@@ -178,7 +178,7 @@ export default function Profile() {
           variant="secondary"
           style={{ marginTop: 16 }}
           disabled={state.coins < 60 || (state.streak.freezes || 0) >= 3}
-          onPress={() => { actions.buyFreeze(60); toast('Croissant guardado. Seu streak está protegido por 1 dia.'); }}
+          onPress={() => { actions.buyFreeze(60); toast('Croissant guardado. Sua ofensiva está protegida por 1 dia.'); }}
         />
         {(state.streak.freezes || 0) >= 3 ? <T v="caption" style={{ marginTop: 4 }}>Máximo de 3 croissants guardados.</T> : null}
 
