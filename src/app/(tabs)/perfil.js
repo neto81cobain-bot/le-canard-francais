@@ -162,7 +162,7 @@ export default function Profile() {
               return (
                 <View key={d} accessible accessibilityLabel={`Dia ${parseInt(d.slice(-2), 10)}${today ? ', hoje' : ''}${hit ? ', meta cumprida' : frozen ? ', protegido por croissant' : xp > 0 ? `, ${xp} XP` : future ? '' : ', sem estudo'}`} style={{ width: '14.28%', alignItems: 'center' }}>
                   <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: hit ? t.ink : xp > 0 ? t.surface2 : 'transparent', borderWidth: today ? 2 : 0, borderColor: t.ink }}>
-                    {frozen && !hit ? <Text style={{ fontSize: 14 }}>🥐</Text> : <Text style={[{ fontFamily: hit || today ? fonts.bodyHeavy : fonts.bodyBold, fontSize: 13, color: hit ? t.onInk : future ? t.borderStrong : xp > 0 || today ? t.text : t.text3 }, tnum]}>{parseInt(d.slice(-2), 10)}</Text>}
+                    {frozen && !hit ? <Text style={{ fontSize: 14 }}>🥐</Text> : <Text style={[{ fontFamily: hit || today ? fonts.bodyHeavy : future ? fonts.body : fonts.bodyBold, fontSize: 13, color: hit ? t.onInk : future ? t.text3 : xp > 0 || today ? t.text : t.text3 }, tnum]}>{parseInt(d.slice(-2), 10)}</Text>}
                   </View>
                 </View>
               );

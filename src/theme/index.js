@@ -81,6 +81,10 @@ const light = {
   shadowRgb: '16, 41, 44',
   shadow: 'rgba(16, 41, 44, 0.08)',
   overlay: 'rgba(8, 24, 26, 0.5)',
+  // Superfície de gaveta, diálogo e comemoração (acima de tudo). No claro a sombra separa; no escuro, não há
+  // sombra visível, então a elevação vem de um tom mais claro + borda (Material 3: mais alto = mais claro).
+  raised: '#FFFDF8',
+  raisedBorder: 'transparent',
   tabBar: '#FFFDF8',
   tabActive: '#0D5E64',
   tabPill: '#DCEBE8',
@@ -144,6 +148,8 @@ const dark = {
   shadowRgb: '0, 0, 0',
   shadow: 'rgba(0,0,0,0.4)',
   overlay: 'rgba(0, 0, 0, 0.65)',
+  raised: '#1F2E30',
+  raisedBorder: '#33464A',
   tabBar: '#111A1B',
   tabActive: '#8EDCD8',
   tabPill: '#173638',
@@ -196,7 +202,7 @@ export function onLine(hex) {
 // Placa de rua de Paris: esmalte azul, filete branco por dentro, moldura verde.
 // Letreiro de plataforma: fundo grafite, texto branco, minutos em âmbar. Fixo nos dois temas.
 export const BOARD = { bg: '#12171E', band: '#1B222C', edge: '#2A3340', text: '#F5F3EE', dim: '#A9B1BC', amber: '#FFB81C', track: '#3A4452' };
-export const PLAQUE = { bg: '#1F3A5F', frame: '#2F5D46', line: 'rgba(255,255,255,0.92)', text: '#FFFFFF', text2: 'rgba(255,255,255,0.78)' };
+export const PLAQUE = { bg: '#1F3A5F', frame: '#2F5D46', line: 'rgba(255,255,255,0.92)', text: '#FFFFFF', text2: 'rgba(255,255,255,0.86)' };
 
 // Botões e campos usam `btn` (14): retângulo macio, não pílula. Destaques usam `xl` (28).
 export const radius = { xs: 6, sm: 8, md: 12, btn: 14, lg: 20, xl: 28, pill: 999 };

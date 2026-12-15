@@ -77,8 +77,8 @@ export default function DialogHost() {
       <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={() => close(cancel || (buttons.length === 1 ? buttons[0] : null))}>
         <Animated.View style={{ flex: 1, backgroundColor: 'rgba(8,12,28,0.62)', opacity: fade, alignItems: 'center', justifyContent: 'center', padding: 26 }}>
           <Pressable style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} onPress={() => cancel && close(cancel)} />
-          <Animated.View style={[{ width: '100%', maxWidth: 400, backgroundColor: t.surface, borderRadius: 28, paddingTop: 54, paddingHorizontal: 22, paddingBottom: 20, alignItems: 'center', transform: [{ scale }] }, shadow(t, 3)]}>
-            <View style={{ position: 'absolute', top: -46, width: 96, height: 96, borderRadius: 48, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: accent }}>
+          <Animated.View style={[{ width: '100%', maxWidth: 400, backgroundColor: t.raised, borderWidth: 1, borderColor: t.raisedBorder, borderRadius: 28, paddingTop: 54, paddingHorizontal: 22, paddingBottom: 20, alignItems: 'center', transform: [{ scale }] }, shadow(t, 3)]}>
+            <View style={{ position: 'absolute', top: -46, width: 96, height: 96, borderRadius: 48, backgroundColor: t.raised, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: accent }}>
               <Duck mood={mood} size={78} />
             </View>
             {dlg.title ? <Text style={{ fontFamily: fonts.display, fontSize: 24, color: t.text, textAlign: 'center' }}>{dlg.title}</Text> : null}

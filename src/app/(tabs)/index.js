@@ -335,7 +335,7 @@ export default function Learn() {
             stub={
               <>
                 <Text style={[{ fontFamily: fonts.sign, fontSize: 30, lineHeight: 32, color: '#FFFFFF' }, tnum]}>{Math.min(state.daily.xp, goal)}</Text>
-                <Text style={[{ fontFamily: fonts.signSemi, fontSize: 13, letterSpacing: 1, color: 'rgba(255,255,255,0.85)' }, tnum]}>DE {goal} XP</Text>
+                <Text style={[{ fontFamily: fonts.signSemi, fontSize: 13, letterSpacing: 1, color: 'rgba(255,255,255,0.95)' }, tnum]}>DE {goal} XP</Text>
               </>
             }
           >

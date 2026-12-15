@@ -443,7 +443,7 @@ export function Sheet({ visible, onClose, children }) {
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View ref={ref} style={{ flex: 1, paddingBottom: overlap, backgroundColor: t.overlay }}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" />
-        <Animated.View accessibilityViewIsModal style={[{ backgroundColor: t.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: '88%', transform: [{ translateY: Animated.add(y.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }), drag) }], opacity: y.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }) }, elevation(t, 2), Platform.OS === 'web' ? { width: '100%', maxWidth: 620, alignSelf: 'center' } : null]}>
+        <Animated.View accessibilityViewIsModal style={[{ backgroundColor: t.raised, borderWidth: t.mode === 'dark' ? 1 : 0, borderBottomWidth: 0, borderColor: t.raisedBorder, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: '88%', transform: [{ translateY: Animated.add(y.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }), drag) }], opacity: y.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }) }, elevation(t, 2), Platform.OS === 'web' ? { width: '100%', maxWidth: 620, alignSelf: 'center' } : null]}>
           {/* Faixa de arrasto: 48 px de altura, a alça no centro e o X à direita */}
           <View {...pan.panHandlers} style={{ height: 48, justifyContent: 'center', alignItems: 'center' }}>
             <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: t.borderStrong }} />

@@ -1,7 +1,8 @@
 // Peças de identidade parisiense reutilizadas em mais de uma tela.
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Animated } from 'react-native';
-import { fonts, tnum, onLine, PLAQUE, BOARD, radius, useTheme, motion } from '../theme';
+import { fonts, tnum, onLine, PLAQUE, BOARD as BOARD_LIGHT, radius, useTheme, motion } from '../theme';
+const BOARD_DARK = { ...BOARD_LIGHT, bg: '#18212C', band: '#212B38', edge: '#3A4757', track: '#465264' };
 import { Button, Tap } from './ui';
 import Icon from './Icon';
 import Duck from './Duck';
@@ -10,13 +11,19 @@ import { LEVEL_INFO } from '../content';
 
 // Placa de rua de Paris para o nome da unidade: esmalte azul, filete branco, moldura verde.
 // O número da unidade vira o selo da linha do metrô, na cor da linha.
+// Placa bloqueada: no claro, cinza-ardósia; no escuro, um cinza bem mais fundo, senão vira um bloco claro
+// gritando no meio da trilha escura (e o texto branco perde contraste).
+const LOCKED = { light: { bg: '#5B6470', frame: '#46505B', dot: '#8C96A1' }, dark: { bg: '#262E37', frame: '#38424D', dot: '#56616D' } };
+
 export function Plaque({ unit, line, locked, prog, children }) {
   const fg = onLine(line);
+  const t = useTheme();
+  const L = LOCKED[t.mode === 'dark' ? 'dark' : 'light'];
   return (
-    <View style={{ borderRadius: 14, backgroundColor: locked ? '#5B6470' : PLAQUE.bg, borderWidth: 3, borderColor: locked ? '#46505B' : PLAQUE.frame, padding: 4 }}>
+    <View style={{ borderRadius: 14, backgroundColor: locked ? L.bg : PLAQUE.bg, borderWidth: 3, borderColor: locked ? L.frame : PLAQUE.frame, padding: 4 }}>
       <View style={{ borderRadius: 10, borderWidth: 1.5, borderColor: PLAQUE.line, padding: 16, gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View accessibilityLabel={`Linha ${unit.number}`} style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: locked ? '#8C96A1' : line, borderWidth: 2, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
+          <View accessibilityLabel={`Linha ${unit.number}`} style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: locked ? L.dot : line, borderWidth: 2, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
             <Text style={[{ fontFamily: fonts.sign, fontSize: 26, lineHeight: 30, color: locked ? '#FFFFFF' : fg }, tnum]}>{unit.number}</Text>
           </View>
           <View style={{ flex: 1 }}>
@@ -36,6 +43,9 @@ export function Plaque({ unit, line, locked, prog, children }) {
 // É o único painel escuro do app nos dois temas, por isso é o primeiro lugar que o olho procura (Von Restorff).
 export function DepartureBoard({ line, unit, title, goal, done, total, cta, onPress }) {
   const fg = onLine(line);
+  const t = useTheme();
+  // No escuro o painel (#12171E) quase some no fundo (#0D1415): sobe um tom e ganha borda visível.
+  const BOARD = t.mode === 'dark' ? BOARD_DARK : BOARD_LIGHT;
   const blink = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (a11y.reduceMotion) return;
