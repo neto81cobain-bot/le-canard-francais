@@ -9,7 +9,8 @@ import Icon from './Icon';
 import Duck from './Duck';
 import { dayKey } from '../store/dates';
 import { dueItems, SHOP } from '../store/logic';
-import { nextLesson, UNITS } from '../content';
+import { nextLesson, UNITS, unitProgress, LEVEL_INFO } from '../content';
+import { PRACTICE_FOCUS, PRACTICE_ROUNDS } from '../engine/exercises';
 import { STORY_LIST, NEWS_LIST } from '../content/stories';
 import { levelOpen } from '../content/levels';
 
@@ -78,14 +79,31 @@ export function ActIcon({ a, size = 54, done }) {
 }
 
 // ─── CARDS ────────────────────────────────────────────────
+// Uma cor suave por família de treino: escuta, escrita, fala, palavras, leitura, rapidez.
+const TONES = {
+  blue: ['#2E4FC7', '#9DB1FF'],
+  teal: ['#17736B', '#6FD3C6'],
+  green: ['#2F7A45', '#86D69B'],
+  coral: ['#C2462E', '#FF9A85'],
+  ocre: ['#94620F', '#F2C36B'],
+  plum: ['#7A3F8C', '#D49BE6'],
+};
+export function toneOf(t, tone) {
+  const [l, d] = TONES[tone] || TONES.blue;
+  const fg = t.mode === 'dark' ? d : l;
+  const h = fg.replace('#', '');
+  const rgb = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(',');
+  return { fg, bg: `rgba(${rgb},${t.mode === 'dark' ? 0.16 : 0.12})` };
+}
 // Cartão de grade: ícone num círculo, nome, e uma linha curta embaixo (francês em itálico ou o progresso).
-export function GridCard({ icon, emoji, title, sub, fr, onPress, badge, done, dim }) {
+export function GridCard({ icon, emoji, title, sub, fr, onPress, badge, done, dim, tone }) {
   const t = useTheme();
+  const tn = toneOf(t, tone);
   return (
     <Tap onPress={onPress} scaleTo={0.97} accessibilityLabel={[title, sub, done ? 'feito hoje' : null, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} style={{ flex: 1, minHeight: 116, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, gap: 10, opacity: dim ? 0.55 : 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-        <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: t.skySoft, alignItems: 'center', justifyContent: 'center' }}>
-          {icon ? <Icon name={icon} size={21} color={t.icon} stroke={2.2} /> : <Text style={{ fontSize: 20 }}>{emoji}</Text>}
+        <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: tn.bg, alignItems: 'center', justifyContent: 'center' }}>
+          {icon ? <Icon name={icon} size={21} color={tn.fg} stroke={2.2} /> : <Text style={{ fontSize: 20 }}>{emoji}</Text>}
         </View>
         {done ? (
           <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: t.success, alignItems: 'center', justifyContent: 'center' }}>
@@ -359,34 +377,56 @@ const GROUPS = [
   ['Palavras e regras', ['vocab', 'grammar', 'flashcards']],
   ['Vida real', ['conversation', 'travel', 'diary', 'translate']],
 ];
+const FOCUS_LOOK = {
+  vocab: ['layers', 'ocre'], listen: ['headphones', 'teal'], write: ['edit', 'green'], grammar: ['list', 'blue'],
+  speak: ['mic', 'coral'], dialog: ['chat', 'plum'], mix: ['sparkles', 'blue'],
+};
+// Explorar = o conteúdo da unidade atual. Os treinos gerais ficam só no Praticar.
 export function ExploreTab() {
   const { state } = useStore();
   const t = useTheme();
   const unit = UNITS[Math.min(UNITS.length, state.unlockedUnit || 1) - 1];
-  const newsOpen = NEWS_LIST.filter((n) => levelOpen(n.level, state)).length;
+  const prog = unitProgress(state, unit);
+  const roundsDone = (f) => Array.from({ length: PRACTICE_ROUNDS }, (_, i) => state.unitPractice?.[`${unit.id}:${f}:${i + 1}`] != null).filter(Boolean).length;
   return (
-    <View style={{ gap: 32 }}>
-      <Tap onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })} scaleTo={0.99} accessibilityLabel={`35 treinos extras da unidade ${unit.number}`} style={{ gap: 4, paddingTop: 8 }}>
-        <T v="label">Unidade {unit.number} · {unit.level}</T>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <T v="h2" style={{ flex: 1 }}>35 treinos extras da unidade</T>
-          <Icon name="chevron" size={22} color={t.text2} />
+    <View style={{ paddingTop: 12 }}>
+      <View style={{ padding: 18, borderRadius: radius.xl, backgroundColor: t.hero, gap: 4 }}>
+        <T v="label" color={t.heroText2} style={tnum}>{LEVEL_INFO[unit.level].name} · Unidade {unit.number}</T>
+        <Text style={{ fontFamily: fonts.displayItalic, fontSize: 28, lineHeight: 34, color: t.heroText }}>{unit.title}</Text>
+        <T v="small" color={t.heroText2} style={tnum}>{unit.pt} · {prog.done} de {prog.total} lições</T>
+        <ProgressBar value={prog.total ? prog.done / prog.total : 0} track={t.heroTrack} style={{ marginTop: 10 }} />
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
+          <Tap onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })} scaleTo={0.97} accessibilityLabel="Guia da unidade" style={{ flex: 1, minHeight: 44, borderRadius: 22, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.38)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+            <Icon name="book" size={17} color={t.heroText} />
+            <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: t.heroText }}>Guia</Text>
+          </Tap>
+          <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'test', unit: unit.id } })} scaleTo={0.97} accessibilityLabel="Teste da unidade" style={{ flex: 1, minHeight: 44, borderRadius: 22, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.38)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+            <Icon name="target" size={17} color={t.heroText} />
+            <Text style={[{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: t.heroText }, tnum]}>{prog.tested ? `Teste · ${state.unitTests[unit.id]}%` : 'Teste'}</Text>
+          </Tap>
         </View>
-        <T v="small">Vocabulário, escuta, escrita, gramática, fala, conversa e mistão</T>
-      </Tap>
-      {GROUPS.map(([title, ids]) => (
-        <View key={title}>
-          <T v="h3" style={{ marginBottom: 12 }}>{title}</T>
-          {title === 'Ler, ouvir e jogar' ? (
-            <CoverCarousel items={ids.map((id) => ({ icon: ACTIVITIES[id].icon, title: ACTIVITIES[id].label, fr: FR[id], sub: COVER_SUB[id]?.(state), onPress: ACTIVITIES[id].go }))} />
-          ) : (
-            <CardGrid>
-              {ids.map((id) => <GridCard key={id} icon={ACTIVITIES[id].icon} title={ACTIVITIES[id].label} fr={FR[id]} done={(state.daily.kinds || []).includes(ACTIVITIES[id].kind)} onPress={ACTIVITIES[id].go} />)}
-            </CardGrid>
-          )}
-        </View>
-      ))}
-      <T v="caption" center style={tnum}>{STORY_LIST.length} histórias · {newsOpen}/{NEWS_LIST.length} notícias abertas · {SHOP.filter((i) => i.kind === 'outfit').length} itens para o Canard</T>
+      </View>
+
+      <T v="h3" style={{ marginTop: 28 }}>Treinos da unidade</T>
+      <T v="caption" style={{ marginTop: 2, marginBottom: 12 }}>5 rodadas de cada, só com o que você já estudou</T>
+      <CardGrid>
+        {PRACTICE_FOCUS.map((f) => {
+          const n = roundsDone(f.id);
+          const [icon, tone] = FOCUS_LOOK[f.id] || ['sparkles', 'blue'];
+          return (
+            <GridCard
+              key={f.id}
+              icon={icon}
+              tone={tone}
+              title={f.title}
+              sub={`${n} de ${PRACTICE_ROUNDS} rodadas`}
+              done={n === PRACTICE_ROUNDS}
+              onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'unit', unit: unit.id, focus: f.id, round: String(Math.min(PRACTICE_ROUNDS, n + 1)) } })}
+            />
+          );
+        })}
+      </CardGrid>
+      <Button title="Banco da unidade" icon="refresh" variant="secondary" style={{ marginTop: 16 }} onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'unitbank', unit: unit.id } })} />
     </View>
   );
 }

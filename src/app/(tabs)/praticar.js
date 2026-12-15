@@ -29,8 +29,10 @@ function Glyph({ emoji, size = 20, color }) {
 }
 
 // Item: cartão de grade com ícone, nome e uma linha curta.
+// Cor suave por família: escuta, escrita, fala, palavras, provas e vida real.
+const TONE = { '⚡': 'blue', '🎯': 'coral', '🔥': 'ocre', '⏱️': 'blue', '👂': 'teal', '🎧': 'teal', '✍️': 'green', '📝': 'green', '📓': 'green', '🗣️': 'coral', '💬': 'coral', '🗨️': 'coral', '🗂️': 'ocre', '📐': 'ocre', '🃏': 'ocre', '📘': 'ocre', '📖': 'ocre', '🔁': 'ocre', '🎭': 'ocre', '🩻': 'plum', '🎓': 'plum', '✈️': 'plum', '🥖': 'plum', '📚': 'blue' };
 function Tile({ emoji, title, sub, onPress, badge }) {
-  return <GridCard icon={ICON[emoji]} emoji={ICON[emoji] ? null : emoji} title={title} sub={sub} badge={badge} onPress={onPress} />;
+  return <GridCard icon={ICON[emoji]} emoji={ICON[emoji] ? null : emoji} tone={TONE[emoji] || 'blue'} title={title} sub={sub} badge={badge} onPress={onPress} />;
 }
 
 // Grupo de linhas num cartão: a primeira linha esconde o traço de cima.
@@ -81,26 +83,35 @@ export default function Practice() {
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: 50 }}>
       <T v="h1">Praticar</T>
 
-      {/* REVISÃO sem cartão: o número é o protagonista, o pato pensando ao lado */}
-      <Appear>
-        <View style={{ marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-          <Duck mood="think" size={88} />
-          <View style={{ flex: 1 }}>
-            {due ? (
-              <>
-                <Text style={[{ fontFamily: fonts.display, fontSize: 56, lineHeight: 60, color: t.text }, tnum]}>{due}</Text>
-                <T v="bodyBold" color={t.text2}>{due === 1 ? 'item para revisar hoje' : 'itens para revisar hoje'}</T>
-              </>
-            ) : (
-              <>
-                <Text style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: t.text }}>Revisão em dia</Text>
-                <T v="small" style={{ marginTop: 2 }}>Nada vencido hoje. Dá para reforçar as palavras que você mais erra.</T>
-              </>
-            )}
-          </View>
-        </View>
-        <Button title={due ? 'Revisar agora' : 'Reforçar as mais fracas'} variant={due ? 'primary' : 'secondary'} onPress={() => go('review')} style={{ marginTop: 16 }} />
-      </Appear>
+      {/* DESTAQUE: o ponto de partida do dia (revisão vencida, senão os erros, senão 5 minutos) */}
+      {(() => {
+        const errs = state.mistakes.length;
+        const f = due
+          ? { label: 'Revisão do dia', n: due, unit: due === 1 ? 'item para revisar' : 'itens para revisar', cta: 'Revisar agora', mood: 'think', go: () => go('review') }
+          : errs
+          ? { label: 'Meus erros', n: errs, unit: errs === 1 ? 'erro para refazer' : 'erros para refazer', cta: 'Refazer meus erros', mood: 'think', go: () => router.push('/mistakes') }
+          : { label: 'Revisão em dia', n: null, unit: 'Que tal 5 minutos para manter o ritmo?', cta: 'Treinar 5 minutos', mood: 'happy', go: () => go('quick') };
+        return (
+          <Appear>
+            <View style={{ marginTop: 16, padding: 18, borderRadius: radius.xl, backgroundColor: t.hero, overflow: 'hidden' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <View style={{ flex: 1 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Tricolore width={24} />
+                    <T v="label" color={t.heroText2}>{f.label}</T>
+                  </View>
+                  {f.n != null ? (
+                    <Text style={[{ fontFamily: fonts.display, fontSize: 52, lineHeight: 58, color: t.heroText, marginTop: 4 }, tnum]}>{f.n}</Text>
+                  ) : null}
+                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: f.n != null ? 15 : 18, lineHeight: f.n != null ? 20 : 24, color: f.n != null ? t.heroText2 : t.heroText, marginTop: f.n != null ? 0 : 8 }}>{f.unit}</Text>
+                </View>
+                <Duck mood={f.mood} size={84} />
+              </View>
+              <Button title={f.cta} onPress={f.go} style={{ marginTop: 16 }} />
+            </View>
+          </Appear>
+        );
+      })()}
 
       {/* ATALHOS: quatro cartões em grade */}
       <CardGrid style={{ marginTop: 20 }}>
