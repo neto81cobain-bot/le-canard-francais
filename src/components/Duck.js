@@ -6,6 +6,7 @@ import { useStore } from '../store';
 import { SHOP, wornOf } from '../store/logic';
 import { dayKey, diffDays } from '../store/dates';
 import { a11y } from '../services/a11y';
+import { useTheme } from '../theme';
 import { duckLayers, SCENES, DUCK_TRANSFORM, ANCHORS } from './duckArt';
 
 // Monsieur Canard — vector duck that wears what the user bought (see duckArt.js).
@@ -99,6 +100,7 @@ export function friendlyFace(mood) {
 // olhos abertos e grande o bastante para se notar: é o que faz ele parecer vivo sem pedir atenção.
 export default function Duck({ size = 120, mood = 'happy', head = false, style, outfit, noBadge, scene = false, live = false, hop = false }) {
   const { state } = useStore() || {};
+  const dark = useTheme().mode === 'dark';
   const a = useRef(new Animated.Value(0)).current;
   const h = useRef(new Animated.Value(0)).current;
   const [blink, setBlink] = React.useState(false);
@@ -164,7 +166,11 @@ export default function Duck({ size = 120, mood = 'happy', head = false, style, 
   return (
     <Animated.View style={[{ width: size, height: size, transform: [{ translateY: h.interpolate({ inputRange: [0, 1], outputRange: [0, -size * 0.16] }) }] }, style]}>
       <Animated.View style={{ width: size, height: size, transform, borderRadius: head ? size / 2 : 0, overflow: head ? 'hidden' : 'visible' }}>
-        <DuckArt size={size} mood={realMood} wear={wear} head={head} scene={scene || head} blink={blink} />
+        {/* No escuro o corpo branco do pato "acende" na tela: 8% mais apagado (Apple: escurecer de leve
+            imagens de fundo branco no modo escuro). */}
+        <View style={{ opacity: dark ? 0.92 : 1 }}>
+          <DuckArt size={size} mood={realMood} wear={wear} head={head} scene={scene || head} blink={blink} />
+        </View>
       </Animated.View>
       {m.badge && !noBadge ? (
         <View style={{ position: 'absolute', right: -2, top: size * 0.02, width: badgeSize, height: badgeSize, borderRadius: badgeSize / 2, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#F1E8D8' }}>

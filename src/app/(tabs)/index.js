@@ -170,6 +170,7 @@ export default function Learn() {
   const [reveal, setReveal] = useState(false);
   const [chest, setChest] = useState(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [openUnits, setOpenUnits] = useState({});
   const homeTab = 'tudo'; // sem sub-abas: Hoje e Trilha viraram uma tela só
   const [lockedInfo, setLockedInfo] = useState(null);
   const [peek, setPeek] = useState(null);
@@ -374,7 +375,6 @@ export default function Learn() {
           <>
         {/* TRILHA: logo abaixo da lição do dia, sem sub-abas (dois níveis de navegação, não três) */}
         <View style={{ marginTop: 32, marginBottom: 4 }}>
-          <SignLabel>Plan du métro</SignLabel>
           <T v="h3">Sua trilha</T>
         </View>
         {UNITS.map((unit, ui) => {
@@ -385,7 +385,9 @@ export default function Learn() {
           // Estações na ordem; o baú entra como "correspondência" depois da 3ª lição.
           const stops = [];
           unit.lessons.forEach((l, li) => {
-            stops.push({ kind: 'lesson', l, li, st: lessonState(state, unit, l) });
+            const st0 = lessonState(state, unit, l);
+            // Um só "você está aqui" na trilha toda: a próxima lição de verdade. Outras liberadas viram estação comum.
+            stops.push({ kind: 'lesson', l, li, st: st0 === 'current' && next?.lesson?.id !== l.id ? 'open' : st0 });
             if (li === 2) {
               const cid = unit.id + '-c1';
               const avail = unit.lessons.slice(0, 3).every((x) => state.lessons[x.id]?.done);
@@ -442,9 +444,19 @@ export default function Learn() {
                   </Tap>
                 </View>
               </Plaque>
+              {/* Unidades bloqueadas ficam recolhidas: só a placa e uma linha. A trilha encolhe de ~16 para ~6 telas
+                  e o que importa (onde você está) não se perde no meio de dezenas de estações cinza. */}
+              {unitLocked && !openUnits[unit.id] ? (
+                <Pressable onPress={() => setOpenUnits((o) => ({ ...o, [unit.id]: true }))} accessibilityRole="button" accessibilityLabel={`Ver as ${unit.lessons.length} estações da unidade ${unit.number}`} style={({ pressed }) => ({ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, marginTop: 4, opacity: pressed ? 0.6 : 1 })}>
+                  <Icon name="lock" size={15} color={t.text3} />
+                  <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 14, color: t.text2 }}>{unit.lessons.length} estações · {unit.lessons.map((x) => x.title).slice(0, 2).join(', ')}…</Text>
+                  <Icon name="down" size={16} color={t.text3} />
+                </Pressable>
+              ) : (
               <View style={{ paddingTop: 12, paddingBottom: 4 }}>{lessonsNodes}</View>
+              )}
               {/* culture note */}
-              {!unitLocked ? (
+              {unit.id === next?.unit?.id ? (
                 <View style={{ ...elevation(t, 1), marginTop: 24, padding: 20, borderRadius: radius.lg, backgroundColor: t.surface, flexDirection: 'row', gap: 14 }}>
                   <IconTile icon="croissant" size={40} tone="streak" />
                   <View style={{ flex: 1 }}>

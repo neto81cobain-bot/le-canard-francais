@@ -217,25 +217,15 @@ export default function Profile() {
         <Section title="Certificados" />
         <Certificates />
 
-        <Section title="Evolução por habilidade" />
-        <SkillHistory />
-        <RuleStats style={{ marginTop: 24 }} />
-
-        {/* GRÁFICO */}
-        <Section title="XP nos últimos 7 dias" />
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 130, gap: 12 }}>
-          {days7.map((d) => {
-            const xp = state.history[d] || 0;
-            return (
-              <View key={d} accessible accessibilityLabel={`${weekdayShort[weekdayOf(d)]}: ${xp} XP${xp >= goal ? ', meta cumprida' : ''}`} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
-                <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.text2 }, tnum]}>{xp || ''}</Text>
-                <View style={{ width: '100%', height: Math.max(2, (xp / maxXP) * 90), borderRadius: 2, backgroundColor: xp >= goal ? t.ink : xp ? inkAt(0.35) : t.surface2 }} />
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: d === dayKey() ? t.text : t.text3 }}>{weekdayShort[weekdayOf(d)]}</Text>
-              </View>
-            );
-          })}
-        </View>
-        <T v="caption" style={[{ marginTop: 12 }, tnum]}>Meta diária: {goal} XP ({state.profile.dailyMinutes} min)</T>
+        {/* Evolução só aparece com 2+ semanas de dados (antes era um gráfico vazio); "onde você mais erra" só com
+            erros registrados. O gráfico "XP nos últimos 7 dias" saiu: repetia o "Você vs. semana passada" do Clube. */}
+        {[...(state.weeks || []), state.week].filter((w) => w && (w.xp || w.correct)).length >= 2 ? (
+          <>
+            <Section title="Evolução por habilidade" />
+            <SkillHistory />
+          </>
+        ) : null}
+        <RuleStats style={{ marginTop: 32 }} hideEmpty />
 
         {/* CONQUISTAS */}
         <Section title="Conquistas recentes" action="Ver todas" onAction={() => router.push('/(tabs)/liga')} />

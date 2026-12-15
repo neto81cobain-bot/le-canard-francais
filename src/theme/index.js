@@ -191,6 +191,15 @@ export const fonts = {
 // ─── PARIS ────────────────────────────────────────────────
 // A trilha é o metrô: cada unidade é uma linha com a cor de uma linha real do metrô de Paris;
 // cada lição, uma estação. As cores são fixas nos dois temas (é sinalização, como na rua).
+// Cor cheia de bloco grande (canhoto de bilhete, placa): no escuro mistura 22% com o fundo. Fica menos
+// saturada e mais funda (Material: superfícies grandes não usam cor forte no escuro), sem mudar o tom; o branco
+// em cima ganha contraste. No claro devolve a cor como está.
+export function solidFor(t, hex, amt = 0.22) {
+  if (!t || t.mode !== 'dark' || typeof hex !== 'string' || hex[0] !== '#') return hex;
+  const p = (h) => [0, 2, 4].map((i) => parseInt(h.replace('#', '').slice(i, i + 2), 16));
+  const a = p(hex), b = p(t.bg);
+  return '#' + a.map((v, i) => Math.round(v * (1 - amt) + b[i] * amt).toString(16).padStart(2, '0')).join('');
+}
 export const METRO = ['#FFCD00', '#003CA6', '#837902', '#CF009E', '#FF7E2E', '#6ECA97', '#FA9ABA', '#E19BDF', '#B6BD00', '#C9910D', '#704B1C', '#007852', '#6EC4E8', '#62259D'];
 // Texto sobre a cor da linha: escuro nas linhas claras, branco nas escuras (contraste ≥ 4.5:1).
 export function onLine(hex) {

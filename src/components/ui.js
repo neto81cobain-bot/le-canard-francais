@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useTheme, fonts, radius, type, minTouch, readableOn, tnum, tricolore, elevation, motion } from '../theme';
+import { useTheme, fonts, radius, type, minTouch, readableOn, tnum, tricolore, elevation, motion, solidFor } from '../theme';
 import Icon from './Icon';
 import { fx } from '../services/feedback';
 import { useKeyboardOverlap, scrollFocusedIntoView } from './keyboard';
@@ -136,7 +136,7 @@ export function IconTile({ icon, size = 40, tone = 'brand', done, style }) {
   // Identidade Paris: os papéis fixos viram o canhoto de bilhete (quadrado cheio, cantos de 6, ícone branco).
   // Cores escuras fixas nos dois temas para o branco ler bem. Tons sob medida (objeto) e o 'hero' seguem tingidos.
   const SOLID = { brand: '#0B4A50', success: '#2F7A45', xp: '#94620F', streak: '#B5442F', error: '#B3261E', neutral: '#5B6470' };
-  const solid = done ? SOLID.success : typeof tone === 'string' ? SOLID[tone] : null;
+  const solid = solidFor(t, done ? SOLID.success : typeof tone === 'string' ? SOLID[tone] : null);
   return (
     <View style={[{ width: size, height: size, borderRadius: solid ? 6 : Math.round(size * 0.3), backgroundColor: solid ? solid : c.bg, alignItems: 'center', justifyContent: 'center' }, style]}>
       <Icon name={done ? 'check' : icon} size={Math.round(size * 0.5)} color={solid ? '#FFFFFF' : c.fg} stroke={done ? 2.8 : 2.2} />

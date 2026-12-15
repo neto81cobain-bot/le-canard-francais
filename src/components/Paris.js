@@ -1,7 +1,7 @@
 // Peças de identidade parisiense reutilizadas em mais de uma tela.
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Animated } from 'react-native';
-import { fonts, tnum, onLine, PLAQUE, BOARD as BOARD_LIGHT, radius, useTheme, motion } from '../theme';
+import { fonts, tnum, onLine, PLAQUE, BOARD as BOARD_LIGHT, radius, useTheme, motion, solidFor } from '../theme';
 const BOARD_DARK = { ...BOARD_LIGHT, bg: '#18212C', band: '#212B38', edge: '#3A4757', track: '#465264' };
 import { Button, Tap } from './ui';
 import Icon from './Icon';
@@ -20,7 +20,7 @@ export function Plaque({ unit, line, locked, prog, children }) {
   const t = useTheme();
   const L = LOCKED[t.mode === 'dark' ? 'dark' : 'light'];
   return (
-    <View style={{ borderRadius: 14, backgroundColor: locked ? L.bg : PLAQUE.bg, borderWidth: 3, borderColor: locked ? L.frame : PLAQUE.frame, padding: 4 }}>
+    <View style={{ borderRadius: 14, backgroundColor: locked ? L.bg : solidFor(t, PLAQUE.bg), borderWidth: 3, borderColor: locked ? L.frame : solidFor(t, PLAQUE.frame), padding: 4 }}>
       <View style={{ borderRadius: 10, borderWidth: 1.5, borderColor: PLAQUE.line, padding: 16, gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <View accessibilityLabel={`Linha ${unit.number}`} style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: locked ? L.dot : line, borderWidth: 2, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
@@ -134,7 +134,7 @@ export function TicketRow({ color, stub, children, onPress, label, style }) {
   const Wrap = onPress ? Tap : View;
   return (
     <Wrap onPress={onPress} scaleTo={0.99} accessibilityLabel={label} style={[{ flexDirection: 'row', minHeight: 84, borderRadius: radius.sm, backgroundColor: t.surface, overflow: 'hidden', ...(t.mode === 'light' ? { boxShadow: `0px 1px 2px rgba(${t.shadowRgb},0.08), 0px 4px 12px -4px rgba(${t.shadowRgb},0.12)` } : { borderWidth: 1, borderColor: t.border }) }, style]}>
-      <View style={{ width: 88, backgroundColor: color, alignItems: 'center', justifyContent: 'center', paddingVertical: 10 }}>{stub}</View>
+      <View style={{ width: 88, backgroundColor: solidFor(t, color), alignItems: 'center', justifyContent: 'center', paddingVertical: 10 }}>{stub}</View>
       <View style={{ width: 0, borderLeftWidth: 2, borderStyle: 'dashed', borderColor: t.border }} />
       <View pointerEvents="none" style={[notch, { top: -7 }]} />
       <View pointerEvents="none" style={[notch, { bottom: -7 }]} />

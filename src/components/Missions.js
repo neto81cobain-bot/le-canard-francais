@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, tnum, elevation } from '../theme';
+import { useTheme, fonts, radius, tnum, elevation, solidFor } from '../theme';
 import { T, Chip, Button, Sheet, ProgressBar, IconTile } from './ui';
 import Icon from './Icon';
 import { SignLabel } from './Paris';
@@ -22,7 +22,6 @@ export function MissionsCard({ style }) {
           <View>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', marginBottom: 12 }}>
               <View style={{ flex: 1 }}>
-                <SignLabel>Missions</SignLabel>
                 <T v="h3">Missões do dia</T>
               </View>
               <Pressable
@@ -45,9 +44,9 @@ export function MissionsCard({ style }) {
             <View style={{ ...elevation(t, 1), borderRadius: radius.lg, backgroundColor: t.surface, paddingHorizontal: 16 }}>
             {missions.map((m, i) => (
               <View key={m.id} accessible accessibilityLabel={`${m.title}, ${m.value} de ${m.target}${m.done ? ', concluída' : ''}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: i === missions.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}>
-                {/* furo do picotador: quadrado cheio na cor do XP, ícone branco (mesma peça do canhoto dos bilhetes) */}
-                <View style={{ width: 36, height: 36, borderRadius: 6, backgroundColor: m.done ? '#2F7A45' : '#94620F', alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name={m.done ? 'check' : m.icon} size={18} color="#FFFFFF" stroke={2.4} />
+                {/* Minimalista: só o ícone na cor (verde feita, dourado pendente), sem quadrado cheio. */}
+                <View style={{ width: 28, alignItems: 'center' }}>
+                  <Icon name={m.done ? 'check' : m.icon} size={22} color={m.done ? t.successText : t.goldText} stroke={2.4} />
                 </View>
                 <View style={{ flex: 1, gap: 8 }}>
                   <T v="bodyBold" color={m.done ? t.text3 : t.text} numberOfLines={2}>{m.title}</T>

@@ -10,7 +10,7 @@ import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { Appear } from '../../components/extras';
 import { a11y } from '../../services/a11y';
-import { GridCard, CardGrid, CoverCarousel, DailyPlanCard, ExploreTab } from '../../components/Home';
+import { GridCard, CardGrid, CoverCarousel, DailyPlanCard, UnitDrillsRow } from '../../components/Home';
 import { PhraseCard } from '../../components/Phrase';
 import { dueItems } from '../../store/logic';
 import { BANK_TOPICS, LESSON_TOPICS } from '../../content';
@@ -139,10 +139,8 @@ export default function Practice() {
         <Tile emoji="⏱️" title="Contra o relógio" sub={state.stats.timedBest ? `Recorde: ${state.stats.timedBest}` : '90 segundos, sem recorde ainda'} onPress={() => go('timed')} />
       </CardGrid>
 
-      {/* Treinos da unidade atual: era a sub-aba Explorar do Aprender. */}
-      <View style={{ marginTop: 32 }}>
-        <ExploreTab />
-      </View>
+      {/* Treinos da unidade atual: uma linha que abre a página da unidade (lá estão as 6 famílias de treino). */}
+      <UnitDrillsRow style={{ marginTop: 24 }} />
 
       <T v="h3" style={{ marginTop: 32 }}>Ouvir, falar e escrever</T>
       <T v="caption" style={{ marginTop: 2, marginBottom: 12 }}>Escuta, pronúncia, ditado e diário</T>
