@@ -57,7 +57,7 @@ export default function Splash() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
       <Animated.View style={{ position: 'absolute', opacity: b.interpolate({ inputRange: [0, 1], outputRange: [0, 0.14] }) }}>
-        <Eiffel color={t.primary} />
+        <Eiffel color={t.link} />
       </Animated.View>
       <Animated.View style={{ transform: [{ translateY: up.interpolate({ inputRange: [0, 1], outputRange: [0, -70] }) }, { scale: up.interpolate({ inputRange: [0, 1], outputRange: [1, 0.8] }) }] }}>
         <Animated.View style={{ transform: [{ scale: pop }] }}>
@@ -65,7 +65,7 @@ export default function Splash() {
         </Animated.View>
       </Animated.View>
       <Animated.View style={{ position: 'absolute', top: '58%', opacity: b, alignItems: 'center', transform: [{ translateY: b.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>
-        <T v="h1" color={t.primary}>Le canard</T>
+        <T v="h1" color={t.link}>Le canard</T>
         <T v="h1" color={palette.red} style={{ marginTop: -6 }}>français</T>
         <View style={{ flexDirection: 'row', marginTop: 12, borderRadius: 4, overflow: 'hidden' }}>
           <View style={{ width: 22, height: 5, backgroundColor: palette.navy }} />

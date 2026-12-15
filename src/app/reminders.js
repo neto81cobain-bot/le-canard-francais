@@ -121,7 +121,7 @@ export default function Reminders() {
                   const on = edit.days.includes(i);
                   return (
                     <Pressable key={i} onPress={() => setEdit({ ...edit, days: on ? edit.days.filter((x) => x !== i) : [...edit.days, i] })} style={{ flex: 1, aspectRatio: 1, borderRadius: 99, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.ink : 'transparent', borderWidth: on ? 0 : 1, borderColor: t.border }}>
-                      <Text style={{ fontFamily: fonts.bodyBold, color: on ? t.bg : t.text2 }}>{d}</Text>
+                      <Text style={{ fontFamily: fonts.bodyBold, color: on ? t.onPrimary : t.text2 }}>{d}</Text>
                     </Pressable>
                   );
                 })}

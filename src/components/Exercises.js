@@ -475,7 +475,7 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
           <>
             {rec.recording ? <Waveform level={rec.level} active color={t.accent} /> : <View style={{ height: 50 }} />}
             <Pressable onPress={() => (rec.recording ? rec.stop() : rec.start())} accessibilityLabel={rec.recording ? 'Parar' : 'Gravar'}>
-              <Animated.View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: rec.recording ? t.accent : t.primary, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) }] }}>
+              <Animated.View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: rec.recording ? t.accent : t.hero, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) }] }}>
                 <Icon name={rec.recording ? 'stop' : 'mic'} size={40} color="#fff" stroke={2.4} fill={rec.recording ? '#fff' : 'none'} />
               </Animated.View>
             </Pressable>

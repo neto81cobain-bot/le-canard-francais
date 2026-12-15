@@ -91,7 +91,7 @@ export default function Translate() {
       {/* direction */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 20, marginBottom: 10, backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 10 }}>
         <Text style={{ flex: 1, textAlign: 'center', fontFamily: fonts.bodyHeavy, color: t.text }}>{from}</Text>
-        <Pressable onPress={() => setDir(dir === 'pt-fr' ? 'fr-pt' : 'pt-fr')} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Inverter idiomas">
+        <Pressable onPress={() => setDir(dir === 'pt-fr' ? 'fr-pt' : 'pt-fr')} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Inverter idiomas">
           <Icon name="swap" size={20} color="#fff" />
         </Pressable>
         <Text style={{ flex: 1, textAlign: 'center', fontFamily: fonts.bodyHeavy, color: t.text }}>{to}</Text>
@@ -130,7 +130,7 @@ export default function Translate() {
                 <View style={{ alignSelf: 'flex-end', maxWidth: '85%', backgroundColor: t.surface2, borderRadius: 18, borderBottomRightRadius: 4, padding: 12 }}>
                   <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}>{item.source}</Text>
                 </View>
-                <View style={{ alignSelf: 'flex-start', maxWidth: '90%', backgroundColor: t.primary, borderRadius: 18, borderBottomLeftRadius: 4, padding: 14, gap: 8 }}>
+                <View style={{ alignSelf: 'flex-start', maxWidth: '90%', backgroundColor: t.hero, borderRadius: 18, borderBottomLeftRadius: 4, padding: 14, gap: 8 }}>
                   <Text style={{ fontFamily: item.dir === 'pt-fr' ? fonts.displayItalic : fonts.bodyBold, fontSize: 19, color: '#fff' }}>{item.translation}</Text>
                   {item.note ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: 'rgba(255,255,255,0.85)' }}>💡 {item.note}</Text> : null}
                   <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
@@ -169,13 +169,13 @@ export default function Translate() {
               style={{ flex: 1, backgroundColor: t.bg, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}
             />
             {busy ? (
-              <ActivityIndicator color={t.primary} style={{ width: 52 }} />
+              <ActivityIndicator color={t.link} style={{ width: 52 }} />
             ) : text.trim() ? (
-              <Pressable onPress={sendText} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
+              <Pressable onPress={sendText} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="send" size={22} color="#fff" />
               </Pressable>
             ) : (
-              <Pressable onPress={() => (!online && !rec.recording ? toast('📡 A tradução por voz precisa de internet. Digite a frase que eu guardo para depois!') : rec.recording ? rec.stop() : rec.start())} style={{ width: 52, height: 52, borderRadius: 26, opacity: online ? 1 : 0.5, backgroundColor: rec.recording ? t.error : t.primary, alignItems: 'center', justifyContent: 'center' }}>
+              <Pressable onPress={() => (!online && !rec.recording ? toast('📡 A tradução por voz precisa de internet. Digite a frase que eu guardo para depois!') : rec.recording ? rec.stop() : rec.start())} style={{ width: 52, height: 52, borderRadius: 26, opacity: online ? 1 : 0.5, backgroundColor: rec.recording ? t.error : t.hero, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name={rec.recording ? 'stop' : 'mic'} size={24} color="#fff" fill={rec.recording ? '#fff' : 'none'} />
               </Pressable>
             )}

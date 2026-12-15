@@ -38,7 +38,7 @@ export default function OAuthRedirect() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
       <Duck mood="happy" size={110} />
-      <ActivityIndicator color={t.primary} size="large" />
+      <ActivityIndicator color={t.link} size="large" />
       <T v="bodyBold">Entrando com Google…</T>
     </View>
   );

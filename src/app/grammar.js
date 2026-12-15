@@ -40,7 +40,7 @@ export default function Grammar() {
                 <View style={{ flex: 1 }}>
                   <T v="bodyBold">{g.title}</T>
                 </View>
-                <Chip label={g.level} color={t.primary} bg={t.primarySoft} />
+                <Chip label={g.level} color={t.link} bg={t.primarySoft} />
                 <Icon name={isOpen ? 'down' : 'chevron'} size={18} color={t.text3} />
               </Pressable>
               {isOpen ? (

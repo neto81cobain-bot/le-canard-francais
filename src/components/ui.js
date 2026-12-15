@@ -4,7 +4,7 @@ import { View, Text, Pressable, Animated, StyleSheet, ScrollView, Modal, Activit
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Svg, { Circle } from 'react-native-svg';
-import { useTheme, fonts, radius, type, minTouch, readableOn, tnum } from '../theme';
+import { useTheme, fonts, radius, type, minTouch, readableOn, tnum, tricolore } from '../theme';
 import Icon from './Icon';
 import { fx } from '../services/feedback';
 import { useKeyboardOverlap, scrollFocusedIntoView } from './keyboard';
@@ -259,7 +259,7 @@ export function Row({ icon, iconBg, iconColor, title, subtitle, right, onPress, 
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, gap: 16, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.border }}>
       {icon || emoji ? (
         <View style={{ width: 24, alignItems: 'center' }}>
-          {emoji ? <Text style={{ fontSize: 20 }}>{emoji}</Text> : <Icon name={icon} size={22} color={t.link} stroke={2} />}
+          {emoji ? <Text style={{ fontSize: 20 }}>{emoji}</Text> : <Icon name={icon} size={22} color={iconColor || t.icon} stroke={2} />}
         </View>
       ) : null}
       <View style={{ flex: 1 }}>
@@ -295,6 +295,16 @@ export function Sheet({ visible, onClose, children }) {
 }
 
 // ─── SPEECH BUBBLE ────────────────────────────────────────
+// Faixa tricolor: a assinatura do app, pequena, no topo dos cartões de destaque.
+export function Tricolore({ width = 36, style }) {
+  const seg = Math.round(width / 3);
+  return (
+    <View accessible={false} style={[{ flexDirection: 'row', borderRadius: 2, overflow: 'hidden', alignSelf: 'flex-start' }, style]}>
+      {tricolore.map((c) => <View key={c} style={{ width: seg, height: 4, backgroundColor: c }} />)}
+    </View>
+  );
+}
+
 export function Bubble({ children, style, tail = 'left', tone }) {
   const t = useTheme();
   return (

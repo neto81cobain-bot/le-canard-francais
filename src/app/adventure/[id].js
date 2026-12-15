@@ -47,7 +47,7 @@ export default function Adventure() {
     <Screen title={adv.title} scroll={false} right={<SpeedChip />}>
       <ScrollView ref={sv} contentContainerStyle={{ paddingBottom: 30, gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Chip label={adv.level} color={t.primary} bg={t.primarySoft} />
+          <Chip label={adv.level} color={t.link} bg={t.primarySoft} />
           <T v="small" style={{ flex: 1 }}>{adv.desc}</T>
           <Pressable onPress={() => setShowPt((x) => !x)} hitSlop={8}><Text style={{ fontSize: 18, opacity: showPt ? 1 : 0.5 }}>🇧🇷</Text></Pressable>
         </View>
@@ -67,7 +67,7 @@ export default function Adventure() {
               })}
               {step.chose ? (
                 <View style={{ alignSelf: 'flex-end', maxWidth: '88%', gap: 4 }}>
-                  <View style={{ backgroundColor: t.primary, borderRadius: 16, borderBottomRightRadius: 4, padding: 12 }}>
+                  <View style={{ backgroundColor: t.hero, borderRadius: 16, borderBottomRightRadius: 4, padding: 12 }}>
                     <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: '#fff' }}>{step.chose.fr}</Text>
                   </View>
                   {step.chose.tip ? <View style={{ flexDirection: 'row', gap: 6, paddingLeft: 12, paddingVertical: 2, borderLeftWidth: 2, borderLeftColor: t.text }}><T v="caption" color={t.text} style={{ flex: 1 }}>{step.chose.tip}</T></View> : null}

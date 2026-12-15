@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum } from '../../theme';
-import { T, Tap, Button } from '../../components/ui';
+import { T, Tap, Button, Tricolore } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { Appear } from '../../components/extras';
@@ -32,7 +32,7 @@ function Tile({ emoji, title, sub, onPress, badge }) {
   const t = useTheme();
   return (
     <Tap onPress={onPress} scaleTo={0.99} accessibilityLabel={[title, sub, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingVertical: 10, borderTopWidth: 1, borderTopColor: t.border }}>
-      <View style={{ width: 24, alignItems: 'center' }}><Glyph emoji={emoji} size={21} color={t.link} /></View>
+      <View style={{ width: 24, alignItems: 'center' }}><Glyph emoji={emoji} size={21} color={t.icon} /></View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: t.text }}>{title}</Text>
         {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.text3 }, tnum]}>{sub}</Text> : null}
@@ -94,12 +94,12 @@ export default function Practice() {
 
       {/* REVISÃO: o único CTA da tela */}
       <Appear>
-        <View style={{ marginTop: 24, padding: 20, borderRadius: radius.xl, backgroundColor: t.surface }}>
+        <View style={{ marginTop: 24, padding: 20, borderRadius: radius.xl, backgroundColor: t.hero }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
           <View style={{ flex: 1, gap: 4 }}>
-            <T v="label" color={t.link}>Revisão inteligente</T>
-            <Text style={[{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: t.text }, tnum]}>{due ? `${due} itens para revisar` : 'Tudo em dia'}</Text>
-            <T v="small">{due ? 'O que você está quase esquecendo' : 'Treine os itens mais fracos mesmo assim'}</T>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Tricolore /><Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.heroText2 }}>Revisão inteligente</Text></View>
+            <Text style={[{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: t.heroText, marginTop: 8 }, tnum]}>{due ? `${due} itens para revisar` : 'Tudo em dia'}</Text>
+            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: t.heroText2 }}>{due ? 'O que você está quase esquecendo' : 'Treine os itens mais fracos mesmo assim'}</Text>
           </View>
           <Duck mood="think" size={80} />
         </View>

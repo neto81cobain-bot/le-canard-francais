@@ -72,7 +72,7 @@ export function ActIcon({ a, size = 54, done }) {
   const t = useTheme();
   return (
     <View style={{ width: size, height: Math.round(size * 0.6), alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={done ? 'check' : a.icon} size={Math.round(size * 0.46)} color={done ? t.success : t.link} stroke={2} />
+      <Icon name={done ? 'check' : a.icon} size={Math.round(size * 0.46)} color={done ? t.success : t.icon} stroke={2} />
     </View>
   );
 }
@@ -96,7 +96,7 @@ function ActRow({ id, done, last }) {
   if (!a) return null;
   return (
     <Tap onPress={a.go} scaleTo={0.99} accessibilityLabel={done ? `${a.label}, feito hoje` : a.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 52, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.border }}>
-      <Icon name={a.icon} size={22} color={t.link} stroke={2} />
+      <Icon name={a.icon} size={22} color={t.icon} stroke={2} />
       <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, color: t.text }}>{a.label}</Text>
       {done ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }}>Feito hoje</Text> : <Icon name="chevron" size={18} color={t.text3} />}
     </Tap>
@@ -184,7 +184,7 @@ export function DailyPlanCard({ style }) {
             <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: p.done ? t.success : 'transparent', borderWidth: p.done ? 0 : 2, borderColor: t.borderStrong }}>
               {p.done ? <Icon name="check" size={16} color={t.mode === 'dark' ? t.bg : '#fff'} stroke={3} /> : null}
             </View>
-            <Icon name={p.icon} size={20} color={p.done ? t.text3 : t.link} stroke={2} />
+            <Icon name={p.icon} size={20} color={p.done ? t.text3 : t.icon} stroke={2} />
             <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, color: p.done ? t.text3 : t.text }}>{p.label}</Text>
             {!p.done ? <Icon name="chevron" size={18} color={t.text3} /> : null}
           </Tap>

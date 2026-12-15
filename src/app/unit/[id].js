@@ -93,7 +93,7 @@ export default function UnitGuide() {
                       style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: good ? t.ink : 'transparent', borderWidth: 1, borderColor: done ? t.text : t.border }}
                     >
                       {good ? (
-                        <Icon name="check" size={16} color={t.bg} stroke={2.4} />
+                        <Icon name="check" size={16} color={t.onPrimary} stroke={2.4} />
                       ) : (
                         <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 13, color: done ? t.text : t.text2 }, tnum]}>{i + 1}</Text>
                       )}

@@ -69,7 +69,7 @@ export function AudioButton({ text, size = 52, slow, autoPlay, color, style }) {
           transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.07] }) }],
         }}
       >
-        <Icon name={slow ? 'turtle' : 'volume'} size={size * 0.48} color={slow ? t.text2 : t.bg} stroke={2} />
+        <Icon name={slow ? 'turtle' : 'volume'} size={size * 0.48} color={slow ? t.text2 : color ? t.bg : t.onPrimary} stroke={2} />
       </Animated.View>
     </Tap>
   );

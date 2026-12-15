@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum } from '../../theme';
-import { T, Tap, Section, Row, Button } from '../../components/ui';
+import { T, Tap, Section, Row, Button, Sheet } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { Appear } from '../../components/extras';
@@ -26,6 +26,7 @@ export default function Speak() {
   const ai = aiAvailable();
   const online = useOnline();
   const [scTier, setScTier] = useState(() => tierOf(userLevel(state)).id);
+  const [aiOpen, setAiOpen] = useState(false);
   const scList = SCENARIOS.filter((s) => tierOf(s.level).id === scTier).sort((a, b) => CEFR.indexOf(a.level) - CEFR.indexOf(b.level));
 
   return (
@@ -39,8 +40,9 @@ export default function Speak() {
       </View>
 
       {!ai ? (
-        <View style={{ marginTop: 24, padding: 16, borderRadius: radius.xl, backgroundColor: t.surface }}>
-          <AiSetup compact feature="A nota de pronúncia, a conversa e o tradutor" />
+        // O passo a passo técnico (chave da Groq) fica numa folha: na tela, só um convite curto.
+        <View style={{ marginTop: 24, borderRadius: radius.lg, backgroundColor: t.surface, overflow: 'hidden' }}>
+          <Row icon="sparkles" iconColor={t.xp} title="Ative a IA, é grátis" subtitle="Nota de pronúncia, conversa e tradutor por voz" onPress={() => setAiOpen(true)} last />
         </View>
       ) : !online ? (
         <View style={{ marginTop: 24, flexDirection: 'row', gap: 16, alignItems: 'center' }}>
@@ -98,6 +100,9 @@ export default function Speak() {
         );
       })}
       </View>
+      <Sheet visible={aiOpen} onClose={() => setAiOpen(false)}>
+        <AiSetup compact feature="A nota de pronúncia, a conversa e o tradutor" />
+      </Sheet>
     </ScrollView>
   );
 }

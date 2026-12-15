@@ -227,7 +227,7 @@ export default function Placement() {
       {q.skill === 'listening' ? (
         <View style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
           <Tap onPress={play} disabled={plays >= MAX_PLAYS} accessibilityLabel="Ouvir" style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: plays >= MAX_PLAYS ? t.surface3 : t.ink, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="volume" size={26} color={plays >= MAX_PLAYS ? t.text3 : t.bg} />
+            <Icon name="volume" size={26} color={plays >= MAX_PLAYS ? t.text3 : t.onPrimary} />
           </Tap>
           <View style={{ flex: 1 }}>
             <T v="bodyBold">{plays === 0 ? 'Toque para ouvir' : plays < MAX_PLAYS ? 'Pode ouvir mais 1 vez' : 'Audições esgotadas'}</T>
@@ -254,7 +254,7 @@ export default function Placement() {
           return (
             <Tap testID="kb-opt" key={o} onPress={() => { setSel(o); fx.select(); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: on ? 1.5 : 1, borderColor: on ? t.text : t.border, backgroundColor: on ? t.surface2 : t.surface }}>
               <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: on ? t.ink : 'transparent', borderWidth: on ? 0 : 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: on ? t.bg : t.text2 }}>{letters[k]}</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: on ? t.onPrimary : t.text2 }}>{letters[k]}</Text>
               </View>
               <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 21, color: t.text }}>{o}</Text>
             </Tap>

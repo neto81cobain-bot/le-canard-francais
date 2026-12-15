@@ -38,7 +38,7 @@ export function SongList({ tier }) {
                 <T v="bodyBold">{s.title}</T>
                 <T v="small">{s.artist}{s.year ? ` · ${s.year}` : ''}{state.songsTrained?.[s.id] != null ? ` · 🎯 ${state.songsTrained[s.id]}%` : ''}</T>
               </View>
-              <Chip label={s.level} color={t.primary} bg={t.primarySoft} />
+              <Chip label={s.level} color={t.link} bg={t.primarySoft} />
             </Pressable>
             {isOpen ? (
               <View style={{ paddingHorizontal: 14, paddingBottom: 14, gap: 10 }}>

@@ -51,7 +51,7 @@ export default function PhotoSheet({ visible, onClose }) {
         <T v="small" center>Aparece no seu perfil e para os amigos do Clube.</T>
       </View>
       <View style={{ gap: 8 }}>
-        <Opt emoji="🖼️" title="Escolher da galeria" sub="Você recorta em quadrado" onPress={choose} right={busy ? <ActivityIndicator color={t.primary} /> : null} active={!!state.profile.photo && state.profile.photo.startsWith('data:')} />
+        <Opt emoji="🖼️" title="Escolher da galeria" sub="Você recorta em quadrado" onPress={choose} right={busy ? <ActivityIndicator color={t.link} /> : null} active={!!state.profile.photo && state.profile.photo.startsWith('data:')} />
         {google ? <Opt title="Foto do Google" sub={state.auth?.email} onPress={() => set(null, 'Usando a foto do Google')} active={!state.profile.photo} right={<DuckAvatar size={46} photo={google} />} /> : null}
         <Opt title="Monsieur Canard" sub="Seu pato, com o visual que você montou 🦆" onPress={() => set('none', '🦆 Agora sua foto é o Canard!')} active={state.profile.photo === 'none' || (!state.profile.photo && !google)} right={<DuckAvatar size={46} photo={null} />} />
       </View>

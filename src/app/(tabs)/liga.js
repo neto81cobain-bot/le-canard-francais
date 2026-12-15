@@ -200,7 +200,7 @@ export default function League() {
   const myCode = auth ? friendCode(auth.uid) : '';
   const pct = Math.min(1, weekXP / Math.max(1, target));
 
-  const ink = (o) => (t.mode === 'dark' ? `rgba(91,130,255,${o})` : `rgba(47,91,234,${o})`);
+  const ink = (o) => (t.mode === 'dark' ? `rgba(255,159,46,${o})` : `rgba(229,134,26,${o})`);
   const header = (
     <View style={{ gap: 4 }}>
       <T v="h1">Clube</T>
@@ -249,7 +249,15 @@ export default function League() {
           <T v="h3" style={{ flex: 1 }}>Você vs. semana passada</T>
           <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: diff >= 0 ? t.text : t.error }, tnum]}>{diff >= 0 ? '+' : ''}{diff} XP</Text>
         </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', height: 120, paddingTop: 8, marginTop: 8 }}>
+        {weekXP + lastXP === 0 ? (
+          // Sem XP nas duas semanas o gráfico ficaria vazio e com cara de quebrado: mostra um convite.
+          <View style={{ marginTop: 12, padding: 20, borderRadius: radius.lg, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Icon name="chart" size={26} color={t.icon} />
+            <T v="small" style={{ flex: 1 }}>Faça uma lição e o seu gráfico da semana começa a aparecer aqui.</T>
+          </View>
+        ) : (
+        <View style={{ marginTop: 12, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', height: 120, paddingTop: 8 }}>
           {thisDays.map((k, i) => {
             const a = state.history?.[k] || 0;
             const b = state.history?.[lastDays[i]] || 0;
@@ -269,6 +277,8 @@ export default function League() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: ink(0.85) }} /><T v="caption" style={tnum}>Esta semana ({weekXP})</T></View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: ink(0.18) }} /><T v="caption" style={tnum}>Passada ({lastXP})</T></View>
         </View>
+        </View>
+        )}
 
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 28 }}>
           {[
@@ -389,7 +399,7 @@ export default function League() {
             ))}
           </View>
         ) : loading ? (
-          <ActivityIndicator style={{ marginTop: 10 }} color={t.primary} />
+          <ActivityIndicator style={{ marginTop: 10 }} color={t.link} />
         ) : (
           <Empty emoji="🤝" title="Seu clube está vazio" text="Mande seu código para alguém que também quer aprender francês. Vocês vão ver o XP um do outro, trocar incentivos e se desafiar em duelos semanais ⚔️." />
         )}

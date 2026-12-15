@@ -72,18 +72,26 @@ export default function Profile() {
         </View>
 
         {/* NÚMEROS: tipografia, sem caixas */}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 28 }}>
+        {/* Ofensiva em destaque (azul noite) e os outros números numa linha só: nada de grade de blocos iguais */}
+        <View style={{ marginTop: 20, padding: 20, borderRadius: radius.xl, backgroundColor: t.hero, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+          <Icon name="flame" size={44} color={t.streak} fill={t.streak} stroke={1.6} />
+          <View style={{ flex: 1 }}>
+            <Text style={[{ fontFamily: fonts.display, fontSize: 34, lineHeight: 40, color: t.heroText }, tnum]}>{state.streak.count} {state.streak.count === 1 ? 'dia' : 'dias'}</Text>
+            <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 14, color: t.heroText2 }, tnum]}>de ofensiva · recorde {state.streak.best}</Text>
+          </View>
+          <View style={{ alignItems: 'flex-end' }}>
+            <Text style={[{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: t.heroText }, tnum]}>{state.coins}</Text>
+            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.heroText2 }}>euros</Text>
+          </View>
+        </View>
+        <View style={{ marginTop: 10, flexDirection: 'row', paddingVertical: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
           {[
-            ['flame', t.streak, state.streak.count, 'Streak atual'],
-            ['trophy', t.xp, state.streak.best, 'Recorde'],
-            ['gem', t.link, state.coins, 'Euros'],
-            ['book', t.link, `${doneLessons}/${totalLessons}`, 'Lições'],
-            ['layers', t.link, Object.keys(state.words).length, 'Palavras'],
-            ['clock', t.link, state.stats.minutes, 'Minutos'],
-          ].map(([ic, c, v, l]) => (
-            <View key={l} style={{ width: '30%', flexGrow: 1, padding: 14, gap: 6, borderRadius: radius.lg, backgroundColor: t.surface }}>
-              <Icon name={ic} size={20} color={c} fill={ic === 'flame' ? c : 'none'} stroke={2} />
-              <Text numberOfLines={1} adjustsFontSizeToFit style={[{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: t.text }, tnum]}>{v}</Text>
+            [`${doneLessons}`, `de ${totalLessons} lições`],
+            [Object.keys(state.words).length, 'palavras'],
+            [state.stats.minutes, 'minutos'],
+          ].map(([v, l], i) => (
+            <View key={l} style={{ flex: 1, alignItems: 'center', borderLeftWidth: i ? 1 : 0, borderLeftColor: t.border }}>
+              <Text style={[{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: t.text }, tnum]}>{v}</Text>
               <T v="caption">{l}</T>
             </View>
           ))}
@@ -103,7 +111,7 @@ export default function Profile() {
             return (
               <View key={d} style={{ width: '14.28%', alignItems: 'center' }}>
                 <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: hit ? t.ink : xp > 0 ? t.surface2 : 'transparent', borderWidth: today ? 1.5 : 0, borderColor: t.ink }}>
-                  {frozen && !hit ? <Text style={{ fontSize: 14 }}>🥐</Text> : <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: hit ? t.bg : xp > 0 ? t.text : t.text3 }, tnum]}>{parseInt(d.slice(-2), 10)}</Text>}
+                  {frozen && !hit ? <Text style={{ fontSize: 14 }}>🥐</Text> : <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: hit ? t.onPrimary : xp > 0 ? t.text : t.text3 }, tnum]}>{parseInt(d.slice(-2), 10)}</Text>}
                 </View>
               </View>
             );

@@ -62,7 +62,7 @@ export default function Library() {
 
       <View style={{ flexDirection: 'row', gap: 6, marginBottom: 12 }}>
         {TABS.map(([id, e, l]) => (
-          <Tap key={id} onPress={() => setTab(id)} style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: radius.lg, backgroundColor: tab === id ? t.primary : t.surface, borderWidth: 1, borderColor: tab === id ? t.primary : t.border }}>
+          <Tap key={id} onPress={() => setTab(id)} style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: radius.lg, backgroundColor: tab === id ? t.hero : t.surface, borderWidth: 1, borderColor: tab === id ? t.primary : t.border }}>
             <Text style={{ fontSize: 20 }}>{e}</Text>
             <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: tab === id ? '#fff' : t.text2 }}>{l}</Text>
           </Tap>

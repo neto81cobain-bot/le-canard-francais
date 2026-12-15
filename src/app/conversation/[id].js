@@ -141,7 +141,7 @@ export default function Conversation() {
             </View>
           ) : (
             <View key={i} style={{ alignSelf: 'flex-end', maxWidth: '82%', gap: 4 }}>
-              <View style={{ backgroundColor: t.primary, borderRadius: 18, borderBottomRightRadius: 4, padding: 12 }}>
+              <View style={{ backgroundColor: t.hero, borderRadius: 18, borderBottomRightRadius: 4, padding: 12 }}>
                 <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: '#fff' }}>{m.text}</Text>
               </View>
               {m.correction ? (
@@ -175,11 +175,11 @@ export default function Conversation() {
             style={{ flex: 1, backgroundColor: t.bg, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}
           />
           {text.trim() ? (
-            <Pressable onPress={() => send(text)} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
+            <Pressable onPress={() => send(text)} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="send" size={22} color="#fff" />
             </Pressable>
           ) : (
-            <Pressable disabled={busy} onPress={() => (rec.recording ? rec.stop() : rec.start())} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: rec.recording ? t.error : t.primary, alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.5 : 1 }}>
+            <Pressable disabled={busy} onPress={() => (rec.recording ? rec.stop() : rec.start())} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: rec.recording ? t.error : t.hero, alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.5 : 1 }}>
               <Icon name={rec.recording ? 'stop' : 'mic'} size={24} color="#fff" fill={rec.recording ? '#fff' : 'none'} />
             </Pressable>
           )}
