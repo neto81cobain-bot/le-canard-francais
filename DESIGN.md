@@ -74,6 +74,9 @@ genérica de "ícone num quadradinho + título".
 - **Lição do dia = painel de partidas** (`DepartureBoard`): o único painel grafite do app nos dois temas, texto âmbar.
 - **Treinos e atalhos = bilhetes**: canhoto colorido com ícone branco, picote tracejado e entalhes, nome em letreiro.
 - **Progresso da aula = trecho de linha** (`MetroProgress`); **fim da aula = bilhete validado** com carimbo roxo "VALIDÉ".
+- **Números do dia = bilhete deitado** (`TicketRow`): meta de XP, ofensiva, carteira. **Plano do dia = itinerário** (`Itinerary`).
+- **Rótulos acima de título** (`Eyebrow`) e ícones de papel fixo (`IconTile`) seguem o letreiro e o canhoto em todo o app.
+- **Opção escolhida = bilhete composté**: borda de tinta e um furo de picotador no canto.
 - **Perfil = passe** na proporção de cartão (1,586), com foto, nome em letreiro, título e barra até o próximo.
 
 - O **francês é o maior texto da tela**: sai num balão do pato (`Prompt`, papel com cauda), em Fraunces itálico 24 a 28.

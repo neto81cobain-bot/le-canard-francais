@@ -14,6 +14,7 @@ import { avatarOf } from '../../services/photo';
 import { weeklyChallenge } from '../../store/logic';
 import { toast } from '../../services/dialog';
 import Icon from '../../components/Icon';
+import { TicketRow, SignLabel } from '../../components/Paris';
 import Duck, { DuckAvatar, autoMood } from '../../components/Duck';
 import { levelInfo, ACHIEVEMENTS, LEAGUES, goalXP } from '../../store/logic';
 import { lastNDays, weekdayOf, weekdayShort, dayKey } from '../../store/dates';
@@ -94,36 +95,34 @@ export default function Profile() {
       </View>
 
       <View style={{ paddingHorizontal: 20 }}>
-        {/* NÚMEROS: tipografia, sem caixas */}
-        {/* Ofensiva em destaque (azul noite) e os outros números numa linha só: nada de grade de blocos iguais */}
-        <View style={{ ...elevation(t, 1), marginTop: 12, padding: 18, borderRadius: radius.lg, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <IconTile icon="flame" size={52} tone="streak" />
+        {/* Sequência e carteira = bilhetes deitados (canhoto com o número, corpo com a explicação). */}
+        <TicketRow style={{ marginTop: 16 }} color="#B5442F" label={`Ofensiva de ${state.streak.count} dias, recorde ${state.streak.best}`}
+          stub={<><Icon name="flame" size={22} color="#FFFFFF" fill="#FFFFFF" /><Text style={[{ fontFamily: fonts.sign, fontSize: 30, lineHeight: 32, color: '#FFFFFF' }, tnum]}>{state.streak.count}</Text></>}>
           <View style={{ flex: 1 }}>
-            <Text style={[{ fontFamily: fonts.display, fontSize: 24, lineHeight: 30, color: t.text }, tnum]}>{state.streak.count} {state.streak.count === 1 ? 'dia seguido' : 'dias seguidos'}</Text>
-            <T v="caption" style={tnum}>Ofensiva · seu recorde é {state.streak.best}</T>
+            <SignLabel color={t.text2}>Ofensiva</SignLabel>
+            <Text style={[{ fontFamily: fonts.sign, fontSize: 24, lineHeight: 28, color: t.text }, tnum]}>{state.streak.count} {state.streak.count === 1 ? 'DIA SEGUIDO' : 'DIAS SEGUIDOS'}</Text>
+            <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }, tnum]}>Seu recorde é {state.streak.best}</Text>
           </View>
-        </View>
-        {/* Carteira: os euros que você ganha nas lições e gasta na loja */}
-        <Pressable onPress={() => router.push('/shop')} accessibilityRole="button" accessibilityLabel={`Carteira: ${state.coins} euros. Abrir a loja`} style={({ pressed }) => ({ ...elevation(t, 1), marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, opacity: pressed ? 0.85 : 1 })}>
-          <View style={{ width: 52, height: 52, borderRadius: radius.md, backgroundColor: t.goldSoft, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontFamily: fonts.display, fontSize: 22, color: t.goldText }}>€</Text>
-          </View>
+        </TicketRow>
+        <TicketRow style={{ marginTop: 10 }} color="#94620F" onPress={() => router.push('/shop')} label={`Carteira: ${state.coins} euros. Abrir a loja`}
+          stub={<><Text style={{ fontFamily: fonts.sign, fontSize: 22, lineHeight: 24, color: '#FFFFFF' }}>€</Text><Text style={[{ fontFamily: fonts.sign, fontSize: 30, lineHeight: 32, color: '#FFFFFF' }, tnum]}>{state.coins}</Text></>}>
           <View style={{ flex: 1 }}>
-            <Text style={[{ fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: t.text }, tnum]}>{state.coins} euros</Text>
-            <T v="caption">Você ganha nas lições e gasta na Loja do Canard</T>
+            <SignLabel color={t.text2}>Carteira</SignLabel>
+            <Text style={[{ fontFamily: fonts.sign, fontSize: 24, lineHeight: 28, color: t.text }, tnum]}>{state.coins} EUROS</Text>
+            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }}>Ganhe nas lições, gaste na loja</Text>
           </View>
-          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: t.link }}>Loja</Text>
-          <Icon name="chevron" size={16} color={t.link} />
-        </Pressable>
-        <View style={{ ...elevation(t, 1), marginTop: 10, flexDirection: 'row', paddingVertical: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
+          <Icon name="chevron" size={18} color={t.text3} />
+        </TicketRow>
+        {/* Números da viagem: letreiro grande, sem caixa; uma régua fina separa. */}
+        <View style={{ marginTop: 20, flexDirection: 'row', paddingVertical: 14, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.border }}>
           {[
-            [`${doneLessons}`, `de ${totalLessons} lições`],
-            [Object.keys(state.words).length, 'palavras'],
-            [state.stats.minutes, 'minutos'],
+            [`${doneLessons}`, `DE ${totalLessons} LIÇÕES`],
+            [Object.keys(state.words).length, 'PALAVRAS'],
+            [state.stats.minutes, 'MINUTOS'],
           ].map(([v, l], i) => (
             <View key={l} style={{ flex: 1, alignItems: 'center', borderLeftWidth: i ? 1 : 0, borderLeftColor: t.border }}>
-              <Text style={[{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: t.text }, tnum]}>{v}</Text>
-              <T v="caption">{l}</T>
+              <Text style={[{ fontFamily: fonts.sign, fontSize: 32, lineHeight: 36, color: t.text }, tnum]}>{v}</Text>
+              <Text style={{ fontFamily: fonts.signSemi, fontSize: 13, letterSpacing: 1, color: t.text3 }}>{l}</Text>
             </View>
           ))}
         </View>
@@ -135,7 +134,7 @@ export default function Profile() {
               <Icon name="chevron" size={20} color={t.text2} stroke={2.2} />
             </Pressable>
             <View style={{ flex: 1, alignItems: 'center' }}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 18, lineHeight: 24, color: t.text }}>{cal.title}</Text>
+              <Text style={{ fontFamily: fonts.sign, fontSize: 22, lineHeight: 26, letterSpacing: 0.6, color: t.text }}>{cal.title.toUpperCase()}</Text>
               <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }, tnum]}>{cal.hits} {cal.hits === 1 ? 'dia' : 'dias'} com a meta cumprida</Text>
             </View>
             <Pressable onPress={() => setCalBack(calBack - 1)} disabled={calBack <= 0} hitSlop={6} accessibilityRole="button" accessibilityLabel="Próximo mês" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: calBack <= 0 ? 0.3 : 1 }}>

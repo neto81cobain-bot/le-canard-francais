@@ -233,7 +233,8 @@ export const type = {
   fr: { fontFamily: fonts.displayItalic, fontSize: 22, lineHeight: 30 },
   frBig: { fontFamily: fonts.displayItalic, fontSize: 28, lineHeight: 36, letterSpacing: -0.3 },
   num: { fontFamily: fonts.display, fontSize: 24, lineHeight: 28, letterSpacing: -0.3, fontVariant: ['lining-nums', 'tabular-nums'] },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, letterSpacing: 0.3 },
+  // Rótulo acima de título = letreiro (placa de metrô): condensado, maiúsculo, espaçado. Vale para o app inteiro.
+  eyebrow: { fontFamily: fonts.sign, fontSize: 14, lineHeight: 18, letterSpacing: 1.2, textTransform: 'uppercase' },
 };
 
 // Seis tons de tinta que se repetem pela trilha: variam sem virar arco-íris.

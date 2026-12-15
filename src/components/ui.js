@@ -133,9 +133,13 @@ export function IconTile({ icon, size = 40, tone = 'brand', done, style }) {
     hero: { fg: t.heroText, bg: 'rgba(255,255,255,0.14)' },
   };
   const c = done ? tones.success : typeof tone === 'object' ? tone : tones[tone] || tones.brand;
+  // Identidade Paris: os papéis fixos viram o canhoto de bilhete (quadrado cheio, cantos de 6, ícone branco).
+  // Cores escuras fixas nos dois temas para o branco ler bem. Tons sob medida (objeto) e o 'hero' seguem tingidos.
+  const SOLID = { brand: '#0B4A50', success: '#2F7A45', xp: '#94620F', streak: '#B5442F', error: '#B3261E', neutral: '#5B6470' };
+  const solid = done ? SOLID.success : typeof tone === 'string' ? SOLID[tone] : null;
   return (
-    <View style={[{ width: size, height: size, borderRadius: Math.round(size * 0.3), backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }, style]}>
-      <Icon name={done ? 'check' : icon} size={Math.round(size * 0.5)} color={c.fg} stroke={done ? 2.8 : 2.2} />
+    <View style={[{ width: size, height: size, borderRadius: solid ? 6 : Math.round(size * 0.3), backgroundColor: solid ? solid : c.bg, alignItems: 'center', justifyContent: 'center' }, style]}>
+      <Icon name={done ? 'check' : icon} size={Math.round(size * 0.5)} color={solid ? '#FFFFFF' : c.fg} stroke={done ? 2.8 : 2.2} />
     </View>
   );
 }

@@ -20,12 +20,16 @@ export function OptionCard({ label, sub, emoji, icon, selected, status, onPress,
   const border = status === 'ok' ? t.success : status === 'bad' ? t.error : selected ? t.primary : t.border;
   const bg = status === 'ok' ? t.successSoft : status === 'bad' ? t.errorSoft : selected ? t.primarySoft : t.surface;
   return (
-    <Tap testID="kb-opt" onPress={onPress} disabled={disabled} accessibilityLabel={[label, sub, status === 'ok' ? 'certa' : status === 'bad' ? 'errada' : null].filter(Boolean).join(', ')} accessibilityState={{ selected: !!selected, disabled: !!disabled }} style={[{ borderRadius: radius.lg, borderWidth: selected || status ? 2 : 1.5, borderBottomWidth: selected || status ? 2 : 3, borderColor: border, backgroundColor: bg, paddingVertical: big ? 18 : 16, paddingHorizontal: 16, alignItems: emoji || icon ? 'center' : 'flex-start', justifyContent: 'center', gap: 6 }, style]}>
+    <Tap testID="kb-opt" onPress={onPress} disabled={disabled} accessibilityLabel={[label, sub, status === 'ok' ? 'certa' : status === 'bad' ? 'errada' : null].filter(Boolean).join(', ')} accessibilityState={{ selected: !!selected, disabled: !!disabled }} style={[{ borderRadius: radius.sm, borderWidth: selected || status ? 2.5 : 1.5, borderBottomWidth: selected || status ? 2.5 : 3, borderColor: selected && !status ? t.ink : border, backgroundColor: bg, paddingVertical: big ? 18 : 16, paddingHorizontal: 16, alignItems: emoji || icon ? 'center' : 'flex-start', justifyContent: 'center', gap: 6 }, style]}>
       {status ? (
         // Certa/errada também pela forma (marca no canto), não só pela cor (WCAG 1.4.1)
         <View style={{ position: 'absolute', top: 8, right: 8, width: 22, height: 22, borderRadius: 11, backgroundColor: status === 'ok' ? t.btn.success.bg : t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name={status === 'ok' ? 'check' : 'close'} size={12} color={status === 'ok' ? t.btn.success.fg : t.btn.error.fg} stroke={2.8} />
         </View>
+      ) : null}
+      {selected && !status ? (
+        // Escolhida = "composté": um furo de picotador no canto, como o bilhete que passou no validador.
+        <View pointerEvents="none" style={{ position: 'absolute', top: 8, right: 8, width: 14, height: 14, borderRadius: 7, backgroundColor: t.bg, borderWidth: 2, borderColor: t.ink }} />
       ) : null}
       {emoji ? <Text style={{ fontSize: 40, lineHeight: 48 }}>{emoji}</Text> : null}
       {icon ? <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: selected ? t.surface : t.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={26} color={t.icon} stroke={2.2} /></View> : null}

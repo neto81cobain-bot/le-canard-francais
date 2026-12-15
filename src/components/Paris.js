@@ -2,7 +2,8 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Animated } from 'react-native';
 import { fonts, tnum, onLine, PLAQUE, BOARD, radius, useTheme, motion } from '../theme';
-import { Button } from './ui';
+import { Button, Tap } from './ui';
+import Icon from './Icon';
 import Duck from './Duck';
 import { a11y } from '../services/a11y';
 import { LEVEL_INFO } from '../content';
@@ -111,6 +112,64 @@ export function MetroProgress({ value = 0, count = 0, line, style }) {
           })}
         </View>
       ) : null}
+    </View>
+  );
+}
+
+// Bilhete na horizontal: canhoto à esquerda (cor + conteúdo curto), picote vertical, corpo à direita.
+// Usado para números do dia (meta de XP, sequência, euros): o mesmo objeto dos treinos, deitado.
+export function TicketRow({ color, stub, children, onPress, label, style }) {
+  const t = useTheme();
+  const notch = { position: 'absolute', left: 81, width: 14, height: 14, borderRadius: 7, backgroundColor: t.bg };
+  const Wrap = onPress ? Tap : View;
+  return (
+    <Wrap onPress={onPress} scaleTo={0.99} accessibilityLabel={label} style={[{ flexDirection: 'row', minHeight: 84, borderRadius: radius.sm, backgroundColor: t.surface, overflow: 'hidden', ...(t.mode === 'light' ? { boxShadow: `0px 1px 2px rgba(${t.shadowRgb},0.08), 0px 4px 12px -4px rgba(${t.shadowRgb},0.12)` } : { borderWidth: 1, borderColor: t.border }) }, style]}>
+      <View style={{ width: 88, backgroundColor: color, alignItems: 'center', justifyContent: 'center', paddingVertical: 10 }}>{stub}</View>
+      <View style={{ width: 0, borderLeftWidth: 2, borderStyle: 'dashed', borderColor: t.border }} />
+      <View pointerEvents="none" style={[notch, { top: -7 }]} />
+      <View pointerEvents="none" style={[notch, { bottom: -7 }]} />
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>{children}</View>
+    </Wrap>
+  );
+}
+
+// Rótulo de letreiro (maiúsculas condensadas) para o topo de seções e cartões.
+export function SignLabel({ children, color, style }) {
+  const t = useTheme();
+  return <Text style={[{ fontFamily: fonts.sign, fontSize: 14, lineHeight: 18, letterSpacing: 1.4, color: color || t.link }, style]}>{String(children).toUpperCase()}</Text>;
+}
+
+// Itinerário: uma lista de paradas numa linha vertical. Feito = estação cheia com check; a próxima não feita
+// leva o anel laranja ("vous êtes ici"). A linha inteira é o alvo do toque.
+export function Itinerary({ items, line }) {
+  const t = useTheme();
+  const c = line || t.ink;
+  const grey = t.mode === 'dark' ? t.surface3 : t.borderStrong;
+  const nextIdx = items.findIndex((i) => !i.done);
+  return (
+    <View>
+      {items.map((it, i) => {
+        const first = i === 0, last = i === items.length - 1;
+        const here = i === nextIdx;
+        return (
+          <Tap key={it.id || i} onPress={it.onPress} scaleTo={0.99} accessibilityLabel={it.done ? `${it.label}, feito` : it.label} style={{ flexDirection: 'row', minHeight: 60 }}>
+            <View style={{ width: 40, alignItems: 'center' }}>
+              <View style={{ position: 'absolute', top: 0, height: '50%', width: 8, backgroundColor: first ? 'transparent' : items[i - 1].done ? c : grey }} />
+              <View style={{ position: 'absolute', bottom: 0, height: '50%', width: 8, backgroundColor: last ? 'transparent' : it.done ? c : grey }} />
+              <View style={{ flex: 1, justifyContent: 'center' }}>
+                <View style={{ width: here ? 26 : 22, height: here ? 26 : 22, borderRadius: 13, backgroundColor: here ? t.accent : t.surface, borderWidth: here ? 4 : 3.5, borderColor: here ? t.surface : it.done ? c : grey, alignItems: 'center', justifyContent: 'center', ...(here ? { boxShadow: `0px 0px 0px 2px ${t.accent}` } : null) }}>
+                  {it.done ? <Icon name="check" size={11} color={t.text} stroke={3} /> : null}
+                </View>
+              </View>
+            </View>
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 10 }}>
+              {it.icon ? <Icon name={it.icon} size={18} color={it.done ? t.text3 : t.text2} /> : null}
+              <Text numberOfLines={2} style={{ flex: 1, fontFamily: here ? fonts.sign : fonts.signSemi, fontSize: here ? 21 : 19, lineHeight: 24, color: it.done ? t.text3 : t.text }}>{it.label}</Text>
+              {!it.done ? <Icon name="chevron" size={18} color={t.text3} /> : <Text style={{ fontFamily: fonts.signSemi, fontSize: 13, letterSpacing: 1, color: t.text3 }}>FEITO</Text>}
+            </View>
+          </Tap>
+        );
+      })}
     </View>
   );
 }

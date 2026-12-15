@@ -4,7 +4,7 @@ import { View, Text, Pressable, ScrollView, Animated } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
 import { useTheme, fonts, radius, tnum, elevation, motion, METRO, PLAQUE } from '../theme';
-import { Plaque } from './Paris';
+import { Plaque, Itinerary, SignLabel } from './Paris';
 import { a11y } from '../services/a11y';
 import { T, Card, Tap, Chip, ProgressBar, Sheet, Button, Hero, Waves, Eyebrow, IconTile, surface } from './ui';
 import Icon from './Icon';
@@ -307,21 +307,15 @@ export function DailyPlanCard({ style }) {
   const done = plan.filter((p) => p.done).length;
   return (
     <View style={style}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 12 }}>
-        <T v="h3" style={{ flex: 1 }}>Plano de hoje</T>
-        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: done === plan.length ? t.successText : t.text2 }, tnum]}>{done === plan.length ? 'Completo' : `${done} de ${plan.length}`}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginBottom: 8 }}>
+        <View style={{ flex: 1 }}>
+          <SignLabel>Itinéraire du jour</SignLabel>
+          <T v="h3">Plano de hoje</T>
+        </View>
+        <Text style={[{ fontFamily: fonts.sign, fontSize: 16, letterSpacing: 0.8, color: done === plan.length ? t.successText : t.text2 }, tnum]}>{done === plan.length ? 'TERMINUS' : `${done} DE ${plan.length}`}</Text>
       </View>
-      <View style={{ ...elevation(t, 1), borderRadius: radius.lg, backgroundColor: t.surface, paddingHorizontal: 16 }}>
-        {plan.map((p, i) => (
-          <Tap key={p.id} onPress={p.go} scaleTo={0.99} accessibilityLabel={p.done ? `${p.label}, feito` : p.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, borderBottomWidth: i === plan.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}>
-            <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: p.done ? t.success : 'transparent', borderWidth: p.done ? 0 : 2, borderColor: t.borderStrong }}>
-              {p.done ? <Icon name="check" size={16} color={t.btn.success.fg} stroke={2.6} /> : null}
-            </View>
-            <Text numberOfLines={2} style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: p.done ? t.text3 : t.text, textDecorationLine: p.done ? 'line-through' : 'none' }}>{p.label}</Text>
-            {!p.done ? <Icon name="chevron" size={18} color={t.text3} /> : null}
-          </Tap>
-        ))}
-      </View>
+      {/* O plano do dia é um itinerário: as atividades são paradas numa linha. Sem caixa em volta; o espaço separa. */}
+      <Itinerary items={plan.map((p) => ({ id: p.id, label: p.label, done: p.done, icon: p.icon, onPress: p.go }))} />
     </View>
   );
 }

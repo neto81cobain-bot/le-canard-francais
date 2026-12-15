@@ -8,7 +8,7 @@ import { useTheme, fonts, radius, tnum, elevation, motion, METRO, onLine, PLAQUE
 import { T, Card, Chip, Ring, Button, Tap, Sheet, ProgressBar, Tricolore, Hero, Eyebrow, IconTile } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck, { DuckAvatar, autoMood } from '../../components/Duck';
-import { Plaque, DepartureBoard } from '../../components/Paris';
+import { Plaque, DepartureBoard, TicketRow, SignLabel } from '../../components/Paris';
 import { AudioButton, Appear } from '../../components/extras';
 import { WeeklyChallengeCard, WeeklySummaryCard, WeeklyChestCard, WeeklyPlanCard } from '../../components/Weekly';
 import { ShareSheet } from '../../components/ShareCard';
@@ -329,22 +329,30 @@ export default function Learn() {
 
         {/* META DO DIA numa faixa só: anel, XP e missões, sem rolar */}
         <Appear i={1}>
-          <View style={{ ...elevation(t, 1), marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
-            <Ring value={state.daily.xp / goal} size={52} stroke={6} color={state.daily.goalHit ? t.success : t.xp}>
-              <Icon name={state.daily.goalHit ? 'check' : 'bolt'} size={18} color={state.daily.goalHit ? t.success : t.xp} fill={state.daily.goalHit ? 'none' : t.xp} stroke={2.4} />
-            </Ring>
+          {/* Meta do dia = bilhete deitado: o canhoto mostra o XP como o número carimbado, o corpo diz o que falta. */}
+          <TicketRow
+            style={{ marginTop: 12 }}
+            color={state.daily.goalHit ? '#2F7A45' : '#94620F' /* fixas: texto branco legível nos dois temas */}
+            label={`${Math.min(state.daily.xp, goal)} de ${goal} XP hoje, ${missions.filter((m) => m.done).length} de ${missions.length} missões`}
+            stub={
+              <>
+                <Text style={[{ fontFamily: fonts.sign, fontSize: 30, lineHeight: 32, color: '#FFFFFF' }, tnum]}>{Math.min(state.daily.xp, goal)}</Text>
+                <Text style={[{ fontFamily: fonts.signSemi, fontSize: 13, letterSpacing: 1, color: 'rgba(255,255,255,0.85)' }, tnum]}>DE {goal} XP</Text>
+              </>
+            }
+          >
             <View style={{ flex: 1 }}>
-              <Text style={[{ fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: t.text }, tnum]}>{Math.min(state.daily.xp, goal)} de {goal} XP hoje</Text>
-              <T v="caption" numberOfLines={2}>{state.daily.goalHit ? 'Meta cumprida, ofensiva garantida' : `Faltam ${goal - state.daily.xp} XP para a ofensiva`}</T>
+              <SignLabel color={state.daily.goalHit ? t.successText : t.text2}>{state.daily.goalHit ? 'Meta cumprida' : 'Meta do dia'}</SignLabel>
+              <Text numberOfLines={2} style={{ fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: t.text }}>{state.daily.goalHit ? 'Ofensiva garantida hoje' : `Faltam ${goal - state.daily.xp} XP para a ofensiva`}</Text>
             </View>
-            <View style={{ alignItems: 'center', paddingLeft: 12, borderLeftWidth: 1, borderLeftColor: t.hairline }}>
-              <Text style={[{ fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: t.text }, tnum]}>{missions.filter((m) => m.done).length}/{missions.length}</Text>
-              <T v="caption">missões</T>
+            <View style={{ alignItems: 'center' }}>
+              <Text style={[{ fontFamily: fonts.sign, fontSize: 24, lineHeight: 26, color: t.text }, tnum]}>{missions.filter((m) => m.done).length}/{missions.length}</Text>
+              <Text style={{ fontFamily: fonts.signSemi, fontSize: 12, letterSpacing: 1, color: t.text3 }}>MISSÕES</Text>
             </View>
             {state.daily.goalHit ? (
               <Pressable onPress={() => setShareOpen(true)} hitSlop={13} accessibilityRole="button" accessibilityLabel="Compartilhar meu dia"><Icon name="send" size={18} color={t.link} /></Pressable>
             ) : null}
-          </View>
+          </TicketRow>
         </Appear>
 
         <Shortcuts />
@@ -370,7 +378,10 @@ export default function Learn() {
         <Appear i={3}>
           <View style={{ marginTop: 32 }}>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', marginBottom: 12 }}>
-              <T v="h3" style={{ flex: 1 }}>Missões do dia</T>
+              <View style={{ flex: 1 }}>
+                <SignLabel>Missions</SignLabel>
+                <T v="h3">Missões do dia</T>
+              </View>
               <Pressable
                 onPress={() => {
                   if (state.daily.chestOpened) return;
@@ -391,7 +402,10 @@ export default function Learn() {
             <View style={{ ...elevation(t, 1), borderRadius: radius.lg, backgroundColor: t.surface, paddingHorizontal: 16 }}>
             {missions.map((m, i) => (
               <View key={m.id} accessible accessibilityLabel={`${m.title}, ${m.value} de ${m.target}${m.done ? ', concluída' : ''}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: i === missions.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}>
-                <IconTile icon={m.done ? 'check' : m.icon} size={36} tone={m.done ? 'success' : 'xp'} done={m.done} />
+                {/* furo do picotador: quadrado cheio na cor do XP, ícone branco (mesma peça do canhoto dos bilhetes) */}
+                <View style={{ width: 36, height: 36, borderRadius: 6, backgroundColor: m.done ? '#2F7A45' : '#94620F', alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name={m.done ? 'check' : m.icon} size={18} color="#FFFFFF" stroke={2.4} />
+                </View>
                 <View style={{ flex: 1, gap: 8 }}>
                   <T v="bodyBold" color={m.done ? t.text3 : t.text} numberOfLines={2}>{m.title}</T>
                   {!m.done ? <ProgressBar value={m.value / Math.max(1, m.target)} height={6} color={t.xp} /> : null}
