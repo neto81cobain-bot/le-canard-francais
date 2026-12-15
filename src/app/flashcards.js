@@ -59,12 +59,12 @@ export default function Flashcards() {
     <View style={{ flexDirection: 'row', gap: 8, marginBottom: 18 }}>
       {[['weak', 'Mais fracos'], ['all', 'Todos'], ['saved', 'Salvos']].map(([k, l]) => (
         <Pressable key={k} onPress={() => { setFilter(k); setI(0); setKnown(0); flip.setValue(0); setFlipped(false); }}>
-          <Chip label={l} big bg={filter === k ? t.primary : t.surface2} color={filter === k ? '#fff' : t.text2} />
+          <Chip label={l} big bg={filter === k ? t.primarySoft : t.surface2} color={filter === k ? t.text : t.text2} />
         </Pressable>
       ))}
       <View style={{ flex: 1 }} />
       <Pressable onPress={() => { setAudioOnly((x) => !x); flip.setValue(0); setFlipped(false); }}>
-        <Chip icon={audioOnly ? 'headphones' : 'eye'} label={audioOnly ? 'Só áudio' : 'Ver'} big bg={audioOnly ? t.primary : t.surface2} color={audioOnly ? '#fff' : t.text2} />
+        <Chip icon={audioOnly ? 'headphones' : 'eye'} label={audioOnly ? 'Só áudio' : 'Com texto'} big bg={audioOnly ? t.primarySoft : t.surface2} color={audioOnly ? t.text : t.text2} />
       </Pressable>
     </View>
   );
@@ -73,7 +73,7 @@ export default function Flashcards() {
     return (
       <Screen title="Flashcards">
         {filters}
-        <Empty emoji="🃏" title="Nenhum cartão ainda" text={filter === 'saved' ? 'Salve frases tocando no marcador 🔖 da frase do dia ou do tradutor.' : 'Complete lições para ganhar cartões com as palavras novas.'} action="Ir para as lições" onAction={() => router.replace('/(tabs)')} />
+        <Empty emoji="🦆" title="Nenhum cartão ainda" text={filter === 'saved' ? 'Salve frases tocando no marcador 🔖 da frase do dia ou do tradutor.' : 'Complete lições para ganhar cartões com as palavras novas.'} action="Ir para as lições" onAction={() => router.replace('/(tabs)')} />
       </Screen>
     );
   }

@@ -218,7 +218,7 @@ export default function League() {
         {LEAGUES.map((l, i) => (
           <View key={l.id} style={{ flex: 1, gap: 4 }}>
             <View style={{ height: 4, borderRadius: 2, backgroundColor: i <= tier ? t.ink : t.surface2 }} />
-            <Text numberOfLines={1} style={{ fontFamily: i === tier ? fonts.bodyBold : fonts.bodySemi, fontSize: 11, color: i === tier ? t.text : t.text3 }}>{l.name}</Text>
+            <Text numberOfLines={1} style={{ fontFamily: i === tier ? fonts.bodyBold : fonts.bodySemi, fontSize: 11, color: i === tier ? t.text : t.text3 }}>{l.id === 'eiffel' ? 'Eiffel' : l.name}</Text>
           </View>
         ))}
       </View>
@@ -265,8 +265,8 @@ export default function League() {
             return (
               <View key={k} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 92 }}>
-                  <View style={{ width: 8, height: Math.max(2, (b / max) * 90), borderRadius: 2, backgroundColor: ink(0.18) }} />
-                  <View style={{ width: 12, height: Math.max(2, (a / max) * 90), borderRadius: 2, backgroundColor: future ? 'transparent' : ink(0.85) }} />
+                  <View style={{ width: 8, height: Math.max(2, (b / max) * 90), borderRadius: 2, backgroundColor: t.surface3 }} />
+                  <View style={{ width: 12, height: Math.max(2, (a / max) * 90), borderRadius: 2, backgroundColor: future ? 'transparent' : t.primary }} />
                 </View>
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: i === todayIdx ? t.text : t.text3 }}>{DAY_LABELS[i]}</Text>
               </View>
@@ -274,8 +274,8 @@ export default function League() {
           })}
         </View>
         <View style={{ flexDirection: 'row', gap: 20, marginTop: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: ink(0.85) }} /><T v="caption" style={tnum}>Esta semana ({weekXP})</T></View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: ink(0.18) }} /><T v="caption" style={tnum}>Passada ({lastXP})</T></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: t.primary }} /><T v="caption" style={tnum}>Esta semana ({weekXP})</T></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: t.surface3 }} /><T v="caption" style={tnum}>Passada ({lastXP})</T></View>
         </View>
         </View>
         )}

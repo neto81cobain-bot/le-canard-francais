@@ -54,12 +54,12 @@ export function HomeTabs({ value, onChange }) {
   const tabs = [['hoje', 'Hoje'], ['trilha', 'Trilha'], ['explorar', 'Explorar']];
   // Controle segmentado: uma pílula clara marca a aba ativa.
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', padding: 4, borderRadius: radius.pill, backgroundColor: t.surface }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 24, borderBottomWidth: 1, borderBottomColor: t.border }}>
       {tabs.map(([id, l]) => {
         const on = value === id;
         return (
-          <Pressable key={id} onPress={() => onChange(id)} accessibilityRole="tab" accessibilityLabel={l} accessibilityState={{ selected: on }} style={{ flex: 1, minHeight: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.surface3 : 'transparent' }}>
-            <Text numberOfLines={1} style={{ fontFamily: on ? fonts.bodyHeavy : fonts.bodySemi, fontSize: 15, color: on ? t.text : t.text3 }}>{l}</Text>
+          <Pressable key={id} onPress={() => onChange(id)} accessibilityRole="tab" accessibilityLabel={l} accessibilityState={{ selected: on }} style={{ minHeight: 44, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: on ? t.primary : 'transparent', marginBottom: -1 }}>
+            <Text numberOfLines={1} style={{ fontFamily: on ? fonts.bodyHeavy : fonts.bodyBold, fontSize: 17, color: on ? t.text : t.text3 }}>{l}</Text>
           </Pressable>
         );
       })}
@@ -77,14 +77,28 @@ export function ActIcon({ a, size = 54, done }) {
   );
 }
 
+// Nome em francês de cada atividade: aparece em itálico embaixo do nome em português.
+const FR = {
+  quick: 'Vite fait', review: 'Révision', listening: "L'écoute", speaking: 'Prononcer', writing: 'Écrire', dictation: 'La dictée',
+  marathon: 'Marathon', timed: 'Chrono', daily: 'Le défi', verbs: 'Les verbes', mistakes: 'Mes erreurs', flashcards: 'Les cartes',
+  library: 'Bibliothèque', adventure: "L'aventure", news: 'Les infos', music: 'La musique', vocab: 'Les mots', grammar: 'Grammaire',
+  sounds: 'Les sons', handsfree: 'Mains libres', travel: 'Le voyage', diary: 'Le journal', conversation: 'Bavarder', translate: 'Traduire', wordquiz: 'Le mot du jour',
+};
+
+// Atalho em formato de bilhete: ícone num círculo, nome em português e o nome em francês em itálico.
 function ActTile({ id, done }) {
   const t = useTheme();
   const a = ACTIVITIES[id];
   if (!a) return null;
   return (
-    <Tap onPress={a.go} accessibilityLabel={done ? `${a.label}, feito hoje` : a.label} style={{ flex: 1, alignItems: 'center', gap: 8, paddingVertical: 14, paddingHorizontal: 4, borderRadius: radius.md, backgroundColor: t.surface }}>
-      <ActIcon a={a} done={done} size={44} />
-      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: done ? t.text3 : t.text }}>{a.label}</Text>
+    <Tap onPress={a.go} accessibilityLabel={done ? `${a.label}, feito hoje` : a.label} style={{ width: '48.5%', flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, borderRadius: radius.lg, backgroundColor: t.surface }}>
+      <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? t.successSoft : t.skySoft }}>
+        <Icon name={done ? 'check' : a.icon} size={20} color={done ? t.success : t.icon} stroke={2.2} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text numberOfLines={1} style={{ fontFamily: fonts.bodyHeavy, fontSize: 15, color: done ? t.text3 : t.text }}>{a.label}</Text>
+        <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 13, lineHeight: 17, color: t.text3 }}>{done ? 'Feito hoje' : FR[id] || ''}</Text>
+      </View>
     </Tap>
   );
 }
@@ -119,7 +133,7 @@ export function Shortcuts() {
         <T v="label" style={{ flex: 1 }}>Atalhos</T>
         <Pressable onPress={() => { setDraft(list); setEdit(true); }} hitSlop={16} accessibilityRole="button" accessibilityLabel="Editar atalhos"><Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.link }}>Editar</Text></Pressable>
       </View>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
         {shown.map((id) => <ActTile key={id} id={id} done={(state.daily.kinds || []).includes(ACTIVITIES[id].kind)} />)}
       </View>
       <Sheet visible={edit} onClose={() => setEdit(false)}>
@@ -170,12 +184,13 @@ export function dailyPlan(state) {
 export function DailyPlanCard({ style }) {
   const { state } = useStore();
   const t = useTheme();
-  const plan = dailyPlan(state);
+  // A lição já está no destaque lá em cima: o plano mostra só o resto do dia.
+  const plan = dailyPlan(state).filter((p) => p.kind !== 'lesson');
   const done = plan.filter((p) => p.done).length;
   return (
     <View style={style}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 12 }}>
-        <T v="h3" style={{ flex: 1 }}>Plano de hoje</T>
+        <Text style={{ flex: 1, fontFamily: fonts.bodyHeavy, fontSize: 18, color: t.text }}>Plano de hoje</Text>
         <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: done === plan.length ? t.successText : t.text2 }, tnum]}>{done === plan.length ? 'Completo' : `${done} de ${plan.length}`}</Text>
       </View>
       <View style={{ backgroundColor: t.surface, borderRadius: radius.lg, paddingHorizontal: 16 }}>
@@ -184,8 +199,7 @@ export function DailyPlanCard({ style }) {
             <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: p.done ? t.success : 'transparent', borderWidth: p.done ? 0 : 2, borderColor: t.borderStrong }}>
               {p.done ? <Icon name="check" size={16} color={t.mode === 'dark' ? t.bg : '#fff'} stroke={3} /> : null}
             </View>
-            <Icon name={p.icon} size={20} color={p.done ? t.text3 : t.icon} stroke={2} />
-            <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, color: p.done ? t.text3 : t.text }}>{p.label}</Text>
+            <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, color: p.done ? t.text3 : t.text, textDecorationLine: p.done ? 'line-through' : 'none' }}>{p.label}</Text>
             {!p.done ? <Icon name="chevron" size={18} color={t.text3} /> : null}
           </Tap>
         ))}

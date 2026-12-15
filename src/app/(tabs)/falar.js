@@ -36,7 +36,7 @@ export default function Speak() {
           <T v="h1">Falar</T>
           <T v="body" color={t.text2} style={{ marginTop: 4 }}>Pronúncia, conversação e tradução por voz.</T>
         </View>
-        <Duck mood="speak" size={72} />
+        <Duck mood="speak" size={100} style={{ marginRight: -8, marginTop: -8 }} />
       </View>
 
       {!ai ? (

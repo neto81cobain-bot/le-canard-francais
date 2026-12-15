@@ -3,8 +3,8 @@ import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, unitColors, tnum } from '../../theme';
-import { T, Button, ProgressBar, Bubble } from '../../components/ui';
+import { useTheme, fonts, unitColors, tnum, radius } from '../../theme';
+import { T, Button, ProgressBar, Bubble, Tricolore } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { Appear, AudioButton, SpeakableText } from '../../components/extras';
@@ -51,20 +51,53 @@ export default function LessonScreen() {
         </View>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 160 }}>
           <Appear>
-            <T v="label">Unidade {unit.number} · {lesson.story ? 'História' : `Lição ${lesson.index + 1}`}</T>
-            <T v="h1" style={{ marginTop: 8 }}>{lesson.title}</T>
-            <T v="body" color={t.text2} style={{ marginTop: 8 }}>{lesson.goal}</T>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Tricolore />
+              <T v="label" color={t.text3}>Unidade {unit.number} · {lesson.story ? 'História' : `Lição ${lesson.index + 1}`}</T>
+            </View>
+            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 36, lineHeight: 44, color: t.text, marginTop: 10 }}>{lesson.title}</Text>
+            <T v="body" color={t.text2} style={{ marginTop: 4 }}>{lesson.goal}</T>
           </Appear>
           <Appear delay={150}>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, marginTop: 32 }}>
-              <Duck mood="teach" size={130} />
-              <Bubble style={{ flex: 1, marginBottom: 30 }}><Rich text={lesson.intro} /></Bubble>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, marginTop: 24 }}>
+              <Duck mood="teach" size={110} />
+              <Bubble style={{ flex: 1, marginBottom: 24 }}><Rich text={lesson.intro} /></Bubble>
             </View>
           </Appear>
-          <Appear delay={300}>
-            <T v="small" style={[{ marginTop: 32, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border }, tnum]}>
-              {[lesson.story ? 'Diálogo' : `${lesson.teach.length} explicações`, `${lesson.vocab.length} palavras`, '~12 exercícios'].join('  ·  ')}
-            </T>
+          {lesson.vocab.length ? (
+            <Appear delay={300}>
+              <View style={{ marginTop: 24, padding: 20, borderRadius: radius.xl, backgroundColor: t.hero }}>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.heroText2 }}>Você vai aprender</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+                  {lesson.vocab.slice(0, 6).map((v) => (
+                    <Pressable key={v.fr} onPress={() => speak(v.fr)} accessibilityLabel={`Ouvir ${v.fr}, ${v.pt}`} style={({ pressed }) => ({ paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, backgroundColor: pressed ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.12)' })}>
+                      <Text style={{ fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 22, color: t.heroText }}>{v.fr}</Text>
+                    </Pressable>
+                  ))}
+                  {lesson.vocab.length > 6 ? (
+                    <View style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)' }}>
+                      <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 22, color: t.heroText2 }, tnum]}>+{lesson.vocab.length - 6}</Text>
+                    </View>
+                  ) : null}
+                </View>
+                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.heroText2, marginTop: 12 }}>Toque numa palavra para ouvir</Text>
+              </View>
+            </Appear>
+          ) : null}
+          <Appear delay={400}>
+            <View style={{ marginTop: 12, flexDirection: 'row', paddingVertical: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
+              {[
+                lesson.story ? ['book', '1', 'diálogo'] : ['list', `${lesson.teach.length}`, lesson.teach.length === 1 ? 'explicação' : 'explicações'],
+                ['layers', `${lesson.vocab.length}`, 'palavras'],
+                ['target', '~12', 'exercícios'],
+              ].map(([ic, v, l], i) => (
+                <View key={l} style={{ flex: 1, alignItems: 'center', gap: 2, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.border }}>
+                  <Icon name={ic} size={18} color={t.icon} stroke={2} />
+                  <Text style={[{ fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: t.text }, tnum]}>{v}</Text>
+                  <T v="caption">{l}</T>
+                </View>
+              ))}
+            </View>
           </Appear>
           {already ? (
             <T v="small" style={[{ marginTop: 12 }, tnum]}>Você já fez esta lição ({state.lessons[id].best}% de acerto). Refazer ajuda a fixar.</T>

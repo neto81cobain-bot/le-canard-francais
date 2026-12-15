@@ -90,21 +90,26 @@ export default function Practice() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: 50 }}>
       <T v="h1">Praticar</T>
-      <T v="body" color={t.text2} style={{ marginTop: 4 }}>Tudo organizado em gavetas. Abra a que quiser.</T>
 
-      {/* REVISÃO: o único CTA da tela */}
+      {/* REVISÃO sem cartão: o número é o protagonista, o pato pensando ao lado */}
       <Appear>
-        <View style={{ marginTop: 24, padding: 20, borderRadius: radius.xl, backgroundColor: t.hero }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Tricolore /><Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.heroText2 }}>Revisão inteligente</Text></View>
-            <Text style={[{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: t.heroText, marginTop: 8 }, tnum]}>{due ? `${due} itens para revisar` : 'Tudo em dia'}</Text>
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: t.heroText2 }}>{due ? 'O que você está quase esquecendo' : 'Treine os itens mais fracos mesmo assim'}</Text>
+        <View style={{ marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+          <Duck mood="think" size={88} />
+          <View style={{ flex: 1 }}>
+            {due ? (
+              <>
+                <Text style={[{ fontFamily: fonts.display, fontSize: 56, lineHeight: 60, color: t.text }, tnum]}>{due}</Text>
+                <T v="bodyBold" color={t.text2}>{due === 1 ? 'item para revisar hoje' : 'itens para revisar hoje'}</T>
+              </>
+            ) : (
+              <>
+                <Text style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: t.text }}>Revisão em dia</Text>
+                <T v="small" style={{ marginTop: 2 }}>Nada vencido hoje. Dá para reforçar as palavras que você mais erra.</T>
+              </>
+            )}
           </View>
-          <Duck mood="think" size={80} />
         </View>
-        <Button title={due ? 'Revisar agora' : 'Treinar os mais fracos'} onPress={() => go('review')} style={{ marginTop: 18 }} />
-        </View>
+        <Button title={due ? 'Revisar agora' : 'Reforçar as mais fracas'} variant={due ? 'primary' : 'secondary'} onPress={() => go('review')} style={{ marginTop: 16 }} />
       </Appear>
 
       {/* ATALHOS: linhas de texto, sem tiles */}

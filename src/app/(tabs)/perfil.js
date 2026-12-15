@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum } from '../../theme';
-import { T, Stat, ProgressBar, Section, Row, Button } from '../../components/ui';
+import { T, Stat, ProgressBar, Section, Row, Button, Tricolore } from '../../components/ui';
 import { WeeklySummaryCard } from '../../components/Weekly';
 import PhotoSheet from '../../components/PhotoSheet';
 import SkillHistory from '../../components/SkillHistory';
@@ -38,7 +38,20 @@ export default function Profile() {
   const totalLessons = UNITS.reduce((s, u) => s + u.lessons.length, 0);
   const doneLessons = Object.values(state.lessons).filter((l) => l.done).length;
 
-  const inkAt = (o) => (t.mode === 'dark' ? `rgba(91,130,255,${o})` : `rgba(47,91,234,${o})`);
+  const inkAt = (o) => `rgba(255,159,46,${o})`;
+  // Calendário de verdade: um mês por vez, semana começando no domingo, com setas para voltar.
+  const [calBack, setCalBack] = useState(0);
+  const cal = useMemo(() => {
+    const now = new Date();
+    const first = new Date(now.getFullYear(), now.getMonth() - calBack, 1);
+    const daysIn = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    const pad = (n) => String(n).padStart(2, '0');
+    const cells = Array.from({ length: first.getDay() }).map(() => null);
+    for (let d = 1; d <= daysIn; d++) cells.push(`${first.getFullYear()}-${pad(first.getMonth() + 1)}-${pad(d)}`);
+    while (cells.length % 7) cells.push(null);
+    const name = first.toLocaleDateString('pt-BR', { month: 'long' });
+    return { cells, title: `${name.charAt(0).toUpperCase()}${name.slice(1)} ${first.getFullYear()}`, hits: cells.filter((d) => d && (state.history[d] || 0) >= goal).length };
+  }, [calBack, state.history, goal]);
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ paddingBottom: 50 }}>
       {/* CABEÇALHO: sem faixa colorida, a foto e o nome bastam */}
@@ -62,28 +75,40 @@ export default function Profile() {
 
       <View style={{ paddingHorizontal: 20 }}>
         {/* NÍVEL */}
-        <View style={{ marginTop: 28, gap: 10, padding: 20, borderRadius: radius.lg, backgroundColor: t.surface }}>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-            <T v="h3" style={{ flex: 1 }}>{lvl.name} <Text style={{ fontFamily: fonts.bodySemi, color: t.text3, fontSize: 14 }}>· {lvl.pt}</Text></T>
-            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text }, tnum]}>{state.xp} XP</Text>
+        <View style={{ marginTop: 28, gap: 10, padding: 20, borderRadius: radius.xl, backgroundColor: t.hero }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Tricolore />
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.heroText2 }}>Seu título</Text>
           </View>
-          <ProgressBar value={lvl.progress} />
-          <T v="small" style={tnum}>{lvl.next ? `${lvl.toNext} XP para ${lvl.next.name}` : 'Nível máximo'}</T>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+            <Text style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: 34, lineHeight: 42, color: t.heroText }}>{lvl.name} <Text style={{ fontFamily: fonts.bodySemi, fontStyle: 'normal', color: t.heroText2, fontSize: 15 }}>· {lvl.pt}</Text></Text>
+            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.heroText2 }, tnum]}>{state.xp} XP</Text>
+          </View>
+          <ProgressBar value={lvl.progress} track={t.heroTrack} />
+          <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 14, color: t.heroText2 }, tnum]}>{lvl.next ? `${lvl.toNext} XP para ` : 'Nível máximo'}{lvl.next ? <Text style={{ fontFamily: fonts.displayItalic, color: t.heroText }}>{lvl.next.name}</Text> : null}</Text>
         </View>
 
         {/* NÚMEROS: tipografia, sem caixas */}
         {/* Ofensiva em destaque (azul noite) e os outros números numa linha só: nada de grade de blocos iguais */}
-        <View style={{ marginTop: 20, padding: 20, borderRadius: radius.xl, backgroundColor: t.hero, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-          <Icon name="flame" size={44} color={t.streak} fill={t.streak} stroke={1.6} />
+        <View style={{ marginTop: 10, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Icon name="flame" size={36} color={t.streak} fill={t.streak} stroke={1.6} />
           <View style={{ flex: 1 }}>
-            <Text style={[{ fontFamily: fonts.display, fontSize: 34, lineHeight: 40, color: t.heroText }, tnum]}>{state.streak.count} {state.streak.count === 1 ? 'dia' : 'dias'}</Text>
-            <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 14, color: t.heroText2 }, tnum]}>de ofensiva · recorde {state.streak.best}</Text>
-          </View>
-          <View style={{ alignItems: 'flex-end' }}>
-            <Text style={[{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: t.heroText }, tnum]}>{state.coins}</Text>
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.heroText2 }}>euros</Text>
+            <Text style={[{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: t.text }, tnum]}>{state.streak.count} {state.streak.count === 1 ? 'dia seguido' : 'dias seguidos'}</Text>
+            <T v="caption" style={tnum}>Ofensiva · seu recorde é {state.streak.best}</T>
           </View>
         </View>
+        {/* Carteira: os euros que você ganha nas lições e gasta na loja */}
+        <Pressable onPress={() => router.push('/shop')} accessibilityRole="button" accessibilityLabel={`Carteira: ${state.coins} euros. Abrir a loja`} style={({ pressed }) => ({ marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, opacity: pressed ? 0.85 : 1 })}>
+          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: t.goldSoft, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontFamily: fonts.display, fontSize: 22, color: t.goldText }}>€</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[{ fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: t.text }, tnum]}>{state.coins} euros</Text>
+            <T v="caption">Você ganha nas lições e gasta na Loja do Canard</T>
+          </View>
+          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: t.link }}>Loja</Text>
+          <Icon name="chevron" size={16} color={t.link} />
+        </Pressable>
         <View style={{ marginTop: 10, flexDirection: 'row', paddingVertical: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
           {[
             [`${doneLessons}`, `de ${totalLessons} lições`],
@@ -98,24 +123,39 @@ export default function Profile() {
         </View>
 
         {/* CALENDÁRIO */}
-        <Section title="Calendário de streak" />
-        <View style={{ flexDirection: 'row', marginBottom: 8 }}>
-          {[0, 1, 2, 3, 4, 5, 6].map((d) => <Text key={d} style={{ width: '14.28%', textAlign: 'center', fontFamily: fonts.bodyBold, fontSize: 12, color: t.text3 }}>{weekdayShort[(weekdayOf(days35[0]) + d) % 7]}</Text>)}
-        </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8 }}>
-          {days35.map((d) => {
-            const xp = state.history[d] || 0;
-            const hit = xp >= goal;
-            const frozen = (state.streak.frozenDays || []).includes(d);
-            const today = d === dayKey();
-            return (
-              <View key={d} style={{ width: '14.28%', alignItems: 'center' }}>
-                <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: hit ? t.ink : xp > 0 ? t.surface2 : 'transparent', borderWidth: today ? 1.5 : 0, borderColor: t.ink }}>
-                  {frozen && !hit ? <Text style={{ fontSize: 14 }}>🥐</Text> : <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: hit ? t.onPrimary : xp > 0 ? t.text : t.text3 }, tnum]}>{parseInt(d.slice(-2), 10)}</Text>}
+        <View style={{ marginTop: 20, padding: 16, paddingTop: 12, borderRadius: radius.xl, backgroundColor: t.surface }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+            <Pressable onPress={() => setCalBack(calBack + 1)} disabled={calBack >= 11} hitSlop={6} accessibilityRole="button" accessibilityLabel="Mês anterior" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: calBack >= 11 ? 0.3 : 1, transform: [{ scaleX: -1 }] }}>
+              <Icon name="chevron" size={20} color={t.text2} stroke={2.2} />
+            </Pressable>
+            <View style={{ flex: 1, alignItems: 'center' }}>
+              <Text style={{ fontFamily: fonts.display, fontSize: 18, lineHeight: 24, color: t.text }}>{cal.title}</Text>
+              <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }, tnum]}>{cal.hits} {cal.hits === 1 ? 'dia' : 'dias'} com a meta cumprida</Text>
+            </View>
+            <Pressable onPress={() => setCalBack(calBack - 1)} disabled={calBack <= 0} hitSlop={6} accessibilityRole="button" accessibilityLabel="Próximo mês" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: calBack <= 0 ? 0.3 : 1 }}>
+              <Icon name="chevron" size={20} color={t.text2} stroke={2.2} />
+            </Pressable>
+          </View>
+          <View style={{ flexDirection: 'row', marginBottom: 6 }}>
+            {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((w, i) => <Text key={i} style={{ width: '14.28%', textAlign: 'center', fontFamily: fonts.bodyBold, fontSize: 12, color: t.text3 }}>{w}</Text>)}
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 6 }}>
+            {cal.cells.map((d, i) => {
+              if (!d) return <View key={'e' + i} style={{ width: '14.28%', height: 36 }} />;
+              const xp = state.history[d] || 0;
+              const hit = xp >= goal;
+              const frozen = (state.streak.frozenDays || []).includes(d);
+              const today = d === dayKey();
+              const future = d > dayKey();
+              return (
+                <View key={d} style={{ width: '14.28%', alignItems: 'center' }}>
+                  <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: hit ? t.ink : xp > 0 ? t.surface2 : 'transparent', borderWidth: today ? 2 : 0, borderColor: t.ink }}>
+                    {frozen && !hit ? <Text style={{ fontSize: 14 }}>🥐</Text> : <Text style={[{ fontFamily: hit || today ? fonts.bodyHeavy : fonts.bodyBold, fontSize: 13, color: hit ? t.onPrimary : future ? t.borderStrong : xp > 0 || today ? t.text : t.text3 }, tnum]}>{parseInt(d.slice(-2), 10)}</Text>}
+                  </View>
                 </View>
-              </View>
-            );
-          })}
+              );
+            })}
+          </View>
         </View>
         <T v="caption" style={{ marginTop: 12 }}>Preenchido: meta cumprida · 🥐 protegido ({state.streak.freezes || 0} de reserva)</T>
 
