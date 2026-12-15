@@ -163,7 +163,7 @@ export function CoverCarousel({ items, style }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[{ marginHorizontal: -20 }, style]} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}>
       {items.map((it, i) => (
-        <Tap key={it.title} onPress={it.onPress} scaleTo={0.97} accessibilityLabel={[it.title, it.sub].filter(Boolean).join(', ')} style={{ width: 240, height: 156, borderRadius: radius.lg, backgroundColor: it.color || COVER_COLORS[i % COVER_COLORS.length], padding: 18, justifyContent: 'space-between', overflow: 'hidden' }}>
+        <Tap key={it.title} onPress={it.onPress} scaleTo={0.97} accessibilityLabel={[it.title, it.sub].filter(Boolean).join(', ')} style={{ width: 196, height: 116, borderRadius: radius.lg, backgroundColor: it.color || COVER_COLORS[i % COVER_COLORS.length], padding: 18, justifyContent: 'space-between', overflow: 'hidden' }}>
           <Waves color="rgba(255,255,255,0.10)" />
           <IconTile icon={it.icon} size={40} tone="hero" />
           <View>
@@ -246,8 +246,7 @@ export function Shortcuts() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 6, gap: 12 }}>
         {shown.map((id) => <ActTile key={id} id={id} done={(state.daily.kinds || []).includes(ACTIVITIES[id].kind)} />)}
       </ScrollView>
-      <Sheet visible={edit} onClose={() => setEdit(false)}>
-        <T v="h2">Escolha 4 atalhos</T>
+      <Sheet visible={edit} onClose={() => setEdit(false)} title="Escolha 4 atalhos">
         <T v="small" style={{ marginBottom: 12 }}>Eles aparecem no topo da tela inicial. {draft.length}/4</T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {Object.entries(ACTIVITIES).map(([id, a]) => {

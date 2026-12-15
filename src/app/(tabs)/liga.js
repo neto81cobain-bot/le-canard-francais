@@ -214,7 +214,7 @@ export default function League() {
         </View>
         <View style={{ padding: 22, paddingTop: 18, gap: 4 }}>
           <Eyebrow color={t.link}>Sua divisão · {tier + 1} de {LEAGUES.length}</Eyebrow>
-          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: fonts.sign, fontSize: 64, lineHeight: 68, letterSpacing: 0.5, color: t.ink, textTransform: 'uppercase' }}>{league.name}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: fonts.sign, fontSize: 44, lineHeight: 48, letterSpacing: 0.5, color: t.ink, textTransform: 'uppercase' }}>{league.name}</Text>
           <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20, color: t.text2 }, tnum]}>Bata a meta da semana para subir · termina em {days}d {hours}h</Text>
           {/* Escada das divisões: degraus que sobem. Feito = tinta, atual = bico, à frente = trilho. Nome embaixo. */}
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, marginTop: 16 }} accessibilityLabel={`Divisão ${tier + 1} de ${LEAGUES.length}`}>
@@ -238,7 +238,7 @@ export default function League() {
         <View style={{ ...elevation(t, 1), padding: 20, borderRadius: radius.lg, backgroundColor: t.surface }}>
         <Eyebrow>Meta da semana</Eyebrow>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-          <Text style={[{ fontFamily: fonts.display, fontSize: 48, lineHeight: 54, letterSpacing: -1, color: t.text }, tnum]}>{weekXP}</Text>
+          <Text style={[{ fontFamily: fonts.display, fontSize: 36, lineHeight: 42, letterSpacing: -1, color: t.text }, tnum]}>{weekXP}</Text>
           <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text3 }, tnum]}>/ {target} XP</Text>
         </View>
         <ProgressBar value={pct} style={{ marginTop: 8 }} />
@@ -467,7 +467,7 @@ export default function League() {
         <Segmented value={tab} onChange={setTab} items={[['semana', 'Semana'], ['amigos', 'Amigos'], ['conquistas', 'Conquistas']]} />
         {tab === 'semana' ? renderWeek() : tab === 'amigos' ? renderFriends() : renderAchievements()}
       </ScrollView>
-      <Sheet visible={!!settle} onClose={closeSettle}>
+      <Sheet visible={!!settle} onClose={closeSettle} title="Fim da semana no Clube">
         {settle ? (
           <View style={{ alignItems: 'center', gap: 10 }}>
             <Duck mood={settle.result === 'up' || settle.top ? 'celebrate' : settle.result === 'down' ? 'comfort' : 'happy'} size={100} />

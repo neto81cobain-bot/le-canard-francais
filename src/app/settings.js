@@ -329,18 +329,16 @@ export default function Settings() {
         <T v="caption">Feito com 🦆 por patoelho34</T>
       </View>
 
-      <Sheet visible={!!diag} onClose={() => setDiag(null)}>
-        <T v="h3">Diagnóstico</T>
-        <Text selectable style={{ marginTop: 10, fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 17, color: t.text2 }}>{diag?.text}</Text>
+      <Sheet visible={!!diag} onClose={() => setDiag(null)} title="Diagnóstico">
+        <Text selectable style={{ marginTop: 0, fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 17, color: t.text2 }}>{diag?.text}</Text>
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
           <Button title="Copiar" icon="copy" small style={{ flex: 1 }} onPress={() => { Clipboard.setStringAsync(diag.text); Alert.alert('Copiado!'); }} />
           <Button title="Limpar" icon="trash" small variant="secondary" style={{ flex: 1 }} onPress={async () => { await clearErrors(); setDiag(await diagnosticsReport()); }} />
         </View>
       </Sheet>
 
-      <Sheet visible={importOpen} onClose={() => setImportOpen(false)}>
-        <T v="h3">Importar progresso</T>
-        <T v="small" style={{ marginTop: 4, marginBottom: 10 }}>Cole aqui o texto do backup exportado.</T>
+      <Sheet visible={importOpen} onClose={() => setImportOpen(false)} title="Importar progresso">
+        <T v="small" style={{ marginBottom: 10 }}>Cole aqui o texto do backup exportado.</T>
         <TextInput value={importText} onChangeText={setImportText} multiline placeholder='{"xp": ...}' placeholderTextColor={t.text3} style={{ height: 140, textAlignVertical: 'top', backgroundColor: t.bg, borderRadius: 12, padding: 12, fontFamily: fonts.bodySemi, color: t.text, borderWidth: 1, borderColor: t.border }} />
         <Button
           title="Importar"

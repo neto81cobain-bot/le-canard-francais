@@ -57,10 +57,9 @@ export function MissionsCard({ style }) {
             ))}
             </View>
           </View>
-      <Sheet visible={!!chest} onClose={() => setChest(null)}>
+      <Sheet visible={!!chest} onClose={() => setChest(null)} title="Baú aberto">
         <View style={{ alignItems: 'center', gap: 10 }}>
           <IconTile icon="gift" size={72} tone="xp" />
-          <T v="h2" center>Baú aberto</T>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 4 }}>
             <Chip icon="bolt" label={`+${chest?.xp || 0} XP`} big />
             <Chip icon="gem" label={`+${chest?.coins || 0} moedas`} big />

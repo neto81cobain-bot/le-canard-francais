@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { View, ScrollView, Text, Pressable, Animated, Easing } from 'react-native';
-import { Alert } from '../../services/dialog';
+import { Alert, toast } from '../../services/dialog';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
@@ -172,7 +172,8 @@ export default function Learn() {
   const [shareOpen, setShareOpen] = useState(false);
   const [openUnits, setOpenUnits] = useState({});
   const homeTab = 'tudo'; // sem sub-abas: Hoje e Trilha viraram uma tela só
-  const [lockedInfo, setLockedInfo] = useState(null);
+  // Estação bloqueada: explicação curta no rodapé (toast), não uma gaveta com "Entendi" para fechar.
+  const setLockedInfo = (msg) => msg && toast(msg, 'info');
   const [peek, setPeek] = useState(null);
   const [awayFromCurrent, setAwayFromCurrent] = useState(0);
   const [stickyUnit, setStickyUnit] = useState(null);
@@ -507,14 +508,10 @@ export default function Learn() {
         </Tap>
       ) : null}
 
-      <Sheet visible={!!peek} onClose={() => setPeek(null)}>
+      <Sheet visible={!!peek} onClose={() => setPeek(null)} title={peek ? `Unidade ${peek.unit.number} · Lição ${peek.index} de ${peek.total}` : ''}>
         {peek ? (
           <View style={{ gap: 6 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Tricolore width={24} />
-              <T v="label" color={t.text2} style={tnum}>Unidade {peek.unit.number} · Lição {peek.index} de {peek.total}</T>
-            </View>
-            <Text style={{ fontFamily: fonts.display, fontSize: 32, lineHeight: 38, letterSpacing: -0.7, color: t.text, marginTop: 4 }}>{peek.lesson.title}</Text>
+            <Text style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.5, color: t.text }}>{peek.lesson.title}</Text>
             {peek.lesson.goal ? <T v="body" color={t.text2}>{peek.lesson.goal}</T> : null}
             {peek.done ? (
               <T v="small" color={t.text3} style={{ marginTop: 2 }}>{peek.review ? 'Algumas palavras desta lição estão para revisar.' : 'Lição concluída. Refazer ajuda a fixar.'}</T>
@@ -529,19 +526,10 @@ export default function Learn() {
         ) : null}
       </Sheet>
 
-      <Sheet visible={!!lockedInfo} onClose={() => setLockedInfo(null)}>
-        <View style={{ alignItems: 'center', gap: 10 }}>
-          <Duck mood="think" size={90} />
-          <T v="h3" center>Ainda bloqueado</T>
-          <T v="body" center color={t.text2}>{lockedInfo}</T>
-          <Button title="Entendi" onPress={() => setLockedInfo(null)} style={{ alignSelf: 'stretch', marginTop: 8 }} />
-        </View>
-      </Sheet>
 
-      <Sheet visible={!!chest} onClose={() => setChest(null)}>
+      <Sheet visible={!!chest} onClose={() => setChest(null)} title="Baú aberto">
         <View style={{ alignItems: 'center', gap: 10 }}>
           <IconTile icon="gift" size={72} tone="xp" />
-          <T v="h2" center>Baú aberto</T>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 4 }}>
             <Chip icon="bolt" label={`+${chest?.xp || 0} XP`} big />
             <Chip icon="gem" label={`+${chest?.coins || 0} moedas`} big />

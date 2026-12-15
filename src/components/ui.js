@@ -405,55 +405,84 @@ export function Row({ icon, iconBg, iconColor, title, subtitle, right, onPress, 
 
 // ─── BOTTOM SHEET ─────────────────────────────────────────
 // O fundo escurece no lugar (fade) e só a folha sobe, com a curva de entrada. Antes o véu escuro subia junto com a folha.
-// Gaveta (bottom sheet) no padrão do iOS e do Material 3: alça que arrasta para baixo e fecha, X sempre
-// visível (quem não descobre o gesto ainda tem saída), voltar do Android e toque fora também fecham.
-// Arrastar mais de 120 px ou soltar rápido para baixo fecha; menos que isso, a gaveta volta com mola.
-export function Sheet({ visible, onClose, children }) {
+// Gaveta (bottom sheet), regras de Apple HIG, Material 3 e NN/g:
+// - sobe de baixo e volta para baixo (o caminho de saída é o mesmo da entrada: o gesto se explica sozinho);
+// - quatro saídas, todas óbvias: X, toque fora, voltar do Android, arrastar para baixo (pela alça OU pelo
+//   conteúdo quando ele está no topo, como no iOS);
+// - cabeçalho fixo: alça, título à esquerda (diz do que se trata) e X à direita; o conteúdo rola por baixo;
+// - altura do conteúdo (até 88% da tela), nunca uma gaveta em cima da outra.
+// Quem chama só troca `visible`; a gaveta guarda o último conteúdo para animar a saída sem piscar vazio.
+export function Sheet({ visible, onClose, title, children }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const ref = useRef(null);
   const overlap = useKeyboardOverlap(ref);
-  const y = useRef(new Animated.Value(0)).current;
+  const [mounted, setMounted] = useState(visible);
+  const lastChildren = useRef(children);
+  const lastTitle = useRef(title);
+  if (visible) { lastChildren.current = children; lastTitle.current = title; }
+  const slide = useRef(new Animated.Value(visible ? 0 : 1)).current; // 0 = aberta, 1 = fora da tela
   const drag = useRef(new Animated.Value(0)).current;
+  const scrollY = useRef(0);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  const OFF = 700;
+
   useEffect(() => {
-    if (!visible) return;
-    drag.setValue(0);
-    if (a11y.reduceMotion) return y.setValue(1);
-    y.setValue(0);
-    Animated.timing(y, { toValue: 1, duration: motion.slow, easing: motion.enter, useNativeDriver: true }).start();
+    if (visible) {
+      setMounted(true);
+      drag.setValue(0);
+      if (a11y.reduceMotion) return slide.setValue(0);
+      slide.setValue(1);
+      Animated.timing(slide, { toValue: 0, duration: motion.slow, easing: motion.enter, useNativeDriver: true }).start();
+    } else if (mounted) {
+      if (a11y.reduceMotion) return setMounted(false);
+      Animated.timing(slide, { toValue: 1, duration: motion.base, easing: motion.exit, useNativeDriver: true }).start(() => setMounted(false));
+    }
   }, [visible]);
-  const pan = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: (_, g) => g.dy > 4 && Math.abs(g.dy) > Math.abs(g.dx),
-      onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
-      onPanResponderRelease: (_, g) => {
-        if (g.dy > 120 || g.vy > 0.8) {
-          Animated.timing(drag, { toValue: 600, duration: motion.base, easing: motion.exit, useNativeDriver: true }).start(() => closeRef.current?.());
-        } else {
-          Animated.spring(drag, { toValue: 0, useNativeDriver: true, friction: 8 }).start();
-        }
-      },
-      onPanResponderTerminate: () => Animated.spring(drag, { toValue: 0, useNativeDriver: true, friction: 8 }).start(),
-    })
-  ).current;
+
+  const release = (g) => {
+    if (g.dy > 120 || g.vy > 0.8) closeRef.current?.();
+    else Animated.spring(drag, { toValue: 0, useNativeDriver: true, friction: 8 }).start();
+  };
+  const handlePan = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: (_, g) => g.dy > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+    onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
+    onPanResponderRelease: (_, g) => release(g),
+    onPanResponderTerminate: () => Animated.spring(drag, { toValue: 0, useNativeDriver: true, friction: 8 }).start(),
+  })).current;
+  // Arrastar pelo conteúdo: só quando a lista está no topo e o dedo desce (senão é rolagem normal).
+  const bodyPan = useRef(PanResponder.create({
+    onMoveShouldSetPanResponderCapture: (_, g) => scrollY.current <= 0 && g.dy > 10 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5,
+    onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
+    onPanResponderRelease: (_, g) => release(g),
+    onPanResponderTerminate: () => Animated.spring(drag, { toValue: 0, useNativeDriver: true, friction: 8 }).start(),
+  })).current;
+
+  if (!mounted) return null;
+  const head = lastTitle.current;
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <View ref={ref} style={{ flex: 1, paddingBottom: overlap, backgroundColor: t.overlay }}>
+    <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
+      <View ref={ref} style={{ flex: 1, paddingBottom: overlap }}>
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: t.overlay, opacity: slide.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]} />
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" />
-        <Animated.View accessibilityViewIsModal style={[{ backgroundColor: t.raised, borderWidth: t.mode === 'dark' ? 1 : 0, borderBottomWidth: 0, borderColor: t.raisedBorder, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: '88%', transform: [{ translateY: Animated.add(y.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }), drag) }], opacity: y.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }) }, elevation(t, 2), Platform.OS === 'web' ? { width: '100%', maxWidth: 620, alignSelf: 'center' } : null]}>
-          {/* Faixa de arrasto: 48 px de altura, a alça no centro e o X à direita */}
-          <View {...pan.panHandlers} style={{ height: 48, justifyContent: 'center', alignItems: 'center' }}>
-            <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: t.borderStrong }} />
-            <Pressable onPress={onClose} hitSlop={6} accessibilityRole="button" accessibilityLabel="Fechar" style={({ pressed }) => ({ position: 'absolute', right: 8, top: 2, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? t.surface2 : 'transparent' })}>
-              <Icon name="close" size={20} color={t.text2} stroke={2.2} />
-            </Pressable>
+        <Animated.View accessibilityViewIsModal style={[{ backgroundColor: t.raised, borderWidth: t.mode === 'dark' ? 1 : 0, borderBottomWidth: 0, borderColor: t.raisedBorder, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: '88%', transform: [{ translateY: Animated.add(slide.interpolate({ inputRange: [0, 1], outputRange: [0, OFF] }), drag) }] }, elevation(t, 2), Platform.OS === 'web' ? { width: '100%', maxWidth: 620, alignSelf: 'center' } : null]}>
+          {/* Cabeçalho: alça + título + X. A faixa inteira arrasta. */}
+          <View {...handlePan.panHandlers} style={{ paddingTop: 8, paddingBottom: head ? 4 : 0 }}>
+            <View style={{ width: 36, height: 5, borderRadius: 3, backgroundColor: t.borderStrong, alignSelf: 'center' }} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingLeft: 24, paddingRight: 8 }}>
+              <Text accessibilityRole="header" numberOfLines={1} style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 18, color: t.text }}>{head || ''}</Text>
+              <Pressable onPress={onClose} hitSlop={6} accessibilityRole="button" accessibilityLabel="Fechar" style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? t.surface3 : t.surface2 })}>
+                <Icon name="close" size={18} color={t.text2} stroke={2.4} />
+              </Pressable>
+            </View>
           </View>
-          <ScrollView contentContainerStyle={{ padding: 24, paddingTop: 0, paddingBottom: 24 + (overlap ? 0 : insets.bottom) }} keyboardShouldPersistTaps="handled" bounces={false}>
-            {children}
-          </ScrollView>
+          <View {...bodyPan.panHandlers} style={{ flexShrink: 1 }}>
+            <ScrollView onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 4, paddingBottom: 24 + (overlap ? 0 : insets.bottom) }} keyboardShouldPersistTaps="handled" bounces={false}>
+              {lastChildren.current}
+            </ScrollView>
+          </View>
         </Animated.View>
       </View>
     </Modal>

@@ -45,12 +45,9 @@ export default function Vocab() {
         })}
       </View>
 
-      <Sheet visible={!!theme} onClose={() => setOpen(null)}>
+      <Sheet visible={!!theme} onClose={() => setOpen(null)} title={theme?.title}>
         {theme ? (
           <>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-              <T v="h3" style={{ flex: 1 }}>{theme.title}</T>
-            </View>
             <Button title="Treinar esta trilha" onPress={() => { setOpen(null); router.push({ pathname: '/practice/[mode]', params: { mode: 'vocab', key: theme.id } }); }} />
             <View style={{ gap: 6, marginTop: 12 }}>
               {theme.words.map((w) => (

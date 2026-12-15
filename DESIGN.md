@@ -123,8 +123,14 @@ Diga o que a pessoa ganha ("uma rodada de 5 minutos já conta") e celebre marcos
 
 - **Uma tarefa por aba.** Aprender = lição do dia + meta + trilha (sem sub-abas). Praticar = revisão, itinerário do dia, treinos da unidade, biblioteca e frase do dia. Clube = liga, missões do dia com baú, desafio e baú da semana. Perfil = passe, próximo marco e plano da semana.
 - **Avisos.** Caixa de diálogo só para decisão (sair, remover, apagar) e erro que precisa ser lido. Confirmação vira toast verde; orientação curta vira toast neutro com ícone de informação. O toast fica na tela ~55 ms por letra (2,2 a 6 s).
-- **Gaveta.** Alça de 48 px que arrasta (fecha acima de 120 px ou soltando rápido), X sempre visível, voltar do Android e toque fora fecham.
+- **Gaveta (bottom sheet).** Regras de Apple HIG, Material 3 e NN/g:
+  - sobe de baixo e sai por baixo (o caminho de saída é o da entrada); o fundo escurece junto;
+  - cabeçalho fixo: alça, título à esquerda (diz do que se trata), X num círculo à direita; nada de título repetido no conteúdo;
+  - quatro saídas: X, toque fora, voltar do Android, arrastar para baixo pela alça ou pelo conteúdo quando ele está no topo (fecha acima de 120 px ou soltando rápido; menos que isso volta com mola);
+  - altura do conteúdo, até 88% da tela; nunca uma gaveta sobre outra;
+  - gaveta é para tarefa curta com escolha. Só informação ("Ainda bloqueado") vira toast.
 - **Movimento.** A cascata de entrada (Appear) só roda nos 2 s após abrir o app. O pato pisca a cada 3 a 6 s quando está de olhos abertos e dá um pulinho na resposta certa. Tudo respeita "reduzir movimento".
 - **Modo escuro.** Elevação no escuro vem de tom mais claro + borda (`raised` / `raisedBorder`), não de sombra: gaveta, diálogo e comemoração usam isso. O painel de partidas sobe um tom e ganha borda visível; a placa de unidade bloqueada usa um cinza fundo, não ardósia clara. Todo texto passa no WCAG AA nos dois temas (auditoria automática por aba).
+- **Tamanho.** Listas de opções são linhas de 56 px agrupadas num cartão (como Ajustes do iOS), não grade de cartões de ~120 px. Números de destaque no máximo 44 pt fora do painel da lição.
 - **Minimalismo.** A identidade Paris fica nos elementos de assinatura (painel de partidas, placas de unidade, passe, bilhetes de ofensiva e carteira). O resto é liso: cartões de treino sem canhoto colorido (só o ícone na cor da família), missões sem quadrado cheio, um título por seção (sem rótulo em francês em cima), nota cultural só na unidade atual, unidades bloqueadas recolhidas.
 - **Cor cheia no escuro.** Blocos grandes de cor passam por `solidFor(t, cor)`: 22% misturado ao fundo no escuro. O pato fica 8% mais apagado no escuro.

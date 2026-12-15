@@ -388,10 +388,9 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
         </Appear>
       ) : null}
 
-      <Sheet visible={noHearts} onClose={() => router.back()}>
+      <Sheet visible={noHearts} onClose={() => router.back()} title="Suas vidas acabaram">
         <View style={{ alignItems: 'center', gap: 10 }}>
           <Duck mood="comfort" size={100} />
-          <T v="h2" center>Suas vidas acabaram</T>
           <T v="body" center color={t.text2}>Faça uma revisão rápida para recuperar as 5 vidas, ou espere: uma volta a cada 30 minutos.</T>
           <Button title="Revisar e recuperar" onPress={() => { setNoHearts(false); router.replace({ pathname: '/practice/[mode]', params: { mode: 'review' } }); }} style={{ alignSelf: 'stretch' }} />
           <Button title="Sair" variant="ghost" onPress={() => { setNoHearts(false); router.back(); }} style={{ alignSelf: 'stretch' }} />
