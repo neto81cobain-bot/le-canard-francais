@@ -5,8 +5,14 @@ Lei visual do app. Toda tela nova ou revisada segue este arquivo e a skill
 tamanho ou raio solto numa tela. Se algo aqui conflitar com o gosto do momento, vale o arquivo.
 
 ## Assinatura (repaginada "Bleu canard")
-- **Azul-pato** (`hero` `#0B4A50` claro / `#11393D` escuro): o cartão de destaque de cada aba é um `Hero`
-  com textura de **ondas** (`Waves`, linhas finas em `heroLine`), lembrando água do canal.
+- **Azul-pato com ondas** (`Hero`, `hero` `#0B4A50` claro / `#11393D` escuro) é **só da lição**: a lição do dia em Aprender,
+  a abertura da aula e o resultado. Nenhuma outra aba usa o `Hero` (se tudo é destaque, nada é: Von Restorff).
+- **Cada aba tem um destaque com forma própria**, em papel (`surface`, raio `xl`):
+  Aprender = cartão azul da lição · Praticar = número do dia em Fraunces 64 na cor `ink`, faixa de tinta à esquerda e o botão primário ·
+  Falar = o microfone (alvo de 112 dentro de dois anéis, 184 no total) · Clube = cartaz com faixa tricolor larga, nome da divisão em
+  itálico 56 e escada de degraus · Perfil = nome do título em itálico 48 com a barra até o próximo.
+- **Título de aba** (`TabTitle`): nome em português em Fraunces 34 e, acima, o mesmo nome em francês em itálico (`link`).
+- As abas internas de Aprender (Hoje/Trilha/Explorar) são texto com sublinhado de tinta, nunca caixa segmentada.
 - **Fraunces** nos títulos e números (`fonts.display` 700, `displaySemi` 600). Itálico de Fraunces só para francês
   e para o nome da pessoa na saudação. Nunito 400/700 para o resto.
 - **Papel com relevo**: cards brancos sobre o creme com borda fina e sombra baixa (ver Relevo).

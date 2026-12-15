@@ -9,8 +9,8 @@ import { Image } from 'expo-image';
 import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, tnum, elevation } from '../../theme';
-import { T, Button, Sheet, Empty, ProgressBar, Hero, Eyebrow, IconTile } from '../../components/ui';
+import { useTheme, fonts, radius, tnum, elevation, tricolore } from '../../theme';
+import { T, Button, Sheet, Empty, ProgressBar, Eyebrow, IconTile, TabTitle } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck, { DuckAvatar } from '../../components/Duck';
 import { LEAGUES, ACHIEVEMENTS, goalXP } from '../../store/logic';
@@ -203,28 +203,28 @@ export default function League() {
   const ink = (o) => `rgba(${t.inkRgb},${o})`;
   const header = (
     <View style={{ gap: 4 }}>
-      <T v="h1">Clube</T>
-      <Hero style={{ marginTop: 16, gap: 4 }} padding={22}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ flex: 1, gap: 4 }}>
-          <Eyebrow color={t.heroText2}>Sua divisão</Eyebrow>
-          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 38, lineHeight: 44, color: t.heroText }}>{league.name}</Text>
+      <TabTitle title="Clube" fr="Le club" />
+      {/* Assinatura do Clube: cartaz. Faixa tricolor larga no topo e o nome da divisão enorme; o troféu sai,
+          a escada das divisões vira o elemento visual. Papel, não azul-pato: o azul com ondas é só da lição. */}
+      <View style={{ ...elevation(t, 1), marginTop: 20, borderRadius: radius.xl, backgroundColor: t.surface, overflow: 'hidden' }}>
+        <View style={{ flexDirection: 'row', height: 8 }} accessible={false}>
+          {tricolore.map((c) => <View key={c} style={{ flex: 1, backgroundColor: c === tricolore[1] ? t.surface2 : c }} />)}
         </View>
-        <View style={{ width: 60, height: 60, borderRadius: radius.lg, backgroundColor: t.heroTrack, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="trophy" size={32} color={t.mode === 'dark' ? t.xp : '#FFC23D'} stroke={1.9} />
-        </View>
-      </View>
-      <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20, color: t.heroText2 }, tnum]}>Bata a meta da semana para subir · termina em {days}d {hours}h</Text>
-      {/* Escada das divisões: traços, sem medalhas coloridas */}
-      <View style={{ flexDirection: 'row', gap: 4, marginTop: 12 }} accessibilityLabel={`Divisão ${tier + 1} de ${LEAGUES.length}`}>
-        {LEAGUES.map((l, i) => (
-          <View key={l.id} style={{ flex: 1, gap: 4 }}>
-            <View style={{ height: 6, borderRadius: 3, backgroundColor: i < tier ? t.heroText : i === tier ? t.accent : t.heroTrack }} />
-            <Text numberOfLines={1} style={{ fontFamily: i === tier ? fonts.bodyHeavy : fonts.bodySemi, fontSize: 12, color: i === tier ? t.heroText : t.heroText2 }}>{l.id === 'eiffel' ? 'Eiffel' : l.name}</Text>
+        <View style={{ padding: 22, paddingTop: 18, gap: 4 }}>
+          <Eyebrow color={t.link}>Sua divisão · {tier + 1} de {LEAGUES.length}</Eyebrow>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: fonts.displayItalic, fontSize: 56, lineHeight: 64, letterSpacing: -1.5, color: t.ink }}>{league.name}</Text>
+          <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20, color: t.text2 }, tnum]}>Bata a meta da semana para subir · termina em {days}d {hours}h</Text>
+          {/* Escada das divisões: degraus que sobem. Feito = tinta, atual = bico, à frente = trilho. Nome embaixo. */}
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, marginTop: 16 }} accessibilityLabel={`Divisão ${tier + 1} de ${LEAGUES.length}`}>
+            {LEAGUES.map((l, i) => (
+              <View key={l.id} style={{ flex: 1, gap: 6 }}>
+                <View style={{ height: 8 + i * 5, borderRadius: 4, backgroundColor: i < tier ? t.ink : i === tier ? t.accent : t.surface3 }} />
+                <Text numberOfLines={1} style={{ fontFamily: i === tier ? fonts.bodyBold : fonts.bodySemi, fontSize: 12, color: i === tier ? t.text : t.text3, textAlign: 'center' }}>{l.id === 'eiffel' ? 'Eiffel' : l.name}</Text>
+              </View>
+            ))}
           </View>
-        ))}
+        </View>
       </View>
-      </Hero>
     </View>
   );
 

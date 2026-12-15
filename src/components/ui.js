@@ -177,6 +177,21 @@ export function Hero({ children, style, waves = true, padding = 24 }) {
   );
 }
 
+// Título de aba: o nome em português grande e, ao lado, o mesmo nome em francês em itálico (a voz do app).
+// Igual em todas as abas: a pessoa reconhece onde está sem depender do cartão de destaque (consistência, Jakob).
+export function TabTitle({ title, fr, right, style }) {
+  const t = useTheme();
+  return (
+    <View style={[{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }, style]}>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        {fr ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 16, lineHeight: 22, color: t.link }}>{fr}</Text> : null}
+        <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 34, lineHeight: 40, letterSpacing: -0.8, color: t.text }}>{title}</Text>
+      </View>
+      {right}
+    </View>
+  );
+}
+
 // Rótulo pequeno acima de um título (unidade, seção do destaque).
 export function Eyebrow({ children, color, style }) {
   const t = useTheme();

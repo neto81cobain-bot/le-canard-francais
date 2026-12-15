@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum, elevation, motion } from '../../theme';
-import { T, Tap, Button, Tricolore, Hero, Eyebrow } from '../../components/ui';
+import { T, Tap, Button, Eyebrow, TabTitle } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { Appear } from '../../components/extras';
@@ -95,7 +95,7 @@ export default function Practice() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: 50 }}>
-      <T v="h1">Praticar</T>
+      <TabTitle title="Praticar" fr="S'entraîner" />
 
       {/* DESTAQUE: o ponto de partida do dia (revisão vencida, senão os erros, senão 5 minutos) */}
       {(() => {
@@ -107,22 +107,22 @@ export default function Practice() {
           : { label: 'Revisão em dia', n: null, unit: 'Que tal 5 minutos para manter o ritmo?', cta: 'Treinar 5 minutos', mood: 'happy', go: () => go('quick') };
         return (
           <Appear>
-            <Hero style={{ marginTop: 16 }} padding={22}>
+            {/* Assinatura do Praticar: o NÚMERO do dia em tinta, num cartão de papel (não o azul-pato, que é da lição).
+                Cada aba tem um destaque com forma própria; só a lição usa o cartão azul com ondas (Von Restorff). */}
+            <View style={{ ...elevation(t, 2), marginTop: 20, borderRadius: radius.xl, backgroundColor: t.surface, padding: 22, overflow: 'hidden' }}>
+              <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 6, backgroundColor: t.ink }} />
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <View style={{ flex: 1 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Tricolore width={24} />
-                    <Eyebrow color={t.heroText2}>{f.label}</Eyebrow>
-                  </View>
+                  <Eyebrow color={t.link}>{f.label}</Eyebrow>
                   {f.n != null ? (
-                    <Text style={[{ fontFamily: fonts.display, fontSize: 64, lineHeight: 68, letterSpacing: -1.5, color: t.heroText, marginTop: 4 }, tnum]}>{f.n}</Text>
+                    <Text style={[{ fontFamily: fonts.display, fontSize: 64, lineHeight: 68, letterSpacing: -2, color: t.ink, marginTop: 2 }, tnum]}>{f.n}</Text>
                   ) : null}
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: f.n != null ? 16 : 20, lineHeight: f.n != null ? 22 : 26, color: f.n != null ? t.heroText2 : t.heroText, marginTop: f.n != null ? 0 : 8 }}>{f.unit}</Text>
+                  <Text style={{ fontFamily: f.n != null ? fonts.bodyBold : fonts.display, fontSize: f.n != null ? 16 : 20, lineHeight: f.n != null ? 22 : 26, color: f.n != null ? t.text2 : t.text, marginTop: f.n != null ? 0 : 6 }}>{f.unit}</Text>
                 </View>
                 <Duck mood={f.mood} size={84} />
               </View>
-              <Button title={f.cta} variant="inverse" onPress={f.go} style={{ marginTop: 16 }} />
-            </Hero>
+              <Button title={f.cta} onPress={f.go} style={{ marginTop: 18 }} />
+            </View>
           </Appear>
         );
       })()}

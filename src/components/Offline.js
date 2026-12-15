@@ -91,7 +91,7 @@ export function OfflineBanner() {
     if (first.current) { first.current = false; if (on) return; }
     setShow(on ? 'back' : 'off');
     Animated.spring(y, { toValue: 0, useNativeDriver: true, friction: 8 }).start();
-    const id = setTimeout(() => Animated.timing(y, { toValue: -80, duration: 300, useNativeDriver: true }).start(() => setShow(null)), on ? 2600 : 4500);
+    const id = setTimeout(() => Animated.timing(y, { toValue: -80, duration: 300, useNativeDriver: true }).start(() => setShow(null)), on ? 2200 : 3000); // curto: o aviso flutua por cima do título da tela
     return () => clearTimeout(id);
   }, [on]);
   if (!show) return null;

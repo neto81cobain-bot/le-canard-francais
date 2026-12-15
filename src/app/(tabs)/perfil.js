@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum, elevation } from '../../theme';
-import { T, Stat, ProgressBar, Section, Row, Button, Tricolore, Hero, Eyebrow, IconTile } from '../../components/ui';
+import { T, Stat, ProgressBar, Section, Row, Button, Eyebrow, IconTile } from '../../components/ui';
 import { WeeklySummaryCard } from '../../components/Weekly';
 import PhotoSheet from '../../components/PhotoSheet';
 import SkillHistory from '../../components/SkillHistory';
@@ -75,18 +75,20 @@ export default function Profile() {
 
       <View style={{ paddingHorizontal: 20 }}>
         {/* NÍVEL */}
-        <Hero style={{ marginTop: 20, gap: 8 }} padding={22}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Tricolore />
-            <Eyebrow color={t.heroText2}>Seu título</Eyebrow>
+        {/* Assinatura do Perfil: o título é tipografia, não cartão azul. O nome do nível em francês, grande, na cor
+            de tinta; a barra até o próximo título logo abaixo (gradiente de meta). */}
+        <View style={{ ...elevation(t, 1), marginTop: 20, padding: 22, gap: 6, borderRadius: radius.xl, backgroundColor: t.surface }}>
+          <Eyebrow color={t.link}>Seu título</Eyebrow>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 48, lineHeight: 56, letterSpacing: -1.2, color: t.ink }}>{lvl.name}</Text>
+            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: t.text3 }}>{lvl.pt}</Text>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-            <Text style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: 38, lineHeight: 46, color: t.heroText }}>{lvl.name} <Text style={{ fontFamily: fonts.bodySemi, fontStyle: 'normal', color: t.heroText2, fontSize: 15 }}>· {lvl.pt}</Text></Text>
-            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.heroText2 }, tnum]}>{state.xp} XP</Text>
+          <ProgressBar value={lvl.progress} height={8} style={{ marginTop: 6 }} />
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+            <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 14, color: t.text2 }, tnum]}>{lvl.next ? `${lvl.toNext} XP para ` : 'Nível máximo'}{lvl.next ? <Text style={{ fontFamily: fonts.displayItalic, color: t.text }}>{lvl.next.name}</Text> : null}</Text>
+            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.xp }, tnum]}>{state.xp} XP</Text>
           </View>
-          <ProgressBar value={lvl.progress} track={t.heroTrack} />
-          <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 14, color: t.heroText2 }, tnum]}>{lvl.next ? `${lvl.toNext} XP para ` : 'Nível máximo'}{lvl.next ? <Text style={{ fontFamily: fonts.displayItalic, color: t.heroText }}>{lvl.next.name}</Text> : null}</Text>
-        </Hero>
+        </View>
 
         {/* NÚMEROS: tipografia, sem caixas */}
         {/* Ofensiva em destaque (azul noite) e os outros números numa linha só: nada de grade de blocos iguais */}

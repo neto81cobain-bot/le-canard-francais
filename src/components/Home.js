@@ -61,18 +61,21 @@ export function HomeTabs({ value, onChange }) {
     if (a11y.reduceMotion) return x.setValue(idx);
     Animated.timing(x, { toValue: idx, duration: motion.base, easing: motion.standard, useNativeDriver: true }).start();
   }, [idx]);
-  const seg = w ? (w - 8) / tabs.length : 0;
-  // Controle segmentado: o "cartão" branco desliza até a aba escolhida (continuidade), em vez de pular.
+  const seg = w ? w / tabs.length : 0;
+  // Abas de texto com sublinhado que desliza (continuidade). Antes era uma caixa segmentada: parecia uma segunda
+  // barra de navegação dentro da aba e pesava tanto quanto o destaque. Agora é leve e fica colada no conteúdo.
   return (
-    <View accessibilityRole="tablist" onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', padding: 4, borderRadius: radius.btn, backgroundColor: t.surface2 }}>
+    <View accessibilityRole="tablist" onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: t.hairline }}>
       {seg ? (
-        <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 4, bottom: 4, left: 4, width: seg, borderRadius: radius.md - 2, backgroundColor: t.mode === 'dark' ? t.surface3 : t.surface, transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, seg] }) }] }, t.mode === 'light' ? { boxShadow: `0px 1px 2px rgba(${t.shadowRgb},0.10), 0px 2px 6px -2px rgba(${t.shadowRgb},0.12)` } : null]} />
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', bottom: -1, left: 0, width: seg, height: 3, alignItems: 'center', transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, seg] }) }] }}>
+          <View style={{ width: 40, height: 3, borderRadius: 2, backgroundColor: t.ink }} />
+        </Animated.View>
       ) : null}
       {tabs.map(([id, l]) => {
         const on = value === id;
         return (
-          <Pressable key={id} onPress={() => onChange(id)} accessibilityRole="tab" accessibilityLabel={l} accessibilityState={{ selected: on }} style={{ flex: 1, minHeight: 40, borderRadius: radius.md - 2, alignItems: 'center', justifyContent: 'center' }}>
-            <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: on ? t.text : t.text3 }}>{l}</Text>
+          <Pressable key={id} onPress={() => onChange(id)} accessibilityRole="tab" accessibilityLabel={l} accessibilityState={{ selected: on }} style={({ pressed }) => ({ flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', opacity: pressed && !on ? 0.6 : 1 })}>
+            <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: on ? t.text : t.text3 }}>{l}</Text>
           </Pressable>
         );
       })}
