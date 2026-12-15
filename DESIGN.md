@@ -118,3 +118,10 @@ O pato mostrado nunca fica triste ou aflito (`friendlyFace` em `Duck.js`). Errar
 Uma palavra para os dias seguidos: **ofensiva** (nunca "streak"). Texto de botão em caixa normal, nunca em caixa alta.
 Sem "está em risco", "não perca", pato aflito ou triste por falta de prática.
 Diga o que a pessoa ganha ("uma rodada de 5 minutos já conta") e celebre marcos.
+
+## Organização e movimento (app mais leve)
+
+- **Uma tarefa por aba.** Aprender = lição do dia + meta + trilha (sem sub-abas). Praticar = revisão, itinerário do dia, treinos da unidade, biblioteca e frase do dia. Clube = liga, missões do dia com baú, desafio e baú da semana. Perfil = passe, próximo marco e plano da semana.
+- **Avisos.** Caixa de diálogo só para decisão (sair, remover, apagar) e erro que precisa ser lido. Confirmação vira toast verde; orientação curta vira toast neutro com ícone de informação. O toast fica na tela ~55 ms por letra (2,2 a 6 s).
+- **Gaveta.** Alça de 48 px que arrasta (fecha acima de 120 px ou soltando rápido), X sempre visível, voltar do Android e toque fora fecham.
+- **Movimento.** A cascata de entrada (Appear) só roda nos 2 s após abrir o app. O pato pisca a cada 3 a 6 s quando está de olhos abertos e dá um pulinho na resposta certa. Tudo respeita "reduzir movimento".

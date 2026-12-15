@@ -10,7 +10,8 @@ import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { Appear } from '../../components/extras';
 import { a11y } from '../../services/a11y';
-import { GridCard, CardGrid, CoverCarousel } from '../../components/Home';
+import { GridCard, CardGrid, CoverCarousel, DailyPlanCard, ExploreTab } from '../../components/Home';
+import { PhraseCard } from '../../components/Phrase';
 import { dueItems } from '../../store/logic';
 import { BANK_TOPICS, LESSON_TOPICS } from '../../content';
 import { VERBS } from '../../content/verbs';
@@ -127,6 +128,9 @@ export default function Practice() {
         );
       })()}
 
+      {/* Itinerário do dia: veio da aba Aprender. Aqui é sugestão para quem quer mais, não cobrança na tela de estudar. */}
+      <DailyPlanCard style={{ marginTop: 28 }} />
+
       {/* ATALHOS: quatro cartões em grade */}
       <CardGrid style={{ marginTop: 20 }}>
         <Tile emoji="⚡" title="5 minutos" sub="Treino rápido" onPress={() => go('quick')} />
@@ -134,6 +138,11 @@ export default function Practice() {
         <Tile emoji="🔥" title="Desafio diário" sub={state.daily.challengeDone ? 'Feito hoje' : 'XP em dobro'} done={!!state.daily.challengeDone} onPress={() => go('daily')} />
         <Tile emoji="⏱️" title="Contra o relógio" sub={state.stats.timedBest ? `Recorde: ${state.stats.timedBest}` : '90 segundos, sem recorde ainda'} onPress={() => go('timed')} />
       </CardGrid>
+
+      {/* Treinos da unidade atual: era a sub-aba Explorar do Aprender. */}
+      <View style={{ marginTop: 32 }}>
+        <ExploreTab />
+      </View>
 
       <T v="h3" style={{ marginTop: 32 }}>Ouvir, falar e escrever</T>
       <T v="caption" style={{ marginTop: 2, marginBottom: 12 }}>Escuta, pronúncia, ditado e diário</T>
@@ -192,6 +201,7 @@ export default function Practice() {
           <Tile key={b.key} emoji={b.emoji} title={b.title} sub={state.bankBest[b.key] ? `Melhor: ${state.bankBest[b.key]}%` : b.level || b.sub} onPress={() => go('bank', { key: b.key })} />
         ))}
       </Drawer>
+      <PhraseCard style={{ marginTop: 32 }} />
     </ScrollView>
   );
 }

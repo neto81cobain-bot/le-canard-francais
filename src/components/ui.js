@@ -1,6 +1,6 @@
 import { a11y } from '../services/a11y';
 import React, { useRef, useEffect, useState } from 'react';
-import { View, Text, Pressable, Animated, StyleSheet, ScrollView, Modal, ActivityIndicator, Easing, Platform } from 'react-native';
+import { View, Text, Pressable, Animated, StyleSheet, ScrollView, Modal, ActivityIndicator, Easing, Platform, PanResponder } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -405,25 +405,53 @@ export function Row({ icon, iconBg, iconColor, title, subtitle, right, onPress, 
 
 // ─── BOTTOM SHEET ─────────────────────────────────────────
 // O fundo escurece no lugar (fade) e só a folha sobe, com a curva de entrada. Antes o véu escuro subia junto com a folha.
+// Gaveta (bottom sheet) no padrão do iOS e do Material 3: alça que arrasta para baixo e fecha, X sempre
+// visível (quem não descobre o gesto ainda tem saída), voltar do Android e toque fora também fecham.
+// Arrastar mais de 120 px ou soltar rápido para baixo fecha; menos que isso, a gaveta volta com mola.
 export function Sheet({ visible, onClose, children }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const ref = useRef(null);
   const overlap = useKeyboardOverlap(ref);
   const y = useRef(new Animated.Value(0)).current;
+  const drag = useRef(new Animated.Value(0)).current;
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!visible) return;
+    drag.setValue(0);
     if (a11y.reduceMotion) return y.setValue(1);
     y.setValue(0);
     Animated.timing(y, { toValue: 1, duration: motion.slow, easing: motion.enter, useNativeDriver: true }).start();
   }, [visible]);
+  const pan = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: (_, g) => g.dy > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+      onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
+      onPanResponderRelease: (_, g) => {
+        if (g.dy > 120 || g.vy > 0.8) {
+          Animated.timing(drag, { toValue: 600, duration: motion.base, easing: motion.exit, useNativeDriver: true }).start(() => closeRef.current?.());
+        } else {
+          Animated.spring(drag, { toValue: 0, useNativeDriver: true, friction: 8 }).start();
+        }
+      },
+      onPanResponderTerminate: () => Animated.spring(drag, { toValue: 0, useNativeDriver: true, friction: 8 }).start(),
+    })
+  ).current;
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View ref={ref} style={{ flex: 1, paddingBottom: overlap, backgroundColor: t.overlay }}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" />
-        <Animated.View accessibilityViewIsModal style={[{ backgroundColor: t.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingTop: 10, maxHeight: '88%', transform: [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }) }], opacity: y.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }) }, elevation(t, 2), Platform.OS === 'web' ? { width: '100%', maxWidth: 620, alignSelf: 'center' } : null]}>
-          <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: t.borderStrong, alignSelf: 'center', marginBottom: 6 }} />
-          <ScrollView contentContainerStyle={{ padding: 24, paddingTop: 12, paddingBottom: 24 + (overlap ? 0 : insets.bottom) }} keyboardShouldPersistTaps="handled" bounces={false}>
+        <Animated.View accessibilityViewIsModal style={[{ backgroundColor: t.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: '88%', transform: [{ translateY: Animated.add(y.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }), drag) }], opacity: y.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }) }, elevation(t, 2), Platform.OS === 'web' ? { width: '100%', maxWidth: 620, alignSelf: 'center' } : null]}>
+          {/* Faixa de arrasto: 48 px de altura, a alça no centro e o X à direita */}
+          <View {...pan.panHandlers} style={{ height: 48, justifyContent: 'center', alignItems: 'center' }}>
+            <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: t.borderStrong }} />
+            <Pressable onPress={onClose} hitSlop={6} accessibilityRole="button" accessibilityLabel="Fechar" style={({ pressed }) => ({ position: 'absolute', right: 8, top: 2, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? t.surface2 : 'transparent' })}>
+              <Icon name="close" size={20} color={t.text2} stroke={2.2} />
+            </Pressable>
+          </View>
+          <ScrollView contentContainerStyle={{ padding: 24, paddingTop: 0, paddingBottom: 24 + (overlap ? 0 : insets.bottom) }} keyboardShouldPersistTaps="handled" bounces={false}>
             {children}
           </ScrollView>
         </Animated.View>

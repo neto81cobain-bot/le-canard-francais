@@ -15,6 +15,8 @@ import { weeklyChallenge } from '../../store/logic';
 import { toast } from '../../services/dialog';
 import Icon from '../../components/Icon';
 import { TicketRow, SignLabel } from '../../components/Paris';
+import { MilestoneCard, SundayCard } from '../../components/Home';
+import { WeeklyPlanCard } from '../../components/Weekly';
 import Duck, { DuckAvatar, autoMood } from '../../components/Duck';
 import { levelInfo, ACHIEVEMENTS, LEAGUES, goalXP } from '../../store/logic';
 import { lastNDays, weekdayOf, weekdayShort, dayKey } from '../../store/dates';
@@ -126,6 +128,11 @@ export default function Profile() {
             </View>
           ))}
         </View>
+
+        {/* A jornada mora no Perfil: o próximo marco, o plano e o resumo da semana (vieram da aba Aprender). */}
+        <MilestoneCard style={{ marginTop: 24 }} />
+        <SundayCard style={{ marginTop: 16 }} />
+        <WeeklyPlanCard style={{ marginTop: 24 }} />
 
         {/* CALENDÁRIO */}
         <View style={{ ...elevation(t, 1), marginTop: 20, padding: 16, paddingTop: 12, borderRadius: radius.xl, backgroundColor: t.surface }}>

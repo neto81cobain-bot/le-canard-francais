@@ -244,8 +244,9 @@ export const SCENES = {
 };
 
 // Layer order. Scenes are behind; "held"/"ground" are emoji drawn by the component.
-export function duckLayers({ mood = 'happy', wear = {} }) {
-  const [eyes, beak] = MOOD_FACE[mood] || MOOD_FACE.happy;
+export function duckLayers({ mood = 'happy', wear = {}, blink = false }) {
+  const [openEyes, beak] = MOOD_FACE[mood] || MOOD_FACE.happy;
+  const eyes = blink && openEyes === 'open' ? 'closed' : openEyes; // piscada: só olhos abertos piscam
   const w = (slot) => (wear[slot] && WEARABLES[wear[slot]]) || [];
   return [
     ...feet,

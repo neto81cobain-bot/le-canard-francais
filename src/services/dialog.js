@@ -8,7 +8,10 @@ export function _registerHost(h) {
   return () => { if (host === h) host = null; };
 }
 
-const SUCCESS = /^(salvo|copiad|enviad|pronto|importad|adicionad|feito|obrigad|conectad|sincronizad|desafio enviado)/i;
+// Regra do app (ver DESIGN.md, "Avisos"): caixa de diálogo só para decisão (sair, remover, apagar) e erro que
+// precisa ser lido. Confirmação vira toast verde; orientação curta ("escreva mais", "não ouvi") vira toast neutro.
+const SUCCESS = /^(salvo|copiad|chave copiad|enviad|pronto|importad|adicionad|amigo adicionad|feito|obrigad|conectad|sincronizad|desafio enviado|comprad|progresso recuperad|que bom te ver|funcionando|baú)/i;
+const HINT = /^(escreva|escolha|não ouvi|complete)/i;
 
 export const Alert = {
   alert(title, message, buttons, options) {
@@ -16,6 +19,10 @@ export const Alert = {
     if ((!buttons || buttons.length <= 1) && SUCCESS.test(String(title || '').trim()) && host) {
       host.toast(message ? `${title} ${message}` : title, 'success');
       if (buttons?.[0]?.onPress) buttons[0].onPress();
+      return;
+    }
+    if (!buttons && HINT.test(String(title || '').trim()) && host) {
+      host.toast(message ? `${title}. ${message}` : title, 'info');
       return;
     }
     if (!host) return RNAlert.alert(title, message, buttons, options);

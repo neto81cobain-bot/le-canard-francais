@@ -10,9 +10,8 @@ import Icon from '../../components/Icon';
 import Duck, { DuckAvatar, autoMood } from '../../components/Duck';
 import { Plaque, DepartureBoard, TicketRow, SignLabel } from '../../components/Paris';
 import { AudioButton, Appear } from '../../components/extras';
-import { WeeklyChallengeCard, WeeklySummaryCard, WeeklyChestCard, WeeklyPlanCard } from '../../components/Weekly';
 import { ShareSheet } from '../../components/ShareCard';
-import { HomeTabs, Shortcuts, DailyPlanCard, MilestoneCard, NightCard, SundayCard, ExploreTab } from '../../components/Home';
+import { NightCard } from '../../components/Home';
 import { avatarOf } from '../../services/photo';
 import { UNITS, lessonState, unitProgress, nextLesson, LEVEL_INFO } from '../../content';
 import { DAILY_PHRASES, CULTURE } from '../../content/extras';
@@ -171,7 +170,7 @@ export default function Learn() {
   const [reveal, setReveal] = useState(false);
   const [chest, setChest] = useState(null);
   const [shareOpen, setShareOpen] = useState(false);
-  const [homeTab, setHomeTab] = useState('hoje');
+  const homeTab = 'tudo'; // sem sub-abas: Hoje e Trilha viraram uma tela só
   const [lockedInfo, setLockedInfo] = useState(null);
   const [peek, setPeek] = useState(null);
   const [awayFromCurrent, setAwayFromCurrent] = useState(0);
@@ -195,13 +194,13 @@ export default function Learn() {
 
   useEffect(() => {
     const cur = next?.unit?.id;
-    if (!cur || homeTab !== 'trilha') return;
+    if (!cur) return;
     const id = setTimeout(() => {
       const y = unitY.current[cur];
-      if (y && y > 400) scrollRef.current?.scrollTo({ y: y - 120, animated: true });
+      if (false && y) scrollRef.current?.scrollTo({ y: y - 120, animated: true });
     }, 500);
     return () => clearTimeout(id);
-  }, [homeTab]);
+  }, []);
 
   const startNext = () => {
     if (!next) return;
@@ -253,7 +252,6 @@ export default function Learn() {
         ref={scrollRef}
         scrollEventThrottle={64}
         onScroll={(e) => {
-          if (homeTab !== 'trilha') return;
           const y = e.nativeEvent.contentOffset.y;
           // Nome da unidade fixo no topo: a última unidade cujo cabeçalho já passou
           let su = null;
@@ -265,7 +263,7 @@ export default function Learn() {
           if (dir !== awayFromCurrent) setAwayFromCurrent(dir);
         }}
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
-        {homeTab === 'hoje' ? (
+        {true ? (
           <View style={{ marginTop: 4, marginBottom: 8 }}>
             <Eyebrow>{todayLabel()}</Eyebrow>
             {/* Saudação numa linha (quebra só se o nome for longo): o destaque da lição sobe para a primeira dobra. */}
@@ -275,8 +273,7 @@ export default function Learn() {
             </Text>
           </View>
         ) : null}
-        <HomeTabs value={homeTab} onChange={setHomeTab} />
-        {homeTab === 'hoje' ? (
+        {true ? (
           <>
         {/* CHEERS & DUEL INVITES */}
         {(state.cheers || []).length ? (() => {
@@ -333,6 +330,7 @@ export default function Learn() {
           <TicketRow
             style={{ marginTop: 12 }}
             color={state.daily.goalHit ? '#2F7A45' : '#94620F' /* fixas: texto branco legível nos dois temas */}
+            onPress={() => router.push('/(tabs)/liga')}
             label={`${Math.min(state.daily.xp, goal)} de ${goal} XP hoje, ${missions.filter((m) => m.done).length} de ${missions.length} missões`}
             stub={
               <>
@@ -355,7 +353,6 @@ export default function Learn() {
           </TicketRow>
         </Appear>
 
-        <Shortcuts />
         {duckMood === 'worried' ? (
           <Appear i={2}>
             <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} scaleTo={0.99} style={{ marginTop: 24, flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, borderRadius: radius.lg, backgroundColor: t.warnSoft }}>
@@ -369,114 +366,17 @@ export default function Learn() {
           </Appear>
         ) : null}
 
-        {duckMood !== 'worried' && new Date().getHours() >= 21 && state.streak.lastDay === dayKey() ? <NightCard style={{ marginTop: 32 }} /> : null}
-        <Appear i={2}>
-          <DailyPlanCard style={{ marginTop: 32 }} />
-        </Appear>
-        <SundayCard style={{ marginTop: 16 }} />
-        {/* DAILY GOAL + MISSIONS */}
-        <Appear i={3}>
-          <View style={{ marginTop: 32 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', marginBottom: 12 }}>
-              <View style={{ flex: 1 }}>
-                <SignLabel>Missions</SignLabel>
-                <T v="h3">Missões do dia</T>
-              </View>
-              <Pressable
-                onPress={() => {
-                  if (state.daily.chestOpened) return;
-                  if (!allMissions) return Alert.alert('Baú das missões', 'Complete as missões de hoje para abrir o baú.');
-                  const r = actions.openDailyChest();
-                  fx.chest();
-                  setChest(r);
-                }}
-                hitSlop={12}
-                accessibilityRole="button"
-                accessibilityLabel={state.daily.chestOpened ? 'Baú das missões já aberto' : allMissions ? 'Abrir baú das missões' : 'Baú das missões, complete as missões para abrir'}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
-              >
-                <Icon name="gift" size={16} color={allMissions && !state.daily.chestOpened ? t.xp : t.text3} stroke={2} />
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: allMissions && !state.daily.chestOpened ? t.link : t.text3 }}>{state.daily.chestOpened ? 'Baú aberto' : allMissions ? 'Abrir o baú' : 'Baú'}</Text>
-              </Pressable>
-            </View>
-            <View style={{ ...elevation(t, 1), borderRadius: radius.lg, backgroundColor: t.surface, paddingHorizontal: 16 }}>
-            {missions.map((m, i) => (
-              <View key={m.id} accessible accessibilityLabel={`${m.title}, ${m.value} de ${m.target}${m.done ? ', concluída' : ''}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: i === missions.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}>
-                {/* furo do picotador: quadrado cheio na cor do XP, ícone branco (mesma peça do canhoto dos bilhetes) */}
-                <View style={{ width: 36, height: 36, borderRadius: 6, backgroundColor: m.done ? '#2F7A45' : '#94620F', alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name={m.done ? 'check' : m.icon} size={18} color="#FFFFFF" stroke={2.4} />
-                </View>
-                <View style={{ flex: 1, gap: 8 }}>
-                  <T v="bodyBold" color={m.done ? t.text3 : t.text} numberOfLines={2}>{m.title}</T>
-                  {!m.done ? <ProgressBar value={m.value / Math.max(1, m.target)} height={6} color={t.xp} /> : null}
-                </View>
-                <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: m.done ? t.success : t.text2, minWidth: 36, textAlign: 'right' }, tnum]}>{m.done ? 'Feita' : `${m.value}/${m.target}`}</Text>
-              </View>
-            ))}
-            </View>
-          </View>
-        </Appear>
-
-        <MilestoneCard style={{ marginTop: 32 }} />
-        {/* WEEKLY CHALLENGE + LAST WEEK */}
-        <Appear i={4}>
-          <WeeklyChallengeCard style={{ marginTop: 32 }} />
-          <WeeklyChestCard style={{ marginTop: 16 }} />
-          {!state.settings.compactHome ? <WeeklyPlanCard style={{ marginTop: 22 }} /> : null}
-          {!state.settings.compactHome && state.lastWeek && new Date().getDay() >= 1 && new Date().getDay() <= 2 ? <WeeklySummaryCard week={state.lastWeek} style={{ marginTop: 22 }} /> : null}
-        </Appear>
-
-        {!state.settings.compactHome ? (
-          <>
-        {/* PHRASE OF THE DAY */}
-        <Appear i={5}>
-          <View style={{ marginTop: 32, padding: 24, borderRadius: radius.xl, backgroundColor: t.primarySoft, overflow: 'hidden' }}>
-            <Text importantForAccessibility="no" accessibilityElementsHidden style={{ position: 'absolute', right: 14, top: -18, fontFamily: fonts.display, fontSize: 120, lineHeight: 140, color: t.link, opacity: 0.12 }}>»</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Eyebrow style={{ flex: 1 }} color={t.mode === 'dark' ? t.link : t.primaryDark}>« Frase do dia »</Eyebrow>
-              <Pressable
-                onPress={() => actions.toggleSaved({ fr: phrase.fr, pt: phrase.meaning })}
-                hitSlop={14}
-                accessibilityRole="button"
-                accessibilityLabel={state.saved.find((c) => c.fr === phrase.fr) ? 'Remover frase dos salvos' : 'Salvar frase'}
-              >
-                <Icon name="bookmark" size={20} color={t.text2} fill={state.saved.find((c) => c.fr === phrase.fr) ? t.text2 : 'none'} />
-              </Pressable>
-            </View>
-            <View style={{ paddingTop: 8, flexDirection: 'row', gap: 16, alignItems: 'center' }}>
-              <View style={{ flex: 1 }}>
-                <T v="frBig">{phrase.fr}</T>
-                {reveal ? (
-                  <>
-                    <T v="small" style={{ marginTop: 8 }}>Literal: {phrase.pt}</T>
-                    <T v="bodyBold" style={{ marginTop: 2 }}>{phrase.meaning}</T>
-                  </>
-                ) : (
-                  <Pressable onPress={() => setReveal(true)} accessibilityRole="button" hitSlop={8} style={{ marginTop: 4, minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
-                    <Text style={{ fontFamily: fonts.bodyBold, color: t.link }}>Ver a tradução</Text>
-                  </Pressable>
-                )}
-              </View>
-              <AudioButton text={phrase.fr} size={48} />
-            </View>
-            <Pressable onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'wordquiz' } })} accessibilityRole="button" style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.hairline, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Icon name={state.daily.wordQuiz ? 'check' : 'sparkles'} size={18} color={state.daily.wordQuiz ? t.success : t.icon} />
-              <Text style={{ flex: 1, fontFamily: fonts.bodyBold, color: state.daily.wordQuiz ? t.text3 : t.text }}>{state.daily.wordQuiz ? 'Mini-quiz feito' : 'Fazer o mini-quiz · 3 perguntas'}</Text>
-              {!state.daily.wordQuiz ? <Icon name="chevron" size={18} color={t.text3} /> : null}
-            </Pressable>
-          </View>
-        </Appear>
+        {duckMood !== 'worried' && new Date().getHours() >= 21 && state.streak.lastDay === dayKey() ? <NightCard style={{ marginTop: 24 }} /> : null}
           </>
         ) : null}
 
-          </>
-        ) : null}
-
-        {homeTab === 'explorar' ? <ExploreTab /> : null}
-
-        {homeTab === 'trilha' ? (
+        {true ? (
           <>
-        {/* TRAIL */}
+        {/* TRILHA: logo abaixo da lição do dia, sem sub-abas (dois níveis de navegação, não três) */}
+        <View style={{ marginTop: 32, marginBottom: 4 }}>
+          <SignLabel>Plan du métro</SignLabel>
+          <T v="h3">Sua trilha</T>
+        </View>
         {UNITS.map((unit, ui) => {
           const line = METRO[ui % METRO.length];
           const prog = unitProgress(state, unit);
@@ -561,7 +461,7 @@ export default function Learn() {
         ) : null}
       <ShareSheet visible={shareOpen} onClose={() => setShareOpen(false)} initial="dia" />
       </ScrollView>
-      {homeTab === 'trilha' && stickyUnit ? (() => {
+      {stickyUnit ? (() => {
         const u = UNITS.find((x) => x.id === stickyUnit);
         const pr = unitProgress(state, u);
         const lockedU = u.number > state.unlockedUnit;
@@ -581,7 +481,7 @@ export default function Learn() {
       })() : null}
       </View>
 
-      {homeTab === 'trilha' && awayFromCurrent && next?.unit ? (
+      {awayFromCurrent && next?.unit ? (
         <Tap
           onPress={() => {
             const y = unitY.current[next.unit.id];

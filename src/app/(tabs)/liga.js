@@ -13,6 +13,8 @@ import { useTheme, fonts, radius, tnum, elevation, tricolore } from '../../theme
 import { T, Button, Sheet, Empty, ProgressBar, Eyebrow, IconTile, TabTitle } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck, { DuckAvatar } from '../../components/Duck';
+import { MissionsCard } from '../../components/Missions';
+import { WeeklyChallengeCard, WeeklyChestCard } from '../../components/Weekly';
 import { LEAGUES, ACHIEVEMENTS, goalXP } from '../../store/logic';
 import { msUntilWeekEnd, dayKey, addDays, weekKey, mondayKey } from '../../store/dates';
 import { friendCode, findFriend, fetchFriends, sendCheer, sendDuel } from '../../services/cloud';
@@ -246,6 +248,12 @@ export default function League() {
             : `Faltam ${target - weekXP} XP para subir de divisão. Abaixo de ${Math.round(target * 0.3)} XP você desce.`}
         </T>
         </View>
+
+        {/* Todas as metas e recompensas moram no Clube (como a aba Missões do Duolingo): missões do dia com o baú,
+            desafio da semana e baú surpresa. Antes ficavam empilhadas na aba Aprender, competindo com a lição. */}
+        <MissionsCard style={{ marginTop: 32 }} />
+        <WeeklyChallengeCard style={{ marginTop: 32 }} />
+        <WeeklyChestCard style={{ marginTop: 16 }} />
 
         <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 40, gap: 8 }}>
           <T v="h3" style={{ flex: 1 }}>Você vs. semana passada</T>
