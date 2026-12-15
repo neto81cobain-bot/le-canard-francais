@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum, elevation } from '../../theme';
-import { T, Stat, ProgressBar, Section, Row, Button, Eyebrow, IconTile } from '../../components/ui';
+import { T, Stat, ProgressBar, Section, Row, Button, Eyebrow, IconTile, Waves } from '../../components/ui';
 import { WeeklySummaryCard } from '../../components/Weekly';
 import PhotoSheet from '../../components/PhotoSheet';
 import SkillHistory from '../../components/SkillHistory';
@@ -61,35 +61,39 @@ export default function Profile() {
             <Icon name="gear" size={22} color={t.text2} />
           </Pressable>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-          <Pressable onPress={() => setPhotoOpen(true)} accessibilityRole="button" accessibilityLabel="Trocar foto">
-            <DuckAvatar size={80} photo={avatarOf(state)} mood={autoMood('happy', state)} />
-          </Pressable>
-          <View style={{ flex: 1, gap: 2 }}>
-            <T v="h1" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{state.profile.name || 'Aluno'}</T>
-            <T v="small">Nível {cefr} · Liga {LEAGUES[state.league.tier].name}</T>
-            {joined ? <T v="caption">Estudando desde {joined}</T> : null}
+        {/* Assinatura do Perfil: o passe de transporte do Le Canard. Foto, nome em letreiro, título e a barra
+            até o próximo título, tudo num cartão do tamanho e da proporção de um passe de verdade. */}
+        <View style={[{ borderRadius: 18, backgroundColor: t.hero, padding: 18, overflow: 'hidden', aspectRatio: 1.586, justifyContent: 'space-between' }, elevation(t, 2)]}>
+          <Waves />
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={{ fontFamily: fonts.sign, fontSize: 16, letterSpacing: 2, color: t.heroText }}>PASSE · LE CANARD</Text>
+            <View style={{ paddingHorizontal: 10, height: 26, borderRadius: 13, backgroundColor: t.heroText, justifyContent: 'center' }}>
+              <Text style={[{ fontFamily: fonts.sign, fontSize: 15, letterSpacing: 1, color: t.hero }, tnum]}>NIVEAU {cefr}</Text>
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Pressable onPress={() => setPhotoOpen(true)} accessibilityRole="button" accessibilityLabel="Trocar foto" style={{ borderRadius: 14, borderWidth: 3, borderColor: t.heroText }}>
+              <DuckAvatar size={72} photo={avatarOf(state)} mood={autoMood('happy', state)} />
+            </Pressable>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text numberOfLines={1} style={{ fontFamily: fonts.sign, fontSize: 30, lineHeight: 34, letterSpacing: 0.4, color: t.heroText, textTransform: 'uppercase' }}>{state.profile.name || 'Aluno'}</Text>
+              <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 20, lineHeight: 26, color: t.heroText }}>{lvl.name} <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: t.heroText2 }}>· {lvl.pt}</Text></Text>
+              <Text numberOfLines={1} style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.heroText2 }}>Liga {LEAGUES[state.league.tier].name}{joined ? ` · desde ${joined}` : ''}</Text>
+            </View>
+            {/* chip do cartão: só um detalhe de objeto real */}
+            <View importantForAccessibility="no" accessibilityElementsHidden style={{ width: 34, height: 26, borderRadius: 5, backgroundColor: '#D9B45A', borderWidth: 1, borderColor: '#B8913A' }} />
+          </View>
+          <View>
+            <ProgressBar value={lvl.progress} height={6} color={t.accent} track={t.heroTrack} />
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
+              <Text style={[{ fontFamily: fonts.signSemi, fontSize: 14, letterSpacing: 0.5, color: t.heroText2 }, tnum]}>{lvl.next ? `${lvl.toNext} XP PARA ${lvl.next.name.toUpperCase()}` : 'NÍVEL MÁXIMO'}</Text>
+              <Text style={[{ fontFamily: fonts.sign, fontSize: 15, letterSpacing: 0.5, color: t.heroText }, tnum]}>{state.xp} XP</Text>
+            </View>
           </View>
         </View>
       </View>
 
       <View style={{ paddingHorizontal: 20 }}>
-        {/* NÍVEL */}
-        {/* Assinatura do Perfil: o título é tipografia, não cartão azul. O nome do nível em francês, grande, na cor
-            de tinta; a barra até o próximo título logo abaixo (gradiente de meta). */}
-        <View style={{ ...elevation(t, 1), marginTop: 20, padding: 22, gap: 6, borderRadius: radius.xl, backgroundColor: t.surface }}>
-          <Eyebrow color={t.link}>Seu título</Eyebrow>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 48, lineHeight: 56, letterSpacing: -1.2, color: t.ink }}>{lvl.name}</Text>
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: t.text3 }}>{lvl.pt}</Text>
-          </View>
-          <ProgressBar value={lvl.progress} height={8} style={{ marginTop: 6 }} />
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
-            <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 14, color: t.text2 }, tnum]}>{lvl.next ? `${lvl.toNext} XP para ` : 'Nível máximo'}{lvl.next ? <Text style={{ fontFamily: fonts.displayItalic, color: t.text }}>{lvl.next.name}</Text> : null}</Text>
-            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.xp }, tnum]}>{state.xp} XP</Text>
-          </View>
-        </View>
-
         {/* NÚMEROS: tipografia, sem caixas */}
         {/* Ofensiva em destaque (azul noite) e os outros números numa linha só: nada de grade de blocos iguais */}
         <View style={{ ...elevation(t, 1), marginTop: 12, padding: 18, borderRadius: radius.lg, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: 14 }}>

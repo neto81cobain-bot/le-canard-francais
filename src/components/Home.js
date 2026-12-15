@@ -194,16 +194,28 @@ export const FR = {
 };
 
 // Atalho em pílula: ícone e nome numa linha só, os quatro cabem numa faixa que rola de lado.
+// Atalho = bilhete pequeno. A cor do canhoto vem da atividade (fixa), para a pessoa reconhecer pelo lugar e pela cor.
+const ACT_TONE = { quick: 'blue', review: 'teal', marathon: 'plum', daily: 'ocre', listening: 'teal', speaking: 'coral', writing: 'green', dictation: 'green', vocab: 'ocre', timed: 'blue', mistakes: 'coral' };
 function ActTile({ id, done }) {
   const t = useTheme();
   const a = ACTIVITIES[id];
   if (!a) return null;
+  const keys = Object.keys(TONES);
+  const tone = ACT_TONE[id] || keys[[...id].reduce((h, c) => h + c.charCodeAt(0), 0) % keys.length];
+  const solid = TONES[tone][0];
+  const notch = { position: 'absolute', top: 41, width: 12, height: 12, borderRadius: 6, backgroundColor: t.bg };
   return (
-    <Tap onPress={a.go} scaleTo={0.96} pressedStyle={{ backgroundColor: t.surface2 }} accessibilityLabel={done ? `${a.label}, feito hoje` : a.label} style={[surface(t), { width: 112, minHeight: 112, padding: 14, justifyContent: 'space-between', gap: 12 }]}>
-      <IconTile icon={a.icon} size={40} done={done} />
-      <View>
-        <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 18, color: done ? t.text3 : t.text }}>{a.label}</Text>
-        {FR[id] ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 13, lineHeight: 17, color: t.text3 }}>{FR[id]}</Text> : null}
+    <Tap onPress={a.go} scaleTo={0.96} accessibilityLabel={done ? `${a.label}, feito hoje` : a.label} style={[{ width: 124, minHeight: 128, borderRadius: radius.sm, backgroundColor: t.surface, overflow: 'hidden', opacity: done ? 0.6 : 1 }, elevation(t, 1)]}>
+      <View style={{ height: 46, backgroundColor: solid, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Icon name={a.icon} size={22} color="#FFFFFF" stroke={2.2} />
+        {done ? <Icon name="check" size={16} color="#FFFFFF" stroke={3} /> : null}
+      </View>
+      <View style={{ height: 0, borderTopWidth: 2, borderStyle: 'dashed', borderColor: t.border }} />
+      <View pointerEvents="none" style={[notch, { left: -6 }]} />
+      <View pointerEvents="none" style={[notch, { right: -6 }]} />
+      <View style={{ flex: 1, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 10 }}>
+        <Text numberOfLines={2} style={{ fontFamily: fonts.sign, fontSize: 18, lineHeight: 20, textTransform: 'uppercase', color: t.text }}>{a.label}</Text>
+        {FR[id] ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 13, lineHeight: 17, color: t.text2, marginTop: 2 }}>{FR[id]}</Text> : null}
       </View>
     </Tap>
   );

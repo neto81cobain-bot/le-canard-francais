@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
 import { useTheme, fonts, tnum, radius, elevation } from '../theme';
 import { T, Button, ProgressBar, Chip, Sheet } from './ui';
+import { MetroProgress } from './Paris';
 import Icon from './Icon';
 import Duck from './Duck';
 import { AudioButton, useShake, SpeedChip, Appear } from './extras';
@@ -295,7 +296,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
             <ProgressBar value={timeLeft / 90} color={timeLeft > 15 ? undefined : t.error} height={10} />
           </View>
         ) : (
-          <ProgressBar value={progress} style={{ flex: 1 }} height={10} />
+          <MetroProgress value={progress} count={queue.length} style={{ flex: 1 }} />
         )}
         {timed ? <Chip icon="clock" label={`${Math.max(0, timeLeft)}s`} big color={timeLeft > 15 ? t.text : t.error} a11yLabel={`${Math.max(0, timeLeft)} segundos restantes`} /> : null}
         {heartsOn ? <Chip icon="heart" label={String(state.hearts.count)} big a11yLabel={`${state.hearts.count} vidas`} /> : null}

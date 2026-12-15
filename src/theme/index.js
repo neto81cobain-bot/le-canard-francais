@@ -194,6 +194,8 @@ export function onLine(hex) {
   return (1.05) / (L + 0.05) >= 4.5 ? '#FFFFFF' : '#14181F';
 }
 // Placa de rua de Paris: esmalte azul, filete branco por dentro, moldura verde.
+// Letreiro de plataforma: fundo grafite, texto branco, minutos em âmbar. Fixo nos dois temas.
+export const BOARD = { bg: '#12171E', band: '#1B222C', edge: '#2A3340', text: '#F5F3EE', dim: '#A9B1BC', amber: '#FFB81C', track: '#3A4452' };
 export const PLAQUE = { bg: '#1F3A5F', frame: '#2F5D46', line: 'rgba(255,255,255,0.92)', text: '#FFFFFF', text2: 'rgba(255,255,255,0.78)' };
 
 // Botões e campos usam `btn` (14): retângulo macio, não pílula. Destaques usam `xl` (28).

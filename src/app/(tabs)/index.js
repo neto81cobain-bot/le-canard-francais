@@ -8,7 +8,7 @@ import { useTheme, fonts, radius, tnum, elevation, motion, METRO, onLine, PLAQUE
 import { T, Card, Chip, Ring, Button, Tap, Sheet, ProgressBar, Tricolore, Hero, Eyebrow, IconTile } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck, { DuckAvatar, autoMood } from '../../components/Duck';
-import { Plaque } from '../../components/Paris';
+import { Plaque, DepartureBoard } from '../../components/Paris';
 import { AudioButton, Appear } from '../../components/extras';
 import { WeeklyChallengeCard, WeeklySummaryCard, WeeklyChestCard, WeeklyPlanCard } from '../../components/Weekly';
 import { ShareSheet } from '../../components/ShareCard';
@@ -306,33 +306,16 @@ export default function Learn() {
             {(() => {
               const up = unitProgress(state, next.unit);
               return (
-                <Hero style={{ marginTop: 16 }} padding={22}>
-                  <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
-                    <View style={{ flex: 1 }}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                        <Tricolore width={24} />
-                        <Eyebrow color={t.heroText2}>{next.test ? 'Fim da unidade' : 'Lição do dia'} · Unidade {next.unit.number}</Eyebrow>
-                      </View>
-                      <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 32, lineHeight: 38, letterSpacing: -0.7, color: t.heroText, marginTop: 12 }}>{next.test ? 'Teste da unidade' : next.lesson.title}</Text>
-                      <Text numberOfLines={2} style={{ fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: t.heroText2, marginTop: 6 }}>{next.test ? 'Passe com 80% para liberar a próxima unidade' : next.lesson.goal}</Text>
-                    </View>
-                    <View style={{ alignItems: 'center', marginTop: -4, marginRight: -6 }}>
-                      <View style={{ backgroundColor: t.heroText, borderRadius: radius.md, borderBottomRightRadius: radius.xs, paddingHorizontal: 10, paddingVertical: 4, marginBottom: 2 }}>
-                        <Text style={{ fontFamily: fonts.displayItalic, fontSize: 13, color: t.hero }}>{up.done ? 'On continue ?' : 'On y va ?'}</Text>
-                      </View>
-                      <Duck size={72} mood="wave" noBadge />
-                    </View>
-                  </View>
-                  <Steps done={up.done} total={up.total} style={{ marginTop: 18 }} />
-                  <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.heroText2, marginTop: 8 }, tnum]}>{up.done} de {up.total} lições da unidade</Text>
-                  <Button
-                    title={state.lastLessonId ? 'Continuar a lição' : 'Começar'}
-                    icon="play"
-                    variant="inverse"
-                    onPress={startNext}
-                    style={{ marginTop: 20 }}
-                  />
-                </Hero>
+                <DepartureBoard
+                  line={METRO[(next.unit.number - 1) % METRO.length]}
+                  unit={next.unit}
+                  title={next.test ? 'Teste da unidade' : next.lesson.title}
+                  goal={next.test ? 'Passe com 80% para liberar a próxima unidade' : next.lesson.goal}
+                  done={up.done}
+                  total={up.total}
+                  cta={state.lastLessonId ? 'Continuar a lição' : 'Começar'}
+                  onPress={startNext}
+                />
               );
             })()}
           </Appear>

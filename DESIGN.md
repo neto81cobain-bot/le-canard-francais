@@ -64,7 +64,18 @@ Títulos grandes com letterSpacing negativo (-0.2 a -1). Escala: 13 / 14 / 16 / 
 - Metáfora certa: notícias = `newspaper`, música = `music`, viagem = `plane`, mãos livres = `car`, diário = `notebook`,
   cultura = `croissant`, teatro = `mask`, TCF = `cap`, offline = `cloudOff`. Nada de emoji como ícone de interface.
 
-## Exercício
+## Identidade: Paris (metrô, placas, bilhetes)
+O Le Canard é dono de Paris, como o Duolingo é dono do mascote. Toda peça nova usa um destes objetos, nunca a grade
+genérica de "ícone num quadradinho + título".
+- **Letreiro** (`fonts.sign`, Barlow Condensed): só em sinalização, em maiúsculas: placa, estação, bilhete, painel.
+- **Trilha = linha de metrô**: cada unidade tem a cor de uma linha real (`METRO`); cada lição é uma estação; a próxima
+  mostra "VOUS ÊTES ICI" e o pato. A linha inteira é tocável.
+- **Unidade = placa de rua** (`Plaque`): esmalte azul `PLAQUE.bg`, filete branco, moldura verde, selo da linha com o número.
+- **Lição do dia = painel de partidas** (`DepartureBoard`): o único painel grafite do app nos dois temas, texto âmbar.
+- **Treinos e atalhos = bilhetes**: canhoto colorido com ícone branco, picote tracejado e entalhes, nome em letreiro.
+- **Progresso da aula = trecho de linha** (`MetroProgress`); **fim da aula = bilhete validado** com carimbo roxo "VALIDÉ".
+- **Perfil = passe** na proporção de cartão (1,586), com foto, nome em letreiro, título e barra até o próximo.
+
 - O **francês é o maior texto da tela**: sai num balão do pato (`Prompt`, papel com cauda), em Fraunces itálico 24 a 28.
   A instrução em português fica acima, como rótulo `h3` em `text2`.
 - No painel de erro, o título fica em `text` (a cor de erro fica no selo e no fundo) e a **resposta certa** é o maior texto,
