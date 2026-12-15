@@ -139,20 +139,7 @@ const dark = {
   },
 };
 
-// Cor de ação. Versão "laranja": o laranja do bico fica só no botão principal e na lição atual.
-// Versão "azul": o azul da noite de Paris vira a cor de ação, sem laranja nenhum (o bico do pato continua laranja).
-export const ACCENT = process.env.EXPO_PUBLIC_ACCENT === 'azul' ? 'azul' : 'laranja';
-if (ACCENT === 'azul') {
-  Object.assign(light, {
-    primary: '#2D50D6', primaryDark: '#2141B5', primarySoft: '#E8EDFB', onPrimary: '#FFFFFF', accent: '#2D50D6',
-    warnSoft: '#FFF3DA', link: '#2D50D6',
-  });
-  light.btn = { ...light.btn, primary: { bg: '#2D50D6', ledge: '#2141B5', fg: '#FFFFFF' }, gold: { bg: '#2D50D6', ledge: '#2141B5', fg: '#FFFFFF' } };
-  Object.assign(dark, {
-    primary: '#4A6CF0', primaryDark: '#3A58D0', primarySoft: '#1C2547', onPrimary: '#FFFFFF', accent: '#4A6CF0',
-  });
-  dark.btn = { ...dark.btn, primary: { bg: '#4A6CF0', ledge: '#3A58D0', fg: '#FFFFFF' }, gold: { bg: '#4A6CF0', ledge: '#3A58D0', fg: '#FFFFFF' } };
-}
+// Cor de ação: o laranja do bico fica só no botão principal e na lição atual. Progresso e gráficos usam o azul (ink).
 
 // As três cores da faixa tricolor (assinatura, aparece pequena no topo dos destaques)
 export const tricolore = ['#3A63E0', '#F5F1E8', '#E8473F'];
