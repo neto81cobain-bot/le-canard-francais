@@ -61,7 +61,7 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
   // Cor personalizada: escolhe texto branco ou escuro conforme o contraste
   const v = color ? { ...base, fg: readableOn(color, base.fg) } : base;
   const bg = color || v.bg;
-  const h = small ? 44 : 52;
+  const h = small ? 44 : 54;
   const off = disabled ? { bg: t.surface2, fg: t.text3 } : null;
   return (
     <Tap
@@ -74,7 +74,7 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
       style={[
         {
           height: h,
-          borderRadius: radius.md,
+          borderRadius: radius.pill,
           backgroundColor: off ? off.bg : bg,
           borderWidth: v.border && !off ? 1 : 0,
           borderColor: v.border,
@@ -92,7 +92,7 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
       ) : (
         <>
           {icon ? <Icon name={icon} size={small ? 18 : 20} color={off ? off.fg : v.fg} stroke={2.2} /> : null}
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: small ? 15 : 16, color: off ? off.fg : v.fg }}>{title}</Text>
+          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: small ? 15 : 17, letterSpacing: 0.1, color: off ? off.fg : v.fg }}>{title}</Text>
         </>
       )}
     </Tap>
@@ -107,7 +107,7 @@ export function Card({ children, style, onPress, padded = true, tone }) {
       // O único nível de container (DESIGN.md): superfície, sem borda, sem sombra.
       backgroundColor: tone || t.surface,
       borderRadius: radius.lg,
-      padding: padded ? 16 : 0,
+      padding: padded ? 20 : 0,
     },
     style,
   ];
@@ -125,10 +125,10 @@ export function Chip({ label, color, icon, style, big, bg }) {
     return (
       <View
         accessibilityState={{ selected: on }}
-        style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: on ? t.text : t.border, backgroundColor: on ? t.surface2 : 'transparent' }, style]}
+        style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: on ? t.primary : t.border, backgroundColor: on ? t.primarySoft : 'transparent' }, style]}
       >
-        {icon ? <Icon name={icon} size={16} color={on ? t.text : t.text2} stroke={2} /> : null}
-        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: on ? t.text : t.text2 }, tnum]}>{label}</Text>
+        {icon ? <Icon name={icon} size={16} color={on ? t.link : t.text2} stroke={2} /> : null}
+        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: on ? t.link : t.text2 }, tnum]}>{label}</Text>
       </View>
     );
   }
@@ -142,7 +142,7 @@ export function Chip({ label, color, icon, style, big, bg }) {
 }
 
 // ─── PROGRESS BAR ─────────────────────────────────────────
-export function ProgressBar({ value = 0, color, height = 4, track, style }) {
+export function ProgressBar({ value = 0, color, height = 6, track, style }) {
   const t = useTheme();
   const w = useRef(new Animated.Value(value)).current;
   useEffect(() => {
@@ -154,8 +154,7 @@ export function ProgressBar({ value = 0, color, height = 4, track, style }) {
         style={{
           height,
           borderRadius: height,
-          // Tinta. Só acerto/erro mantêm a cor de estado.
-          backgroundColor: color === t.error ? t.error : t.ink,
+          backgroundColor: color || t.ink,
           width: w.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
         }}
       />
@@ -164,7 +163,7 @@ export function ProgressBar({ value = 0, color, height = 4, track, style }) {
 }
 
 // ─── RING ─────────────────────────────────────────────────
-export function Ring({ value = 0, size = 64, stroke = 4, color, track, children }) {
+export function Ring({ value = 0, size = 64, stroke = 6, color, track, children }) {
   const t = useTheme();
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -176,7 +175,7 @@ export function Ring({ value = 0, size = 64, stroke = 4, color, track, children 
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={color === '#fff' || color === '#FFFFFF' || color === t.error ? color : t.ink}
+          stroke={color || t.ink}
           strokeWidth={stroke}
           fill="none"
           strokeDasharray={`${c} ${c}`}

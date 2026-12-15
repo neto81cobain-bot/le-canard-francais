@@ -26,7 +26,7 @@ function TabBar({ state, navigation, emitter, navigateToTab }) {
         const cfg = TABS[route.name];
         if (!cfg) return null;
         const focused = state.index === i;
-        const color = focused ? (t.mode === 'dark' ? '#A3B5E0' : t.primary) : t.text3;
+        const color = focused ? t.tabActive : t.text3;
         return (
           <Pressable
             key={route.key}

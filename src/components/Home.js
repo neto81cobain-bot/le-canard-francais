@@ -47,19 +47,19 @@ export const ACTIVITIES = {
   wordquiz: { icon: 'sparkles', emoji: '💬', label: 'Frase do dia', color: PRUNE, go: P('wordquiz'), kind: 'wordquiz' },
 };
 export const DEFAULT_SHORTCUTS = ['quick', 'review', 'marathon', 'library'];
+const SHORTCUT_POOL = ['quick', 'flashcards', 'mistakes', 'timed', 'grammar', 'sounds', 'review', 'marathon'];
 
 export function HomeTabs({ value, onChange }) {
   const t = useTheme();
   const tabs = [['hoje', 'Hoje'], ['trilha', 'Trilha'], ['explorar', 'Explorar']];
-  // Abas de texto com um traço embaixo da ativa: sem caixa em volta.
+  // Controle segmentado: uma pílula clara marca a aba ativa.
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 24, borderBottomWidth: 1, borderBottomColor: t.border }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', padding: 4, borderRadius: radius.pill, backgroundColor: t.surface }}>
       {tabs.map(([id, l]) => {
         const on = value === id;
         return (
-          <Pressable key={id} onPress={() => onChange(id)} accessibilityRole="tab" accessibilityLabel={l} accessibilityState={{ selected: on }} hitSlop={{ top: 4, bottom: 4, left: 8, right: 8 }} style={{ minHeight: 44, justifyContent: 'center' }}>
-            <Text numberOfLines={1} style={{ fontFamily: on ? fonts.bodyBold : fonts.bodySemi, fontSize: 16, lineHeight: 22, color: on ? t.text : t.text3 }}>{l}</Text>
-            <View style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: 2, backgroundColor: on ? t.text : 'transparent' }} />
+          <Pressable key={id} onPress={() => onChange(id)} accessibilityRole="tab" accessibilityLabel={l} accessibilityState={{ selected: on }} style={{ flex: 1, minHeight: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.surface3 : 'transparent' }}>
+            <Text numberOfLines={1} style={{ fontFamily: on ? fonts.bodyHeavy : fonts.bodySemi, fontSize: 15, color: on ? t.text : t.text3 }}>{l}</Text>
           </Pressable>
         );
       })}
@@ -72,7 +72,7 @@ export function ActIcon({ a, size = 54, done }) {
   const t = useTheme();
   return (
     <View style={{ width: size, height: Math.round(size * 0.6), alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={done ? 'check' : a.icon} size={Math.round(size * 0.46)} color={done ? t.text3 : t.text} stroke={1.8} />
+      <Icon name={done ? 'check' : a.icon} size={Math.round(size * 0.46)} color={done ? t.success : t.link} stroke={2} />
     </View>
   );
 }
@@ -82,9 +82,9 @@ function ActTile({ id, done }) {
   const a = ACTIVITIES[id];
   if (!a) return null;
   return (
-    <Tap onPress={a.go} accessibilityLabel={done ? `${a.label}, feito hoje` : a.label} style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 12 }}>
-      <ActIcon a={a} done={done} />
-      <Text numberOfLines={1} style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: done ? t.text3 : t.text2 }}>{a.label}</Text>
+    <Tap onPress={a.go} accessibilityLabel={done ? `${a.label}, feito hoje` : a.label} style={{ flex: 1, alignItems: 'center', gap: 8, paddingVertical: 14, paddingHorizontal: 4, borderRadius: radius.md, backgroundColor: t.surface }}>
+      <ActIcon a={a} done={done} size={44} />
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: done ? t.text3 : t.text }}>{a.label}</Text>
     </Tap>
   );
 }
@@ -96,8 +96,8 @@ function ActRow({ id, done, last }) {
   if (!a) return null;
   return (
     <Tap onPress={a.go} scaleTo={0.99} accessibilityLabel={done ? `${a.label}, feito hoje` : a.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 52, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.border }}>
-      <Icon name={a.icon} size={22} color={t.text2} stroke={1.8} />
-      <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}>{a.label}</Text>
+      <Icon name={a.icon} size={22} color={t.link} stroke={2} />
+      <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, color: t.text }}>{a.label}</Text>
       {done ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }}>Feito hoje</Text> : <Icon name="chevron" size={18} color={t.text3} />}
     </Tap>
   );
@@ -110,14 +110,17 @@ export function Shortcuts() {
   const [edit, setEdit] = useState(false);
   const list = (state.settings.shortcuts || DEFAULT_SHORTCUTS).filter((x) => ACTIVITIES[x]).slice(0, 4);
   const [draft, setDraft] = useState(list);
+  // O que já está no plano de hoje não se repete nos atalhos: entra outra atividade no lugar.
+  const inPlan = new Set(dailyPlan(state).map((p) => p.kind));
+  const shown = [...list, ...SHORTCUT_POOL].filter((id, i, arr) => ACTIVITIES[id] && arr.indexOf(id) === i && !inPlan.has(ACTIVITIES[id].kind)).slice(0, 4);
   return (
-    <View style={{ marginTop: 24 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <T v="label" style={{ flex: 1 }}>Seus atalhos</T>
-        <Pressable onPress={() => { setDraft(list); setEdit(true); }} hitSlop={16} accessibilityRole="button" accessibilityLabel="Editar atalhos"><Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2 }}>Editar</Text></Pressable>
+    <View style={{ marginTop: 28 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+        <T v="label" style={{ flex: 1 }}>Atalhos</T>
+        <Pressable onPress={() => { setDraft(list); setEdit(true); }} hitSlop={16} accessibilityRole="button" accessibilityLabel="Editar atalhos"><Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.link }}>Editar</Text></Pressable>
       </View>
-      <View style={{ flexDirection: 'row', gap: 4, marginTop: 4, marginHorizontal: -8 }}>
-        {list.map((id) => <ActTile key={id} id={id} done={(state.daily.kinds || []).includes(ACTIVITIES[id].kind)} />)}
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        {shown.map((id) => <ActTile key={id} id={id} done={(state.daily.kinds || []).includes(ACTIVITIES[id].kind)} />)}
       </View>
       <Sheet visible={edit} onClose={() => setEdit(false)}>
         <Text style={{ fontFamily: fonts.display, fontSize: 21, color: t.text }}>Escolha 4 atalhos</Text>
@@ -126,8 +129,8 @@ export function Shortcuts() {
           {Object.entries(ACTIVITIES).map(([id, a]) => {
             const on = draft.includes(id);
             return (
-              <Pressable key={id} onPress={() => setDraft(on ? draft.filter((x) => x !== id) : draft.length < 4 ? [...draft, id] : [...draft.slice(1), id])} accessibilityRole="checkbox" accessibilityLabel={a.label} accessibilityState={{ checked: on }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: on ? t.text : t.border }}>
-                <Icon name={on ? 'check' : a.icon} size={16} color={on ? t.text : t.text2} />
+              <Pressable key={id} onPress={() => setDraft(on ? draft.filter((x) => x !== id) : draft.length < 4 ? [...draft, id] : [...draft.slice(1), id])} accessibilityRole="checkbox" accessibilityLabel={a.label} accessibilityState={{ checked: on }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, minHeight: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: on ? t.primary : t.border, backgroundColor: on ? t.primarySoft : 'transparent' }}>
+                <Icon name={on ? 'check' : a.icon} size={16} color={on ? t.link : t.text2} />
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.text }}>{a.label}</Text>
               </Pressable>
             );
@@ -169,21 +172,24 @@ export function DailyPlanCard({ style }) {
   const t = useTheme();
   const plan = dailyPlan(state);
   const done = plan.filter((p) => p.done).length;
-  // Seção solta: título, contagem e lista com linhas finas. Sem card.
   return (
     <View style={style}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 12 }}>
         <T v="h3" style={{ flex: 1 }}>Plano de hoje</T>
-        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2 }, tnum]}>{done === plan.length ? 'Completo' : `${done} de ${plan.length}`}</Text>
+        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: done === plan.length ? t.successText : t.text2 }, tnum]}>{done === plan.length ? 'Completo' : `${done} de ${plan.length}`}</Text>
       </View>
-      <ProgressBar value={done / plan.length} style={{ marginBottom: 4 }} />
-      {plan.map((p, i) => (
-        <Tap key={p.id} onPress={p.go} scaleTo={0.99} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 52, borderBottomWidth: i === plan.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
-          <Icon name={p.done ? 'check' : p.icon} size={20} color={p.done ? t.text3 : t.text2} stroke={2} />
-          <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 16, color: p.done ? t.text3 : t.text, textDecorationLine: p.done ? 'line-through' : 'none' }}>{p.label}</Text>
-          {!p.done ? <Icon name="chevron" size={18} color={t.text3} /> : null}
-        </Tap>
-      ))}
+      <View style={{ backgroundColor: t.surface, borderRadius: radius.lg, paddingHorizontal: 16 }}>
+        {plan.map((p, i) => (
+          <Tap key={p.id} onPress={p.go} scaleTo={0.99} accessibilityLabel={p.done ? `${p.label}, feito` : p.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, borderBottomWidth: i === plan.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
+            <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: p.done ? t.success : 'transparent', borderWidth: p.done ? 0 : 2, borderColor: t.borderStrong }}>
+              {p.done ? <Icon name="check" size={16} color={t.mode === 'dark' ? t.bg : '#fff'} stroke={3} /> : null}
+            </View>
+            <Icon name={p.icon} size={20} color={p.done ? t.text3 : t.link} stroke={2} />
+            <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, color: p.done ? t.text3 : t.text }}>{p.label}</Text>
+            {!p.done ? <Icon name="chevron" size={18} color={t.text3} /> : null}
+          </Tap>
+        ))}
+      </View>
     </View>
   );
 }
@@ -211,13 +217,13 @@ export function MilestoneCard({ style }) {
   const m = nextMilestone(state);
   if (!m) return null;
   return (
-    <Tap onPress={() => router.push('/shop')} scaleTo={0.99} accessibilityLabel={`Próximo marco: ${m.title}, ${m.sub}`} style={[{ gap: 8 }, style]}>
+    <Tap onPress={() => router.push('/shop')} scaleTo={0.99} accessibilityLabel={`Próximo marco: ${m.title}, ${m.sub}`} style={[{ gap: 10, padding: 20, borderRadius: radius.lg, backgroundColor: t.surface }, style]}>
       <T v="label">Próximo marco</T>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
         <T v="title" style={{ flex: 1 }}>{m.title}</T>
         <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2 }, tnum]}>{m.v}/{m.max}</Text>
       </View>
-      <ProgressBar value={m.v / m.max} />
+      <ProgressBar value={m.v / m.max} color={t.xp} />
       <T v="small">{m.sub}</T>
     </Tap>
   );

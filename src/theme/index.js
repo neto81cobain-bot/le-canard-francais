@@ -27,105 +27,117 @@ export const palette = {
   cream: '#F6F2EA',
 };
 
+// Premium escuro-primeiro (referências: Headspace, Speak, CapWords).
+// Fundo quase preto azulado, superfícies em degraus de luminância, um azul vivo como única cor de ação.
+// Cores semânticas só onde têm significado: fogo da ofensiva, raio do XP, coração das vidas.
 const light = {
   mode: 'light',
-  bg: '#F6F2EA',
-  surface: '#FFFDF8',
-  surface2: '#EFE9DE',
-  surface3: '#E4DCCD',
-  border: '#E4DBCB',
-  borderStrong: '#CFC4AF',
-  text: '#1D1B17',
-  text2: '#55504A',
-  text3: '#6B655C', // ≥4.5:1 sobre bg, surface e surface2
-  link: '#1D1B17', // links são tinta em negrito: a cor de ação fica só no CTA e na aba ativa
-  successText: '#2E6B4E',
-  goldText: '#55504A', // recompensa não ganha cor própria
-  warnSoft: '#EFE9DE',
-  primary: palette.navy,
-  primaryDark: palette.navyDark,
-  primarySoft: '#EFE9DE',
+  bg: '#F5F4F0',
+  surface: '#FFFFFF',
+  surface2: '#EDECE7',
+  surface3: '#E2E0DA',
+  border: '#E6E4DE',
+  borderStrong: '#CBC8BF',
+  text: '#15171C',
+  text2: '#4A4F5A',
+  text3: '#666B76',
+  link: '#2F5BEA',
+  successText: '#1F7A4D',
+  goldText: '#8A5A00',
+  warnSoft: '#FFF3DA',
+  primary: '#2F5BEA',
+  primaryDark: '#2449C4',
+  primarySoft: '#E6ECFD',
   onPrimary: '#FFFFFF',
-  accent: palette.red,
-  success: '#2F6F5A',
-  successSoft: palette.greenSoft,
-  error: '#B5442F',
-  errorSoft: palette.redSoft,
-  gold: '#55504A',
-  goldSoft: '#EFE9DE',
-  sky: '#55504A',
-  skySoft: '#EFE9DE',
-  ink: '#1D1B17', // preenchimento de progresso e marcas neutras
-  line: '#E4DBCB',
-  shadow: 'rgba(29, 27, 23, 0.06)',
-  overlay: 'rgba(20, 19, 15, 0.45)',
-  tabBar: '#FFFDF8',
+  accent: '#2F5BEA',
+  success: '#1F9D5C',
+  successSoft: '#E1F4EA',
+  error: '#D93D4A',
+  errorSoft: '#FCE6E8',
+  gold: '#E8A300',
+  goldSoft: '#FFF3DA',
+  sky: '#2F5BEA',
+  skySoft: '#E6ECFD',
+  streak: '#F26B1D',
+  xp: '#E8A300',
+  heart: '#E5484D',
+  ink: '#2F5BEA',
+  line: '#E6E4DE',
+  shadow: 'rgba(21, 23, 28, 0.06)',
+  overlay: 'rgba(10, 12, 16, 0.45)',
+  tabBar: '#FFFFFF',
+  tabActive: '#2F5BEA',
   statusBar: 'dark',
-  // Cores dos botões: cada par fundo/texto passa 4.5:1
   btn: {
-    primary: { bg: palette.navy, ledge: palette.navyDark, fg: '#FFFFFF' },
-    success: { bg: '#2F6F5A', ledge: '#24564A', fg: '#FFFFFF' },
-    danger: { bg: palette.red, ledge: palette.redDark, fg: '#FFFFFF' },
-    gold: { bg: palette.navy, ledge: palette.navyDark, fg: '#FFFFFF' },
-    error: { bg: palette.red, ledge: palette.redDark, fg: '#FFFFFF' },
+    primary: { bg: '#2F5BEA', ledge: '#2449C4', fg: '#FFFFFF' },
+    success: { bg: '#1F7A4D', ledge: '#17603C', fg: '#FFFFFF' },
+    danger: { bg: '#C9303E', ledge: '#A42532', fg: '#FFFFFF' },
+    gold: { bg: '#2F5BEA', ledge: '#2449C4', fg: '#FFFFFF' },
+    error: { bg: '#C9303E', ledge: '#A42532', fg: '#FFFFFF' },
   },
 };
 
 const dark = {
   mode: 'dark',
-  bg: '#14130F',
-  surface: '#1D1B17',
-  surface2: '#26231E',
-  surface3: '#302C26',
-  border: '#34302A',
-  borderStrong: '#4A443B',
-  text: '#F1ECE2',
-  text2: '#BDB5A7',
-  text3: '#9A9284',
-  link: '#F1ECE2',
-  successText: '#7FBF9C',
-  goldText: '#BDB5A7',
-  warnSoft: '#26231E',
-  primary: '#5470B2', // branco por cima passa 4.5:1; como ícone sobre o fundo passa 3:1 (texto longo usa link)
-  primaryDark: '#3F5A9C',
-  primarySoft: '#26231E',
+  bg: '#0E1014',
+  surface: '#181B21',
+  surface2: '#22262E',
+  surface3: '#2D323B',
+  border: '#262A32',
+  borderStrong: '#3A404B',
+  text: '#F2F2EF',
+  text2: '#AAB0BA',
+  text3: '#868C97',
+  link: '#8AA6FF',
+  successText: '#5FD69A',
+  goldText: '#FFC94D',
+  warnSoft: '#2A2416',
+  primary: '#3A66F5', // branco por cima passa 4.5:1
+  primaryDark: '#2B52D6',
+  primarySoft: '#1C2540',
   onPrimary: '#FFFFFF',
-  accent: '#E88B72',
-  success: '#7FBF9C',
-  successSoft: '#1E2C25',
-  error: '#E88B72',
-  errorSoft: '#3A221C',
-  gold: '#BDB5A7',
-  goldSoft: '#26231E',
-  sky: '#BDB5A7',
-  skySoft: '#26231E',
-  ink: '#F1ECE2',
-  line: '#34302A',
-  shadow: 'rgba(0,0,0,0.3)',
-  overlay: 'rgba(0, 0, 0, 0.6)',
-  tabBar: '#1D1B17',
+  accent: '#8AA6FF',
+  success: '#3DCB82',
+  successSoft: '#14291F',
+  error: '#FF6B76',
+  errorSoft: '#341A1E',
+  gold: '#FFC23D',
+  goldSoft: '#2A2416',
+  sky: '#8AA6FF',
+  skySoft: '#1C2540',
+  streak: '#FF8A3D',
+  xp: '#FFC23D',
+  heart: '#FF5A65',
+  ink: '#5B82FF',
+  line: '#262A32',
+  shadow: 'rgba(0,0,0,0.4)',
+  overlay: 'rgba(0, 0, 0, 0.65)',
+  tabBar: '#12151A',
+  tabActive: '#8AA6FF',
   statusBar: 'light',
   btn: {
-    primary: { bg: '#5470B2', ledge: '#3F5A9C', fg: '#FFFFFF' },
-    success: { bg: '#7FBF9C', ledge: '#5E9C7B', fg: '#14130F' },
-    danger: { bg: '#E88B72', ledge: '#C26A53', fg: '#14130F' },
-    gold: { bg: '#5470B2', ledge: '#3F5A9C', fg: '#FFFFFF' },
-    error: { bg: '#E88B72', ledge: '#C26A53', fg: '#14130F' },
+    primary: { bg: '#3A66F5', ledge: '#2B52D6', fg: '#FFFFFF' },
+    success: { bg: '#3DCB82', ledge: '#2EA56A', fg: '#0E1014' },
+    danger: { bg: '#FF6B76', ledge: '#D9505B', fg: '#0E1014' },
+    gold: { bg: '#3A66F5', ledge: '#2B52D6', fg: '#FFFFFF' },
+    error: { bg: '#FF6B76', ledge: '#D9505B', fg: '#0E1014' },
   },
 };
 
 export const fonts = {
-  display: 'Fraunces_700Bold',
-  displaySemi: 'Fraunces_600SemiBold',
+  // Títulos em Nunito Black: arredondado e amigável, como os apps de idioma premium.
+  // A Fraunces itálica fica só para as frases em francês.
+  display: 'Nunito_900Black',
+  displaySemi: 'Nunito_800ExtraBold',
   displayItalic: 'Fraunces_600SemiBold_Italic',
   body: 'Nunito_500Medium',
   bodyRegular: 'Nunito_400Regular',
   bodySemi: 'Nunito_600SemiBold',
   bodyBold: 'Nunito_700Bold',
-  bodyHeavy: 'Nunito_700Bold', // o 800 deixava tudo com cara de botão de jogo
+  bodyHeavy: 'Nunito_800ExtraBold',
 };
 
-export const radius = { sm: 8, md: 12, lg: 16, xl: 16, pill: 999 };
+export const radius = { sm: 10, md: 14, lg: 20, xl: 24, pill: 999 };
 // Números alinhados (XP, dias, placar, %): use em qualquer Text que mostre número.
 export const tnum = { fontVariant: ['tabular-nums'] };
 export const space = (n) => n * 4;
@@ -144,15 +156,15 @@ export const minTouch = 48;
 
 // Escala tipográfica única: o componente <T v="..."> lê daqui.
 export const type = {
-  h1: { fontFamily: fonts.display, fontSize: 30, lineHeight: 36 },
-  h2: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30 },
-  h3: { fontFamily: fonts.displaySemi, fontSize: 19, lineHeight: 25 },
+  h1: { fontFamily: fonts.display, fontSize: 30, lineHeight: 36, letterSpacing: -0.3 },
+  h2: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.2 },
+  h3: { fontFamily: fonts.displaySemi, fontSize: 20, lineHeight: 26 },
   title: { fontFamily: fonts.bodyHeavy, fontSize: 17, lineHeight: 23 },
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23 },
   bodyBold: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 23 },
   small: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20 },
   caption: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18 },
-  label: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, letterSpacing: 0.2 },
+  label: { fontFamily: fonts.bodyHeavy, fontSize: 12, lineHeight: 16, letterSpacing: 0.8, textTransform: 'uppercase' },
   fr: { fontFamily: fonts.displayItalic, fontSize: 22, lineHeight: 30 },
   frBig: { fontFamily: fonts.displayItalic, fontSize: 28, lineHeight: 36 },
   num: { fontFamily: fonts.bodyHeavy, fontSize: 22, lineHeight: 26, fontVariant: ['tabular-nums'] },
@@ -161,7 +173,7 @@ export const type = {
 // Seis tons de tinta que se repetem pela trilha: variam sem virar arco-íris.
 // Todas passam 4.5:1 com texto branco (o cartão da unidade e o “Continuar” usam branco por cima).
 // A trilha não muda de cor por unidade: tudo é tinta, e a cor de ação marca só onde você está.
-const unitInk = { main: '#26407A', soft: '#EFE9DE', dark: '#1B2F5C' };
+const unitInk = { main: '#2F5BEA', soft: '#E6ECFD', dark: '#2449C4' };
 export const unitColors = [unitInk, unitInk, unitInk, unitInk, unitInk, unitInk];
 
 const ThemeCtx = createContext(light);

@@ -124,7 +124,7 @@ export function SpeakableText({ text, style, color, gloss }) {
 }
 
 // ─── CONFETTI ─────────────────────────────────────────────
-const COLORS = ['#26407A', '#1D1B17', '#B5442F', '#2F6F5A', '#E3AC3F', '#F6F2EA'];
+const COLORS = ['#2F5BEA', '#FFC23D', '#FF8A3D', '#3DCB82', '#FF5A65', '#8AA6FF'];
 export function Confetti({ count = 40, run: runProp = true }) {
   const run = runProp && !a11y.reduceMotion;
   const { width, height } = Dimensions.get('window');
