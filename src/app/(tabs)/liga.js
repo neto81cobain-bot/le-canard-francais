@@ -212,7 +212,7 @@ export default function League() {
         </View>
         <View style={{ padding: 22, paddingTop: 18, gap: 4 }}>
           <Eyebrow color={t.link}>Sua divisão · {tier + 1} de {LEAGUES.length}</Eyebrow>
-          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: fonts.displayItalic, fontSize: 56, lineHeight: 64, letterSpacing: -1.5, color: t.ink }}>{league.name}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: fonts.sign, fontSize: 64, lineHeight: 68, letterSpacing: 0.5, color: t.ink, textTransform: 'uppercase' }}>{league.name}</Text>
           <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20, color: t.text2 }, tnum]}>Bata a meta da semana para subir · termina em {days}d {hours}h</Text>
           {/* Escada das divisões: degraus que sobem. Feito = tinta, atual = bico, à frente = trilho. Nome embaixo. */}
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, marginTop: 16 }} accessibilityLabel={`Divisão ${tier + 1} de ${LEAGUES.length}`}>

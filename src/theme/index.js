@@ -176,7 +176,27 @@ export const fonts = {
   // Dois pesos de Nunito no app inteiro (Skill 2.0): 500 para ler, 700 para dar ênfase.
   // O 800 deixava botões e rótulos com cara de app infantil; bodyHeavy agora é o mesmo 700.
   bodyHeavy: 'Nunito_700Bold',
+  // Letreiro: sem serifa condensada, como as placas de rua e do metrô de Paris. Só em sinalização
+  // (placa da unidade, nome de estação, bilhete). É o que dá ao app uma voz que não é de template.
+  sign: 'BarlowCondensed_700Bold',
+  signSemi: 'BarlowCondensed_600SemiBold',
 };
+
+// ─── PARIS ────────────────────────────────────────────────
+// A trilha é o metrô: cada unidade é uma linha com a cor de uma linha real do metrô de Paris;
+// cada lição, uma estação. As cores são fixas nos dois temas (é sinalização, como na rua).
+export const METRO = ['#FFCD00', '#003CA6', '#837902', '#CF009E', '#FF7E2E', '#6ECA97', '#FA9ABA', '#E19BDF', '#B6BD00', '#C9910D', '#704B1C', '#007852', '#6EC4E8', '#62259D'];
+// Texto sobre a cor da linha: escuro nas linhas claras, branco nas escuras (contraste ≥ 4.5:1).
+export function onLine(hex) {
+  const h = hex.replace('#', '');
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return (1.05) / (L + 0.05) >= 4.5 ? '#FFFFFF' : '#14181F';
+}
+// Placa de rua de Paris: esmalte azul, filete branco por dentro, moldura verde.
+// Letreiro de plataforma: fundo grafite, texto branco, minutos em âmbar. Fixo nos dois temas.
+export const BOARD = { bg: '#12171E', band: '#1B222C', edge: '#2A3340', text: '#F5F3EE', dim: '#A9B1BC', amber: '#FFB81C', track: '#3A4452' };
+export const PLAQUE = { bg: '#1F3A5F', frame: '#2F5D46', line: 'rgba(255,255,255,0.92)', text: '#FFFFFF', text2: 'rgba(255,255,255,0.78)' };
 
 // Botões e campos usam `btn` (14): retângulo macio, não pílula. Destaques usam `xl` (28).
 export const radius = { xs: 6, sm: 8, md: 12, btn: 14, lg: 20, xl: 28, pill: 999 };
@@ -213,7 +233,8 @@ export const type = {
   fr: { fontFamily: fonts.displayItalic, fontSize: 22, lineHeight: 30 },
   frBig: { fontFamily: fonts.displayItalic, fontSize: 28, lineHeight: 36, letterSpacing: -0.3 },
   num: { fontFamily: fonts.display, fontSize: 24, lineHeight: 28, letterSpacing: -0.3, fontVariant: ['lining-nums', 'tabular-nums'] },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, letterSpacing: 0.3 },
+  // Rótulo acima de título = letreiro (placa de metrô): condensado, maiúsculo, espaçado. Vale para o app inteiro.
+  eyebrow: { fontFamily: fonts.sign, fontSize: 14, lineHeight: 18, letterSpacing: 1.2, textTransform: 'uppercase' },
 };
 
 // Seis tons de tinta que se repetem pela trilha: variam sem virar arco-íris.
