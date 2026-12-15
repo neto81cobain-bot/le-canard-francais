@@ -110,8 +110,8 @@ export function GridCard({ icon, emoji, title, sub, fr, onPress, badge, done, di
             <Icon name="check" size={12} color={t.mode === 'dark' ? t.bg : '#fff'} stroke={3} />
           </View>
         ) : badge ? (
-          <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: t.error, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={[{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: '#fff' }, tnum]}>{badge > 99 ? '99+' : badge}</Text>
+          <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={[{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.btn.error.fg }, tnum]}>{badge > 99 ? '99+' : badge}</Text>
           </View>
         ) : null}
       </View>

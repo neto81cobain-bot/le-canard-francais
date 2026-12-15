@@ -5,6 +5,7 @@ import { useStore } from '../store';
 import { useTheme, fonts, radius } from '../theme';
 import { levelOpen, unlockAt } from '../content/levels';
 import { toast } from '../services/dialog';
+import Icon from './Icon';
 
 // tiers: [{ id, label, emoji, level }]  (level = the lowest CEFR level of that tier)
 export default function TierTabs({ tiers, value, onChange, counts = {}, allLabel }) {
@@ -27,7 +28,8 @@ export default function TierTabs({ tiers, value, onChange, counts = {}, allLabel
             style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 }}
           >
             <Text style={{ fontFamily: on ? fonts.bodyBold : fonts.bodySemi, fontSize: 15, color: on ? t.text : open ? t.text2 : t.text3 }}>{o.label}</Text>
-            {counts[o.id] != null ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3, fontVariant: ['tabular-nums'] }}>{open ? counts[o.id] : '·'}</Text> : null}
+            {/* Bloqueado = cadeado, não um ponto solto: o estado não pode depender de um sinal ambíguo */}
+            {!open ? <Icon name="lock" size={13} color={t.text3} stroke={2.2} /> : counts[o.id] != null ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3, fontVariant: ['tabular-nums'] }}>{counts[o.id]}</Text> : null}
             <View style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: 2, backgroundColor: on ? t.text : 'transparent' }} />
           </Pressable>
         );

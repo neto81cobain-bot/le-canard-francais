@@ -85,8 +85,8 @@ export default function Reminders() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 16, marginTop: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.border }}>
         <Duck size={54} mood="worried" noBadge />
         <View style={{ flex: 1 }}>
-          <T v="bodyBold">Canard preocupado · 23h</T>
-          <T v="small">Se o dia estiver acabando sem prática, ele fica aflito e te avisa.</T>
+          <T v="bodyBold">Último lembrete · 23h</T>
+          <T v="small">Se o dia estiver acabando sem prática, o Canard te lembra com calma.</T>
         </View>
         <Switch value={state.settings.worriedPing !== false} onValueChange={(v) => actions.setSettings({ worriedPing: v })} trackColor={{ true: t.ink }} />
       </View>

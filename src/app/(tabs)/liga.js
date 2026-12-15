@@ -218,7 +218,7 @@ export default function League() {
         {LEAGUES.map((l, i) => (
           <View key={l.id} style={{ flex: 1, gap: 4 }}>
             <View style={{ height: 4, borderRadius: 2, backgroundColor: i <= tier ? t.ink : t.surface2 }} />
-            <Text numberOfLines={1} style={{ fontFamily: i === tier ? fonts.bodyBold : fonts.bodySemi, fontSize: 11, color: i === tier ? t.text : t.text3 }}>{l.id === 'eiffel' ? 'Eiffel' : l.name}</Text>
+            <Text numberOfLines={1} style={{ fontFamily: i === tier ? fonts.bodyBold : fonts.bodySemi, fontSize: 12, color: i === tier ? t.text : t.text3 }}>{l.id === 'eiffel' ? 'Eiffel' : l.name}</Text>
           </View>
         ))}
       </View>

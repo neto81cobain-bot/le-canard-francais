@@ -121,8 +121,8 @@ export default function Practice() {
         <Tile emoji="⏱️" title="Contra o relógio" sub={`Recorde: ${state.stats.timedBest}`} onPress={() => go('timed')} />
       </CardGrid>
 
-      <T v="h3" style={{ marginTop: 32 }}>As 4 habilidades</T>
-      <T v="caption" style={{ marginTop: 2, marginBottom: 12 }}>Ler, ouvir, escrever e falar</T>
+      <T v="h3" style={{ marginTop: 32 }}>Ouvir, falar e escrever</T>
+      <T v="caption" style={{ marginTop: 2, marginBottom: 12 }}>Escuta, pronúncia, ditado e diário</T>
       <CardGrid>
         <Tile emoji="👂" title="Escuta" sub="Pares de sons e ditado" onPress={() => go('listening')} />
         <Tile emoji="✍️" title="Escrita" sub="Frases em francês" onPress={() => go('writing')} />

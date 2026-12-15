@@ -1,66 +1,52 @@
 # DESIGN.md — Le Canard
 
 Lei visual do app. Toda tela nova ou revisada segue este arquivo e a skill
-`.claude/skills/app-design-polish`. Se algo aqui conflitar com o gosto do momento, vale o arquivo.
+`.claude/skills/skill-2-0`. Os valores moram em `src/theme/index.js`: nunca escreva cor,
+tamanho ou raio solto numa tela. Se algo aqui conflitar com o gosto do momento, vale o arquivo.
 
-## As 4 cores
+## Assinatura
+- **Azul da noite de Paris** (`hero`) no cartão de destaque de cada aba, com a faixa tricolor pequena no topo.
+- **Laranja do bico** (`primary` `#FF9F2E`, texto `#1A1206`): só no botão principal da tela e na lição atual da trilha.
+- **Fraunces itálica** só para francês (títulos de lição, frases, nomes em francês dos cards). Nunito para o resto.
+- **O Canard** aparece em poucos estados ligados a situações reais. Ele torce, nunca cobra.
 
-| Papel | Claro | Escuro | Onde pode aparecer |
+## Cores com papel fixo
+| Papel | Token | Claro | Escuro |
 |---|---|---|---|
-| **Papel** (fundo) | `#F6F2EA` | `#14130F` | Fundo de todas as telas |
-| **Tinta** (texto) | `#1D1B17` | `#F1ECE2` | Texto, ícones, barras de progresso, links |
-| **Encre** (ação) | `#26407A` | `#5470B2` | Só no CTA principal da tela, na aba ativa e no nó atual da trilha |
-| **Brique** (alerta) | `#B5442F` | `#E88B72` | Erro, resposta errada, ofensiva em risco. Nunca decoração |
+| Fundo | `bg` | `#F7F3EC` | `#0F1115` |
+| Container | `surface` | `#FFFFFF` | `#191C22` |
+| Campo, trilho | `surface2` | `#EFE9DF` | `#22262E` |
+| Texto 1 / 2 / 3 | `text` `text2` `text3` | `#121A33` `#454E68` `#5E6780` | `#F3F4F7` `#B9BEC9` `#8F95A2` |
+| Link, ícone, progresso | `link` `icon` `ink` | `#2E4FC7` | `#AFC0FF` `#8FA8FF` `#7C9BFF` |
+| Ofensiva | `streak` | `#F26A1B` | `#FF7A2F` |
+| XP e recompensa | `xp` | `#A87400` | `#FFC23D` |
+| Erro | `error`, `btn.error` | `#D93D4A` | `#FF6B76` |
+| Acerto | `success` | `#1F9D5C` | `#3DCB82` |
 
-Estado de acerto: **Sálvia** `#2F6F5A` / `#7FBF9C`, só no retorno de resposta certa dentro dos exercícios.
+Cor por família de treino (`toneOf` em `Home.js`): escuta verde-água, escrita verde, fala coral,
+palavras e gramática ocre, provas e viagem ameixa, rapidez azul. Ícone na cor, círculo com 12% (claro) ou 16% (escuro) dela.
 
-O amarelo-mostarda `#E3AC3F` existe apenas no bico e nas patas do pato (arte do mascote).
+## Contraste (WCAG 2.2 AA, conferido nos dois temas)
+- Texto: 4.5:1 (texto grande 3:1). Ícone que informa, borda de campo e estado: 3:1.
+- Selo numérico (pendentes) usa o par `btn.error.bg` / `btn.error.fg`, nunca branco fixo.
+- O laranja do bico não passa 3:1 sobre o papel: nunca é o único sinal de um estado. Progresso usa `ink`.
 
-### Escala neutra (derivada da tinta)
-- Texto 2 (secundário): `#55504A` / `#BDB5A7`
-- Texto 3 (legenda): `#6B655C` / `#9A9284`
-- Superfície (único nível de container): `#FFFDF8` / `#1D1B17`
-- Superfície 2 (campo, trilho de progresso): `#EFE9DE` / `#26231E`
-- Linha: `#E4DBCB` / `#34302A` (1px)
+## Tipografia (`type` no tema)
+h1 Nunito 900 30/36 · h2 Nunito 900 24/30 · h3 Nunito 800 20/26 · title Nunito 800 17/23 ·
+body Nunito 500 16/23 · small Nunito 600 14/20 · caption Nunito 700 13/18 · fr Fraunces 600 itálico 22/30.
+Números sempre com `tnum`. Nada abaixo de 12. Texto que informa não é cortado em uma linha: use até 2.
 
-## Tipografia
-Hierarquia por tamanho, peso e cor. Nunca por caixa.
+## Espaço, raio e superfície
+- Grade de 4. Margem lateral 20. Entre seções 24 a 32; dentro da seção 8 a 16.
+- Raio: `radius` = 10, 14, 20, 24, pílula. Botões são pílula.
+- Dois níveis: fundo + container. Sem sombra, sem gradiente, sem brilho.
+- Cards em grade de 2 colunas para treinos; listas com linha de 1px para consulta (sons, configurações).
 
-| Token | Fonte | Tamanho / linha |
-|---|---|---|
-| h1 | Fraunces 700 | 30 / 36 |
-| h2 | Fraunces 700 | 24 / 30 |
-| h3 | Fraunces 600 | 19 / 25 |
-| title | Nunito 700 | 17 / 23 |
-| body | Nunito 500 | 16 / 23 |
-| small | Nunito 600 | 14 / 20 |
-| caption / label | Nunito 700 | 13 / 18 |
-| fr (frase em francês) | Fraunces 600 itálico | 22 / 30 |
-| num | Nunito 700, `tabular-nums` | 22 / 26 |
+## Estados
+- Bloqueado = cadeado, nunca só um ponto ou só cor.
+- Feito hoje = check verde no card. Pendente = selo com número.
+- Vazio explica o porquê e oferece a ação (`Empty` em `ui.js`).
 
-Números (XP, dias, placar, %, datas, contadores) sempre com `tabular-nums` (`type.num` ou `tnum`).
-
-## Espaço e grade
-- Grade de 4px. Valores permitidos: 4, 8, 12, 16, 20, 24, 32, 40.
-- Margem lateral das telas: **20px**.
-- Entre seções: **32px** de espaço (ou 24px + linha de 1px). Dentro de uma seção: 8–16px.
-- Listas: linhas de 1px entre itens, sem caixa em volta de cada item.
-- No celular, uma coluna. Grade de 2 colunas só para coisas que são de fato pares (ex.: duas opções de resposta lado a lado).
-
-## Superfícies e bordas
-- No máximo **2 níveis**: fundo (Papel) + 1 container (Superfície). Nada de card dentro de card.
-- Sem sombra. Sem gradiente. Sem brilho.
-- Raio: 12 (botões, campos, opções de resposta), 16 (o container), 24 (topo das folhas inferiores).
-- Ícones são de linha (traço 2), na cor do texto, **soltos**: nunca dentro de círculo ou quadrado colorido.
-- Etiquetas (pílulas) só quando carregam um estado que muda a decisão do usuário. Metadados vão como texto: `Unidade 3 · A1 · 12 min`.
-
-## Componentes base (`src/components/ui.js`)
-- `Button` primário: fundo Encre, texto branco, 52px, raio 12, sem degrau 3D. Secundário: contorno de 1px na cor da linha, texto tinta. Fantasma: só texto.
-- `Card`: o único container. Superfície, raio 16, sem borda, sem sombra. Use só quando o conteúdo precisa ser lido como um bloco; seções comuns ficam soltas no fundo.
-- `Row`: ícone solto + texto + chevron, linha de 1px embaixo.
-- `Chip`: metadado em texto secundário com ícone pequeno, sem fundo.
-- `ProgressBar` e `Ring`: trilho Superfície 2, preenchimento Tinta, 4px de altura.
-- `Stat`: número grande em `tabular-nums` + legenda, sem caixa.
-
-## Proibido (resumo da skill)
-Card-itis, ícone em caixinha colorida, gradiente, glow, sombra colorida, paleta slate/indigo/blue-500, excesso de pílulas coloridas, cor de ação fora do CTA principal e da navegação.
+## Motivação sem culpa
+Sem "está em risco", "não perca", pato aflito ou triste por falta de prática.
+Diga o que a pessoa ganha ("uma rodada de 5 minutos já conta") e celebre marcos.

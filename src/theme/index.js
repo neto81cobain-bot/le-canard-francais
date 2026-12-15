@@ -61,7 +61,7 @@ const light = {
   sky: '#2E4FC7',
   skySoft: '#E8EDFB',
   streak: '#F26A1B',
-  xp: '#E0A000',
+  xp: '#A87400', // 4.1:1 sobre o branco: ícone que informa precisa de 3:1 (skill 2.0, seção 4)
   heart: '#E5484D',
   hero: '#17244D',
   heroText: '#F7F3EC',

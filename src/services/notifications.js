@@ -67,7 +67,7 @@ function contentFor(r, night, { practicedToday, streakCount, due }) {
       return { title: '🔁 Hora de revisar', body: due ? `${due} palavras estão quase esquecidas. 2 minutinhos resolvem!` : 'Uma revisão rápida mantém tudo fresquinho na memória.' };
     case 'streak':
       if (today && practicedToday) return null;
-      return { title: streakCount > 0 ? `🔥 Não perca seus ${streakCount} dias!` : '🔥 Comece um streak hoje!', body: 'Uma lição rápida já conta. Bora? 🦆' };
+      return { title: streakCount > 0 ? `🔥 ${streakCount} dias seguidos. Hoje também?` : '🔥 Comece um streak hoje!', body: 'Uma lição rápida já conta. Bora? 🦆' };
     default: // smart
       if (today && !practicedToday) {
         return {
@@ -81,9 +81,9 @@ function contentFor(r, night, { practicedToday, streakCount, due }) {
 }
 
 const WORRIED = [
-  ['😟 O Canard está preocupado…', 'Já é tarde e você ainda não praticou hoje. Bora salvar o dia com 5 minutinhos?'],
-  ['😟 Psiu… ainda dá tempo!', 'O Canard não consegue dormir sem a sua lição de hoje. 🦆💤'],
-  ['😰 Alerta de pato aflito!', 'Faltam poucas horas para o dia acabar. Uma lição rápida resolve!'],
+  ['🦆 Ainda dá tempo hoje', 'Uma rodada de 5 minutos já conta para o seu dia.'],
+  ['🦆 Psiu… ainda dá tempo!', 'O Canard guardou uma lição curtinha para você. 💤'],
+  ['🦆 Fechar o dia com francês?', 'Faltam poucas horas. Uma lição rápida já conta.'],
 ];
 
 export async function scheduleReminders({ reminders = [], practicedToday, streakCount, due = 0, worried = true }) {

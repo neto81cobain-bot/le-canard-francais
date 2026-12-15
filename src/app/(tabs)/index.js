@@ -82,13 +82,14 @@ function Node({ lesson, status, color, offset, onPress, needsReview, stars, inde
   );
 }
 
-// Pontinhos entre as lições: desenham o caminho de uma bolinha à outra (laranja onde você já passou).
+// Pontinhos entre as lições: desenham o caminho de uma bolinha à outra. Onde você já passou, na cor do progresso (ink, ≥ 5:1);
+// o laranja sobre o papel dava 1.9:1 e quase não se distinguia do cinza.
 function PathDots({ from, to, reached }) {
   const t = useTheme();
   return (
     <View style={{ height: 22, justifyContent: 'space-evenly' }}>
       {[0.25, 0.5, 0.75].map((k) => (
-        <View key={k} style={{ alignSelf: 'center', width: 6, height: 6, borderRadius: 3, backgroundColor: reached ? t.primary : t.borderStrong, transform: [{ translateX: from + (to - from) * k }] }} />
+        <View key={k} style={{ alignSelf: 'center', width: 6, height: 6, borderRadius: 3, backgroundColor: reached ? t.ink : t.borderStrong, transform: [{ translateX: from + (to - from) * k }] }} />
       ))}
     </View>
   );
@@ -169,7 +170,7 @@ export default function Learn() {
           <DuckAvatar size={36} photo={avatarOf(state)} mood={duckMood} />
         </Pressable>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <T v="caption" numberOfLines={1}>{duckMood === 'worried' ? 'O Canard está preocupado' : duckMood === 'sad' ? 'O Canard sentiu sua falta' : duckMood === 'sleep' ? 'O Canard cochilou esperando' : greet + ','}</T>
+          <T v="caption" numberOfLines={1}>{duckMood === 'worried' ? 'Ainda dá tempo hoje,' : duckMood === 'sad' ? 'Que bom te ver de volta,' : duckMood === 'sleep' ? 'O Canard te esperou,' : greet + ','}</T>
           <T v="h3" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontFamily: fonts.display, fontSize: 19, lineHeight: 24 }}>{firstName}</T>
         </View>
         {/* Contadores juntos numa pílula compacta: sobra espaço para o nome */}
@@ -286,7 +287,7 @@ export default function Learn() {
             </Ring>
             <View style={{ flex: 1 }}>
               <Text style={[{ fontFamily: fonts.bodyHeavy, fontSize: 16, color: t.text }, tnum]}>{Math.min(state.daily.xp, goal)} de {goal} XP hoje</Text>
-              <T v="caption" numberOfLines={1}>{state.daily.goalHit ? 'Meta cumprida, ofensiva garantida' : `Faltam ${goal - state.daily.xp} XP para a ofensiva`}</T>
+              <T v="caption" numberOfLines={2}>{state.daily.goalHit ? 'Meta cumprida, ofensiva garantida' : `Faltam ${goal - state.daily.xp} XP para a ofensiva`}</T>
             </View>
             <View style={{ alignItems: 'center', paddingLeft: 12, borderLeftWidth: 1, borderLeftColor: t.border }}>
               <Text style={[{ fontFamily: fonts.bodyHeavy, fontSize: 16, color: t.text }, tnum]}>{missions.filter((m) => m.done).length}/{missions.length}</Text>
@@ -304,8 +305,8 @@ export default function Learn() {
             <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} scaleTo={0.99} style={{ marginTop: 24, flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, borderRadius: radius.lg, backgroundColor: t.warnSoft }}>
               <Icon name="flame" size={28} color={t.streak} fill={t.streak} />
               <View style={{ flex: 1, gap: 2 }}>
-                <T v="bodyBold">Ei… você ainda não praticou hoje!</T>
-                <T v="small" color={t.text}>{state.streak.count > 0 ? `Seu streak de ${state.streak.count} dias está em risco. ` : ''}5 minutinhos e o Canard dorme tranquilo.</T>
+                <T v="bodyBold">{state.streak.count > 0 ? `Mantenha seus ${state.streak.count} dias seguidos` : 'Comece sua sequência hoje'}</T>
+                <T v="small" color={t.text}>Uma rodada de 5 minutos já conta para hoje.</T>
                 <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 15, color: t.link, marginTop: 4 }}>Fazer o treino de 5 min</Text>
               </View>
             </Tap>
