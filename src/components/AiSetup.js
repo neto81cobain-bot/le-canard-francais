@@ -2,7 +2,7 @@
 // de 2 minutos (chave grátis da Groq) + uma alternativa sem IA.
 import { View, Text, Linking } from 'react-native';
 import { router } from 'expo-router';
-import { useTheme, fonts, radius } from '../theme';
+import { useTheme, fonts, radius, elevation } from '../theme';
 import { T, Button } from './ui';
 import Duck from './Duck';
 
@@ -19,10 +19,10 @@ export default function AiSetup({ feature = 'Este recurso', alt, compact }) {
         <Duck mood="think" size={compact ? 56 : 72} />
         <View style={{ flex: 1 }}>
           <T v="h3">{feature} usa IA</T>
-          <T v="small">Ative uma vez, em uns 2 minutos — é grátis.</T>
+          <T v="small">Ative uma vez, em uns 2 minutos. É grátis.</T>
         </View>
       </View>
-      <View style={{ backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 12, gap: 10 }}>
+      <View style={{ ...elevation(t, 1), backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 12, gap: 10 }}>
         {steps.map(([n, a, b]) => (
           <View key={n} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
             <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }}>

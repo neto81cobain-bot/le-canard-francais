@@ -5,7 +5,7 @@ import { View, Text, TextInput, ScrollView, Pressable } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius } from '../../theme';
+import { useTheme, fonts, radius, elevation } from '../../theme';
 import { T, Button, Header } from '../../components/ui';
 import Duck from '../../components/Duck';
 import Icon from '../../components/Icon';
@@ -110,7 +110,7 @@ export default function GuidedConversation() {
           m.from === 'bot' ? (
             <View key={i} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
               <Duck head size={38} noBadge />
-              <View style={{ maxWidth: '82%', backgroundColor: t.surface, borderRadius: 18, borderBottomLeftRadius: 4, padding: 12, borderWidth: 1, borderColor: t.border, gap: 6 }}>
+              <View style={{ ...elevation(t, 1), maxWidth: '82%', backgroundColor: t.surface, borderRadius: 18, borderBottomLeftRadius: 4, padding: 12, borderWidth: 1, borderColor: t.border, gap: 6 }}>
                 <SpeakableText text={m.fr} style={{ fontSize: 17, lineHeight: 24 }} />
                 {showPt[i] ? <Text style={{ fontFamily: fonts.bodySemi, color: t.text2, fontSize: 14 }}>{m.pt}</Text> : null}
                 <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Animated, Easing, Dimensions, Text, Pressable } from 'react-native';
-import { useTheme, fonts } from '../theme';
+import { useTheme, fonts, motion, radius } from '../theme';
 import Icon from './Icon';
 import { Tap } from './ui';
 import { speak, setSpeechRate } from '../services/speech';
@@ -9,7 +9,7 @@ import { a11y } from '../services/a11y';
 import { glossOf } from '../content/glossary';
 
 // Voice speed pill (cycles; saved in settings, applies everywhere)
-const SPEEDS = [[0.6, '🐢 0.6×'], [0.75, '0.75×'], [0.9, '1×'], [1.05, '1.15×'], [1.2, '🐇 1.3×']];
+const SPEEDS = [[0.6, '0.6×'], [0.75, '0.75×'], [0.9, '1×'], [1.05, '1.15×'], [1.2, '1.3×']];
 export function SpeedChip({ style }) {
   const t = useTheme();
   const { state, actions } = useStore();
@@ -21,8 +21,9 @@ export function SpeedChip({ style }) {
     actions.setSettings({ speechRate: v });
   };
   return (
-    <Pressable onPress={next} hitSlop={8} style={[{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: t.border }, style]} accessibilityLabel="Velocidade do áudio">
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.text2, fontVariant: ['tabular-nums'] }}>{SPEEDS[i][1]}</Text>
+    <Pressable onPress={next} hitSlop={8} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 32, paddingHorizontal: 10, borderRadius: radius.pill, borderWidth: 1, borderColor: t.borderStrong, backgroundColor: pressed ? t.surface2 : 'transparent' }, style]} accessibilityRole="button" accessibilityLabel={`Velocidade do áudio, ${SPEEDS[i][1]}. Tocar para mudar`}>
+      <Icon name={cur < 0.8 ? 'turtle' : 'volume'} size={14} color={t.text2} />
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.text2, fontVariant: ['tabular-nums'] }}>{SPEEDS[i][1]}</Text>
     </Pressable>
   );
 }
@@ -43,20 +44,34 @@ export function AudioButton({ text, size = 52, slow, autoPlay, color, style }) {
       return () => clearTimeout(id);
     }
   }, [text, autoPlay]);
+  // Tocando: um anel sai do botão e some (onda sonora), em vez do botão inteiro pulsar.
   useEffect(() => {
-    if (!playing) return pulse.setValue(0);
-    const l = Animated.loop(Animated.sequence([
-      Animated.timing(pulse, { toValue: 1, duration: 450, useNativeDriver: true }),
-      Animated.timing(pulse, { toValue: 0, duration: 450, useNativeDriver: true }),
-    ]));
+    if (!playing || a11y.reduceMotion) return pulse.setValue(0);
+    const l = Animated.loop(Animated.timing(pulse, { toValue: 1, duration: 1100, easing: motion.standard, useNativeDriver: true }));
+    pulse.setValue(0);
     l.start();
     return () => l.stop();
   }, [playing]);
 
   const bg = color || (slow ? 'transparent' : t.ink);
   return (
-    <Tap onPress={run} style={style} accessibilityLabel={slow ? 'Ouvir devagar' : 'Ouvir'}>
-      <Animated.View
+    <Tap onPress={run} style={style} scaleTo={0.94} accessibilityLabel={slow ? 'Ouvir devagar' : 'Ouvir'} accessibilityState={{ busy: playing }}>
+      {playing && !slow ? (
+        <Animated.View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            borderWidth: 2,
+            borderColor: bg === 'transparent' ? t.borderStrong : bg,
+            opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] }),
+            transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.45] }) }],
+          }}
+        />
+      ) : null}
+      <View
         style={{
           width: size,
           height: size,
@@ -64,13 +79,12 @@ export function AudioButton({ text, size = 52, slow, autoPlay, color, style }) {
           backgroundColor: bg,
           alignItems: 'center',
           justifyContent: 'center',
-          borderWidth: slow ? 1 : 0,
+          borderWidth: slow ? 1.5 : 0,
           borderColor: t.borderStrong,
-          transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.07] }) }],
         }}
       >
-        <Icon name={slow ? 'turtle' : 'volume'} size={size * 0.48} color={slow ? t.text2 : color ? t.bg : t.onInk} stroke={2} />
-      </Animated.View>
+        <Icon name={slow ? 'turtle' : 'volume'} size={Math.round(size * 0.46)} color={slow ? t.text2 : color ? t.bg : t.onInk} stroke={2.3} />
+      </View>
     </Tap>
   );
 }
@@ -124,7 +138,8 @@ export function SpeakableText({ text, style, color, gloss }) {
 }
 
 // ─── CONFETTI ─────────────────────────────────────────────
-const COLORS = ['#2F5BEA', '#FFC23D', '#FF8A3D', '#3DCB82', '#FF5A65', '#8AA6FF'];
+// Confete na paleta do app (canard, bico, ouro, sálvia, tijolo e creme), não no arco-íris genérico.
+const COLORS = ['#0D5E64', '#F39A3D', '#E0A000', '#2F7A57', '#C2553F', '#F6F1E6', '#74CFCB'];
 export function Confetti({ count = 40, run: runProp = true }) {
   const run = runProp && !a11y.reduceMotion;
   const { width, height } = Dimensions.get('window');
@@ -191,11 +206,14 @@ export function CountUp({ to, duration = 900, style, prefix = '', suffix = '' })
 }
 
 // ─── FADE IN ON MOUNT ─────────────────────────────────────
-export function Appear({ delay = 0, children, style, from = 16 }) {
+// Entrada: sobe 12px e aparece com a curva de entrada (desacelera no fim). Use `i` para cascata (45ms por item)
+// em vez de atrasos soltos; o atraso total nunca passa de 300ms, para a tela não parecer lenta.
+export function Appear({ delay = 0, i, children, style, from = 12 }) {
   const a = useRef(new Animated.Value(a11y.reduceMotion ? 1 : 0)).current;
+  const wait = Math.min(300, i != null ? i * motion.stagger : delay);
   useEffect(() => {
     if (a11y.reduceMotion) return;
-    Animated.timing(a, { toValue: 1, duration: 380, delay, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    Animated.timing(a, { toValue: 1, duration: motion.slow, delay: wait, easing: motion.enter, useNativeDriver: true }).start();
   }, []);
   return (
     <Animated.View style={[{ opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [from, 0] }) }] }, style]}>

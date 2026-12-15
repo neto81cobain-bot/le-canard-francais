@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, unitColors, tnum, radius } from '../../theme';
+import { useTheme, fonts, unitColors, tnum, radius, elevation } from '../../theme';
 import { T, Button, ProgressBar, Bubble, Tricolore, Hero, Eyebrow } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
@@ -85,7 +85,7 @@ export default function LessonScreen() {
             </Appear>
           ) : null}
           <Appear delay={400}>
-            <View style={{ marginTop: 12, flexDirection: 'row', paddingVertical: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
+            <View style={{ ...elevation(t, 1), marginTop: 12, flexDirection: 'row', paddingVertical: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
               {[
                 lesson.story ? ['book', '1', 'diálogo'] : ['list', `${lesson.teach.length}`, lesson.teach.length === 1 ? 'explicação' : 'explicações'],
                 ['layers', `${lesson.vocab.length}`, 'palavras'],
@@ -141,7 +141,7 @@ export default function LessonScreen() {
                 {lesson.sentences.length ? (
                   <View style={{ marginTop: 32 }}>
                     <T v="h3" style={{ marginBottom: 4 }}>Frases que vão aparecer</T>
-                    <T v="small" style={{ marginBottom: 12 }}>Ouça antes de praticar — toque numa palavra para ver o significado.</T>
+                    <T v="small" style={{ marginBottom: 12 }}>Ouça antes de praticar. Toque numa palavra para ver o significado.</T>
                     <View>
                       {lesson.sentences.map((x, i) => (
                         <View key={x.fr} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: t.border }}>

@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { Alert } from '../services/dialog';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette } from '../theme';
+import { useTheme, fonts, radius, palette, elevation } from '../theme';
 import { Screen, T, Button, Chip } from '../components/ui';
 import Duck, { DuckAvatar } from '../components/Duck';
 import { SHOP, SLOT_NAMES, SLOT_ORDER, wornOf, isOwned } from '../store/logic';
@@ -94,7 +94,7 @@ export default function Shop() {
           const isTry = trying === item.id;
           const missing = Math.max(0, item.price - state.coins);
           return (
-            <Pressable key={item.id} onPress={() => tap(item)} style={{ width: '48%', flexGrow: 1, borderRadius: radius.lg, padding: 12, gap: 6, backgroundColor: t.surface, borderWidth: wearing || isTry ? 1.5 : 0, borderColor: t.text }}>
+            <Pressable key={item.id} onPress={() => tap(item)} style={{ ...elevation(t, 1), width: '48%', flexGrow: 1, borderRadius: radius.lg, padding: 12, gap: 6, backgroundColor: t.surface, borderWidth: wearing || isTry ? 1.5 : 0, borderColor: t.text }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 {drawn ? (
                   <DuckAvatar size={56} outfit={{ [item.slot]: item.id }} />

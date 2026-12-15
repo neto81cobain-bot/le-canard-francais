@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, Switch, TextInput } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette } from '../theme';
+import { useTheme, fonts, radius, palette, elevation } from '../theme';
 import { T, Screen, Button, Sheet, Chip } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck from '../components/Duck';
@@ -67,7 +67,7 @@ export default function Reminders() {
         {list.map((r) => {
           const kind = REMINDER_KINDS.find((k) => k.id === r.kind) || REMINDER_KINDS[0];
           return (
-            <Pressable key={r.id} onPress={() => setEdit({ ...r })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, opacity: r.enabled ? 1 : 0.6 }}>
+            <Pressable key={r.id} onPress={() => setEdit({ ...r })} style={{ ...elevation(t, 1), flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, opacity: r.enabled ? 1 : 0.6 }}>
               <View style={{ alignItems: 'center', width: 70 }}>
                 <Text style={{ fontFamily: fonts.display, fontSize: 26, color: t.text }}>{r.auto ? '🧠' : `${pad(r.hour)}:${pad(r.minute)}`}</Text>
                 {r.auto ? <T v="caption">{usual != null ? `~${usual}h` : 'auto'}</T> : null}
@@ -104,7 +104,7 @@ export default function Reminders() {
               <Pressable onPress={() => setEdit({ ...edit, auto: true })} style={{ flex: 1 }}><Chip label="Meu horário" big bg={edit.auto ? t.primary : t.surface2} color={edit.auto ? '#fff' : t.text2} /></Pressable>
             </View>
             {edit.auto ? (
-              <T v="small">{usual != null ? `Você costuma estudar por volta das ${usual}h — o lembrete vem nesse horário.` : 'O Canard aprende seu horário depois de algumas sessões. Até lá, usa o horário abaixo.'}</T>
+              <T v="small">{usual != null ? `Você costuma estudar por volta das ${usual}h, e o lembrete vem nesse horário.` : 'O Canard aprende seu horário depois de algumas sessões. Até lá, usa o horário abaixo.'}</T>
             ) : null}
             {!edit.auto || usual == null ? (
               <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 10 }}>

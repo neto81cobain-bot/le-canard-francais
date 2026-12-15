@@ -1,10 +1,10 @@
 // Praticar: organised in "drawers" (gavetas) that open and close — the app remembers which are open.
-import React, { useMemo } from 'react';
-import { View, Text, ScrollView, Pressable, LayoutAnimation, Platform, UIManager } from 'react-native';
+import React, { useMemo, useRef, useEffect } from 'react';
+import { View, Text, ScrollView, Pressable, LayoutAnimation, Platform, UIManager, Animated } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, tnum } from '../../theme';
+import { useTheme, fonts, radius, tnum, elevation, motion } from '../../theme';
 import { T, Tap, Button, Tricolore, Hero, Eyebrow } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
@@ -23,7 +23,7 @@ import { GRAMMAR } from '../../content/grammar';
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) UIManager.setLayoutAnimationEnabledExperimental(true);
 
 // Um ícone de linha por atividade; emoji só sobra para temas que vêm do conteúdo.
-const ICON = { '👂': 'headphones', '✍️': 'edit', '🗣️': 'mic', '📝': 'keyboard', '🎧': 'headphones', '📓': 'bookmark', '📖': 'book', '🎮': 'map', '📰': 'info', '🎵': 'volume', '🗂️': 'layers', '📐': 'list', '🃏': 'cards', '📘': 'search', '🔁': 'refresh', '🎭': 'eye', '🎯': 'target', '⏱️': 'clock', '🔥': 'flame', '🩻': 'chart', '🎓': 'trophy', '✈️': 'send', '🥖': 'coffee', '💬': 'chat', '🗨️': 'chat', '📚': 'book', '🧠': 'refresh', '🔤': 'layers', '🌍': 'globe', '🧩': 'layers', '⚡': 'bolt' };
+const ICON = { '👂': 'headphones', '✍️': 'edit', '🗣️': 'mic', '📝': 'keyboard', '🎧': 'headphones', '📓': 'notebook', '📖': 'book', '🎮': 'map', '📰': 'newspaper', '🎵': 'music', '🗂️': 'layers', '📐': 'list', '🃏': 'cards', '📘': 'search', '🔁': 'refresh', '🎭': 'mask', '🎯': 'target', '⏱️': 'clock', '🔥': 'flame', '🩻': 'chart', '🎓': 'cap', '✈️': 'plane', '🥖': 'croissant', '💬': 'chat', '🗨️': 'chat', '📚': 'book', '🧠': 'refresh', '🔤': 'layers', '🌍': 'globe', '🧩': 'layers', '⚡': 'bolt' };
 function Glyph({ emoji, size = 20, color }) {
   const name = ICON[emoji];
   return name ? <Icon name={name} size={size} color={color} stroke={2.1} /> : <Text style={{ fontSize: size - 2 }}>{emoji}</Text>;
@@ -40,9 +40,24 @@ function Tile({ emoji, title, sub, onPress, badge, done }) {
 function Group({ children, style }) {
   const t = useTheme();
   return (
-    <View style={[{ backgroundColor: t.surface, borderRadius: radius.lg, paddingHorizontal: 16, overflow: 'hidden' }, style]}>
+    <View style={[{ ...elevation(t, 1), backgroundColor: t.surface, borderRadius: radius.lg, paddingHorizontal: 16, overflow: 'hidden' }, style]}>
       <View style={{ marginTop: -1 }}>{children}</View>
     </View>
+  );
+}
+
+// A seta gira junto com a gaveta (antes pulava de 0 para 90 graus sem transição).
+function Chevron({ open }) {
+  const t = useTheme();
+  const r = useRef(new Animated.Value(open ? 1 : 0)).current;
+  useEffect(() => {
+    if (a11y.reduceMotion) { r.setValue(open ? 1 : 0); return; }
+    Animated.timing(r, { toValue: open ? 1 : 0, duration: motion.base, easing: motion.standard, useNativeDriver: true }).start();
+  }, [open]);
+  return (
+    <Animated.View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: r.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] }) }] }}>
+      <Icon name="chevron" size={18} color={t.text2} />
+    </Animated.View>
   );
 }
 
@@ -62,9 +77,7 @@ function Drawer({ id, emoji, title, sub, children }) {
           <T v="h3">{title}</T>
           <T v="caption" style={{ marginTop: 2 }}>{sub}</T>
         </View>
-        <View style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }}>
-          <Icon name="chevron" size={20} color={t.text3} />
-        </View>
+        <Chevron open={open} />
       </Pressable>
       {open ? <CardGrid style={{ marginTop: 8 }}>{children}</CardGrid> : null}
     </View>
@@ -102,9 +115,9 @@ export default function Practice() {
                     <Eyebrow color={t.heroText2}>{f.label}</Eyebrow>
                   </View>
                   {f.n != null ? (
-                    <Text style={[{ fontFamily: fonts.display, fontSize: 64, lineHeight: 70, letterSpacing: -1, color: t.heroText, marginTop: 4 }, tnum]}>{f.n}</Text>
+                    <Text style={[{ fontFamily: fonts.display, fontSize: 64, lineHeight: 68, letterSpacing: -1.5, color: t.heroText, marginTop: 4 }, tnum]}>{f.n}</Text>
                   ) : null}
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: f.n != null ? 15 : 18, lineHeight: f.n != null ? 20 : 24, color: f.n != null ? t.heroText2 : t.heroText, marginTop: f.n != null ? 0 : 8 }}>{f.unit}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: f.n != null ? 16 : 20, lineHeight: f.n != null ? 22 : 26, color: f.n != null ? t.heroText2 : t.heroText, marginTop: f.n != null ? 0 : 8 }}>{f.unit}</Text>
                 </View>
                 <Duck mood={f.mood} size={84} />
               </View>

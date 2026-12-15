@@ -53,6 +53,7 @@ const P = {
   swap: () => (<><Polyline points="17 3 21 7 17 11" /><Path d="M3 7h18" /><Polyline points="7 21 3 17 7 13" /><Path d="M21 17H3" /></>),
   send: () => (<><Line x1="22" y1="2" x2="11" y2="13" /><Polygon points="22 2 15 22 11 13 2 9 22 2" /></>),
   cloud: () => <Path d="M17.5 19H7a5 5 0 1 1 .9-9.9A6 6 0 0 1 19.5 11a4 4 0 0 1-2 8Z" />,
+  cloudOff: () => (<><Path d="M8.5 8.4A5 5 0 0 0 7 19h10.5" /><Path d="M11 6.5a6 6 0 0 1 8.5 4.5 4 4 0 0 1 1.4 6.6" /><Path d="M3 3l18 18" /></>),
   sparkles: () => (<><Path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z" /><Path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" /></>),
   chat: () => <Path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.4-5.4A8.5 8.5 0 1 1 21 12Z" />,
   shop: () => (<><Path d="M4 7h16l-1.5 13.5a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5L4 7Z" /><Path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4" /></>),
@@ -70,13 +71,32 @@ const P = {
   coffee: () => (<><Path d="M17 8h1a4 4 0 0 1 0 8h-1" /><Path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8Z" /><Path d="M6 1.5v3M10 1.5v3M14 1.5v3" /></>),
   wave: () => <Path d="M2 12h2l2-6 3 12 3-15 3 15 3-9 2 3h2" />,
   link: () => (<><Path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><Path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></>),
-  heartFill: () => null,
+  newspaper: () => (<><Path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h11A1.5 1.5 0 0 1 18 5.5V19a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V5.5Z" /><Path d="M18 9h1.5A1.5 1.5 0 0 1 21 10.5V19a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4" /></>),
+  music: () => (<><Path d="M9 18V5.5l11-2V16" /><Circle cx="6.5" cy="18" r="2.5" /><Circle cx="17.5" cy="16" r="2.5" /></>),
+  plane: () => <Path d="M17.8 19.2 16 11l3.5-3.5c1.5-1.5 2-3.5 1.5-4.5-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2Z" />,
+  car: () => (<><Path d="M5 17H3.5a1 1 0 0 1-1-1v-3.2a2 2 0 0 1 .6-1.4L5 9.5l1.6-3.6A1.5 1.5 0 0 1 8 5h8a1.5 1.5 0 0 1 1.4.9L19 9.5l1.9 1.9a2 2 0 0 1 .6 1.4V16a1 1 0 0 1-1 1H19M9 17h6M5 9.5h14" /><Circle cx="7" cy="17" r="2" /><Circle cx="17" cy="17" r="2" /></>),
+  notebook: () => (<><Rect x="5" y="2.5" width="14" height="19" rx="2" /><Path d="M9 2.5v19M12.5 7.5H16M12.5 11H16M3 6.5h4M3 11h4M3 15.5h4" /></>),
+  cap: () => (<><Path d="M22 9.5 12 4.5 2 9.5l10 5 10-5Z" /><Path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M22 9.5v5" /></>),
+  croissant: () => (<><Path d="M4.5 14.5C3 11 5.5 6.5 9.5 5.5l2 5-3 3.5-4 .5Z" /><Path d="M19.5 14.5C21 11 18.5 6.5 14.5 5.5l-2 5 3 3.5 4 .5Z" /><Path d="M9.5 5.5a7 7 0 0 1 5 0l-2 5h-1l-2-5ZM8.5 14l3.5 4.5 3.5-4.5" /></>),
+  mask: () => (<><Path d="M3 5c3 1.3 6 1.3 9 0 3 1.3 6 1.3 9 0v6a9 9 0 0 1-18 0V5Z" /><Path d="M7.5 10.5h2M14.5 10.5h2M9 15.5a4.5 4.5 0 0 0 6 0" /></>),
+  layout: () => (<><Rect x="3" y="3" width="18" height="18" rx="3" /><Path d="M3 9h18M9 21V9" /></>),
+  heartFill: () => <Path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 1 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />,
 };
+
+// Traço óptico: o mesmo desenho de 24×24 é escalado, então um traço fixo ficava fino demais nos ícones pequenos
+// (14px viravam 1.1px na tela) e pesado nos grandes. Aqui o traço *na tela* cresce devagar com o tamanho
+// (1.6px em 16, 1.8px em 22, 2.2px em 36), e o `stroke` de quem chama só pesa um pouco mais ou menos
+// (2.2 = normal; 3 = marcado, para o "check" dentro de selos).
+export function opticalStroke(size, stroke = 2.2) {
+  const onScreen = 1.12 + size * 0.03; // px reais
+  const weight = Math.max(0.85, Math.min(1.35, stroke / 2.2));
+  return (onScreen * weight * 24) / size;
+}
 
 export default function Icon({ name, size = 22, color = '#1F2937', stroke = 2.2, fill = 'none', style }) {
   const draw = P[name] || P.info;
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={style}>
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={color} strokeWidth={opticalStroke(size, stroke)} strokeLinecap="round" strokeLinejoin="round" style={style} accessible={false} importantForAccessibility="no">
       {draw(color)}
     </Svg>
   );

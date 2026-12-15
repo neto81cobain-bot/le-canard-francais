@@ -1,8 +1,9 @@
-import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, Pressable, Animated } from 'react-native';
 import { Tabs, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, fonts, minTouch } from '../../theme';
+import { useTheme, fonts, minTouch, motion } from '../../theme';
+import { a11y } from '../../services/a11y';
 import Icon from '../../components/Icon';
 import { fx } from '../../services/feedback';
 import { useDesktop } from '../../components/desktop';
@@ -15,24 +16,49 @@ const TABS = {
   perfil: { label: 'Perfil', icon: 'user' },
 };
 
+// Aba: a pílula atrás do ícone cresce do centro (escala + opacidade, motion.base) quando a aba fica ativa,
+// e o ícone troca do traço para o cheio. Forma + peso + cor marcam a aba, não só a cor.
+function TabItem({ cfg, focused, onPress }) {
+  const t = useTheme();
+  const a = useRef(new Animated.Value(focused ? 1 : 0)).current;
+  useEffect(() => {
+    if (a11y.reduceMotion) return a.setValue(focused ? 1 : 0);
+    Animated.timing(a, { toValue: focused ? 1 : 0, duration: motion.base, easing: motion.standard, useNativeDriver: true }).start();
+  }, [focused]);
+  const color = focused ? t.tabActive : t.text3;
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityLabel={cfg.label}
+      accessibilityState={{ selected: focused }}
+      onPress={onPress}
+      style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 2, minHeight: minTouch, opacity: pressed && !focused ? 0.7 : 1 })}
+    >
+      <View style={{ width: 64, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+        <Animated.View style={{ position: 'absolute', width: 64, height: 32, borderRadius: 16, backgroundColor: t.tabPill, opacity: a, transform: [{ scaleX: a.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] }} />
+        <Icon name={focused ? cfg.icon + '_on' : cfg.icon} size={22} color={color} fill={focused ? color : 'none'} stroke={2.2} />
+      </View>
+      <Text numberOfLines={1} style={{ fontFamily: focused ? fonts.bodyBold : fonts.bodySemi, fontSize: 12, lineHeight: 16, letterSpacing: 0.1, color: focused ? t.text : t.text3 }}>{cfg.label}</Text>
+    </Pressable>
+  );
+}
+
 function TabBar({ state, navigation, emitter, navigateToTab }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { desktop } = useDesktop();
   if (desktop) return null; // no computador a navegação fica na barra lateral
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: t.tabBar, borderTopWidth: 1, borderTopColor: t.border, paddingBottom: Math.max(insets.bottom, 10), paddingTop: 10, paddingHorizontal: 6 }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: t.tabBar, borderTopWidth: 1, borderTopColor: t.hairline, paddingBottom: Math.max(insets.bottom, 10), paddingTop: 10, paddingHorizontal: 6, boxShadow: t.mode === 'light' ? `0px -8px 24px -16px rgba(${t.shadowRgb},0.25)` : undefined }}>
       {state.routes.map((route, i) => {
         const cfg = TABS[route.name];
         if (!cfg) return null;
         const focused = state.index === i;
-        const color = focused ? t.tabActive : t.text3;
         return (
-          <Pressable
+          <TabItem
             key={route.key}
-            accessibilityRole="tab"
-            accessibilityLabel={cfg.label}
-            accessibilityState={{ selected: focused }}
+            cfg={cfg}
+            focused={focused}
             onPress={() => {
               fx.tap();
               // expo-router 58 passes `emitter` + `navigateToTab` (no `navigation` anymore)
@@ -47,14 +73,7 @@ function TabBar({ state, navigation, emitter, navigateToTab }) {
               else if (navigation?.navigate) navigation.navigate(route.name);
               else router.navigate(route.name === 'index' ? '/' : '/' + route.name);
             }}
-            style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 2, minHeight: minTouch }}
-          >
-            {/* Aba ativa: pílula canard suave atrás do ícone (forma + cor + peso, não só cor) */}
-            <View style={{ width: 60, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? t.tabPill : 'transparent' }}>
-              <Icon name={focused ? cfg.icon + '_on' : cfg.icon} size={22} color={color} fill={focused ? color : 'none'} stroke={2.1} />
-            </View>
-            <Text style={{ fontFamily: focused ? fonts.bodyHeavy : fonts.bodySemi, fontSize: 12, color: focused ? t.text : t.text3 }}>{cfg.label}</Text>
-          </Pressable>
+          />
         );
       })}
     </View>

@@ -105,7 +105,7 @@ export default function Settings() {
     } catch (e) {
       if (e?.code !== 'rules' && isNetworkError(e)) {
         markOffline();
-        toast('📡 Sem internet agora. Seu progresso está salvo no celular e sobe sozinho quando a conexão voltar.');
+        toast('Sem internet agora. Seu progresso está salvo no celular e sobe sozinho quando a conexão voltar.');
         return;
       }
       actions.set({ lastSyncError: e.message });
@@ -199,7 +199,7 @@ export default function Settings() {
       {/* LEARNING */}
       <Group title="Aprendizado">
         <Toggle icon="volume" title="Áudio automático" subtitle="Toca a frase em francês sozinho" value={s.autoAudio} onChange={(v) => actions.setSettings({ autoAudio: v })} />
-        <Row icon="turtle" title="Velocidade da voz" subtitle="Também dá para trocar no botão 🔊 durante os exercícios" />
+        <Row icon="turtle" title="Velocidade da voz" subtitle="Também dá para trocar no botão de velocidade durante os exercícios" />
         <Choice options={[[0.6, '0.6×'], [0.75, '0.75×'], [0.9, '1×'], [1.05, '1.15×'], [1.2, '1.3×']]} value={s.speechRate} onChange={(v) => actions.setSettings({ speechRate: v })} />
         {isDesktopApp ? <DesktopVoiceRow /> : (
           <>
@@ -301,7 +301,7 @@ export default function Settings() {
         <Row icon="sparkles" title="Servidor de IA" subtitle={CONFIG.apiUrl || s.apiUrl ? 'Servidor configurado' : s.ownGroqKey ? 'Chave Groq configurada' : 'Não configurado. Toque para ativar'} onPress={() => setAdv(!adv)} right={<Icon name={adv ? 'down' : 'chevron'} size={20} color={t.text3} />} last={!adv} />
         {adv ? (
           <View style={{ padding: 16, gap: 10 }}>
-            <T v="small">A pronúncia, o tradutor e a conversa usam IA (Groq). O jeito seguro é o servidor (pasta <Text style={{ fontFamily: fonts.bodyHeavy }}>worker/</Text> do projeto) — a chave fica só nele. Para testes, dá para usar sua própria chave Groq neste aparelho.</T>
+            <T v="small">A pronúncia, o tradutor e a conversa usam IA (Groq). O jeito seguro é o servidor (pasta <Text style={{ fontFamily: fonts.bodyHeavy }}>worker/</Text> do projeto): a chave fica só nele. Para testes, dá para usar sua própria chave Groq neste aparelho.</T>
             <T v="caption">URL do servidor (Cloudflare Worker)</T>
             <TextInput value={apiUrl} onChangeText={setApiUrl} placeholder={CONFIG.apiUrl || 'https://canard-ai.seu-usuario.workers.dev'} placeholderTextColor={t.text3} autoCapitalize="none" accessibilityLabel="Endereço do servidor de IA" style={{ minHeight: 48, backgroundColor: t.bg, borderRadius: radius.md, padding: 12, fontFamily: fonts.bodySemi, color: t.text, borderWidth: 1, borderColor: t.inputBorder }} />
             <T v="caption">Ou sua chave Groq pessoal (fica só neste aparelho)</T>

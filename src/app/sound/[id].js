@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '../../store';
 import { useTheme, fonts, radius } from '../../theme';
 import { Screen, T, Button, Card } from '../../components/ui';
+import Icon from '../../components/Icon';
 import { AudioButton, Appear } from '../../components/extras';
 import { Rich } from '../../components/Rich';
 import Mouth from '../../components/Mouth';
@@ -104,7 +105,7 @@ export default function SoundScreen() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {s.examples.map((e) => (
           <Pressable key={e.w} onPress={() => speak(e.w)} style={{ width: '47%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 1, borderColor: t.border, padding: 12 }}>
-            <Text style={{ fontSize: 16 }}>🔊</Text>
+            <Icon name="volume" size={18} color={s.color} />
             <View>
               <Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, color: t.text }}>{e.w}</Text>
               <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: s.color }}>[{e.r}]</Text>
@@ -120,7 +121,7 @@ export default function SoundScreen() {
           <View key={p.join()} style={{ flexDirection: 'row', gap: 8 }}>
             {p.map((w) => (
               <Pressable key={w} onPress={() => speak(w)} style={{ flex: 1, alignItems: 'center', padding: 12, borderRadius: radius.md, backgroundColor: t.surface2 }}>
-                <Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, color: t.text }}>🔊 {w}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="volume" size={16} color={t.text3} /><Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, lineHeight: 24, color: t.text }}>{w}</Text></View>
               </Pressable>
             ))}
           </View>

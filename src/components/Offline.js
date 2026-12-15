@@ -3,20 +3,21 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Animated, Easing, Pressable, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { useTheme, fonts, radius, palette } from '../theme';
+import { useTheme, fonts, radius, palette, elevation } from '../theme';
+import Icon from './Icon';
 import { T, Button } from './ui';
 import Duck from './Duck';
 import { useOnline, checkOnline } from '../services/net';
 
 const WORKS = [
-  ['📘', 'Lições', '/(tabs)'],
-  ['🧠', 'Revisão', { pathname: '/practice/[mode]', params: { mode: 'review' } }],
-  ['📖', 'Biblioteca', '/library'],
-  ['🃏', 'Flashcards', '/flashcards'],
-  ['📝', 'Ditado', { pathname: '/practice/[mode]', params: { mode: 'dictation' } }],
-  ['🎧', 'Sons', '/sounds'],
-  ['🗂️', 'Vocabulário', '/vocab'],
-  ['📐', 'Gramática', '/grammar'],
+  ['book', 'Lições', '/(tabs)'],
+  ['refresh', 'Revisão', { pathname: '/practice/[mode]', params: { mode: 'review' } }],
+  ['notebook', 'Biblioteca', '/library'],
+  ['cards', 'Flashcards', '/flashcards'],
+  ['keyboard', 'Ditado', { pathname: '/practice/[mode]', params: { mode: 'dictation' } }],
+  ['headphones', 'Sons', '/sounds'],
+  ['layers', 'Vocabulário', '/vocab'],
+  ['list', 'Gramática', '/grammar'],
   ['🎧', 'Mãos-livres', '/handsfree'],
   ['✈️', 'Viagem', '/travel'],
 ];
@@ -39,7 +40,7 @@ export function OfflineCard({ title = 'Sem internet por aqui', text, note, style
     setBusy(false);
   };
   return (
-    <View style={[{ borderRadius: radius.xl, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, overflow: 'hidden' }, style]}>
+    <View style={[{ ...elevation(t, 1), borderRadius: radius.xl, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, overflow: 'hidden' }, style]}>
       <View style={{ backgroundColor: t.mode === 'dark' ? '#1D1B17' : '#E4E8F1', alignItems: 'center', paddingTop: compact ? 14 : 22, paddingBottom: 12 }}>
         <View style={{ position: 'absolute', top: 14, right: 18, flexDirection: 'row', gap: 4, opacity: 0.6 }}>
           {[10, 16, 22].map((h, i) => (
@@ -64,9 +65,9 @@ export function OfflineCard({ title = 'Sem internet por aqui', text, note, style
             <T v="label" style={{ marginTop: 4 }}>Funciona sem internet</T>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {WORKS.map(([e, l, to]) => (
-                <Pressable key={l} onPress={() => router.push(to)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 99, backgroundColor: t.successSoft }}>
-                  <Text style={{ fontSize: 14 }}>{e}</Text>
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.success }}>{l}</Text>
+                <Pressable key={l} onPress={() => router.push(to)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: t.successSoft }}>
+                  <Icon name={e} size={15} color={t.success} />
+                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: t.success }}>{l}</Text>
                 </Pressable>
               ))}
             </View>
@@ -97,8 +98,8 @@ export function OfflineBanner() {
   const off = show === 'off';
   return (
     <Animated.View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 6, left: 0, right: 0, alignItems: 'center', transform: [{ translateY: y }], zIndex: 50, elevation: 50 }}>
-      <Pressable onPress={() => off && checkOnline({ force: true })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, backgroundColor: off ? (t.mode === 'dark' ? '#3D3A35' : '#1D1B17') : t.success, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 6 }}>
-        <Text style={{ fontSize: 14 }}>{off ? '📡' : '☁️'}</Text>
+      <Pressable onPress={() => off && checkOnline({ force: true })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, minHeight: 36, backgroundColor: off ? (t.mode === 'dark' ? '#3D3A35' : '#1D1B17') : t.success, ...elevation(t, 2), borderWidth: 0 }}>
+        <Icon name={off ? 'cloudOff' : 'cloud'} size={16} color="#fff" stroke={2.2} />
         <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: '#fff' }}>{off ? `Offline · seu progresso fica salvo ${Platform.OS === 'web' ? 'neste computador' : 'no celular'}` : 'De volta online!'}</Text>
       </Pressable>
     </Animated.View>

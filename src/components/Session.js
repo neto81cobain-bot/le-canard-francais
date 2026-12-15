@@ -5,11 +5,11 @@ import { Alert } from '../services/dialog';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
-import { useTheme, fonts, tnum } from '../theme';
+import { useTheme, fonts, tnum, radius, elevation } from '../theme';
 import { T, Button, ProgressBar, Chip, Sheet } from './ui';
 import Icon from './Icon';
 import Duck from './Duck';
-import { AudioButton, useShake, SpeedChip } from './extras';
+import { AudioButton, useShake, SpeedChip, Appear } from './extras';
 import { ImageEx, McqEx, TranslateEx, BuildEx, ListenEx, FillEx, MatchEx, DialogueEx, SpeakEx, ConjugateEx, WriteEx, PairsEx, TrueFalseEx } from './Exercises';
 import { checkTyped, checkSentence, normalize, snapshot } from '../engine/exercises';
 import { fx } from '../services/feedback';
@@ -263,14 +263,14 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
       case 'write': return <WriteEx {...p} />;
       case 'pairs': return <PairsEx {...p} />;
       case 'truefalse': return <TrueFalseEx {...p} />;
-      case 'match': return <MatchEx key={idx} ex={ex} onComplete={(ok, info) => record(ok, ok ? (info?.mistakes ? 'Só um par trocado — quase perfeito!' : null) : 'Alguns pares trocados — eles voltam na revisão.')} />;
+      case 'match': return <MatchEx key={idx} ex={ex} onComplete={(ok, info) => record(ok, ok ? (info?.mistakes ? 'Só um par trocado. Quase perfeito!' : null) : 'Alguns pares trocados. Eles voltam na revisão.')} />;
       case 'speak':
         return (
           <SpeakEx
             key={idx}
             ex={ex}
             onSpoken={() => actions.addSpoken(1)}
-            onComplete={(ok, info) => record(ok, ok ? null : 'Pronúncia ainda não chegou lá — continue treinando na aba Falar!', info)}
+            onComplete={(ok, info) => record(ok, ok ? null : 'A pronúncia ainda não chegou lá. Continue treinando na aba Falar!', info)}
             onSkip={() => {
               stats.current.retried.add(idx); // not counted
               advance();
@@ -308,15 +308,18 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
           {stats.current.retried.has(idx) && ex.type !== 'speak' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
               <Icon name="refresh" size={14} color={t.text2} />
-              <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: 14 }}>Segunda chance nesta questão</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: 14, lineHeight: 20 }}>Segunda chance nesta questão</Text>
             </View>
           ) : null}
           {ex.item?.key && !state.srs?.[ex.item.key] && !stats.current.retried.has(idx) && ['image', 'mcq', 'translate', 'build', 'listen', 'write'].includes(ex.type) ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-              <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: 14 }}>Novo para você</Text>
+              <Icon name="sparkles" size={14} color={t.link} />
+              <Text style={{ fontFamily: fonts.bodyBold, color: t.link, fontSize: 14, lineHeight: 20 }}>Novo para você</Text>
             </View>
           ) : null}
-          <ExerciseBoundary key={'eb' + idx} color={color} onSkip={() => advance()}>{body}</ExerciseBoundary>
+          <Appear key={'ap' + idx} from={10}>
+            <ExerciseBoundary key={'eb' + idx} color={color} onSkip={() => advance()}>{body}</ExerciseBoundary>
+          </Appear>
         </Animated.View>
       </ScrollView>
 
@@ -328,14 +331,15 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
       ) : null}
 
       {result && !result.flash ? (
-        <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 0, right: 0, bottom: kb, padding: 20, paddingBottom: kb ? 12 : 20 + insets.bottom, backgroundColor: fbBg, borderTopLeftRadius: 28, borderTopRightRadius: 28, gap: 8 }}>
+        <Appear from={48} style={{ position: 'absolute', left: 0, right: 0, bottom: kb }}>
+        <View accessibilityLiveRegion="polite" style={{ padding: 20, paddingTop: 24, paddingBottom: kb ? 12 : 20 + insets.bottom, backgroundColor: fbBg, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, gap: 8 }}>
           {/* o pato reage: comemora sequências e consola no erro. Nunca fica triste com vida perdida (DESIGN.md: sem culpa) */}
           <View pointerEvents="none" style={{ position: 'absolute', right: 14, top: -58 }}>
             <Duck size={66} noBadge mood={result.ok ? (combo >= 5 ? 'celebrate' : combo >= 3 ? 'proud' : 'happy') : 'comfort'} />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: result.ok ? t.btn.success.bg : t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={result.ok ? 'check' : 'close'} size={20} color={result.ok ? t.btn.success.fg : t.btn.error.fg} stroke={3} />
+              <Icon name={result.ok ? 'check' : 'close'} size={18} color={result.ok ? t.btn.success.fg : t.btn.error.fg} stroke={2.8} />
             </View>
             <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 24, lineHeight: 30, color: fbColor }}>{result.praise}</Text>
             {audio ? <AudioButton text={audio} size={40} color={fbColor} /> : null}
@@ -369,19 +373,23 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
           ) : null}
           <Button testID="kb-primary" title={result.ok ? 'Continuar' : 'Entendi'} variant={result.ok ? 'success' : 'primary'} onPress={advance} style={{ marginTop: 4 }} />
         </View>
+        </Appear>
       ) : null}
 
       {result?.flash ? (
-        <View pointerEvents="none" style={{ position: 'absolute', alignSelf: 'center', top: '40%', backgroundColor: result.ok ? t.btn.success.bg : t.btn.error.bg, borderRadius: 12, paddingHorizontal: 20, paddingVertical: 12 }}>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 20, color: result.ok ? t.btn.success.fg : t.btn.error.fg }}>{result.ok ? '+1 ✓' : '✗ ' + correctText(ex)}</Text>
-        </View>
+        <Appear from={8} style={{ position: 'absolute', alignSelf: 'center', top: '40%' }}>
+          <View pointerEvents="none" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: result.ok ? t.btn.success.bg : t.btn.error.bg, borderRadius: radius.pill, paddingHorizontal: 20, paddingVertical: 12, ...elevation(t, 2), borderWidth: 0 }}>
+            <Icon name={result.ok ? 'check' : 'close'} size={20} color={result.ok ? t.btn.success.fg : t.btn.error.fg} stroke={2.6} />
+            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: result.ok ? t.btn.success.fg : t.btn.error.fg }, tnum]}>{result.ok ? '+1' : correctText(ex)}</Text>
+          </View>
+        </Appear>
       ) : null}
 
       <Sheet visible={noHearts} onClose={() => router.back()}>
         <View style={{ alignItems: 'center', gap: 10 }}>
           <Duck mood="comfort" size={100} />
           <T v="h2" center>Suas vidas acabaram</T>
-          <T v="body" center color={t.text2}>Faça uma revisão rápida para recuperar as 5 vidas — ou espere: uma volta a cada 30 minutos.</T>
+          <T v="body" center color={t.text2}>Faça uma revisão rápida para recuperar as 5 vidas, ou espere: uma volta a cada 30 minutos.</T>
           <Button title="Revisar e recuperar" onPress={() => { setNoHearts(false); router.replace({ pathname: '/practice/[mode]', params: { mode: 'review' } }); }} style={{ alignSelf: 'stretch' }} />
           <Button title="Sair" variant="ghost" onPress={() => { setNoHearts(false); router.back(); }} style={{ alignSelf: 'stretch' }} />
         </View>

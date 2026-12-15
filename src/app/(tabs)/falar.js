@@ -3,7 +3,7 @@ import { View, Text, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, tnum } from '../../theme';
+import { useTheme, fonts, radius, tnum, elevation } from '../../theme';
 import { T, Tap, Section, Row, Button, Sheet, Hero, Eyebrow } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
@@ -56,14 +56,14 @@ export default function Speak() {
         <Button title="Gravar e avaliar" icon="mic" variant="inverse" onPress={() => router.push('/speak')} style={{ marginTop: 18 }} />
       </Hero>
 
-      <View style={{ marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, overflow: 'hidden' }}>
+      <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, overflow: 'hidden' }}>
         <Row icon="swap" title="Falar e traduzir" subtitle="PT ⇄ FR por voz" onPress={() => router.push('/translate')} />
         <Row icon="wave" title="Mapa de sons" subtitle="U × OU, nasais, É × È… com dica de boca" onPress={() => router.push('/sounds')} />
         <Row icon="chat" title="Conversas guiadas" subtitle={`${GUIDED.length} diálogos, sem IA, funciona offline`} onPress={() => router.push('/guided')} last />
       </View>
 
       <Section title="Sons do francês" />
-      <View style={{ borderRadius: radius.lg, backgroundColor: t.surface, paddingHorizontal: 16 }}>
+      <View style={{ ...elevation(t, 1), borderRadius: radius.lg, backgroundColor: t.surface, paddingHorizontal: 16 }}>
       {SOUNDS.map((s, i) => {
         const best = state.soundBest?.[s.id];
         return (
@@ -85,7 +85,7 @@ export default function Speak() {
       {scList.map((s) => {
         const open = levelOpen(s.level, state);
         return (
-          <Tap key={s.id} scaleTo={0.97} accessibilityLabel={`${s.title}, nível ${s.level}${open ? '' : ', bloqueada'}`} onPress={() => (open ? router.push({ pathname: '/conversation/[id]', params: { id: s.id } }) : toast(`Libera no nível ${unlockAt(s.level)}`))} style={{ width: 196, minHeight: 196, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, gap: 12 }}>
+          <Tap key={s.id} scaleTo={0.97} accessibilityLabel={`${s.title}, nível ${s.level}${open ? '' : ', bloqueada'}`} onPress={() => (open ? router.push({ pathname: '/conversation/[id]', params: { id: s.id } }) : toast(`Libera no nível ${unlockAt(s.level)}`))} style={{ ...elevation(t, 1), width: 196, minHeight: 196, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, gap: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
               <View style={{ width: 56, height: 56, borderRadius: radius.md, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontSize: 30, opacity: open ? 1 : 0.45 }}>{s.emoji}</Text>

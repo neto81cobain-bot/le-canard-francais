@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette } from '../theme';
+import { useTheme, fonts, radius, palette, elevation } from '../theme';
 import { T, Screen, Button, Chip, Empty, ProgressBar } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck from '../components/Duck';
@@ -61,7 +61,7 @@ export default function HandsFree() {
   };
 
   if (!items.length) {
-    return <Screen title="Revisão mãos-livres"><Empty emoji="🎧" title="Nada para revisar ainda" text="Faça algumas lições ou salve frases — depois volte aqui para revisar só ouvindo." action="Voltar" onAction={() => router.back()} /></Screen>;
+    return <Screen title="Revisão mãos-livres"><Empty emoji="🎧" title="Nada para revisar ainda" text="Faça algumas lições ou salve frases. Depois volte aqui para revisar só ouvindo." action="Voltar" onAction={() => router.back()} /></Screen>;
   }
   const it = items[i];
   const running = phase === 'pt' || phase === 'think' || phase === 'fr';
@@ -71,7 +71,7 @@ export default function HandsFree() {
         <Duck size={110} mood={phase === 'think' ? 'think' : phase === 'fr' ? 'speak' : phase === 'done' ? 'celebrate' : 'listen'} />
         <T v="small" center>Ideal para o carro ou o ônibus: o Canard fala em português, você responde em francês <Text style={{ fontFamily: fonts.bodyHeavy }}>em voz alta</Text> e depois ouve a resposta.</T>
       </View>
-      <View style={{ marginTop: 18, borderRadius: radius.lg, padding: 20, minHeight: 190, backgroundColor: t.surface, borderWidth: phase === 'think' ? 1.5 : 0, borderColor: t.text, alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+      <View style={{ ...elevation(t, 1), marginTop: 18, borderRadius: radius.lg, padding: 20, minHeight: 190, backgroundColor: t.surface, borderWidth: phase === 'think' ? 1.5 : 0, borderColor: t.text, alignItems: 'center', justifyContent: 'center', gap: 10 }}>
         {phase === 'done' ? (
           <>
             <T v="h3" center>Revisão concluída!</T>

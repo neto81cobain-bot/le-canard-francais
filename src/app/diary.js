@@ -101,7 +101,7 @@ export default function Diary() {
         <Duck mood="teach" size={80} />
         <View style={{ flex: 1 }}>
           <T v="bodyBold">Escrever é onde o francês vira seu.</T>
-          <T v="small">{ai ? 'Escreva livremente — o Canard corrige e explica cada erro.' : 'Escreva livremente e compare com o exemplo do Canard.'}</T>
+          <T v="small">{ai ? 'Escreva livremente. O Canard corrige e explica cada erro.' : 'Escreva livremente e compare com o exemplo do Canard.'}</T>
         </View>
       </View>
 
@@ -146,7 +146,7 @@ export default function Diary() {
               <T v="small" style={{ flex: 1 }}>Sem internet: pode escrever normalmente! Eu guardo o texto e corrijo assim que a conexão voltar.</T>
             </View>
           ) : null}
-          <Button title={busy ? 'Corrigindo…' : ai && !online ? 'Guardar e corrigir depois' : ai ? 'Corrigir meu texto' : 'Terminei — comparar'} icon="check" loading={busy} disabled={busy} style={{ marginTop: 14 }} onPress={submit} />
+          <Button title={busy ? 'Corrigindo…' : ai && !online ? 'Guardar e corrigir depois' : ai ? 'Corrigir meu texto' : 'Terminei, comparar'} icon="check" loading={busy} disabled={busy} style={{ marginTop: 14 }} onPress={submit} />
           <Pressable onPress={() => setShowModel((x) => !x)} style={{ alignSelf: 'center', marginTop: 12 }}>
             <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2, textDecorationLine: 'underline' }}>{showModel ? 'Esconder exemplo' : 'Travou? Ver um exemplo'}</Text>
           </Pressable>

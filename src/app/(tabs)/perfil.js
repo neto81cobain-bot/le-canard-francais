@@ -3,8 +3,8 @@ import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, tnum } from '../../theme';
-import { T, Stat, ProgressBar, Section, Row, Button, Tricolore, Hero, Eyebrow } from '../../components/ui';
+import { useTheme, fonts, radius, tnum, elevation } from '../../theme';
+import { T, Stat, ProgressBar, Section, Row, Button, Tricolore, Hero, Eyebrow, IconTile } from '../../components/ui';
 import { WeeklySummaryCard } from '../../components/Weekly';
 import PhotoSheet from '../../components/PhotoSheet';
 import SkillHistory from '../../components/SkillHistory';
@@ -90,17 +90,15 @@ export default function Profile() {
 
         {/* NÚMEROS: tipografia, sem caixas */}
         {/* Ofensiva em destaque (azul noite) e os outros números numa linha só: nada de grade de blocos iguais */}
-        <View style={{ marginTop: 12, padding: 18, borderRadius: radius.lg, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{ width: 52, height: 52, borderRadius: radius.md, backgroundColor: t.warnSoft, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="flame" size={30} color={t.streak} fill={t.streak} stroke={1.6} />
-          </View>
+        <View style={{ ...elevation(t, 1), marginTop: 12, padding: 18, borderRadius: radius.lg, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <IconTile icon="flame" size={52} tone="streak" />
           <View style={{ flex: 1 }}>
             <Text style={[{ fontFamily: fonts.display, fontSize: 24, lineHeight: 30, color: t.text }, tnum]}>{state.streak.count} {state.streak.count === 1 ? 'dia seguido' : 'dias seguidos'}</Text>
             <T v="caption" style={tnum}>Ofensiva · seu recorde é {state.streak.best}</T>
           </View>
         </View>
         {/* Carteira: os euros que você ganha nas lições e gasta na loja */}
-        <Pressable onPress={() => router.push('/shop')} accessibilityRole="button" accessibilityLabel={`Carteira: ${state.coins} euros. Abrir a loja`} style={({ pressed }) => ({ marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, opacity: pressed ? 0.85 : 1 })}>
+        <Pressable onPress={() => router.push('/shop')} accessibilityRole="button" accessibilityLabel={`Carteira: ${state.coins} euros. Abrir a loja`} style={({ pressed }) => ({ ...elevation(t, 1), marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, opacity: pressed ? 0.85 : 1 })}>
           <View style={{ width: 52, height: 52, borderRadius: radius.md, backgroundColor: t.goldSoft, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ fontFamily: fonts.display, fontSize: 22, color: t.goldText }}>€</Text>
           </View>
@@ -111,7 +109,7 @@ export default function Profile() {
           <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: t.link }}>Loja</Text>
           <Icon name="chevron" size={16} color={t.link} />
         </Pressable>
-        <View style={{ marginTop: 10, flexDirection: 'row', paddingVertical: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
+        <View style={{ ...elevation(t, 1), marginTop: 10, flexDirection: 'row', paddingVertical: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
           {[
             [`${doneLessons}`, `de ${totalLessons} lições`],
             [Object.keys(state.words).length, 'palavras'],
@@ -125,7 +123,7 @@ export default function Profile() {
         </View>
 
         {/* CALENDÁRIO */}
-        <View style={{ marginTop: 20, padding: 16, paddingTop: 12, borderRadius: radius.xl, backgroundColor: t.surface }}>
+        <View style={{ ...elevation(t, 1), marginTop: 20, padding: 16, paddingTop: 12, borderRadius: radius.xl, backgroundColor: t.surface }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
             <Pressable onPress={() => setCalBack(calBack + 1)} disabled={calBack >= 11} hitSlop={6} accessibilityRole="button" accessibilityLabel="Mês anterior" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: calBack >= 11 ? 0.3 : 1, transform: [{ scaleX: -1 }] }}>
               <Icon name="chevron" size={20} color={t.text2} stroke={2.2} />

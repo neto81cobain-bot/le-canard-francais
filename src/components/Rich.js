@@ -1,7 +1,8 @@
 import React from 'react';
 import { Text, View, Pressable } from 'react-native';
-import { useTheme, fonts, radius } from '../theme';
+import { useTheme, fonts, radius, elevation } from '../theme';
 import { T } from './ui';
+import Icon from './Icon';
 import { AudioButton, Appear } from './extras';
 import { speak } from '../services/speech';
 import Duck from './Duck';
@@ -66,7 +67,7 @@ export function TeachCard({ card, color }) {
                       {c}
                     </Text>
                   ))}
-                  {!header ? <Text style={{ fontSize: 12, color: t.text3 }}>🔊</Text> : null}
+                  {!header ? <Icon name="volume" size={14} color={t.text3} /> : null}
                 </Pressable>
               </Appear>
             );
@@ -77,7 +78,7 @@ export function TeachCard({ card, color }) {
         <View style={{ gap: 10 }}>
           {card.ex.map((e, i) => (
             <Appear key={i} delay={i * 80}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 12 }}>
+              <View style={{ ...elevation(t, 1), flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 12 }}>
                 <AudioButton text={e.fr} size={42} />
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, color: t.text }}>{e.fr}</Text>

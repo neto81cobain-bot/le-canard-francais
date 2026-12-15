@@ -7,7 +7,7 @@ import { OfflineCard } from '../../components/Offline';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, palette } from '../../theme';
+import { useTheme, fonts, radius, palette, elevation } from '../../theme';
 import { Header, T, Button, Empty } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
@@ -63,7 +63,7 @@ export default function Conversation() {
       setMsgs(msgs);
       if (e?.offline) {
         setText(s);
-        toast('📡 Sem internet — sua frase ficou guardada no campo. Envie quando a conexão voltar.');
+        toast('Sem internet. Sua frase ficou guardada no campo. Envie quando a conexão voltar.');
       } else Alert.alert('Ops', e.message);
     } finally {
       setBusy(false);
@@ -81,7 +81,7 @@ export default function Conversation() {
         else Alert.alert('Não ouvi nada', 'Fale um pouco mais alto e perto do microfone.');
       } catch (e) {
         setBusy(false);
-        if (e?.offline) toast('📡 Sem internet — para falar com o Canard é preciso conexão.');
+        if (e?.offline) toast('Sem internet. Para falar com o Canard é preciso conexão.');
         else Alert.alert('Erro', e.message);
       } finally {
         rec.setPhase('idle');
@@ -107,7 +107,7 @@ export default function Conversation() {
           <OfflineCard
             title="O Canard precisa de internet para conversar"
             text="A conversa usa IA para entender e responder você. Assim que a conexão voltar, esta tela abre sozinha."
-            note={`Enquanto isso: leia em voz alta a abertura — “${sc.opener}” — e ensaie sua resposta imaginando a cena. 🎭`}
+            note={`Enquanto isso: leia em voz alta a abertura, “${sc.opener}”, e ensaie sua resposta imaginando a cena.`}
           />
         </ScrollView>
       </View>
@@ -125,7 +125,7 @@ export default function Conversation() {
           m.from === 'bot' ? (
             <View key={i} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
               <Duck head size={38} noBadge />
-              <View style={{ maxWidth: '80%', backgroundColor: t.surface, borderRadius: 18, borderBottomLeftRadius: 4, padding: 12, borderWidth: 1, borderColor: t.border, gap: 6 }}>
+              <View style={{ ...elevation(t, 1), maxWidth: '80%', backgroundColor: t.surface, borderRadius: 18, borderBottomLeftRadius: 4, padding: 12, borderWidth: 1, borderColor: t.border, gap: 6 }}>
                 <Text style={{ fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 24, color: t.text }}>{m.text}</Text>
                 {showPt[i] && m.pt ? <Text style={{ fontFamily: fonts.bodySemi, color: t.text2, fontSize: 14 }}>{m.pt}</Text> : null}
                 <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>

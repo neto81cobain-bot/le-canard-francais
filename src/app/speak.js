@@ -130,7 +130,7 @@ export default function SpeakScreen() {
               <>
                 <Duck mood={res.offline ? 'offline' : 'listen'} size={80} />
                 {res.offline ? <Chip icon="cloud" label="Sem internet: modo comparar" /> : null}
-                <T v="body" center>Ouça o modelo e depois a sua voz. Compare o ritmo e os sons — e repita até ficar parecido!</T>
+                <T v="body" center>Ouça o modelo e depois a sua voz. Compare o ritmo e os sons, e repita até ficar parecido!</T>
                 <Button title="Ouvir o modelo" icon="volume" small variant="secondary" onPress={() => speak(phrase.fr)} style={{ alignSelf: 'stretch' }} />
               </>
             ) : (

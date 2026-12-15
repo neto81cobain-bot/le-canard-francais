@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { useTheme, fonts, radius, palette } from '../theme';
+import { useTheme, fonts, radius, palette, elevation } from '../theme';
 import { Screen, T, Bubble } from '../components/ui';
 import Duck from '../components/Duck';
 import { AudioButton, Appear } from '../components/extras';
@@ -19,7 +19,7 @@ export default function FalseFriends() {
           const [exFr, exPt] = f.ex.split('|');
           return (
             <Appear key={f.fr} delay={Math.min(i, 8) * 50}>
-              <View style={{ backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 16, gap: 8 }}>
+              <View style={{ ...elevation(t, 1), backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 16, gap: 8 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   <Text style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: 22, color: t.text }}>{f.fr}</Text>
                   <AudioButton text={f.fr} size={38} />

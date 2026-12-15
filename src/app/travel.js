@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, Modal } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette } from '../theme';
+import { useTheme, fonts, radius, palette, elevation } from '../theme';
 import { T, Screen, Chip } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck from '../components/Duck';
@@ -38,7 +38,7 @@ export default function Travel() {
           const [fr, pt] = p.split('|');
           const saved = state.saved.find((c) => c.fr === fr);
           return (
-            <Pressable key={p} onPress={() => speak(fr)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }}>
+            <Pressable key={p} onPress={() => speak(fr)} style={{ ...elevation(t, 1), flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }}>
               <AudioButton text={fr} size={36} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text }}>{fr}</Text>

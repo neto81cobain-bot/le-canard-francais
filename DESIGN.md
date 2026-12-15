@@ -8,7 +8,8 @@ tamanho ou raio solto numa tela. Se algo aqui conflitar com o gosto do momento, 
 - **Azul-pato** (`hero` `#0B4A50` claro / `#11393D` escuro): o cartão de destaque de cada aba é um `Hero`
   com textura de **ondas** (`Waves`, linhas finas em `heroLine`), lembrando água do canal.
 - **Fraunces** nos títulos e números (`fonts.display` 700, `displaySemi` 600). Itálico de Fraunces só para francês
-  e para o nome da pessoa na saudação. Nunito para o resto.
+  e para o nome da pessoa na saudação. Nunito 400/700 para o resto.
+- **Papel com relevo**: cards brancos sobre o creme com borda fina e sombra baixa (ver Relevo).
 - **Laranja do bico** (`accent`, texto `onAccent`): só a lição atual da trilha, o passo atual e o botão flutuante.
   Nunca é o único sinal de um estado.
 - **Rótulo pequeno** (`Eyebrow`) acima de cada título de cartão: diz o que é o cartão antes do título.
@@ -42,16 +43,37 @@ palavras e gramática ocre, provas e viagem ameixa, rapidez azul-pato.
 - Selo numérico (pendentes) usa o par `btn.error.bg` / `btn.error.fg`, nunca branco fixo.
 
 ## Tipografia (`type` no tema)
-h1 Fraunces 700 34/40 · h2 Fraunces 700 26/32 · h3 Fraunces 700 21/27 · num Fraunces 24/28 com algarismos tabulares ·
-eyebrow Nunito 800 12/16 · title Nunito 800 17/23 · body Nunito 500 16/23 · small Nunito 600 14/20 ·
-caption Nunito 700 13/18 · fr Fraunces 600 itálico 22/30. Nada abaixo de 12. Texto que informa não é cortado em uma linha.
+Duas famílias, dois pesos de Nunito (400 corpo, 700 ênfase; `bodyHeavy` também aponta para 700: o 800 deixava o app infantil).
+display Fraunces 700 40/44 · h1 32/38 · h2 24/30 · h3 Fraunces 600 20/26 · title Nunito 700 17/22 · body 16/24 ·
+small 14/20 · caption 13/18 · eyebrow Nunito 700 13/18 · num Fraunces 24/28 tabular · fr Fraunces 600 itálico 22/30 · frBig 28/36.
+Títulos grandes com letterSpacing negativo (-0.2 a -1). Escala: 13 / 14 / 16 / 20 / 24 / 32 / 40 (64 só no número do destaque).
+**Itálico de Fraunces é a marca do francês**: só em texto francês (nome da unidade, frases, "À toi !"). Título de lição
+(mistura PT e FR) e números são sempre em pé. Nada abaixo de 12.
+
+## Ícones
+- Uma família (`Icon.js`), traço óptico: `opticalStroke` mantém a linha entre ~1.6 e 2px na tela em qualquer tamanho.
+  Não passe `stroke` grosso para "destacar": destaque com `IconTile`.
+- `IconTile` (fundo tonal, raio 30% do lado, ícone em 50%) para todo ícone que abre linha, card ou missão.
+  Tons com papel fixo: brand, success, xp, streak, error, neutral, hero.
+- Metáfora certa: notícias = `newspaper`, música = `music`, viagem = `plane`, mãos livres = `car`, diário = `notebook`,
+  cultura = `croissant`, teatro = `mask`, TCF = `cap`, offline = `cloudOff`. Nada de emoji como ícone de interface.
 
 ## Espaço, raio e superfície
-- Grade de 4. Margem lateral 20. Entre seções 32 a 36; dentro da seção 8 a 16.
-- Raio: `radius` = sm 8, md 12, btn 16, lg 18, xl 28, pílula. Botões 16 (pequenos 12). `Hero` 28.
-- Opções de exercício têm borda inferior de 3 (sensação de tecla); selecionada = borda `primary` e fundo `primarySoft`.
-- Barra de abas: ícone ativo dentro de uma pílula `tabPill`.
-- Dois níveis: fundo + container. Sombra só no segmento ativo das abas da Home.
+- Grade de 4. Margem lateral 20. Entre seções 32; dentro da seção 8 a 16.
+- Raio: `radius` = xs 6, sm 8, md 12, btn 14, lg 20, xl 28, pílula. Aninhado: externo = interno + espaçamento (`inner()`).
+- **Relevo** (`elevation(t, n)`): claro = borda fina `hairline` + sombra em duas camadas (contato + ambiente) na cor da tinta;
+  escuro = só a borda fina (sombra não aparece no escuro). Nível 1 = cards; nível 2 = folhas, flutuantes, toast.
+  Todo container `surface` usa `surface(t)` ou `...elevation(t, 1)`. Divisórias internas em `hairline`.
+- Opções de exercício e peças têm borda inferior de 3 (sensação de tecla) que afunda ao apertar.
+  Certa/errada mostram também uma marca (check/x) no canto, não só cor.
+
+## Movimento (`motion` no tema)
+- Durações: instant 100 (toque), fast 160, base 260 (componentes), slow 420 (entradas, barras).
+- Curvas: `enter` desacelera, `exit` acelera, `standard` dentro da tela. Mola sem quique (`motion.spring`).
+- Entrada de tela em cascata: `<Appear i={n}>` (45ms por item, no máximo 300ms).
+- Barra de progresso anima `transform`, nunca largura. Nada em loop infinito: o nó atual da trilha respira 3 vezes e para.
+- Feedback da questão sobe de baixo (`Appear from={48}`); cada questão nova entra com fade curto.
+- Redução de movimento: tudo vira estado final sem animação.
 
 ## Estados
 - Todo botão só de ícone tem `accessibilityLabel`; alvo de toque ≥ 44 (use `hitSlop`).

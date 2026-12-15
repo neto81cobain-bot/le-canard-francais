@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette } from '../theme';
+import { useTheme, fonts, radius, palette, elevation } from '../theme';
 import { T, Screen, Button, Chip, Empty } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck from '../components/Duck';
@@ -47,7 +47,7 @@ export default function Mistakes() {
         {groups.map((g) => {
           const isOpen = open === g.id;
           return (
-            <View key={g.id} style={{ backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, overflow: 'hidden' }}>
+            <View key={g.id} style={{ ...elevation(t, 1), backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, overflow: 'hidden' }}>
               <Pressable onPress={() => setOpen(isOpen ? null : g.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
                 <T v="bodyBold" style={{ flex: 1 }}>{g.title}</T>
                 <Chip label={String(g.items.length)} color={t.error} bg={'transparent'} />

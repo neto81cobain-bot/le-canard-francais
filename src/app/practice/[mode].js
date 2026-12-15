@@ -30,20 +30,20 @@ const MODES = {
   timed: { title: 'Contra o relógio', emoji: '⏱️', mood: 'celebrate', intro: 'Você tem 90 segundos! Responda o máximo que conseguir. Acertos seguidos multiplicam seu XP.' },
   daily: { title: 'Desafio diário', emoji: '⚡', mood: 'proud', intro: 'Questões mais difíceis, misturando tudo o que você já estudou. XP em dobro hoje!' },
   test: { title: 'Teste da unidade', emoji: '🏆', mood: 'teach', intro: 'Mostre o que aprendeu! Com 80% de acerto você conclui a unidade e libera a próxima.' },
-  verbs: { title: 'Treino de verbos', emoji: '🔤', mood: 'teach', intro: 'Escolha os tempos e o grupo de verbos. Digite a forma certa — o Canard aceita com ou sem o pronome.' },
+  verbs: { title: 'Treino de verbos', emoji: '🔤', mood: 'teach', intro: 'Escolha os tempos e o grupo de verbos. Digite a forma certa: o Canard aceita com ou sem o pronome.' },
   quick: { title: 'Treino de 5 minutos', emoji: '⚡', mood: 'proud', intro: 'Um pouco de tudo: revisão do que você está esquecendo, ouvido, escrita e uma frase em voz alta. Já conta para a sua ofensiva.' },
-  listening: { title: 'Treino de escuta', emoji: '👂', mood: 'listen', intro: 'Sons parecidos, ditados e frases para montar de ouvido. Use fones se puder — e repita em voz alta o que ouvir!' },
+  listening: { title: 'Treino de escuta', emoji: '👂', mood: 'listen', intro: 'Sons parecidos, ditados e frases para montar de ouvido. Use fones se puder e repita em voz alta o que ouvir!' },
   writing: { title: 'Treino de escrita', emoji: '✍️', mood: 'teach', intro: 'Agora é você quem escreve! Traduza frases para o francês, complete lacunas e escreva ditados. Use a dica se travar.' },
   speaking: { title: 'Treino de pronúncia', emoji: '🗣️', mood: 'speak', intro: 'Ouça o modelo, grave sua voz e veja palavra por palavra o que saiu bem. No meio, alguns pares de sons para afinar o ouvido.' },
   vocab: { title: 'Trilha de vocabulário', emoji: '🗂️', mood: 'teach', intro: 'Imagem, som e escrita das palavras do tema. As cores ajudam: azul = masculino (le), vermelho = feminino (la).' },
   pairs: { title: 'Treino de sons', emoji: '🎧', mood: 'listen', intro: 'Ouça e escolha qual palavra foi dita. Treinar o ouvido é o primeiro passo para pronunciar bem!' },
   dictation: { title: 'Ditado longo', emoji: '📝', mood: 'listen', intro: 'Ouça a frase inteira e escreva tudo. Use o botão da tartaruga para ouvir devagar e compare palavra por palavra no final.' },
   unit: { title: 'Treino da unidade', emoji: '🎯', mood: 'teach', intro: 'Exercícios novos com o conteúdo desta unidade, focados numa habilidade. Cada rodada sorteia questões diferentes!' },
-  unitbank: { title: 'Banco da unidade', emoji: '🗃️', mood: 'think', intro: 'Questões sorteadas do banco completo da unidade — cada vez sai uma combinação diferente.' },
-  marathon: { title: 'Maratona', emoji: '🏃', mood: 'celebrate', intro: 'Tudo misturado, de todas as unidades que você já liberou. Vá até onde aguentar — o placar conta seus acertos seguidos!' },
+  unitbank: { title: 'Banco da unidade', emoji: '🗃️', mood: 'think', intro: 'Questões sorteadas do banco completo da unidade: cada vez sai uma combinação diferente.' },
+  marathon: { title: 'Maratona', emoji: '🏃', mood: 'celebrate', intro: 'Tudo misturado, de todas as unidades que você já liberou. Vá até onde aguentar: o placar conta seus acertos seguidos!' },
   wordquiz: { title: 'Frase do dia', emoji: '💬', mood: 'teach', intro: 'Três perguntas rápidas para a frase de hoje grudar na memória.' },
   weekly: { title: 'Revisão da semana', emoji: '🗓️', mood: 'proud', intro: 'Domingo é dia de revisar tudo o que você viu na semana. Vale um baú no final!' },
-  tcf: { title: 'Simulado TCF', emoji: '🎓', mood: 'think', intro: 'Questões no estilo do TCF: estruturas, leitura e escuta — tudo em francês. Depois de cada resposta você vê a correção comentada (e a transcrição do áudio).' },
+  tcf: { title: 'Simulado TCF', emoji: '🎓', mood: 'think', intro: 'Questões no estilo do TCF: estruturas, leitura e escuta, tudo em francês. Depois de cada resposta você vê a correção comentada (e a transcrição do áudio).' },
   song: { title: 'Palavras da música', emoji: '🎵', mood: 'listen', intro: 'Treine as palavras-chave da música antes (ou depois) de ouvir. Quando elas aparecerem na canção, você vai reconhecer na hora!' },
   bank: { title: 'Treino por tema', emoji: '✍️', mood: 'teach', intro: 'Questões rápidas para fixar o conteúdo, com explicação em cada erro.' },
 };
@@ -141,7 +141,7 @@ export default function Practice() {
         {mode === 'mistakes' ? (
           <Empty emoji="🎉" title="Nenhum erro guardado!" text="Quando você errar algo, ele aparece aqui para treinar depois." action="Voltar" onAction={() => router.back()} />
         ) : (
-          <Empty emoji="📚" title="Nada para revisar ainda" text="Faça algumas lições primeiro — depois o Canard monta revisões no momento certo para você." action="Ir para as lições" onAction={() => router.replace('/(tabs)')} />
+          <Empty emoji="📚" title="Nada para revisar ainda" text="Faça algumas lições primeiro. Depois o Canard monta revisões no momento certo para você." action="Ir para as lições" onAction={() => router.replace('/(tabs)')} />
         )}
       </Screen>
     );
@@ -283,7 +283,7 @@ export default function Practice() {
     title = passed ? 'Unidade concluída!' : 'Quase lá!';
     subtitle = passed
       ? unit.number < UNITS.length ? `A unidade ${unit.number + 1} está liberada. Bon voyage !` : 'Você completou o curso inteiro. Incroyable !'
-      : `Você fez ${pct}%. Precisa de 80% — revise as lições da unidade e tente de novo.`;
+      : `Você fez ${pct}%. Precisa de 80%. Revise as lições da unidade e tente de novo.`;
   } else if (mode === 'timed') {
     title = `${r.correct} acertos!`;
     subtitle = r.correct > (state.stats.timedBest || 0) ? 'Novo recorde pessoal!' : `Seu recorde é ${state.stats.timedBest}.`;

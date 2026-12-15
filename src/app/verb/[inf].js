@@ -3,6 +3,7 @@ import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme, fonts, radius, palette } from '../../theme';
 import { Screen, T, Button, Card, Chip } from '../../components/ui';
+import Icon from '../../components/Icon';
 import { AudioButton, Appear } from '../../components/extras';
 import { Rich } from '../../components/Rich';
 import { getVerb, TENSES, conjugate, MODEL_LABEL } from '../../content/verbs';
@@ -55,8 +56,8 @@ export default function VerbScreen() {
             <Appear key={tense + i} delay={i * 40} from={6}>
               <Pressable onPress={() => speak(c.full.replace(/ !$/, ''))} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 13, paddingHorizontal: 14, gap: 10, backgroundColor: i % 2 ? t.surface : t.surface2 }}>
                 <Text style={{ width: 110, fontFamily: fonts.displayItalic, fontSize: 15, color: t.text2 }}>{c.subject}</Text>
-                <Text style={{ flex: 1, fontFamily: fonts.bodyHeavy, fontSize: 17, color: t.text }}>{c.form}</Text>
-                <Text style={{ fontSize: 13 }}>🔊</Text>
+                <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: t.text }}>{c.form}</Text>
+                <Icon name="volume" size={16} color={t.text3} />
               </Pressable>
             </Appear>
           ))}

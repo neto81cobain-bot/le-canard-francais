@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, Linking } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, radius, palette } from '../theme';
+import { useTheme, radius, palette, elevation } from '../theme';
 import { T, Chip, Button } from './ui';
 import { AudioButton } from './extras';
 import { SONGS } from '../content/music';
@@ -29,7 +29,7 @@ export function SongList({ tier }) {
         const isOpen = open === s.id && !locked;
         const heard = state.songs?.[s.id];
         return (
-          <View key={s.id} style={{ backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: isOpen ? t.primary : t.border, overflow: 'hidden', opacity: locked ? 0.6 : 1 }}>
+          <View key={s.id} style={{ ...elevation(t, 1), backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: isOpen ? t.primary : t.border, overflow: 'hidden', opacity: locked ? 0.6 : 1 }}>
             <Pressable onPress={() => (locked ? toast(`🔒 Libera quando você chegar ao nível ${unlockAt(s.level)}`) : setOpen(isOpen ? null : s.id))} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
               <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: locked ? t.surface3 : heard ? t.ink : t.text2, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontSize: 22 }}>{locked ? '🔒' : heard ? '✓' : '🎵'}</Text>
@@ -71,7 +71,7 @@ export function SongList({ tier }) {
           </View>
         );
       })}
-      <T v="caption" center style={{ marginTop: 6 }}>As letras não ficam no app — ouça e leia no serviço de música de sua preferência.</T>
+      <T v="caption" center style={{ marginTop: 6 }}>As letras não ficam no app. Ouça e leia no serviço de música de sua preferência.</T>
     </View>
   );
 }

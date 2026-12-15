@@ -1,10 +1,11 @@
 import { a11y } from '../services/a11y';
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { View, Text, Pressable, Animated, StyleSheet, ScrollView, Modal, ActivityIndicator, Easing, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { useTheme, fonts, radius, type, minTouch, readableOn, tnum, tricolore } from '../theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useTheme, fonts, radius, type, minTouch, readableOn, tnum, tricolore, elevation, motion } from '../theme';
 import Icon from './Icon';
 import { fx } from '../services/feedback';
 import { useKeyboardOverlap, scrollFocusedIntoView } from './keyboard';
@@ -28,21 +29,29 @@ export function T({ v = 'body', color, style, children, center, ...rest }) {
 // ─── PRESSABLE WITH SPRING ────────────────────────────────
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-export function Tap({ onPress, style, children, disabled, haptic = true, scaleTo = 0.97, accessibilityRole = 'button', ...rest }) {
+// Toque: afunda em 100ms com a curva padrão e volta numa mola firme, sem quicar (o quique de antes parecia brinquedo).
+// `pressedStyle` muda a cor enquanto o dedo está em cima: retorno visível mesmo quando a escala é pequena.
+export function Tap({ onPress, style, pressedStyle, children, disabled, haptic = true, scaleTo = 0.98, accessibilityRole = 'button', ...rest }) {
   const s = useRef(new Animated.Value(1)).current;
-  const to = (v) => (a11y.reduceMotion ? s.setValue(v) : Animated.spring(s, { toValue: v, useNativeDriver: true, speed: 40, bounciness: 6 }).start());
+  const [down, setDown] = useState(false);
+  const press = (on) => {
+    if (pressedStyle) setDown(on);
+    if (a11y.reduceMotion) return s.setValue(1);
+    if (on) Animated.timing(s, { toValue: scaleTo, duration: motion.instant, easing: motion.standard, useNativeDriver: true }).start();
+    else Animated.spring(s, { toValue: 1, useNativeDriver: true, ...motion.spring }).start();
+  };
   return (
     <AnimatedPressable
       disabled={disabled}
       accessibilityRole={accessibilityRole}
       accessibilityState={{ disabled: !!disabled }}
-      onPressIn={() => to(scaleTo)}
-      onPressOut={() => to(1)}
+      onPressIn={() => press(true)}
+      onPressOut={() => press(false)}
       onPress={(e) => {
         if (haptic) fx.tap();
         onPress && onPress(e);
       }}
-      style={[style, { transform: [{ scale: s }] }]}
+      style={[style, down && pressedStyle, { transform: [{ scale: s }] }]}
       {...rest}
     >
       {children}
@@ -51,23 +60,26 @@ export function Tap({ onPress, style, children, disabled, haptic = true, scaleTo
 }
 
 // ─── BUTTON ───────────────────────────────────────────────
-// Retângulo macio (raio 16), sem pílula e sem degrau 3D. Um primário por tela.
-// primary = bleu canard; inverse = creme sobre os destaques em canard; secondary = tonal (fundo canard suave);
-// accent = laranja do bico, só para "você está aqui"; ghost = só texto.
+// Retângulo macio (raio 14), 52 de altura (48 no mínimo do Android + folga). Um primário por tela.
+// primary = bleu canard, com uma sombra curta da própria cor no tema claro (parece apertável sem virar degrau 3D);
+// inverse = creme sobre os destaques; secondary = tonal; outline; ghost = só texto.
+// Ao apertar, o fundo escurece para o tom `ledge` (retorno em cor, não só em escala).
 export function Button({ title, onPress, variant = 'primary', icon, disabled, loading, style, small, color, testID }) {
   const t = useTheme();
   const variants = {
     ...t.btn,
-    secondary: { bg: t.primarySoft, fg: t.mode === 'dark' ? t.link : t.primaryDark },
-    outline: { bg: 'transparent', fg: t.text, border: t.borderStrong },
-    ghost: { bg: 'transparent', fg: t.link },
+    secondary: { bg: t.primarySoft, ledge: t.surface3, fg: t.mode === 'dark' ? t.link : t.primaryDark },
+    outline: { bg: 'transparent', ledge: t.pressed, fg: t.text, border: t.borderStrong },
+    ghost: { bg: 'transparent', ledge: t.pressed, fg: t.link },
   };
   const base = variants[variant] || variants.primary;
   // Cor personalizada: escolhe texto branco ou escuro conforme o contraste
-  const v = color ? { ...base, fg: readableOn(color, base.fg) } : base;
+  const v = color ? { ...base, fg: readableOn(color, base.fg), ledge: color } : base;
   const bg = color || v.bg;
-  const h = small ? 44 : 56;
+  const h = small ? 44 : 52;
   const off = disabled ? { bg: t.surface2, fg: t.text3 } : null;
+  const solid = !off && !v.border && bg !== 'transparent' && variant !== 'inverse' && variant !== 'secondary';
+  const lift = solid && t.mode === 'light' && !small ? { boxShadow: `0px 1px 2px rgba(${t.shadowRgb},0.14), 0px 6px 14px -8px ${bg}` } : null;
   return (
     <Tap
       testID={testID}
@@ -75,7 +87,8 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
       accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
       disabled={disabled || loading}
       onPress={onPress}
-      scaleTo={0.97}
+      scaleTo={0.98}
+      pressedStyle={off ? null : { backgroundColor: v.ledge || bg }}
       style={[
         {
           height: h,
@@ -86,9 +99,10 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
           alignItems: 'center',
           justifyContent: 'center',
           flexDirection: 'row',
-          gap: 10,
-          paddingHorizontal: 20,
+          gap: 8,
+          paddingHorizontal: small ? 16 : 20,
         },
+        lift,
         style,
       ]}
     >
@@ -96,11 +110,33 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
         <ActivityIndicator color={off ? off.fg : v.fg} />
       ) : (
         <>
-          {icon ? <Icon name={icon} size={small ? 18 : 20} color={off ? off.fg : v.fg} stroke={2.3} /> : null}
-          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: small ? 15 : 17, letterSpacing: 0.2, color: off ? off.fg : v.fg }}>{title}</Text>
+          {icon ? <Icon name={icon} size={small ? 18 : 20} color={off ? off.fg : v.fg} stroke={2.4} /> : null}
+          <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: small ? 15 : 16, letterSpacing: 0.1, color: off ? off.fg : v.fg }}>{title}</Text>
         </>
       )}
     </Tap>
+  );
+}
+
+// ─── ICON TILE ────────────────────────────────────────────
+// Ícone pequeno não se amplia (Skill 2.0): ele mora num azulejo tonal. Raio = 30% do lado, ícone = metade.
+// tone: 'brand' (canard), 'success', 'xp', 'streak', 'error', 'neutral', ou { fg, bg } vindo de toneOf().
+export function IconTile({ icon, size = 40, tone = 'brand', done, style }) {
+  const t = useTheme();
+  const tones = {
+    brand: { fg: t.icon, bg: t.primarySoft },
+    success: { fg: t.success, bg: t.successSoft },
+    xp: { fg: t.xp, bg: t.goldSoft },
+    streak: { fg: t.streak, bg: t.warnSoft },
+    error: { fg: t.error, bg: t.errorSoft },
+    neutral: { fg: t.text2, bg: t.surface2 },
+    hero: { fg: t.heroText, bg: 'rgba(255,255,255,0.14)' },
+  };
+  const c = done ? tones.success : typeof tone === 'object' ? tone : tones[tone] || tones.brand;
+  return (
+    <View style={[{ width: size, height: size, borderRadius: Math.round(size * 0.3), backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }, style]}>
+      <Icon name={done ? 'check' : icon} size={Math.round(size * 0.5)} color={c.fg} stroke={done ? 2.8 : 2.2} />
+    </View>
   );
 }
 
@@ -125,10 +161,16 @@ export function Waves({ color, opacity = 1, style }) {
 }
 
 // Destaque em canard com as ondas: o cartão mais importante de cada aba.
-export function Hero({ children, style, waves = true, padding = 20 }) {
+// Luz de cima à esquerda (gradiente branco bem fraco) e uma sombra da própria cor: o cartão ganha volume sem brilho.
+export function Hero({ children, style, waves = true, padding = 24 }) {
   const t = useTheme();
+  const flat = StyleSheet.flatten(style) || {};
+  const tinted = !flat.backgroundColor || flat.backgroundColor === t.hero;
   return (
-    <View style={[{ borderRadius: radius.xl, backgroundColor: t.hero, padding, overflow: 'hidden' }, style]}>
+    <View style={[{ borderRadius: radius.xl, backgroundColor: t.hero, padding, overflow: 'hidden' }, tinted && t.mode === 'light' ? { boxShadow: `0px 2px 4px rgba(${t.shadowRgb},0.08), 0px 18px 36px -18px ${t.hero}` } : null, !tinted ? elevation(t, 1) : null, style]}>
+      {tinted ? (
+        <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.10)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 0.9 }} style={StyleSheet.absoluteFill} />
+      ) : null}
       {waves ? <Waves /> : null}
       {children}
     </View>
@@ -138,23 +180,30 @@ export function Hero({ children, style, waves = true, padding = 20 }) {
 // Rótulo pequeno acima de um título (unidade, seção do destaque).
 export function Eyebrow({ children, color, style }) {
   const t = useTheme();
-  return <Text style={[type.eyebrow, { color: color || t.text3, letterSpacing: 0.4, fontSize: 13, lineHeight: 18 }, tnum, style]}>{children}</Text>;
+  return <Text style={[type.eyebrow, { color: color || t.text3 }, tnum, style]}>{children}</Text>;
 }
 
 // ─── CARD ─────────────────────────────────────────────────
-export function Card({ children, style, onPress, padded = true, tone }) {
+// Cartão de papel: superfície, raio 20, contorno fino e sombra curta (elevation 1). `flat` tira a elevação
+// (cartão dentro de cartão); `tone` vira um cartão tonal, sem sombra. Tocável = afunda e escurece um pouco.
+export function Card({ children, style, onPress, padded = true, tone, flat, accessibilityLabel }) {
   const t = useTheme();
   const st = [
     {
-      // O único nível de container (DESIGN.md): superfície, sem borda, sem sombra.
       backgroundColor: tone || t.surface,
       borderRadius: radius.lg,
       padding: padded ? 20 : 0,
     },
+    !tone && !flat ? elevation(t, 1) : null,
     style,
   ];
-  if (onPress) return <Tap onPress={onPress} style={st}>{children}</Tap>;
+  if (onPress) return <Tap onPress={onPress} scaleTo={0.985} pressedStyle={{ backgroundColor: tone || t.surface2 }} accessibilityLabel={accessibilityLabel} style={st}>{children}</Tap>;
   return <View style={st}>{children}</View>;
+}
+
+// Estilo de superfície para cartões montados à mão (grades, faixas): o mesmo papel do <Card>.
+export function surface(t, level = 1) {
+  return { backgroundColor: t.surface, borderRadius: radius.lg, ...(elevation(t, level) || {}) };
 }
 
 // ─── CHIP ─────────────────────────────────────────────────
@@ -184,38 +233,53 @@ export function Chip({ label, color, icon, style, big, bg, a11yLabel }) {
 }
 
 // ─── PROGRESS BAR ─────────────────────────────────────────
+// A barra desliza (transform, na thread nativa) em vez de animar a largura: 60 quadros mesmo numa lista longa.
+// Um brilho fino no topo da barra cheia dá acabamento sem chamar atenção.
 export function ProgressBar({ value = 0, color, height = 6, track, style }) {
   const t = useTheme();
-  const w = useRef(new Animated.Value(value)).current;
   const v = Math.max(0, Math.min(1, value));
+  const w = useRef(new Animated.Value(v)).current;
+  const [W, setW] = useState(0);
   useEffect(() => {
     if (a11y.reduceMotion) w.setValue(v);
-    else Animated.timing(w, { toValue: v, duration: 300, easing: Easing.bezier(0.2, 0, 0, 1), useNativeDriver: false }).start();
-  }, [value]);
+    else Animated.timing(w, { toValue: v, duration: motion.slow, easing: motion.standard, useNativeDriver: true }).start();
+  }, [v]);
   return (
-    <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(v * 100) }} style={[{ height, borderRadius: height, backgroundColor: track || t.surface3, overflow: 'hidden' }, style]}>
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(v * 100) }} style={[{ height, borderRadius: height, backgroundColor: track || t.surface3, overflow: 'hidden' }, style]}>
       <Animated.View
         style={{
           height,
+          width: '100%',
           borderRadius: height,
           backgroundColor: color || t.ink,
-          width: w.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
+          opacity: W ? 1 : 0,
+          transform: [{ translateX: w.interpolate({ inputRange: [0, 1], outputRange: [-W, 0] }) }],
         }}
-      />
+      >
+        {height >= 8 ? <View style={{ position: 'absolute', left: height / 2, right: height / 2, top: Math.round(height * 0.22), height: Math.max(2, Math.round(height * 0.22)), borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.28)' }} /> : null}
+      </Animated.View>
     </View>
   );
 }
 
 // ─── RING ─────────────────────────────────────────────────
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+// O arco enche a partir do topo quando o valor muda (motion.slow), em vez de pular.
 export function Ring({ value = 0, size = 64, stroke = 6, color, track, children }) {
   const t = useTheme();
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
+  const v = Math.max(0, Math.min(1, value));
+  const a = useRef(new Animated.Value(a11y.reduceMotion ? v : 0)).current;
+  useEffect(() => {
+    if (a11y.reduceMotion) a.setValue(v);
+    else Animated.timing(a, { toValue: v, duration: motion.slow + 200, easing: motion.standard, useNativeDriver: false }).start();
+  }, [v]);
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={track || t.surface3} strokeWidth={stroke} fill="none" />
-        <Circle
+        <AnimatedCircle
           cx={size / 2}
           cy={size / 2}
           r={r}
@@ -223,8 +287,9 @@ export function Ring({ value = 0, size = 64, stroke = 6, color, track, children 
           strokeWidth={stroke}
           fill="none"
           strokeDasharray={`${c} ${c}`}
-          strokeDashoffset={c * (1 - Math.max(0, Math.min(1, value)))}
+          strokeDashoffset={a.interpolate({ inputRange: [0, 1], outputRange: [c, 0] })}
           strokeLinecap="round"
+          opacity={v > 0 ? 1 : 0}
         />
       </Svg>
       {children}
@@ -285,11 +350,12 @@ export function Header({ title, back = true, right, onBack }) {
 export function Section({ title, action, onAction, style }) {
   const t = useTheme();
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 36, marginBottom: 12, gap: 12 }, style]}>
+    <View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 32, marginBottom: 12, gap: 12 }, style]}>
       <T v="h3" style={{ flex: 1 }}>{title}</T>
       {action ? (
-        <Pressable onPress={onAction} hitSlop={14} accessibilityRole="button">
+        <Pressable onPress={onAction} hitSlop={10} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 32, opacity: pressed ? 0.6 : 1 })}>
           <Text style={{ fontFamily: fonts.bodyBold, color: t.link, fontSize: 14 }}>{action}</Text>
+          <Icon name="chevron" size={14} color={t.link} stroke={2.6} />
         </Pressable>
       ) : null}
     </View>
@@ -300,17 +366,17 @@ export function Section({ title, action, onAction, style }) {
 export function Row({ icon, iconBg, iconColor, title, subtitle, right, onPress, last, emoji }) {
   const t = useTheme();
   const inner = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, gap: 16, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.border }}>
+    // Linha de lista: ícone no azulejo de 36, texto em dois níveis, separador que começa depois do ícone (padrão iOS).
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingVertical: 12, paddingHorizontal: 16, gap: 14 }}>
       {icon || emoji ? (
-        <View style={{ width: 24, alignItems: 'center' }}>
-          {emoji ? <Text style={{ fontSize: 20 }}>{emoji}</Text> : <Icon name={icon} size={22} color={iconColor || t.icon} stroke={2} />}
-        </View>
+        emoji ? <View style={{ width: 36, alignItems: 'center' }}><Text style={{ fontSize: 20 }}>{emoji}</Text></View> : <IconTile icon={icon} size={36} tone={iconColor ? { fg: iconColor, bg: iconBg || t.surface2 } : 'brand'} />
       ) : null}
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, gap: 1 }}>
         <T v="bodyBold">{title}</T>
         {subtitle ? <T v="small">{subtitle}</T> : null}
       </View>
-      {right !== undefined ? right : onPress ? <Icon name="chevron" size={20} color={t.text3} /> : null}
+      {right !== undefined ? right : onPress ? <Icon name="chevron" size={18} color={t.text3} stroke={2.4} /> : null}
+      {!last ? <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, right: 0, left: icon || emoji ? 66 : 16, height: StyleSheet.hairlineWidth * 2, backgroundColor: t.border }} /> : null}
     </View>
   );
   // Retorno ao toque em todas as plataformas (o ripple só existe no Android).
@@ -319,21 +385,29 @@ export function Row({ icon, iconBg, iconColor, title, subtitle, right, onPress, 
 }
 
 // ─── BOTTOM SHEET ─────────────────────────────────────────
+// O fundo escurece no lugar (fade) e só a folha sobe, com a curva de entrada. Antes o véu escuro subia junto com a folha.
 export function Sheet({ visible, onClose, children }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const ref = useRef(null);
   const overlap = useKeyboardOverlap(ref);
+  const y = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!visible) return;
+    if (a11y.reduceMotion) return y.setValue(1);
+    y.setValue(0);
+    Animated.timing(y, { toValue: 1, duration: motion.slow, easing: motion.enter, useNativeDriver: true }).start();
+  }, [visible]);
   return (
-    <Modal visible={visible} transparent animationType={a11y.reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View ref={ref} style={{ flex: 1, paddingBottom: overlap, backgroundColor: t.overlay }}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" />
-        <View accessibilityViewIsModal style={[{ backgroundColor: t.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingTop: 12, maxHeight: '88%' }, Platform.OS === 'web' ? { width: '100%', maxWidth: 620, alignSelf: 'center' } : null]}>
-          <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: t.borderStrong, alignSelf: 'center', marginBottom: 6 }} />
-          <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 10, paddingBottom: 24 + (overlap ? 0 : insets.bottom) }} keyboardShouldPersistTaps="handled" bounces={false}>
+        <Animated.View accessibilityViewIsModal style={[{ backgroundColor: t.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingTop: 10, maxHeight: '88%', transform: [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }) }], opacity: y.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }) }, elevation(t, 2), Platform.OS === 'web' ? { width: '100%', maxWidth: 620, alignSelf: 'center' } : null]}>
+          <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: t.borderStrong, alignSelf: 'center', marginBottom: 6 }} />
+          <ScrollView contentContainerStyle={{ padding: 24, paddingTop: 12, paddingBottom: 24 + (overlap ? 0 : insets.bottom) }} keyboardShouldPersistTaps="handled" bounces={false}>
             {children}
           </ScrollView>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
@@ -385,9 +459,9 @@ export function Empty({ emoji, icon, title, text, action, onAction }) {
   const t = useTheme();
   const ic = icon || EMPTY_ICON[emoji];
   return (
-    <View style={{ alignItems: 'center', paddingVertical: 40, gap: 8 }}>
+    <View style={{ alignItems: 'center', paddingVertical: 40, paddingHorizontal: 8, gap: 8 }}>
       {ic ? (
-        <Icon name={ic} size={36} color={t.text3} stroke={1.8} style={{ marginBottom: 8 }} />
+        <IconTile icon={ic} size={64} tone="neutral" style={{ marginBottom: 8 }} />
       ) : emoji && emoji !== '🦆' ? (
         <Text style={{ fontSize: 40 }}>{emoji}</Text>
       ) : (

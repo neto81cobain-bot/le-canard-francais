@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, palette } from '../../theme';
+import { useTheme, fonts, radius, palette, elevation } from '../../theme';
 import { T, Screen, Button, Chip, Empty } from '../../components/ui';
 import Duck from '../../components/Duck';
 import { AudioButton, SpeedChip } from '../../components/extras';
@@ -59,7 +59,7 @@ export default function Adventure() {
               {n.lines.map((l, k) => {
                 const [fr, pt] = l.split('|');
                 return (
-                  <Pressable key={k} onPress={() => speak(fr)} style={{ padding: 12, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, gap: 4 }}>
+                  <Pressable key={k} onPress={() => speak(fr)} style={{ ...elevation(t, 1), padding: 12, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, gap: 4 }}>
                     <Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, lineHeight: 25, color: t.text }}>{fr}</Text>
                     {showPt ? <T v="small">{pt}</T> : null}
                   </Pressable>

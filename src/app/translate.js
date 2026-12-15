@@ -5,7 +5,7 @@ import { KeyboardAwareView } from '../components/keyboard';
 import { Alert } from '../services/dialog';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette } from '../theme';
+import { useTheme, fonts, radius, palette, elevation } from '../theme';
 import { Header, T, Empty } from '../components/ui';
 import Icon from '../components/Icon';
 import { AudioButton } from '../components/extras';
@@ -45,7 +45,7 @@ export default function Translate() {
         if (!r.heard) Alert.alert('Não ouvi nada', 'Tente falar mais perto do microfone.');
         else add(r.heard, r);
       } catch (e) {
-        if (e?.offline) toast('📡 Sem internet — digite a frase que eu traduzo assim que a conexão voltar.');
+        if (e?.offline) toast('Sem internet. Digite a frase que eu traduzo assim que a conexão voltar.');
         else Alert.alert('Erro', e.message);
       } finally {
         setBusy(false);
@@ -89,7 +89,7 @@ export default function Translate() {
         ) : null}
       />
       {/* direction */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 20, marginBottom: 10, backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 10 }}>
+      <View style={{ ...elevation(t, 1), flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 20, marginBottom: 10, backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 10 }}>
         <Text style={{ flex: 1, textAlign: 'center', fontFamily: fonts.bodyHeavy, color: t.text }}>{from}</Text>
         <Pressable onPress={() => setDir(dir === 'pt-fr' ? 'fr-pt' : 'pt-fr')} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Inverter idiomas">
           <Icon name="swap" size={20} color="#fff" />
@@ -101,7 +101,7 @@ export default function Translate() {
         <AiSetup feature="O tradutor por voz" alt={{ title: 'Enquanto isso: modo viagem (frases prontas) →', onPress: () => router.push('/travel') }} />
       ) : !history.length && !pending.length ? (
         <View style={{ flex: 1, justifyContent: 'center' }}>
-          <Empty emoji="🗣️" title="Fale ou digite algo" text="Ex.: “Onde fica a estação de trem?” — o Canard traduz e você ouve a pronúncia." />
+          <Empty emoji="🗣️" title="Fale ou digite algo" text="Ex.: “Onde fica a estação de trem?” O Canard traduz e você ouve a pronúncia." />
         </View>
       ) : (
         <FlatList
@@ -175,7 +175,7 @@ export default function Translate() {
                 <Icon name="send" size={22} color="#fff" />
               </Pressable>
             ) : (
-              <Pressable accessibilityRole="button" accessibilityLabel={rec.recording ? 'Parar gravação' : 'Falar a frase'} onPress={() => (!online && !rec.recording ? toast('📡 A tradução por voz precisa de internet. Digite a frase que eu guardo para depois!') : rec.recording ? rec.stop() : rec.start())} style={{ width: 52, height: 52, borderRadius: 26, opacity: online ? 1 : 0.5, backgroundColor: rec.recording ? t.error : t.hero, alignItems: 'center', justifyContent: 'center' }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={rec.recording ? 'Parar gravação' : 'Falar a frase'} onPress={() => (!online && !rec.recording ? toast('A tradução por voz precisa de internet. Digite a frase que eu guardo para depois!') : rec.recording ? rec.stop() : rec.start())} style={{ width: 52, height: 52, borderRadius: 26, opacity: online ? 1 : 0.5, backgroundColor: rec.recording ? t.error : t.hero, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name={rec.recording ? 'stop' : 'mic'} size={24} color="#fff" fill={rec.recording ? '#fff' : 'none'} />
               </Pressable>
             )}

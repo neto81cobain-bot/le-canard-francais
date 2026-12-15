@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
-import { useTheme, fonts, radius, palette } from '../theme';
+import { useTheme, fonts, radius, palette, elevation } from '../theme';
 import { T, Screen, Tap, Chip } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck from '../components/Duck';
@@ -12,7 +12,7 @@ import Mouth from '../components/Mouth';
 const MOUTH = { 'u-ou': 'rounded', 'in-an': 'nasal', 'in-on': 'nasal', 'an-on': 'nasal', 'o-on': 'nasal', 'e-é': 'spread', 'é-è': 'spread', 'eu-é': 'rounded', 'eu-è': 'rounded', 'eu-u': 'rounded', 'ch-j': 'rounded', 's-z': 'spread' };
 import { SOUND_GROUPS, MINIMAL_PAIRS } from '../content/skills';
 
-const COLORS = ['#6B3F63', '#22606B', '#8A5A14', t.text2, '#26407A', '#4D7C0F', '#B5442F', '#2A5E58'];
+const COLORS = ['#6B3F63', '#22606B', '#8A5A14', '#4F5B62', '#26407A', '#4D7C0F', '#B5442F', '#2A5E58'];
 
 export default function Sounds() {
   const t = useTheme();
@@ -29,7 +29,7 @@ export default function Sounds() {
           const ex = g.pairs[0];
           const c = COLORS[i % COLORS.length];
           return (
-            <View key={g.id} style={{ backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 14, gap: 10 }}>
+            <View key={g.id} style={{ ...elevation(t, 1), backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 14, gap: 10 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <View style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, backgroundColor: c }}>
                   <Text style={{ fontFamily: fonts.display, fontSize: 17, color: '#fff' }}>{g.title}</Text>
@@ -37,9 +37,9 @@ export default function Sounds() {
                 <View style={{ flex: 1 }} />
                 <Chip label={`${g.pairs.length} pares`} />
               </View>
-              <T v="small" color={t.text}>👄 {g.tip}</T>
+              <T v="small" color={t.text}>{g.tip}</T>
               <Pressable onPress={() => setMouth(mouth === g.id ? null : g.id)} hitSlop={6}>
-                <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: c }}>{mouth === g.id ? 'Esconder a boca' : 'Ver a posição da boca 👄'}</Text>
+                <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: c }}>{mouth === g.id ? 'Esconder a boca' : 'Ver a posição da boca'}</Text>
               </Pressable>
               {mouth === g.id ? <Mouth shape={MOUTH[g.id] || 'neutral'} color={c} /> : null}
               <View style={{ flexDirection: 'row', gap: 10 }}>

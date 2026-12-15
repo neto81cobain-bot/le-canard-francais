@@ -56,7 +56,7 @@ export default function Library() {
         <Duck mood="teach" size={70} />
         <View style={{ flex: 1 }}>
           <T v="bodyBold">Ler e ouvir francês de verdade.</T>
-          <T v="small">Seu nível: {userLevel(state)}. Você pode espiar um nível acima — os outros abrem conforme você avança.</T>
+          <T v="small">Seu nível: {userLevel(state)}. Você pode espiar um nível acima. Os outros abrem conforme você avança.</T>
         </View>
       </View>
 

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo } from 'react';
-import { useColorScheme } from 'react-native';
+import { useColorScheme, Easing, Platform } from 'react-native';
 
 // Identidade "papel e tinta": papel creme, tinta escura, um azul de caneta-tinteiro
 // como cor principal, tijolo para ofensiva/erro e mostarda (o bico do Canard) para recompensas.
@@ -76,6 +76,9 @@ const light = {
   inkRgb: '13,94,100',
   onInk: '#FFFDF8',
   line: '#E3DCCD',
+  hairline: 'rgba(16, 41, 44, 0.09)', // contorno de cartão: some no papel, desenha a borda no branco
+  pressed: 'rgba(16, 41, 44, 0.05)', // véu de toque sobre superfícies
+  shadowRgb: '16, 41, 44',
   shadow: 'rgba(16, 41, 44, 0.08)',
   overlay: 'rgba(8, 24, 26, 0.5)',
   tabBar: '#FFFDF8',
@@ -136,6 +139,9 @@ const dark = {
   inkRgb: '116,207,203',
   onInk: '#062224',
   line: '#22302F',
+  hairline: 'rgba(238, 241, 236, 0.08)', // no escuro a borda clara faz o papel da sombra
+  pressed: 'rgba(238, 241, 236, 0.06)',
+  shadowRgb: '0, 0, 0',
   shadow: 'rgba(0,0,0,0.4)',
   overlay: 'rgba(0, 0, 0, 0.65)',
   tabBar: '#111A1B',
@@ -167,11 +173,13 @@ export const fonts = {
   bodyRegular: 'Nunito_400Regular',
   bodySemi: 'Nunito_600SemiBold',
   bodyBold: 'Nunito_700Bold',
-  bodyHeavy: 'Nunito_800ExtraBold',
+  // Dois pesos de Nunito no app inteiro (Skill 2.0): 500 para ler, 700 para dar ênfase.
+  // O 800 deixava botões e rótulos com cara de app infantil; bodyHeavy agora é o mesmo 700.
+  bodyHeavy: 'Nunito_700Bold',
 };
 
-// Botões e campos usam `btn` (16): retângulo macio, não pílula. Destaques usam `xl` (28).
-export const radius = { sm: 8, md: 12, btn: 16, lg: 18, xl: 28, pill: 999 };
+// Botões e campos usam `btn` (14): retângulo macio, não pílula. Destaques usam `xl` (28).
+export const radius = { xs: 6, sm: 8, md: 12, btn: 14, lg: 20, xl: 28, pill: 999 };
 // Números alinhados (XP, dias, placar, %): use em qualquer Text que mostre número.
 export const tnum = { fontVariant: ['tabular-nums'] };
 export const space = (n) => n * 4;
@@ -190,19 +198,22 @@ export const minTouch = 48;
 
 // Escala tipográfica única: o componente <T v="..."> lê daqui.
 export const type = {
-  h1: { fontFamily: fonts.display, fontSize: 34, lineHeight: 40, letterSpacing: -0.6 },
-  h2: { fontFamily: fonts.display, fontSize: 26, lineHeight: 32, letterSpacing: -0.4 },
-  h3: { fontFamily: fonts.display, fontSize: 21, lineHeight: 27, letterSpacing: -0.2 },
-  title: { fontFamily: fonts.bodyHeavy, fontSize: 17, lineHeight: 23 },
-  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23 },
-  bodyBold: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 23 },
+  // Escala fechada (razão ~1.2): 12 · 13 · 14 · 16 · 18 · 20 · 24 · 28 · 32 · 40. Fraunces só de 18 para cima,
+  // com o espaçamento entre letras apertando conforme cresce (texto grande pede menos ar entre letras).
+  display: { fontFamily: fonts.display, fontSize: 40, lineHeight: 44, letterSpacing: -1 },
+  h1: { fontFamily: fonts.display, fontSize: 32, lineHeight: 38, letterSpacing: -0.7 },
+  h2: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },
+  h3: { fontFamily: fonts.displaySemi, fontSize: 20, lineHeight: 26, letterSpacing: -0.2 },
+  title: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22 },
+  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24 },
+  bodyBold: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 24 },
   small: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20 },
-  caption: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18 },
-  label: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 19 },
+  caption: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18 },
+  label: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20 },
   fr: { fontFamily: fonts.displayItalic, fontSize: 22, lineHeight: 30 },
-  frBig: { fontFamily: fonts.displayItalic, fontSize: 28, lineHeight: 36 },
-  num: { fontFamily: fonts.display, fontSize: 24, lineHeight: 28, fontVariant: ['lining-nums', 'tabular-nums'] },
-  eyebrow: { fontFamily: fonts.bodyHeavy, fontSize: 12, lineHeight: 16, letterSpacing: 1.2 },
+  frBig: { fontFamily: fonts.displayItalic, fontSize: 28, lineHeight: 36, letterSpacing: -0.3 },
+  num: { fontFamily: fonts.display, fontSize: 24, lineHeight: 28, letterSpacing: -0.3, fontVariant: ['lining-nums', 'tabular-nums'] },
+  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, letterSpacing: 0.3 },
 };
 
 // Seis tons de tinta que se repetem pela trilha: variam sem virar arco-íris.
@@ -226,5 +237,40 @@ export const useTheme = () => useContext(ThemeCtx);
 
 // Sombra quase imperceptível: a separação vem do espaço e da cor da superfície, não de sombra borrada.
 export function shadow() {
-  return {}; // DESIGN.md: sem sombra. A separação vem do espaço e das linhas.
+  return {}; // legado: use elevation(t, n)
 }
+
+// ─── ELEVAÇÃO ─────────────────────────────────────────────
+// Três níveis, sempre com luz de cima: 0 = chapado no fundo; 1 = cartão (contorno fino + sombra curta em duas camadas);
+// 2 = o que flutua (folha, segmento ativo, barra fixa). No escuro a sombra some e o contorno claro faz o trabalho.
+export function elevation(t, level = 1) {
+  if (!level) return null;
+  const dark = t.mode === 'dark';
+  const border = { borderWidth: 1, borderColor: t.hairline };
+  if (dark) return level >= 2 ? { ...border, boxShadow: '0px 12px 32px -12px rgba(0,0,0,0.6)' } : border;
+  const c = t.shadowRgb;
+  return {
+    ...border,
+    boxShadow: level >= 2
+      ? `0px 1px 2px rgba(${c},0.06), 0px 14px 32px -10px rgba(${c},0.22)`
+      : `0px 1px 1px rgba(${c},0.04), 0px 4px 14px -6px rgba(${c},0.12)`,
+  };
+}
+
+// ─── MOVIMENTO ────────────────────────────────────────────
+// Durações e curvas únicas (Material 3 / Skill 2.0). Entrar desacelera, sair acelera, dentro da tela usa a padrão.
+export const motion = {
+  instant: 100, // toque, troca de ícone
+  fast: 160, // estados de componente
+  base: 260, // componentes que entram
+  slow: 420, // telas, painéis
+  stagger: 45, // atraso entre itens de uma cascata
+  standard: Easing.bezier(0.2, 0, 0, 1),
+  enter: Easing.bezier(0.05, 0.7, 0.1, 1),
+  exit: Easing.bezier(0.3, 0, 0.8, 0.15),
+  // Mola curta e firme para o toque: volta rápido, sem quicar.
+  spring: { speed: 28, bounciness: 0 },
+};
+
+// Raios aninhados: raio de dentro = raio de fora − espaço entre eles (nunca o mesmo raio dentro e fora).
+export const inner = (outer, gap) => Math.max(4, outer - gap);

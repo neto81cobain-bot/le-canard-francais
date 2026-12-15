@@ -29,7 +29,7 @@ export default function Celebration() {
     const milestone = STREAK_MILESTONES.includes(item.count);
     emoji = '🔥';
     title = milestone ? `${item.count} dias seguidos!` : `Ofensiva: ${item.count} ${item.count === 1 ? 'dia' : 'dias'}!`;
-    text = milestone ? 'Que marca incrível! Continue assim — petit à petit!' : 'Meta diária cumprida. Volte amanhã para manter o fogo aceso!';
+    text = milestone ? 'Que marca incrível! Continue assim, petit à petit!' : 'Meta diária cumprida. Volte amanhã para manter o fogo aceso!';
   }
 
   return (

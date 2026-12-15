@@ -110,7 +110,7 @@ export default function Placement() {
         <View style={{ gap: 8 }}>
           <Duck mood="think" size={96} />
           <T v="h1" style={{ marginTop: 8 }}>Descubra seu nível real</T>
-          <T v="body" color={t.text2}>No estilo do TCF: tudo em francês, do A1 ao C1. Cada nível tem 9 questões, e você só sobe se acertar pelo menos 7. Na escuta, o texto não aparece e você pode ouvir no máximo 2 vezes — como no DELF.</T>
+          <T v="body" color={t.text2}>No estilo do TCF: tudo em francês, do A1 ao C1. Cada nível tem 9 questões, e você só sobe se acertar pelo menos 7. Na escuta, o texto não aparece e você pode ouvir no máximo 2 vezes, como no DELF.</T>
         </View>
         <View style={{ marginTop: 32 }}>
           <T v="label" style={{ marginBottom: 4 }}>O que o teste avalia</T>
@@ -121,7 +121,7 @@ export default function Placement() {
           ))}
         </View>
         <View style={{ marginTop: 24, borderLeftWidth: 2, borderLeftColor: t.text, paddingLeft: 12 }}>
-          <T v="small" color={t.text}>Não sabe? Toque em <T v="small" color={t.text} style={{ fontFamily: fonts.bodyHeavy }}>Não sei</T> em vez de chutar — assim o resultado fica fiel ao seu nível.</T>
+          <T v="small" color={t.text}>Não sabe? Toque em <T v="small" color={t.text} style={{ fontFamily: fonts.bodyHeavy }}>Não sei</T> em vez de chutar: assim o resultado fica fiel ao seu nível.</T>
         </View>
         {last ? (
           <View style={{ marginTop: 24, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border }}>
@@ -144,7 +144,7 @@ export default function Placement() {
         <View style={{ gap: 8 }}>
           <Duck mood={reached ? 'celebrate' : 'happy'} size={96} />
           <Text style={{ fontFamily: fonts.display, fontSize: 48, lineHeight: 54, color: t.text }}>{reached || 'A1'}</Text>
-          <T v="bodyBold">{reached ? `${LEVEL_NAME[reached]} — você domina o ${reached}` : 'Iniciante — vamos construir a base juntos'}</T>
+          <T v="bodyBold">{reached ? `${LEVEL_NAME[reached]}: você domina o ${reached}` : 'Iniciante: vamos construir a base juntos'}</T>
           {!r.passedAll ? <T v="small">Agora você está trabalhando o nível <T v="small" style={{ fontFamily: fonts.bodyHeavy }}>{r.working}</T>.</T> : <T v="small">Você passou em todos os blocos. Impressionante!</T>}
         </View>
 
@@ -190,7 +190,7 @@ export default function Placement() {
         {canUnlock ? (
           <Button title={`Começar na unidade ${r.unit} (${r.working})`} style={{ marginTop: 32 }} onPress={() => { actions.completeOnboarding({}, r.unit); fx.complete(); toast(`Unidades liberadas até a ${r.unit}!`); router.back(); }} />
         ) : (
-          <T v="small" style={{ marginTop: 32 }}>Você já está na unidade {state.unlockedUnit} — continue de onde parou!</T>
+          <T v="small" style={{ marginTop: 32 }}>Você já está na unidade {state.unlockedUnit}. Continue de onde parou!</T>
         )}
         <Button title="Compartilhar resultado" icon="send" variant="secondary" style={{ marginTop: 10 }} onPress={() => setShare(true)} />
         <Button title="Refazer o teste" variant="ghost" style={{ marginTop: 4 }} onPress={start} />

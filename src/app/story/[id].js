@@ -102,7 +102,7 @@ export default function StoryScreen() {
     return (
       <ResultView
         title={r.pct >= 0.75 ? 'Leitura concluída! 📖' : 'Boa leitura!'}
-        subtitle={r.pct >= 0.75 ? 'Você entendeu a história. Ler um pouco todo dia faz o vocabulário crescer sozinho.' : 'Releia a história com a tradução e tente de novo — na segunda vez fica bem mais fácil.'}
+        subtitle={r.pct >= 0.75 ? 'Você entendeu a história. Ler um pouco todo dia faz o vocabulário crescer sozinho.' : 'Releia a história com a tradução e tente de novo: na segunda vez fica bem mais fácil.'}
         xp={r.xp}
         correct={r.correct}
         total={r.total}

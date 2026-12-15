@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useTheme, fonts, radius, palette } from '../theme';
+import { useTheme, fonts, radius, palette, elevation } from '../theme';
 import { T, Screen, Chip, Button } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck from '../components/Duck';
@@ -22,7 +22,7 @@ export default function Grammar() {
     <Screen title="Gramática de bolso">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 }}>
         <Duck mood="teach" size={76} />
-        <T v="bodyBold" style={{ flex: 1 }}>O essencial de cada regra em 1 minuto — com tabela, exemplos e treino.</T>
+        <T v="bodyBold" style={{ flex: 1 }}>O essencial de cada regra em 1 minuto, com tabela, exemplos e treino.</T>
       </View>
       <View style={{ flexDirection: 'row', gap: 6, marginBottom: 12, flexWrap: 'wrap' }}>
         {['all', ...LV].map((l) => (
@@ -35,7 +35,7 @@ export default function Grammar() {
         {list.map((g) => {
           const isOpen = open === g.id;
           return (
-            <View key={g.id} style={{ backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: isOpen ? t.text : t.border, overflow: 'hidden' }}>
+            <View key={g.id} style={{ ...elevation(t, 1), backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: isOpen ? t.text : t.border, overflow: 'hidden' }}>
               <Pressable onPress={() => setOpen(isOpen ? null : g.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
                 <View style={{ flex: 1 }}>
                   <T v="bodyBold">{g.title}</T>

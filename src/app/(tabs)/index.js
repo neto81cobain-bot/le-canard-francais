@@ -4,8 +4,8 @@ import { Alert } from '../../services/dialog';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, tnum } from '../../theme';
-import { T, Card, Chip, Ring, Button, Tap, Sheet, ProgressBar, Tricolore, Hero, Eyebrow } from '../../components/ui';
+import { useTheme, fonts, radius, tnum, elevation, motion } from '../../theme';
+import { T, Card, Chip, Ring, Button, Tap, Sheet, ProgressBar, Tricolore, Hero, Eyebrow, IconTile } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck, { DuckAvatar, autoMood } from '../../components/Duck';
 import { AudioButton, Appear } from '../../components/extras';
@@ -51,10 +51,11 @@ function Node({ lesson, status, color, offset, onPress, needsReview, stars, inde
   const pulse = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (status !== 'current' || a11y.reduceMotion) return;
+    // Três respirações e para: chama o olho para a próxima lição sem ficar piscando para sempre.
     const l = Animated.loop(Animated.sequence([
-      Animated.timing(pulse, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      Animated.timing(pulse, { toValue: 0, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-    ]));
+      Animated.timing(pulse, { toValue: 1, duration: 1000, easing: motion.standard, useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 0, duration: 1000, easing: motion.standard, useNativeDriver: true }),
+    ]), { iterations: 3 });
     l.start();
     return () => l.stop();
   }, [status]);
@@ -69,11 +70,11 @@ function Node({ lesson, status, color, offset, onPress, needsReview, stars, inde
   return (
     <View style={{ alignItems: 'center', transform: [{ translateX: offset }], marginVertical: 0 }}>
       {current ? (
-        <Animated.View style={{ position: 'absolute', top: -8, width: size + 16, height: size + 16, borderRadius: (size + 16) / 2, borderWidth: 3, borderColor: t.accent, opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0.7] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1.06] }) }] }} />
+        <Animated.View style={{ position: 'absolute', top: -8, width: size + 16, height: size + 16, borderRadius: (size + 16) / 2, borderWidth: 3, borderColor: t.accent, opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0.8] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] }) }] }} />
       ) : null}
       {current ? (
         <View pointerEvents="none" style={{ position: 'absolute', top: -6, [offset > 0 ? 'right' : 'left']: '50%', [offset > 0 ? 'marginRight' : 'marginLeft']: size / 2 + 18, alignItems: 'center' }}>
-          <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: t.hero, marginBottom: 2 }}>
+          <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.md, borderBottomRightRadius: radius.xs, backgroundColor: t.hero, marginBottom: 2, ...elevation(t, 1), borderWidth: 0 }}>
             <Text style={{ fontFamily: fonts.displayItalic, fontSize: 14, color: t.heroText }}>À toi !</Text>
           </View>
           <Duck size={56} />
@@ -85,17 +86,17 @@ function Node({ lesson, status, color, offset, onPress, needsReview, stars, inde
         accessibilityLabel={[lesson.title, done ? `concluída${stars ? `, ${stars} de 3 estrelas` : ''}` : locked ? 'bloqueada' : 'próxima lição', needsReview ? 'precisa revisar' : null].filter(Boolean).join(', ')}
       >
         {({ pressed }) => (
-          <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, borderWidth: locked ? 2 : 0, borderColor: t.borderStrong, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 }}>
-            {locked ? <Icon name="lock" size={22} color={t.text2} stroke={2.2} /> : done ? (lesson.story ? <Icon name="book" size={24} color={fg} stroke={2.2} /> : <Text style={[{ fontFamily: fonts.displayItalic, fontSize: 28, lineHeight: 34, color: fg }, tnum]}>{index}</Text>) : lesson.story ? <Icon name="book" size={24} color={t.onAccent} stroke={2.2} /> : <Text style={[{ fontFamily: fonts.displayItalic, fontSize: 34, lineHeight: 40, color: t.onAccent }, tnum]}>{index}</Text>}
+          <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, borderWidth: locked ? 2 : 0, borderColor: t.borderStrong, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.96 : 1 }], ...(locked || t.mode === 'dark' ? null : { boxShadow: `0px 6px 14px -6px rgba(${t.shadowRgb}, ${current ? 0.45 : 0.3})` }) }}>
+            {locked ? <Icon name="lock" size={22} color={t.text2} stroke={2.2} /> : done ? (lesson.story ? <Icon name="book" size={24} color={fg} stroke={2.2} /> : <Text style={[{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: fg }, tnum]}>{index}</Text>) : lesson.story ? <Icon name="book" size={24} color={t.onAccent} stroke={2.2} /> : <Text style={[{ fontFamily: fonts.display, fontSize: 32, lineHeight: 38, color: t.onAccent }, tnum]}>{index}</Text>}
             {done ? (
               <View style={{ position: 'absolute', right: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, backgroundColor: t.btn.success.bg, borderWidth: 3, borderColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="check" size={12} color={t.btn.success.fg} stroke={3} />
+                <Icon name="check" size={12} color={t.btn.success.fg} stroke={2.8} />
               </View>
             ) : null}
           </View>
         )}
       </Pressable>
-      <Text numberOfLines={2} style={{ marginTop: 6, maxWidth: 170, textAlign: 'center', fontFamily: fonts.displayItalic, fontSize: current ? 18 : 15, lineHeight: current ? 24 : 20, color: current ? t.text : t.text2 }}>{lesson.title}</Text>
+      <Text numberOfLines={2} style={{ marginTop: 8, maxWidth: 170, textAlign: 'center', fontFamily: current ? fonts.displaySemi : fonts.bodyBold, fontSize: current ? 18 : 14, lineHeight: current ? 24 : 20, color: current ? t.text : t.text2 }}>{lesson.title}</Text>
       {needsReview ? <T v="caption" center color={t.error} style={{ marginTop: 2 }}>Revisar</T> : done && stars ? <Text importantForAccessibility="no" accessibilityElementsHidden style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.goldText, marginTop: 2, letterSpacing: 1 }]}>{'★'.repeat(stars)}{'☆'.repeat(3 - stars)}</Text> : null}
     </View>
   );
@@ -203,9 +204,9 @@ export default function Learn() {
             ['bolt', String(state.xp), t.xp, t.xp],
             ...(state.settings.hearts ? [['heart', String(state.hearts.count), t.heart, t.heart]] : []),
           ].map(([ic, v, c, fill]) => (
-            <View key={ic} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 36, paddingHorizontal: 11, borderRadius: radius.md, backgroundColor: t.surface }}>
-              <Icon name={ic} size={17} color={c} fill={fill} stroke={2} />
-              <Text style={[{ fontFamily: fonts.display, fontSize: 16, color: t.text }, tnum]}>{v}</Text>
+            <View key={ic} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+              <Icon name={ic} size={16} color={c} fill={fill} stroke={2} />
+              <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: t.text }, tnum]}>{v}</Text>
             </View>
           ))}
         </Pressable>
@@ -264,7 +265,7 @@ export default function Learn() {
 
         {/* CONTINUE */}
         {next ? (
-          <Appear delay={80}>
+          <Appear i={0}>
             {(() => {
               const up = unitProgress(state, next.unit);
               return (
@@ -275,24 +276,24 @@ export default function Learn() {
                         <Tricolore width={24} />
                         <Eyebrow color={t.heroText2}>{next.test ? 'Fim da unidade' : 'Lição do dia'} · Unidade {next.unit.number}</Eyebrow>
                       </View>
-                      <Text numberOfLines={2} style={{ fontFamily: next.test ? fonts.display : fonts.displayItalic, fontSize: 32, lineHeight: 38, letterSpacing: -0.4, color: t.heroText, marginTop: 10 }}>{next.test ? 'Teste da unidade' : next.lesson.title}</Text>
-                      <Text numberOfLines={2} style={{ fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: t.heroText2, marginTop: 4 }}>{next.test ? 'Passe com 80% para liberar a próxima unidade' : next.lesson.goal}</Text>
+                      <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 32, lineHeight: 38, letterSpacing: -0.7, color: t.heroText, marginTop: 12 }}>{next.test ? 'Teste da unidade' : next.lesson.title}</Text>
+                      <Text numberOfLines={2} style={{ fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: t.heroText2, marginTop: 6 }}>{next.test ? 'Passe com 80% para liberar a próxima unidade' : next.lesson.goal}</Text>
                     </View>
                     <View style={{ alignItems: 'center', marginTop: -4, marginRight: -6 }}>
-                      <View style={{ backgroundColor: t.heroText, borderRadius: 12, borderBottomRightRadius: 3, paddingHorizontal: 9, paddingVertical: 4, marginBottom: 2 }}>
+                      <View style={{ backgroundColor: t.heroText, borderRadius: radius.md, borderBottomRightRadius: radius.xs, paddingHorizontal: 10, paddingVertical: 4, marginBottom: 2 }}>
                         <Text style={{ fontFamily: fonts.displayItalic, fontSize: 13, color: t.hero }}>{up.done ? 'On continue ?' : 'On y va ?'}</Text>
                       </View>
                       <Duck size={72} mood="wave" noBadge />
                     </View>
                   </View>
                   <Steps done={up.done} total={up.total} style={{ marginTop: 18 }} />
-                  <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.heroText2, marginTop: 8 }, tnum]}>{up.done} de {up.total} lições da unidade</Text>
+                  <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.heroText2, marginTop: 8 }, tnum]}>{up.done} de {up.total} lições da unidade</Text>
                   <Button
                     title={state.lastLessonId ? 'Continuar a lição' : 'Começar'}
                     icon="play"
                     variant="inverse"
                     onPress={startNext}
-                    style={{ marginTop: 16 }}
+                    style={{ marginTop: 20 }}
                   />
                 </Hero>
               );
@@ -307,17 +308,17 @@ export default function Learn() {
         )}
 
         {/* META DO DIA numa faixa só: anel, XP e missões, sem rolar */}
-        <Appear delay={90}>
-          <View style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
+        <Appear i={1}>
+          <View style={{ ...elevation(t, 1), marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
             <Ring value={state.daily.xp / goal} size={52} stroke={6} color={state.daily.goalHit ? t.success : t.xp}>
               <Icon name={state.daily.goalHit ? 'check' : 'bolt'} size={18} color={state.daily.goalHit ? t.success : t.xp} fill={state.daily.goalHit ? 'none' : t.xp} stroke={2.4} />
             </Ring>
             <View style={{ flex: 1 }}>
-              <Text style={[{ fontFamily: fonts.display, fontSize: 19, lineHeight: 24, color: t.text }, tnum]}>{Math.min(state.daily.xp, goal)} de {goal} XP hoje</Text>
+              <Text style={[{ fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: t.text }, tnum]}>{Math.min(state.daily.xp, goal)} de {goal} XP hoje</Text>
               <T v="caption" numberOfLines={2}>{state.daily.goalHit ? 'Meta cumprida, ofensiva garantida' : `Faltam ${goal - state.daily.xp} XP para a ofensiva`}</T>
             </View>
-            <View style={{ alignItems: 'center', paddingLeft: 12, borderLeftWidth: 1, borderLeftColor: t.border }}>
-              <Text style={[{ fontFamily: fonts.display, fontSize: 19, lineHeight: 24, color: t.text }, tnum]}>{missions.filter((m) => m.done).length}/{missions.length}</Text>
+            <View style={{ alignItems: 'center', paddingLeft: 12, borderLeftWidth: 1, borderLeftColor: t.hairline }}>
+              <Text style={[{ fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: t.text }, tnum]}>{missions.filter((m) => m.done).length}/{missions.length}</Text>
               <T v="caption">missões</T>
             </View>
             {state.daily.goalHit ? (
@@ -328,25 +329,25 @@ export default function Learn() {
 
         <Shortcuts />
         {duckMood === 'worried' ? (
-          <Appear delay={60}>
+          <Appear i={2}>
             <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} scaleTo={0.99} style={{ marginTop: 24, flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, borderRadius: radius.lg, backgroundColor: t.warnSoft }}>
-              <Icon name="flame" size={28} color={t.streak} fill={t.streak} />
+              <IconTile icon="flame" size={44} tone="streak" />
               <View style={{ flex: 1, gap: 2 }}>
                 <T v="bodyBold">{state.streak.count > 0 ? `Mantenha seus ${state.streak.count} dias seguidos` : 'Comece sua ofensiva hoje'}</T>
                 <T v="small" color={t.text}>Uma rodada de 5 minutos já conta para hoje.</T>
-                <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 15, color: t.link, marginTop: 4 }}>Fazer o treino de 5 min</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: t.link, marginTop: 4 }}>Fazer o treino de 5 min</Text>
               </View>
             </Tap>
           </Appear>
         ) : null}
 
         {duckMood !== 'worried' && new Date().getHours() >= 21 && state.streak.lastDay === dayKey() ? <NightCard style={{ marginTop: 32 }} /> : null}
-        <Appear delay={90}>
+        <Appear i={2}>
           <DailyPlanCard style={{ marginTop: 32 }} />
         </Appear>
         <SundayCard style={{ marginTop: 16 }} />
         {/* DAILY GOAL + MISSIONS */}
-        <Appear delay={100}>
+        <Appear i={3}>
           <View style={{ marginTop: 32 }}>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', marginBottom: 12 }}>
               <T v="h3" style={{ flex: 1 }}>Missões do dia</T>
@@ -367,14 +368,15 @@ export default function Learn() {
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: allMissions && !state.daily.chestOpened ? t.link : t.text3 }}>{state.daily.chestOpened ? 'Baú aberto' : allMissions ? 'Abrir o baú' : 'Baú'}</Text>
               </Pressable>
             </View>
-            <View style={{ borderRadius: radius.lg, backgroundColor: t.surface, paddingHorizontal: 16 }}>
+            <View style={{ ...elevation(t, 1), borderRadius: radius.lg, backgroundColor: t.surface, paddingHorizontal: 16 }}>
             {missions.map((m, i) => (
-              <View key={m.id} accessible accessibilityLabel={`${m.title}, ${m.value} de ${m.target}${m.done ? ', concluída' : ''}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: i === missions.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
-                <Icon name={m.done ? 'check' : m.icon} size={22} color={m.done ? t.success : t.icon} stroke={2} />
-                <View style={{ flex: 1 }}>
-                  <T v="bodyBold" color={m.done ? t.text3 : t.text}>{m.title}</T>
+              <View key={m.id} accessible accessibilityLabel={`${m.title}, ${m.value} de ${m.target}${m.done ? ', concluída' : ''}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: i === missions.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}>
+                <IconTile icon={m.done ? 'check' : m.icon} size={36} tone={m.done ? 'success' : 'xp'} done={m.done} />
+                <View style={{ flex: 1, gap: 8 }}>
+                  <T v="bodyBold" color={m.done ? t.text3 : t.text} numberOfLines={2}>{m.title}</T>
+                  {!m.done ? <ProgressBar value={m.value / Math.max(1, m.target)} height={6} color={t.xp} /> : null}
                 </View>
-                <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2, minWidth: 36, textAlign: 'right' }, tnum]}>{m.value}/{m.target}</Text>
+                <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: m.done ? t.success : t.text2, minWidth: 36, textAlign: 'right' }, tnum]}>{m.done ? 'Feita' : `${m.value}/${m.target}`}</Text>
               </View>
             ))}
             </View>
@@ -383,7 +385,7 @@ export default function Learn() {
 
         <MilestoneCard style={{ marginTop: 32 }} />
         {/* WEEKLY CHALLENGE + LAST WEEK */}
-        <Appear delay={125}>
+        <Appear i={4}>
           <WeeklyChallengeCard style={{ marginTop: 32 }} />
           <WeeklyChestCard style={{ marginTop: 16 }} />
           {!state.settings.compactHome ? <WeeklyPlanCard style={{ marginTop: 22 }} /> : null}
@@ -393,8 +395,8 @@ export default function Learn() {
         {!state.settings.compactHome ? (
           <>
         {/* PHRASE OF THE DAY */}
-        <Appear delay={140}>
-          <View style={{ marginTop: 32, padding: 20, borderRadius: radius.xl, backgroundColor: t.primarySoft, overflow: 'hidden' }}>
+        <Appear i={5}>
+          <View style={{ marginTop: 32, padding: 24, borderRadius: radius.xl, backgroundColor: t.primarySoft, overflow: 'hidden' }}>
             <Text importantForAccessibility="no" accessibilityElementsHidden style={{ position: 'absolute', right: 14, top: -18, fontFamily: fonts.display, fontSize: 120, lineHeight: 140, color: t.link, opacity: 0.12 }}>»</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Eyebrow style={{ flex: 1 }} color={t.mode === 'dark' ? t.link : t.primaryDark}>« Frase do dia »</Eyebrow>
@@ -423,7 +425,7 @@ export default function Learn() {
               </View>
               <AudioButton text={phrase.fr} size={48} />
             </View>
-            <Pressable onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'wordquiz' } })} accessibilityRole="button" style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.mode === 'dark' ? t.borderStrong : t.borderStrong, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Pressable onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'wordquiz' } })} accessibilityRole="button" style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.hairline, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Icon name={state.daily.wordQuiz ? 'check' : 'sparkles'} size={18} color={state.daily.wordQuiz ? t.success : t.icon} />
               <Text style={{ flex: 1, fontFamily: fonts.bodyBold, color: state.daily.wordQuiz ? t.text3 : t.text }}>{state.daily.wordQuiz ? 'Mini-quiz feito' : 'Fazer o mini-quiz · 3 perguntas'}</Text>
               {!state.daily.wordQuiz ? <Icon name="chevron" size={18} color={t.text3} /> : null}
@@ -488,7 +490,7 @@ export default function Learn() {
               <Hero waves={!unitLocked} style={{ backgroundColor: unitLocked ? t.surface2 : t.hero, gap: 14 }}>
                 <View style={{ gap: 2 }}>
                   <Eyebrow color={unitLocked ? t.text3 : t.heroText2}>{LEVEL_INFO[unit.level].name} · Unidade {unit.number}</Eyebrow>
-                  <Text style={{ fontFamily: fonts.displayItalic, fontSize: 30, lineHeight: 36, color: unitLocked ? t.text2 : t.heroText }}>{unit.title}</Text>
+                  <Text style={{ fontFamily: fonts.displayItalic, fontSize: 32, lineHeight: 38, letterSpacing: -0.5, color: unitLocked ? t.text2 : t.heroText, marginTop: 4 }}>{unit.title}</Text>
                   <T v="small" color={unitLocked ? t.text3 : t.heroText2} style={tnum}>{unit.pt} · {prog.done}/{prog.total} lições</T>
                 </View>
                 <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -496,27 +498,30 @@ export default function Learn() {
                     onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })}
                     scaleTo={0.97}
                     accessibilityLabel={`Guia da unidade ${unit.number}, ${unit.title}`}
-                    style={{ flex: 1, minHeight: 44, borderRadius: radius.md, borderWidth: 1.5, borderColor: unitLocked ? t.borderStrong : t.heroTrack, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                    style={{ flex: 1, minHeight: 48, borderRadius: radius.btn, borderWidth: 1.5, borderColor: unitLocked ? t.borderStrong : t.heroTrack, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                     <Icon name="book" size={17} color={unitLocked ? t.text2 : t.heroText} />
-                    <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: unitLocked ? t.text2 : t.heroText }}>Guia</Text>
+                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: unitLocked ? t.text2 : t.heroText }}>Guia</Text>
                   </Tap>
                   <Tap
                     onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'test', unit: unit.id } })}
                     scaleTo={0.97}
                     accessibilityLabel={prog.tested ? `Refazer teste da unidade, nota ${state.unitTests[unit.id]}%` : unitLocked ? 'Fazer o teste para pular até esta unidade' : 'Teste da unidade'}
-                    style={{ flex: 1.4, minHeight: 44, borderRadius: radius.md, backgroundColor: testAvailable && !prog.tested ? t.accent : 'transparent', borderWidth: testAvailable && !prog.tested ? 0 : 1.5, borderColor: unitLocked ? t.borderStrong : t.heroTrack, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                    style={{ flex: 1.4, minHeight: 48, borderRadius: radius.btn, backgroundColor: testAvailable && !prog.tested ? t.accent : 'transparent', borderWidth: testAvailable && !prog.tested ? 0 : 1.5, borderColor: unitLocked ? t.borderStrong : t.heroTrack, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                     <Icon name={prog.tested ? 'trophy' : unitLocked ? 'lock' : 'target'} size={17} color={testAvailable && !prog.tested ? t.onAccent : unitLocked ? t.text2 : t.heroText} />
-                    <Text style={[{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: testAvailable && !prog.tested ? t.onAccent : unitLocked ? t.text2 : t.heroText }, tnum]}>{prog.tested ? `Teste · ${state.unitTests[unit.id]}%` : unitLocked ? 'Pular pra cá' : 'Teste da unidade'}</Text>
+                    <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: testAvailable && !prog.tested ? t.onAccent : unitLocked ? t.text2 : t.heroText }, tnum]}>{prog.tested ? `Teste · ${state.unitTests[unit.id]}%` : unitLocked ? 'Pular pra cá' : 'Teste da unidade'}</Text>
                   </Tap>
                 </View>
               </Hero>
               <View style={{ paddingVertical: 14 }}>{lessonsNodes}</View>
               {/* culture note */}
               {!unitLocked ? (
-                <View style={{ marginTop: 24, padding: 20, borderRadius: radius.lg, backgroundColor: t.surface, borderLeftWidth: 4, borderLeftColor: t.accent }}>
+                <View style={{ ...elevation(t, 1), marginTop: 24, padding: 20, borderRadius: radius.lg, backgroundColor: t.surface, flexDirection: 'row', gap: 14 }}>
+                  <IconTile icon="croissant" size={40} tone="streak" />
+                  <View style={{ flex: 1 }}>
                   <Eyebrow>Nota cultural</Eyebrow>
                   <T v="h3" style={{ marginTop: 4 }}>{culture.title}</T>
                   <T v="small" style={{ marginTop: 4 }}>{culture.text.replace(/\*/g, '')}</T>
+                  </View>
                 </View>
               ) : null}
             </View>
@@ -535,10 +540,10 @@ export default function Learn() {
             onPress={() => router.push({ pathname: '/unit/[id]', params: { id: u.id } })}
             scaleTo={0.99}
             accessibilityLabel={`Unidade ${u.number}, ${u.title}. Abrir guia`}
-            style={{ position: 'absolute', top: 0, left: 12, right: 12, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.lg, backgroundColor: lockedU ? t.surface2 : t.hero, flexDirection: 'row', alignItems: 'center', gap: 10, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 }}>
+            style={{ position: 'absolute', top: 0, left: 12, right: 12, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.lg, backgroundColor: lockedU ? t.surface2 : t.hero, flexDirection: 'row', alignItems: 'center', gap: 10, ...elevation(t, 2), borderWidth: 0 }}>
             <View style={{ flex: 1 }}>
               <T v="caption" color={lockedU ? t.text3 : t.heroText2} style={tnum}>Unidade {u.number} · {pr.done}/{pr.total}</T>
-              <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 19, lineHeight: 24, color: lockedU ? t.text2 : t.heroText }}>{u.title}</Text>
+              <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 20, lineHeight: 26, color: lockedU ? t.text2 : t.heroText }}>{u.title}</Text>
             </View>
             <Icon name="book" size={20} color={lockedU ? t.text2 : t.heroText} />
           </Tap>
@@ -553,7 +558,7 @@ export default function Learn() {
             if (y != null) scrollRef.current?.scrollTo({ y: Math.max(0, y - 120), animated: true });
           }}
           accessibilityLabel="Voltar para a lição atual"
-          style={{ position: 'absolute', right: 20, bottom: 24, width: 52, height: 52, borderRadius: 26, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
+          style={{ position: 'absolute', right: 20, bottom: 24, width: 52, height: 52, borderRadius: 26, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center', ...elevation(t, 2), borderWidth: 0 }}>
           <View style={{ transform: [{ rotate: awayFromCurrent < 0 ? '-90deg' : '90deg' }] }}>
             <Icon name="chevron" size={24} color={t.onAccent} stroke={2.6} />
           </View>
@@ -567,7 +572,7 @@ export default function Learn() {
               <Tricolore width={24} />
               <T v="label" color={t.text2} style={tnum}>Unidade {peek.unit.number} · Lição {peek.index} de {peek.total}</T>
             </View>
-            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 34, lineHeight: 40, color: t.text, marginTop: 4 }}>{peek.lesson.title}</Text>
+            <Text style={{ fontFamily: fonts.display, fontSize: 32, lineHeight: 38, letterSpacing: -0.7, color: t.text, marginTop: 4 }}>{peek.lesson.title}</Text>
             {peek.lesson.goal ? <T v="body" color={t.text2}>{peek.lesson.goal}</T> : null}
             {peek.done ? (
               <T v="small" color={t.text3} style={{ marginTop: 2 }}>{peek.review ? 'Algumas palavras desta lição estão para revisar.' : 'Lição concluída. Refazer ajuda a fixar.'}</T>
@@ -593,7 +598,7 @@ export default function Learn() {
 
       <Sheet visible={!!chest} onClose={() => setChest(null)}>
         <View style={{ alignItems: 'center', gap: 10 }}>
-          <Icon name="gift" size={48} color={t.xp} stroke={1.8} />
+          <IconTile icon="gift" size={72} tone="xp" />
           <T v="h2" center>Baú aberto</T>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 4 }}>
             <Chip icon="bolt" label={`+${chest?.xp || 0} XP`} big />

@@ -9,8 +9,8 @@ import { Image } from 'expo-image';
 import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, tnum } from '../../theme';
-import { T, Button, Sheet, Empty, ProgressBar, Hero, Eyebrow } from '../../components/ui';
+import { useTheme, fonts, radius, tnum, elevation } from '../../theme';
+import { T, Button, Sheet, Empty, ProgressBar, Hero, Eyebrow, IconTile } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck, { DuckAvatar } from '../../components/Duck';
 import { LEAGUES, ACHIEVEMENTS, goalXP } from '../../store/logic';
@@ -233,7 +233,7 @@ export default function League() {
     const diff = weekXP - lastSoFar;
     return (
       <View style={{ marginTop: 24 }}>
-        <View style={{ padding: 20, borderRadius: radius.lg, backgroundColor: t.surface }}>
+        <View style={{ ...elevation(t, 1), padding: 20, borderRadius: radius.lg, backgroundColor: t.surface }}>
         <Eyebrow>Meta da semana</Eyebrow>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
           <Text style={[{ fontFamily: fonts.display, fontSize: 48, lineHeight: 54, letterSpacing: -1, color: t.text }, tnum]}>{weekXP}</Text>
@@ -253,12 +253,12 @@ export default function League() {
         </View>
         {weekXP + lastXP === 0 ? (
           // Sem XP nas duas semanas o gráfico ficaria vazio e com cara de quebrado: mostra um convite.
-          <View style={{ marginTop: 12, padding: 20, borderRadius: radius.lg, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            <Icon name="chart" size={26} color={t.icon} />
+          <View style={{ ...elevation(t, 1), marginTop: 12, padding: 20, borderRadius: radius.lg, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <IconTile icon="chart" size={44} tone="brand" />
             <T v="small" style={{ flex: 1 }}>Faça uma lição e o seu gráfico da semana começa a aparecer aqui.</T>
           </View>
         ) : (
-        <View style={{ marginTop: 12, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
+        <View style={{ ...elevation(t, 1), marginTop: 12, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
         <View accessible accessibilityLabel={`Esta semana ${weekXP} XP, semana passada ${lastXP} XP. ` + thisDays.slice(0, todayIdx + 1).map((k, i) => `${['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'][i]} ${state.history?.[k] || 0}`).join(', ')} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', height: 120, paddingTop: 8 }}>
           {thisDays.map((k, i) => {
             const a = state.history?.[k] || 0;
@@ -288,15 +288,15 @@ export default function League() {
             [`${thisDays.filter((k) => (state.history?.[k] || 0) > 0).length}/7`, 'Dias ativos'],
             [Math.max(0, record - weekXP), 'XP para o recorde'],
           ].map(([v, l]) => (
-            <View key={l} style={{ flex: 1, gap: 2, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface }}>
+            <View key={l} style={{ ...elevation(t, 1), flex: 1, gap: 2, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface }}>
               <Text style={[{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: t.text }, tnum]}>{v}</Text>
               <T v="caption">{l}</T>
             </View>
           ))}
         </View>
 
-        <Pressable onPress={() => setTab('amigos')} accessibilityRole="button" style={{ marginTop: 40, flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.border }}>
-          <Icon name="users" size={22} color={t.text2} />
+        <Pressable onPress={() => setTab('amigos')} accessibilityRole="button" style={{ marginTop: 40, flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.hairline }}>
+          <IconTile icon="users" size={40} tone="brand" />
           <View style={{ flex: 1 }}>
             <T v="bodyBold">Estude com gente de verdade</T>
             <T v="small">Convide amigos com seu código e vejam quem faz mais XP na semana.</T>

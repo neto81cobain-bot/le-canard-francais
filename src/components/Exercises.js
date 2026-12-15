@@ -21,10 +21,16 @@ export function OptionCard({ label, sub, emoji, icon, selected, status, onPress,
   const bg = status === 'ok' ? t.successSoft : status === 'bad' ? t.errorSoft : selected ? t.primarySoft : t.surface;
   return (
     <Tap testID="kb-opt" onPress={onPress} disabled={disabled} accessibilityLabel={[label, sub, status === 'ok' ? 'certa' : status === 'bad' ? 'errada' : null].filter(Boolean).join(', ')} accessibilityState={{ selected: !!selected, disabled: !!disabled }} style={[{ borderRadius: radius.lg, borderWidth: selected || status ? 2 : 1.5, borderBottomWidth: selected || status ? 2 : 3, borderColor: border, backgroundColor: bg, paddingVertical: big ? 18 : 16, paddingHorizontal: 16, alignItems: emoji || icon ? 'center' : 'flex-start', justifyContent: 'center', gap: 6 }, style]}>
-      {emoji ? <Text style={{ fontSize: 40 }}>{emoji}</Text> : null}
-      {icon ? <View style={{ width: 52, height: 52, borderRadius: radius.md, backgroundColor: selected ? t.surface : t.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={26} color={t.icon} stroke={2.4} /></View> : null}
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 17, color: selected && !status ? (t.mode === 'dark' ? t.link : t.primaryDark) : t.text, textAlign: emoji || icon ? 'center' : 'left' }}>{label}</Text>
-      {sub ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text2 }}>{sub}</Text> : null}
+      {status ? (
+        // Certa/errada também pela forma (marca no canto), não só pela cor (WCAG 1.4.1)
+        <View style={{ position: 'absolute', top: 8, right: 8, width: 22, height: 22, borderRadius: 11, backgroundColor: status === 'ok' ? t.btn.success.bg : t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={status === 'ok' ? 'check' : 'close'} size={12} color={status === 'ok' ? t.btn.success.fg : t.btn.error.fg} stroke={2.8} />
+        </View>
+      ) : null}
+      {emoji ? <Text style={{ fontSize: 40, lineHeight: 48 }}>{emoji}</Text> : null}
+      {icon ? <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: selected ? t.surface : t.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={26} color={t.icon} stroke={2.2} /></View> : null}
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: selected && !status ? (t.mode === 'dark' ? t.link : t.primaryDark) : t.text, textAlign: emoji || icon ? 'center' : 'left', paddingRight: status && !(emoji || icon) ? 24 : 0 }}>{label}</Text>
+      {sub ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.text2 }}>{sub}</Text> : null}
     </Tap>
   );
 }
@@ -141,8 +147,8 @@ export function BuildEx({ ex, value: rawValue, onChange, locked, autoAudio }) {
     onChange(value.filter((v) => v.id !== tile.id));
   };
   const Tile = ({ tile, onPress, ghost }) => (
-    <Pressable onPress={onPress} disabled={ghost} accessibilityElementsHidden={ghost} importantForAccessibility={ghost ? 'no-hide-descendants' : 'auto'} accessibilityRole="button" accessibilityLabel={tile.w} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1.5, borderBottomWidth: ghost ? 1.5 : 3, borderColor: ghost ? 'transparent' : t.border, backgroundColor: ghost ? t.surface2 : t.surface }}>
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 17, color: ghost ? 'transparent' : t.text }}>{tile.w}</Text>
+    <Pressable onPress={onPress} disabled={ghost} accessibilityElementsHidden={ghost} importantForAccessibility={ghost ? 'no-hide-descendants' : 'auto'} accessibilityRole="button" accessibilityLabel={tile.w} style={({ pressed }) => ({ minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1.5, borderBottomWidth: ghost || pressed ? 1.5 : 3, marginTop: pressed && !ghost ? 1.5 : 0, borderColor: ghost ? 'transparent' : t.border, backgroundColor: ghost ? t.surface2 : t.surface })}>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: ghost ? 'transparent' : t.text }}>{tile.w}</Text>
     </Pressable>
   );
   return (
@@ -282,9 +288,9 @@ export function MatchEx({ ex, onComplete }) {
         onPress={() => {
           if (side === 'L') { setSelL(item.id); speak(item.text); } else setSelR(item.id);
         }}
-        style={{ minHeight: 58, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1, opacity: isDone ? 0.6 : 1, borderColor: isWrong ? t.error : isDone ? t.success : sel ? t.primary : t.border, borderWidth: sel || isWrong || isDone ? 2 : 1.5, backgroundColor: isWrong ? t.errorSoft : isDone ? t.successSoft : sel ? t.primarySoft : t.surface }}
+        style={{ minHeight: 58, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.md, opacity: isDone ? 0.6 : 1, borderColor: isWrong ? t.error : isDone ? t.success : sel ? t.primary : t.border, borderWidth: sel || isWrong || isDone ? 2 : 1.5, backgroundColor: isWrong ? t.errorSoft : isDone ? t.successSoft : sel ? t.primarySoft : t.surface }}
       >
-        <Text style={{ fontFamily: side === 'L' ? fonts.displayItalic : fonts.bodyBold, fontSize: 16, color: t.text, textAlign: 'center' }}>{item.text}</Text>
+        <Text style={{ fontFamily: side === 'L' ? fonts.displayItalic : fonts.bodyBold, fontSize: 16, lineHeight: 22, color: t.text, textAlign: 'center' }}>{item.text}</Text>
       </Tap>
     );
   };
@@ -435,8 +441,8 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
               <View style={{ alignSelf: 'stretch', gap: 10 }}>
                 {result.offline ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: t.surface2 }}>
-                    <Text>📡</Text>
-                    <T v="caption">Sem internet — modo comparar</T>
+                    <Icon name="cloudOff" size={16} color={t.text2} />
+                    <T v="caption">Sem internet: modo comparar</T>
                   </View>
                 ) : null}
                 <T v="body" center color={t.text2}>Ouça o modelo e depois a sua voz. Ficou parecido?</T>
@@ -457,7 +463,7 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
               <T v="bodyBold" center color={t.error}>{result.tip}</T>
             ) : (
               <>
-                <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 40, color: score >= 80 ? t.success : score >= 50 ? t.text : t.error, fontVariant: ['tabular-nums'] }}>{score}%</Text>
+                <Text style={{ fontFamily: fonts.display, fontSize: 40, lineHeight: 44, color: score >= 80 ? t.success : score >= 50 ? t.text : t.error, fontVariant: ['tabular-nums'] }}>{score}%</Text>
                 {result.heard ? <T v="small" center>Entendi: “{result.heard}”</T> : null}
                 {result.tip ? <T v="body" center>{result.tip}</T> : null}
               </>
