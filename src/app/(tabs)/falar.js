@@ -33,12 +33,7 @@ export default function Speak() {
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: 50 }}>
       <T v="h1">Falar</T>
 
-      {!ai ? (
-        // O passo a passo técnico (chave da Groq) fica numa folha: na tela, só um convite curto.
-        <View style={{ marginTop: 24, borderRadius: radius.lg, backgroundColor: t.surface, overflow: 'hidden' }}>
-          <Row icon="sparkles" iconColor={t.xp} title="Ative a IA, é grátis" subtitle="Nota de pronúncia, conversa e tradutor por voz" onPress={() => setAiOpen(true)} last />
-        </View>
-      ) : !online ? (
+      {ai && !online ? (
         <View style={{ marginTop: 24, flexDirection: 'row', gap: 16, alignItems: 'center' }}>
           <Duck mood="offline" size={56} />
           <View style={{ flex: 1, gap: 2 }}>
@@ -94,6 +89,13 @@ export default function Speak() {
         );
       })}
       </View>
+      {!ai ? (
+        // Convite discreto no fim: o passo a passo técnico (chave da Groq) fica numa folha.
+        <Tap onPress={() => setAiOpen(true)} scaleTo={0.99} accessibilityLabel="Ativar a IA grátis" style={{ marginTop: 28, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 }}>
+          <Icon name="sparkles" size={18} color={t.text2} />
+          <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 14, color: t.text2 }}>Nota de pronúncia e conversa com IA. <Text style={{ fontFamily: fonts.bodyBold, color: t.link }}>Ativar grátis</Text></Text>
+        </Tap>
+      ) : null}
       <Sheet visible={aiOpen} onClose={() => setAiOpen(false)}>
         <AiSetup compact feature="A nota de pronúncia, a conversa e o tradutor" />
       </Sheet>

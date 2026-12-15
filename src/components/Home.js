@@ -234,7 +234,7 @@ export function MilestoneCard({ style }) {
         <T v="title" style={{ flex: 1 }}>{m.title}</T>
         <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2 }, tnum]}>{m.v}/{m.max}</Text>
       </View>
-      <ProgressBar value={m.v / m.max} color={t.xp} />
+      <ProgressBar value={m.v / m.max} />
       <T v="small">{m.sub}</T>
     </Tap>
   );

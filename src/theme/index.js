@@ -28,7 +28,7 @@ export const palette = {
 };
 
 // Assinatura do Le Canard: azul da noite de Paris + o laranja do bico do pato.
-// Laranja = ação (botão, progresso, aba ativa). Azul claro = ícones. Vermelho = ofensiva/vidas. Ouro = XP.
+// Laranja = ação (botão, progresso, aba ativa). Azul claro = ícones. Laranja-fogo = ofensiva. Vermelho = vidas. Ouro = XP.
 // O cartão de destaque ("hero") é azul noite em qualquer modo, com a faixa tricolor no topo.
 // No escuro o fundo é um quase-preto neutro (nem azul, nem marrom): assim o azul do destaque aparece sem puxar para o amarelo.
 const light = {
@@ -60,7 +60,7 @@ const light = {
   goldSoft: '#FFF3DA',
   sky: '#2E4FC7',
   skySoft: '#E8EDFB',
-  streak: '#E8473F',
+  streak: '#F26A1B',
   xp: '#E0A000',
   heart: '#E5484D',
   hero: '#17244D',
@@ -114,7 +114,7 @@ const dark = {
   goldSoft: '#2A2416',
   sky: '#8FA8FF',
   skySoft: '#1E2747',
-  streak: '#FF5E54',
+  streak: '#FF7A2F',
   xp: '#FFC23D',
   heart: '#FF5A65',
   hero: '#22357A',

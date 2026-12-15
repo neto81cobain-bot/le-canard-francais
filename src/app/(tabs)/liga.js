@@ -237,7 +237,7 @@ export default function League() {
           <Text style={[{ fontFamily: fonts.display, fontSize: 40, lineHeight: 46, color: t.text }, tnum]}>{weekXP}</Text>
           <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text3 }, tnum]}>/ {target} XP</Text>
         </View>
-        <ProgressBar value={pct} color={t.xp} style={{ marginTop: 8 }} />
+        <ProgressBar value={pct} style={{ marginTop: 8 }} />
         <T v="small" style={[{ marginTop: 8 }, tnum]}>
           {pct >= 1
             ? tier === LEAGUES.length - 1 ? 'Meta batida. Você está na divisão máxima: +30 euros no fim da semana.' : `Meta batida. Você sobe para ${LEAGUES[tier + 1].name} na segunda-feira.`

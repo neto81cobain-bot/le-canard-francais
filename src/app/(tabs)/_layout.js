@@ -49,7 +49,7 @@ function TabBar({ state, navigation, emitter, navigateToTab }) {
             }}
             style={{ flex: 1, alignItems: 'center', gap: 3, paddingVertical: 4, minHeight: minTouch }}
           >
-            <Icon name={cfg.icon} size={24} color={color} stroke={focused ? 2.2 : 1.8} style={{ marginTop: 4 }} />
+            <Icon name={focused ? cfg.icon + '_on' : cfg.icon} size={24} color={color} fill={focused ? color : 'none'} stroke={2.1} style={{ marginTop: 4 }} />
             <Text style={{ fontFamily: focused ? fonts.bodyBold : fonts.bodySemi, fontSize: 12, color }}>{cfg.label}</Text>
           </Pressable>
         );
