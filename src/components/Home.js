@@ -167,7 +167,7 @@ export function CoverCarousel({ items, style }) {
           <IconTile icon={it.icon} size={40} tone="hero" />
           <View>
             {it.fr ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 14, color: 'rgba(255,255,255,0.75)' }}>{it.fr}</Text> : null}
-            <Text numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 21, lineHeight: 26, color: '#FFFFFF' }}>{it.title}</Text>
+            <Text numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: '#FFFFFF' }}>{it.title}</Text>
             {it.sub ? <Text numberOfLines={1} style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: 'rgba(255,255,255,0.8)' }, tnum]}>{it.sub}</Text> : null}
           </View>
         </Tap>

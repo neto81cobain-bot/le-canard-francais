@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, ActivityIndicator, Animated, Easing } from 'react-native';
-import { useTheme, fonts, radius } from '../theme';
+import { useTheme, fonts, radius, elevation } from '../theme';
 import { T, Tap, Button } from './ui';
 import Icon from './Icon';
 import Duck from './Duck';
@@ -35,13 +35,16 @@ export function OptionCard({ label, sub, emoji, icon, selected, status, onPress,
   );
 }
 
+// Enunciado: a instrução em português é o rótulo (h3); o FRANCÊS é o maior texto da tela e sai de um balão do pato.
+// Antes a instrução (24) era maior que a frase em francês (17 a 22): a hierarquia estava invertida.
 function Prompt({ title, children, mood = 'happy' }) {
+  const t = useTheme();
   return (
-    <View style={{ marginBottom: 20 }}>
-      {title ? <T v="h2" style={{ marginBottom: 16 }}>{title}</T> : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Duck size={78} mood={mood} noBadge={mood === 'happy'} />
-        <View style={{ flex: 1 }}>{children}</View>
+    <View style={{ marginBottom: 24 }}>
+      {title ? <T v="h3" color={t.text2} style={{ marginBottom: 14 }}>{title}</T> : null}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
+        <Duck size={68} mood={mood} noBadge={mood === 'happy'} />
+        <View style={{ flex: 1, marginBottom: 14, paddingVertical: 12, paddingHorizontal: 16, borderRadius: radius.lg, borderBottomLeftRadius: radius.xs, backgroundColor: t.surface, ...elevation(t, 1) }}>{children}</View>
       </View>
     </View>
   );
@@ -55,7 +58,7 @@ export function ImageEx({ ex, value, onChange, locked, autoAudio }) {
       <Prompt title="Selecione a imagem certa" mood="teach">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }}>
           <AudioButton text={ex.prompt} size={44} autoPlay={autoAudio} />
-          <T v="fr" style={{ flex: 1 }}>{ex.prompt}</T>
+          <T v="frBig" style={{ flex: 1 }}>{ex.prompt}</T>
         </View>
       </Prompt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
@@ -79,7 +82,7 @@ export function McqEx({ ex, value, onChange, locked }) {
           {ex.speakPrompt ? <AudioButton text={ex.speakPrompt} size={40} autoPlay /> : isFr ? <AudioButton text={ex.prompt.replace(/\(.*?\)/g, '').replace(/_{2,}/g, ', ')} size={40} /> : null}
           <View style={{ flex: 1, gap: 4 }}>
             {isFr || ex.frPrompt ? (
-              <SpeakableText text={ex.prompt} style={ex.prompt.length > 90 ? { fontSize: 16, lineHeight: 24, fontFamily: fonts.bodySemi } : { fontSize: 21, lineHeight: 29 }} />
+              <SpeakableText text={ex.prompt} style={ex.prompt.length > 90 ? { fontSize: 17, lineHeight: 25, fontFamily: fonts.bodySemi } : { fontSize: 24, lineHeight: 32 }} />
             ) : (
               <Text style={{ fontFamily: fonts.bodyBold, fontSize: 18, lineHeight: 25, color: t.text }}>{ex.prompt}</Text>
             )}
@@ -203,7 +206,7 @@ function TypeBox({ value, onChange, locked, placeholder }) {
         autoCorrect={false}
         spellCheck={false}
         multiline
-        style={{ minHeight: 110, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 19, color: t.text, backgroundColor: t.surface2, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, padding: 16 }}
+        style={{ minHeight: 110, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 20, color: t.text, backgroundColor: t.surface2, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, padding: 16 }}
       />
       {!locked ? <AccentBar onInsert={insert} /> : null}
     </View>
@@ -234,7 +237,7 @@ export function FillEx({ ex, value, onChange, locked }) {
               <AudioButton text={ex.audio} size={38} slow />
             </View>
           ) : null}
-          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 21, lineHeight: 30, color: t.text }}>
+          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 20, lineHeight: 30, color: t.text }}>
             {before}
             <Text style={{ color: t.link, textDecorationLine: 'underline' }}>{value ? ' ' + value + ' ' : ' ______ '}</Text>
             {after}

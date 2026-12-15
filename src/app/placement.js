@@ -240,11 +240,11 @@ export default function Placement() {
       {q.skill === 'structure' ? (
         <View style={{ marginTop: 16, marginBottom: 4 }}>
           <T v="caption" style={{ marginBottom: 6 }}>Complete a frase:</T>
-          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 23, lineHeight: 32, color: t.text }}>{q.q}</Text>
+          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 24, lineHeight: 32, color: t.text }}>{q.q}</Text>
         </View>
       ) : (
         <View style={{ marginTop: 16, marginBottom: 4, flexDirection: 'row', gap: 8 }}>
-          <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 19, lineHeight: 26, color: t.text }}>{q.q}</Text>
+          <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: t.text }}>{q.q}</Text>
         </View>
       )}
 

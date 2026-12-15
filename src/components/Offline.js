@@ -41,7 +41,7 @@ export function OfflineCard({ title = 'Sem internet por aqui', text, note, style
   };
   return (
     <View style={[{ ...elevation(t, 1), borderRadius: radius.xl, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, overflow: 'hidden' }, style]}>
-      <View style={{ backgroundColor: t.mode === 'dark' ? '#1D1B17' : '#E4E8F1', alignItems: 'center', paddingTop: compact ? 14 : 22, paddingBottom: 12 }}>
+      <View style={{ backgroundColor: t.surface2, alignItems: 'center', paddingTop: compact ? 14 : 22, paddingBottom: 12 }}>
         <View style={{ position: 'absolute', top: 14, right: 18, flexDirection: 'row', gap: 4, opacity: 0.6 }}>
           {[10, 16, 22].map((h, i) => (
             <View key={i} style={{ width: 6, height: h, borderRadius: 3, alignSelf: 'flex-end', backgroundColor: i === 0 ? t.text3 : t.border }} />
@@ -52,7 +52,7 @@ export function OfflineCard({ title = 'Sem internet por aqui', text, note, style
         </Animated.View>
       </View>
       <View style={{ padding: 18, gap: 10 }}>
-        <Text style={{ fontFamily: fonts.display, fontSize: 21, color: t.text, textAlign: 'center' }}>{title}</Text>
+        <Text style={{ fontFamily: fonts.display, fontSize: 20, color: t.text, textAlign: 'center' }}>{title}</Text>
         {text ? <T v="body" center color={t.text2}>{text}</T> : null}
         {note ? (
           <View style={{ flexDirection: 'row', gap: 8, paddingLeft: 12, paddingVertical: 2, borderLeftWidth: 2, borderLeftColor: t.text }}>
@@ -98,9 +98,9 @@ export function OfflineBanner() {
   const off = show === 'off';
   return (
     <Animated.View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 6, left: 0, right: 0, alignItems: 'center', transform: [{ translateY: y }], zIndex: 50, elevation: 50 }}>
-      <Pressable onPress={() => off && checkOnline({ force: true })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, minHeight: 36, backgroundColor: off ? (t.mode === 'dark' ? '#3D3A35' : '#1D1B17') : t.success, ...elevation(t, 2), borderWidth: 0 }}>
-        <Icon name={off ? 'cloudOff' : 'cloud'} size={16} color="#fff" stroke={2.2} />
-        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: '#fff' }}>{off ? `Offline · seu progresso fica salvo ${Platform.OS === 'web' ? 'neste computador' : 'no celular'}` : 'De volta online!'}</Text>
+      <Pressable onPress={() => off && checkOnline({ force: true })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, minHeight: 36, backgroundColor: off ? (t.mode === 'dark' ? t.surface3 : t.text) : t.btn.success.bg, ...elevation(t, 2), borderWidth: 0 }}>
+        <Icon name={off ? 'cloudOff' : 'cloud'} size={16} color={off ? '#fff' : t.btn.success.fg} stroke={2.2} />
+        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: off ? '#fff' : t.btn.success.fg }}>{off ? `Offline · seu progresso fica salvo ${Platform.OS === 'web' ? 'neste computador' : 'no celular'}` : 'De volta online!'}</Text>
       </Pressable>
     </Animated.View>
   );

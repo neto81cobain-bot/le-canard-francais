@@ -47,7 +47,7 @@ export default function PhotoSheet({ visible, onClose }) {
     <Sheet visible={visible} onClose={onClose}>
       <View style={{ alignItems: 'center', gap: 8, marginBottom: 14 }}>
         <DuckAvatar size={96} photo={cur} />
-        <Text style={{ fontFamily: fonts.display, fontSize: 21, color: t.text }}>Foto do perfil</Text>
+        <Text style={{ fontFamily: fonts.display, fontSize: 20, color: t.text }}>Foto do perfil</Text>
         <T v="small" center>Aparece no seu perfil e para os amigos do Clube.</T>
       </View>
       <View style={{ gap: 8 }}>

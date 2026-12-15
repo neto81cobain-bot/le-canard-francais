@@ -64,6 +64,14 @@ Títulos grandes com letterSpacing negativo (-0.2 a -1). Escala: 13 / 14 / 16 / 
 - Metáfora certa: notícias = `newspaper`, música = `music`, viagem = `plane`, mãos livres = `car`, diário = `notebook`,
   cultura = `croissant`, teatro = `mask`, TCF = `cap`, offline = `cloudOff`. Nada de emoji como ícone de interface.
 
+## Exercício
+- O **francês é o maior texto da tela**: sai num balão do pato (`Prompt`, papel com cauda), em Fraunces itálico 24 a 28.
+  A instrução em português fica acima, como rótulo `h3` em `text2`.
+- No painel de erro, o título fica em `text` (a cor de erro fica no selo e no fundo) e a **resposta certa** é o maior texto,
+  em Fraunces 20. Rótulo "Resposta certa" em `label`.
+- Escala de tamanhos sem degraus soltos: 19, 21, 23 e 26 foram arredondados para 20 e 24.
+- Nada de cor fora do tema (`#EAF0FB` da loja e o cinza-azulado do cartão offline viraram `primarySoft` e `surface2`).
+
 ## Espaço, raio e superfície
 - Grade de 4. Margem lateral 20. Entre seções 32; dentro da seção 8 a 16.
 - Raio: `radius` = xs 6, sm 8, md 12, btn 14, lg 20, xl 28, pílula. Aninhado: externo = interno + espaçamento (`inner()`).

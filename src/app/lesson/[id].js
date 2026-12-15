@@ -93,7 +93,7 @@ export default function LessonScreen() {
               ].map(([ic, v, l], i) => (
                 <View key={l} style={{ flex: 1, alignItems: 'center', gap: 2, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.border }}>
                   <Icon name={ic} size={18} color={t.icon} stroke={2} />
-                  <Text style={[{ fontFamily: fonts.display, fontSize: 26, lineHeight: 32, color: t.text }, tnum]}>{v}</Text>
+                  <Text style={[{ fontFamily: fonts.display, fontSize: 24, lineHeight: 32, color: t.text }, tnum]}>{v}</Text>
                   <T v="caption">{l}</T>
                 </View>
               ))}

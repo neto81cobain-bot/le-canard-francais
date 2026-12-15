@@ -81,7 +81,7 @@ export default function DialogHost() {
             <View style={{ position: 'absolute', top: -46, width: 96, height: 96, borderRadius: 48, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: accent }}>
               <Duck mood={mood} size={78} />
             </View>
-            {dlg.title ? <Text style={{ fontFamily: fonts.display, fontSize: 23, color: t.text, textAlign: 'center' }}>{dlg.title}</Text> : null}
+            {dlg.title ? <Text style={{ fontFamily: fonts.display, fontSize: 24, color: t.text, textAlign: 'center' }}>{dlg.title}</Text> : null}
             {dlg.message ? <Text style={{ fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: t.text2, textAlign: 'center', marginTop: 8 }}>{dlg.message}</Text> : null}
             <View style={{ alignSelf: 'stretch', marginTop: 20, gap: 10, flexDirection: stacked ? 'column' : 'row' }}>
               {(stacked ? buttons.slice().reverse() : buttons).map((b, i) => {

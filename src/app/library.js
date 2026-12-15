@@ -29,7 +29,7 @@ function Row({ emoji, color, title, sub, right, locked, lockText, onPress }) {
   return (
     <Tap onPress={() => (locked ? toast(lockText) : onPress())} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, borderRadius: radius.lg, backgroundColor: locked ? t.surface2 : t.surface, borderWidth: 1, borderColor: t.border }}>
       <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: locked ? t.surface3 : color, alignItems: 'center', justifyContent: 'center' }}>
-        {locked ? <Icon name="lock" size={20} color={t.text3} /> : <Text style={{ fontSize: 26 }}>{emoji}</Text>}
+        {locked ? <Icon name="lock" size={20} color={t.text3} /> : <Text style={{ fontSize: 24 }}>{emoji}</Text>}
       </View>
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: fonts.display, fontSize: 17, color: locked ? t.text3 : t.text }}>{title}</Text>
