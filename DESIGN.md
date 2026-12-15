@@ -70,6 +70,9 @@ Títulos grandes com letterSpacing negativo (-0.2 a -1). Escala: 13 / 14 / 16 / 
 - No painel de erro, o título fica em `text` (a cor de erro fica no selo e no fundo) e a **resposta certa** é o maior texto,
   em Fraunces 20. Rótulo "Resposta certa" em `label`.
 - Escala de tamanhos sem degraus soltos: 19, 21, 23 e 26 foram arredondados para 20 e 24.
+- Nível de verbo (A1 a C1) é selo tonal único com 5 pontinhos que enchem: forma, não cinco cores.
+- Emoji de palavra (ilustração) mora num quadro `surface2` de 36: não confunde com ícone de interface.
+- Aviso offline fica embaixo (acima da barra de abas) e some durante aula e exercício.
 - Nada de cor fora do tema (`#EAF0FB` da loja e o cinza-azulado do cartão offline viraram `primarySoft` e `surface2`).
 
 ## Espaço, raio e superfície

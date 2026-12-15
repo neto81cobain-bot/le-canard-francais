@@ -2,7 +2,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Animated, Easing, Pressable, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useSegments } from 'expo-router';
+import { useFocusMode } from './desktop';
 import { useTheme, fonts, radius, palette, elevation } from '../theme';
 import Icon from './Icon';
 import { T, Button } from './ui';
@@ -85,19 +86,24 @@ export function OfflineBanner() {
   const insets = useSafeAreaInsets();
   const on = useOnline();
   const [show, setShow] = useState(null); // 'off' | 'back' | null
-  const y = useRef(new Animated.Value(-80)).current;
+  // Embaixo, não em cima: no topo o aviso cobria o título de cada tela. Nas abas fica logo acima da barra;
+  // durante aula e exercício some (a aula funciona offline e o aviso cobriria o botão Verificar).
+  const seg = useSegments();
+  const focus = useFocusMode();
+  const inTabs = seg[0] === '(tabs)';
+  const y = useRef(new Animated.Value(80)).current;
   const first = useRef(true);
   useEffect(() => {
     if (first.current) { first.current = false; if (on) return; }
     setShow(on ? 'back' : 'off');
     Animated.spring(y, { toValue: 0, useNativeDriver: true, friction: 8 }).start();
-    const id = setTimeout(() => Animated.timing(y, { toValue: -80, duration: 300, useNativeDriver: true }).start(() => setShow(null)), on ? 2200 : 3000); // curto: o aviso flutua por cima do título da tela
+    const id = setTimeout(() => Animated.timing(y, { toValue: 80, duration: 300, useNativeDriver: true }).start(() => setShow(null)), on ? 2200 : 3000); // curto: o aviso flutua por cima do título da tela
     return () => clearTimeout(id);
   }, [on]);
-  if (!show) return null;
+  if (!show || focus) return null;
   const off = show === 'off';
   return (
-    <Animated.View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 6, left: 0, right: 0, alignItems: 'center', transform: [{ translateY: y }], zIndex: 50, elevation: 50 }}>
+    <Animated.View pointerEvents="box-none" style={{ position: 'absolute', bottom: insets.bottom + (inTabs ? 84 : 16), left: 0, right: 0, alignItems: 'center', transform: [{ translateY: y }], zIndex: 50, elevation: 50 }}>
       <Pressable onPress={() => off && checkOnline({ force: true })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, minHeight: 36, backgroundColor: off ? (t.mode === 'dark' ? t.surface3 : t.text) : t.btn.success.bg, ...elevation(t, 2), borderWidth: 0 }}>
         <Icon name={off ? 'cloudOff' : 'cloud'} size={16} color={off ? '#fff' : t.btn.success.fg} stroke={2.2} />
         <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: off ? '#fff' : t.btn.success.fg }}>{off ? `Offline · seu progresso fica salvo ${Platform.OS === 'web' ? 'neste computador' : 'no celular'}` : 'De volta online!'}</Text>

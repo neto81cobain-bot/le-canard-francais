@@ -131,7 +131,8 @@ export default function LessonScreen() {
                 <View>
                   {lesson.vocab.map((v, i) => (
                     <Pressable key={v.fr} onPress={() => speak(v.fr)} accessibilityLabel={`Ouvir ${v.fr}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.border }}>
-                      {v.emoji ? <Text style={{ fontSize: 20, width: 28, textAlign: 'center' }}>{v.emoji}</Text> : null}
+                      {/* O emoji é a ilustração da palavra (o mesmo desenho do exercício de imagem), não um ícone de botão: mora num quadro tonal. */}
+                      {v.emoji ? <View style={{ width: 36, height: 36, borderRadius: radius.sm, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 20, lineHeight: 26 }}>{v.emoji}</Text></View> : null}
                       <Text style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: 17, color: t.text }}>{v.fr}</Text>
                       <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: 14, color: t.text2 }}>{v.pt}</Text>
                       <Icon name="volume" size={20} color={t.text3} />

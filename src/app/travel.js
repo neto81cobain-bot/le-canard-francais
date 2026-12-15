@@ -57,7 +57,7 @@ export default function Travel() {
           <Text style={{ fontFamily: fonts.display, fontSize: 40, lineHeight: 50, color: '#14130F', textAlign: 'center' }}>{show?.fr}</Text>
           <Text style={{ fontFamily: fonts.bodySemi, fontSize: 18, color: '#6B655C', textAlign: 'center' }}>{show?.pt}</Text>
           <AudioButton text={show?.fr || ''} size={64} />
-          <Text style={{ fontFamily: fonts.bodyBold, color: '#9A9284' }}>Toque em qualquer lugar para fechar</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, color: '#6B655C' }}>Toque em qualquer lugar para fechar</Text>
         </Pressable>
       </Modal>
     </Screen>
