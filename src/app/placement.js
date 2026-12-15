@@ -221,7 +221,7 @@ export default function Placement() {
       {/* documento */}
       {q.skill === 'reading' && q.text ? (
         <View style={{ marginTop: 12, backgroundColor: t.surface, borderRadius: radius.md, padding: 16 }}>
-          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 23, color: t.text }}>{q.text}</Text>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 24, color: t.text }}>{q.text}</Text>
         </View>
       ) : null}
       {q.skill === 'listening' ? (
@@ -256,7 +256,7 @@ export default function Placement() {
               <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: on ? t.ink : 'transparent', borderWidth: on ? 0 : 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: on ? t.onInk : t.text2 }}>{letters[k]}</Text>
               </View>
-              <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 21, color: t.text }}>{o}</Text>
+              <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 22, color: t.text }}>{o}</Text>
             </Tap>
           );
         })}

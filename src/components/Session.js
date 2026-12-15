@@ -116,6 +116,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
   const [shakeStyle, shake] = useShake();
   const stats = useRef({ correct: 0, wrong: 0, total: 0, bestCombo: 0, start: Date.now(), wrongList: [], retried: new Set() });
   const finished = useRef(false);
+  const maxProgress = useRef(0);
   const heartsOn = state.settings.hearts && kind !== 'review' && !timed;
   const wrap = useRef(null);
   const sv = useRef(null);
@@ -232,7 +233,9 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
   }, [result]);
 
   if (!ex) return null;
-  const progress = (idx + (result ? 1 : 0)) / queue.length;
+  // Questões erradas voltam para o fim da fila; a barra nunca anda para trás.
+  const progress = Math.max(maxProgress.current, (idx + (result ? 1 : 0)) / queue.length);
+  maxProgress.current = progress;
   const locked = !!result;
   const selfGraded = ex.type === 'match' || ex.type === 'speak';
   const autoAudio = state.settings.autoAudio;
@@ -286,7 +289,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
     <View ref={wrap} style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
       {/* TOP BAR */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
-        <Pressable onPress={quit} hitSlop={12} accessibilityLabel="Sair"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
+        <Pressable onPress={quit} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair da lição"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
         {timed ? (
           <View style={{ flex: 1 }}>
             <ProgressBar value={timeLeft / 90} color={timeLeft > 15 ? undefined : t.error} height={6} />
@@ -294,9 +297,9 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
         ) : (
           <ProgressBar value={progress} style={{ flex: 1 }} height={6} />
         )}
-        {timed ? <Chip icon="clock" label={`${Math.max(0, timeLeft)}s`} big color={timeLeft > 15 ? t.text : t.error} /> : null}
-        {heartsOn ? <Chip icon="heart" label={String(state.hearts.count)} big /> : null}
-        {combo >= 3 ? <Chip icon="flame" label={`x${combo}`} big /> : null}
+        {timed ? <Chip icon="clock" label={`${Math.max(0, timeLeft)}s`} big color={timeLeft > 15 ? t.text : t.error} a11yLabel={`${Math.max(0, timeLeft)} segundos restantes`} /> : null}
+        {heartsOn ? <Chip icon="heart" label={String(state.hearts.count)} big a11yLabel={`${state.hearts.count} vidas`} /> : null}
+        {combo >= 3 ? <Chip icon="flame" label={`x${combo}`} big a11yLabel={`Combo de ${combo} acertos seguidos`} /> : null}
         {!timed && ['listen', 'pairs', 'speak', 'image', 'build', 'dialogue'].includes(ex.type) ? <SpeedChip /> : null}
       </View>
 
@@ -362,7 +365,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
               <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text, textDecorationLine: 'underline' }}>Revisar a regra: {GRAMMAR_BY_ID[grammarId].title}</Text>
             </Pressable>
           ) : null}
-          <Button testID="kb-primary" title={result.ok ? 'Continuar' : 'Entendi'} variant={result.ok ? 'success' : 'error'} onPress={advance} style={{ marginTop: 4 }} />
+          <Button testID="kb-primary" title={result.ok ? 'Continuar' : 'Entendi'} variant={result.ok ? 'success' : 'primary'} onPress={advance} style={{ marginTop: 4 }} />
         </View>
       ) : null}
 

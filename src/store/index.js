@@ -21,7 +21,7 @@ export const initialState = {
     joinedAt: null,
   },
   settings: {
-    theme: 'light',
+    theme: 'system',
     sounds: true,
     haptics: true,
     hearts: false,

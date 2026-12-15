@@ -63,7 +63,7 @@ export default function Diary() {
   };
 
   const submit = async () => {
-    if (words < 3) return Alert.alert('Escreva um pouco mais', 'Tente pelo menos uma ou duas frases completas. 🙂');
+    if (words < 3) return Alert.alert('Escreva um pouco mais', 'Tente pelo menos uma ou duas frases completas.');
     if (ai && !online) return queueForLater();
     if (!ai) {
       setShowModel(true);

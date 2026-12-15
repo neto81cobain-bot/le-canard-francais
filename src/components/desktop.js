@@ -95,7 +95,7 @@ export function Sidebar() {
         {MAIN.map((it) => (
           <NavItem key={it.key} t={t} active={current === it.key} label={it.label} icon={it.icon} onPress={() => go(it.href)} />
         ))}
-        <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 11, letterSpacing: 1.2, color: t.text3, marginTop: 18, marginBottom: 4, paddingHorizontal: 14 }}>MAIS</Text>
+        <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.text3, marginTop: 18, marginBottom: 4, paddingHorizontal: 14 }} accessibilityRole="header">Mais</Text>
         {MORE.map((it) => (
           <NavItem key={it.key} t={t} active={current === it.key} label={it.label} emoji={it.emoji} onPress={() => go(it.href)} />
         ))}
@@ -189,7 +189,7 @@ export function RightRail() {
         </View>
         <ProgressBar value={lv.progress} />
         <Pressable onPress={() => router.push('/placement')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13.5, color: t.text, textDecorationLine: 'underline' }}>Fazer o teste de nível (A1 → C1)</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.link, textDecorationLine: 'underline' }}>Fazer o teste de nível (A1 → C1)</Text>
         </Pressable>
       </Panel>
 

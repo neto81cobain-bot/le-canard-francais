@@ -69,15 +69,15 @@ function Node({ lesson, status, color, offset, onPress, needsReview, stars, inde
           <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, borderWidth: locked ? 2 : 0, borderColor: t.borderStrong, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 }}>
             {locked ? <Icon name="lock" size={22} color={t.text2} stroke={2.2} /> : done ? (lesson.story ? <Icon name="book" size={24} color={fg} stroke={2.2} /> : <Text style={[{ fontFamily: fonts.displayItalic, fontSize: 28, lineHeight: 34, color: fg }, tnum]}>{index}</Text>) : lesson.story ? <Icon name="book" size={24} color={t.onPrimary} stroke={2.2} /> : <Text style={[{ fontFamily: fonts.displayItalic, fontSize: 32, lineHeight: 38, color: t.onPrimary }, tnum]}>{index}</Text>}
             {done ? (
-              <View style={{ position: 'absolute', right: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, backgroundColor: t.primary, borderWidth: 3, borderColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="check" size={12} color={t.onPrimary} stroke={3} />
+              <View style={{ position: 'absolute', right: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, backgroundColor: t.btn.success.bg, borderWidth: 3, borderColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="check" size={12} color={t.btn.success.fg} stroke={3} />
               </View>
             ) : null}
           </View>
         )}
       </Pressable>
       <Text numberOfLines={2} style={{ marginTop: 6, maxWidth: 170, textAlign: 'center', fontFamily: fonts.displayItalic, fontSize: current ? 18 : 15, lineHeight: current ? 24 : 20, color: current ? t.text : t.text2 }}>{lesson.title}</Text>
-      {needsReview ? <T v="caption" center color={t.error} style={{ marginTop: 2 }}>Revisar</T> : done && stars ? <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.xp, marginTop: 2, letterSpacing: 1 }]}>{'★'.repeat(stars)}{'☆'.repeat(3 - stars)}</Text> : null}
+      {needsReview ? <T v="caption" center color={t.error} style={{ marginTop: 2 }}>Revisar</T> : done && stars ? <Text importantForAccessibility="no" accessibilityElementsHidden style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.goldText, marginTop: 2, letterSpacing: 1 }]}>{'★'.repeat(stars)}{'☆'.repeat(3 - stars)}</Text> : null}
     </View>
   );
 }
@@ -179,7 +179,7 @@ export default function Learn() {
           hitSlop={6}
           accessibilityRole="button"
           accessibilityLabel={`Ofensiva de ${state.streak.count} dias, ${state.xp} XP${state.settings.hearts ? `, ${state.hearts.count} vidas` : ''}. Abrir perfil`}
-          style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40, gap: 6 }}>
+          style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 6 }}>
           {[
             ['flame', String(state.streak.count), state.streak.lastDay === dayKey() ? t.streak : t.text3, state.streak.lastDay === dayKey() ? t.streak : t.text3],
             ['bolt', String(state.xp), t.xp, t.xp],
@@ -342,7 +342,7 @@ export default function Learn() {
             </View>
             <View style={{ borderTopWidth: 1, borderTopColor: t.border }}>
             {missions.map((m, i) => (
-              <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: t.border }}>
+              <View key={m.id} accessible accessibilityLabel={`${m.title}, ${m.value} de ${m.target}${m.done ? ', concluída' : ''}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: t.border }}>
                 <Icon name={m.done ? 'check' : m.icon} size={22} color={m.done ? t.success : t.icon} stroke={2} />
                 <View style={{ flex: 1 }}>
                   <T v="bodyBold" color={m.done ? t.text3 : t.text}>{m.title}</T>
@@ -388,7 +388,7 @@ export default function Learn() {
                     <T v="bodyBold" style={{ marginTop: 2 }}>{phrase.meaning}</T>
                   </>
                 ) : (
-                  <Pressable onPress={() => setReveal(true)} accessibilityRole="button" hitSlop={8} style={{ marginTop: 4, minHeight: 36, justifyContent: 'center', alignSelf: 'flex-start' }}>
+                  <Pressable onPress={() => setReveal(true)} accessibilityRole="button" hitSlop={8} style={{ marginTop: 4, minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
                     <Text style={{ fontFamily: fonts.bodyBold, color: t.link }}>Ver a tradução</Text>
                   </Pressable>
                 )}
@@ -440,7 +440,7 @@ export default function Learn() {
                 stars={state.lessons[l.id]?.stars}
                 needsReview={st === 'done' && (dueByLesson[l.id] || 0) >= 2}
                 onPress={() => {
-                  if (st === 'locked') return setLockedInfo(unitLocked ? `Passe no teste da unidade ${unit.number - 1} para liberar esta unidade — ou faça o teste para pular!` : 'Complete a lição anterior para liberar esta.');
+                  if (st === 'locked') return setLockedInfo(unitLocked ? `Passe no teste da unidade ${unit.number - 1} para liberar esta unidade. Se já sabe o conteúdo, use “Pular pra cá” no cartão da unidade.` : 'Complete a lição anterior para liberar esta.');
                   setPeek({ lesson: l, unit, done: st === 'done', index: li + 1, total: unit.lessons.length, review: st === 'done' && (dueByLesson[l.id] || 0) >= 2 });
                 }}
               />
@@ -450,7 +450,7 @@ export default function Learn() {
               const avail = unit.lessons.slice(0, 3).every((x) => state.lessons[x.id]?.done);
               dots(offsets[(li * 2 + 1) % offsets.length] * 0.9, cid);
               lessonsNodes.push(
-                <ChestNode key={cid} open={!!state.chests[cid]} available={avail} offset={offsets[(li * 2 + 1) % offsets.length] * 0.9} onPress={() => (avail ? openChest(cid) : setLockedInfo('Complete as 3 primeiras lições da unidade para abrir este baú 🎁'))} />
+                <ChestNode key={cid} open={!!state.chests[cid]} available={avail} offset={offsets[(li * 2 + 1) % offsets.length] * 0.9} onPress={() => (avail ? openChest(cid) : setLockedInfo('Complete as 3 primeiras lições da unidade para abrir este baú.'))} />
               );
             }
           });
@@ -567,7 +567,7 @@ export default function Learn() {
         <View style={{ alignItems: 'center', gap: 10 }}>
           <Icon name="gift" size={48} color={t.xp} stroke={1.8} />
           <T v="h2" center>Baú aberto</T>
-          <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 4 }}>
             <Chip icon="bolt" label={`+${chest?.xp || 0} XP`} big />
             <Chip icon="gem" label={`+${chest?.coins || 0} moedas`} big />
             {chest?.freeze ? <Chip label="+1 proteção de ofensiva" big /> : null}

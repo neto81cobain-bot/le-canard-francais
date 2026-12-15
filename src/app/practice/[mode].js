@@ -322,7 +322,7 @@ export default function Practice() {
 function Toggle({ on, label, onPress }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={{ minHeight: 36, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: on ? t.text : t.border, backgroundColor: on ? t.surface2 : 'transparent' }}>
+    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: on ? t.text : t.border, backgroundColor: on ? t.surface2 : 'transparent' }}>
       <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: on ? t.text : t.text2 }}>{label}</Text>
     </Pressable>
   );

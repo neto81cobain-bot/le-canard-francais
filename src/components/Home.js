@@ -59,7 +59,7 @@ export function HomeTabs({ value, onChange }) {
       {tabs.map(([id, l]) => {
         const on = value === id;
         return (
-          <Pressable key={id} onPress={() => onChange(id)} accessibilityRole="tab" accessibilityLabel={l} accessibilityState={{ selected: on }} style={{ minHeight: 40, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: on ? t.text : 'transparent', marginBottom: -1 }}>
+          <Pressable key={id} onPress={() => onChange(id)} accessibilityRole="tab" accessibilityLabel={l} accessibilityState={{ selected: on }} style={{ minHeight: 44, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: on ? t.text : 'transparent', marginBottom: -1 }}>
             <Text numberOfLines={1} style={{ fontFamily: on ? fonts.bodyHeavy : fonts.bodyBold, fontSize: 16, color: on ? t.text : t.text3 }}>{l}</Text>
           </Pressable>
         );
@@ -107,7 +107,7 @@ export function GridCard({ icon, emoji, title, sub, fr, onPress, badge, done, di
         </View>
         {done ? (
           <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: t.success, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="check" size={12} color={t.mode === 'dark' ? t.bg : '#fff'} stroke={3} />
+            <Icon name="check" size={12} color={t.btn.success.fg} stroke={3} />
           </View>
         ) : badge ? (
           <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
@@ -118,7 +118,7 @@ export function GridCard({ icon, emoji, title, sub, fr, onPress, badge, done, di
       <View style={{ gap: 2 }}>
         <Text numberOfLines={2} style={{ fontFamily: fonts.bodyHeavy, fontSize: 15, lineHeight: 20, color: t.text }}>{title}</Text>
         {fr ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 14, lineHeight: 19, color: t.text2 }}>{fr}</Text> : null}
-        {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 17, color: t.text3 }, tnum]}>{sub}</Text> : null}
+        {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.text3 }, tnum]}>{sub}</Text> : null}
       </View>
     </Tap>
   );
@@ -220,20 +220,20 @@ export function Shortcuts() {
         {shown.map((id) => <ActTile key={id} id={id} done={(state.daily.kinds || []).includes(ACTIVITIES[id].kind)} />)}
       </ScrollView>
       <Sheet visible={edit} onClose={() => setEdit(false)}>
-        <Text style={{ fontFamily: fonts.display, fontSize: 21, color: t.text }}>Escolha 4 atalhos</Text>
+        <T v="h2">Escolha 4 atalhos</T>
         <T v="small" style={{ marginBottom: 12 }}>Eles aparecem no topo da tela inicial. {draft.length}/4</T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {Object.entries(ACTIVITIES).map(([id, a]) => {
             const on = draft.includes(id);
             return (
-              <Pressable key={id} onPress={() => setDraft(on ? draft.filter((x) => x !== id) : draft.length < 4 ? [...draft, id] : [...draft.slice(1), id])} accessibilityRole="checkbox" accessibilityLabel={a.label} accessibilityState={{ checked: on }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, minHeight: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: on ? t.primary : t.border, backgroundColor: on ? t.primarySoft : 'transparent' }}>
+              <Pressable key={id} onPress={() => setDraft(on ? draft.filter((x) => x !== id) : draft.length < 4 ? [...draft, id] : [...draft.slice(1), id])} accessibilityRole="checkbox" accessibilityLabel={a.label} accessibilityState={{ checked: on }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, minHeight: 44, borderRadius: radius.pill, borderWidth: on ? 1.5 : 1, borderColor: on ? t.ink : t.borderStrong, backgroundColor: on ? t.skySoft : 'transparent' }}>
                 <Icon name={on ? 'check' : a.icon} size={16} color={on ? t.link : t.text2} />
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.text }}>{a.label}</Text>
               </Pressable>
             );
           })}
         </View>
-        <Button title="Salvar atalhos" style={{ marginTop: 16 }} disabled={draft.length !== 4} onPress={() => { actions.setSettings({ shortcuts: draft }); setEdit(false); }} />
+        <Button title={draft.length === 4 ? 'Salvar atalhos' : `Escolha mais ${4 - draft.length}`} style={{ marginTop: 16 }} disabled={draft.length !== 4} onPress={() => { actions.setSettings({ shortcuts: draft }); setEdit(false); }} />
       </Sheet>
     </View>
   );
@@ -273,16 +273,16 @@ export function DailyPlanCard({ style }) {
   return (
     <View style={style}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 8 }}>
-        <Text style={{ flex: 1, fontFamily: fonts.bodyHeavy, fontSize: 18, color: t.text }}>Plano de hoje</Text>
+        <T v="h3" style={{ flex: 1 }}>Plano de hoje</T>
         <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: done === plan.length ? t.successText : t.text2 }, tnum]}>{done === plan.length ? 'Completo' : `${done} de ${plan.length}`}</Text>
       </View>
       <View style={{ borderTopWidth: 1, borderTopColor: t.border }}>
         {plan.map((p, i) => (
           <Tap key={p.id} onPress={p.go} scaleTo={0.99} accessibilityLabel={p.done ? `${p.label}, feito` : p.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, borderBottomWidth: 1, borderBottomColor: t.border }}>
             <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: p.done ? t.success : 'transparent', borderWidth: p.done ? 0 : 2, borderColor: t.borderStrong }}>
-              {p.done ? <Icon name="check" size={16} color={t.mode === 'dark' ? t.bg : '#fff'} stroke={3} /> : null}
+              {p.done ? <Icon name="check" size={16} color={t.btn.success.fg} stroke={3} /> : null}
             </View>
-            <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, color: p.done ? t.text3 : t.text, textDecorationLine: p.done ? 'line-through' : 'none' }}>{p.label}</Text>
+            <Text numberOfLines={2} style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, color: p.done ? t.text3 : t.text, textDecorationLine: p.done ? 'line-through' : 'none' }}>{p.label}</Text>
             {!p.done ? <Icon name="chevron" size={18} color={t.text3} /> : null}
           </Tap>
         ))}
@@ -336,8 +336,8 @@ export function NightCard({ style }) {
         <T v="title">Revise antes de dormir</T>
         <T v="small">O cérebro fixa melhor o que você revisa à noite.</T>
         <View style={{ flexDirection: 'row', gap: 20, marginTop: 4 }}>
-          <Pressable onPress={ACTIVITIES.review.go} hitSlop={10} accessibilityRole="button" style={{ minHeight: 32, justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text, textDecorationLine: 'underline' }}>Revisão</Text></Pressable>
-          <Pressable onPress={ACTIVITIES.handsfree.go} hitSlop={10} accessibilityRole="button" style={{ minHeight: 32, justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text, textDecorationLine: 'underline' }}>Só ouvir</Text></Pressable>
+          <Pressable onPress={ACTIVITIES.review.go} hitSlop={10} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text, textDecorationLine: 'underline' }}>Revisão</Text></Pressable>
+          <Pressable onPress={ACTIVITIES.handsfree.go} hitSlop={10} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text, textDecorationLine: 'underline' }}>Só ouvir</Text></Pressable>
         </View>
       </View>
     </View>
@@ -350,7 +350,7 @@ export function SundayCard({ style }) {
   if (new Date().getDay() !== 0) return null;
   const done = state.weeklyReview === state.week?.key;
   return (
-    <Tap onPress={P('weekly')} scaleTo={0.99} style={[{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 8 }, style]}>
+    <Tap onPress={P('weekly')} scaleTo={0.99} accessibilityLabel={done ? 'Revisão da semana, feita' : 'Revisão da semana, mais 50 moedas'} style={[{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 8 }, style]}>
       <Icon name={done ? 'check' : 'calendar'} size={22} color={t.text2} stroke={2} />
       <View style={{ flex: 1 }}>
         <T v="bodyBold">Revisão da semana</T>
@@ -426,7 +426,7 @@ export function ExploreTab() {
           );
         })}
       </CardGrid>
-      <Button title="Banco da unidade" icon="refresh" variant="secondary" style={{ marginTop: 16 }} onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'unitbank', unit: unit.id } })} />
+      <Button title="Todas as questões da unidade" icon="refresh" variant="secondary" style={{ marginTop: 16 }} onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'unitbank', unit: unit.id } })} />
     </View>
   );
 }

@@ -27,8 +27,8 @@ export default function Shop() {
     if (actions.buy(item.id)) {
       fx.chest();
       setTrying(null);
-      if (item.kind === 'freeze') Alert.alert('Comprado!', 'Sua ofensiva está protegida por mais um dia. 🥐');
-      else Alert.alert('Comprado!', `${item.emoji} Le Canard ficou ainda mais chique! ✨`);
+      if (item.kind === 'freeze') Alert.alert('Comprado!', 'Sua ofensiva está protegida por mais um dia.');
+      else Alert.alert('Comprado!', 'Le Canard ficou ainda mais chique!');
     }
   };
 

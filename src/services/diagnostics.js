@@ -42,7 +42,7 @@ export function installGlobalHandler() {
     // Keep the app alive instead of closing it.
     if (Date.now() - lastAlert > 5000) {
       lastAlert = Date.now();
-      setTimeout(() => Alert.alert('Ops! 🦆', 'Algo deu errado, mas seu progresso está salvo. Se continuar acontecendo, mande o print de Configurações → Diagnóstico.'), 50);
+      setTimeout(() => Alert.alert('Algo deu errado', 'Seu progresso está salvo. Se acontecer de novo, mande um print de Configurações, Diagnóstico.'), 50);
     }
   });
   // Unhandled promise rejections → just log

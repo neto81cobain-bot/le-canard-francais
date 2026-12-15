@@ -104,14 +104,14 @@ export default function Onboarding() {
       const { backup } = await fetchBackup(a).catch(() => ({}));
       if (backup?.state) {
         actions.mergeCloud({ state: backup.state, xp: backup.state.xp });
-        Alert.alert('Progresso recuperado!', 'Encontramos seu progresso salvo na nuvem. 🎉');
+        Alert.alert('Progresso recuperado!', 'Encontramos seu progresso salvo na nuvem.');
         router.replace('/(tabs)');
         return;
       }
       const legacy = await fetchLegacy(a);
       if (legacy?.xp) {
         actions.mergeCloud(legacy);
-        Alert.alert('Bem-vindo de volta!', `Recuperamos seus ${legacy.xp} XP da versão anterior. 🦆`);
+        Alert.alert('Que bom te ver de novo!', `Recuperamos seus ${legacy.xp} XP da versão anterior.`);
       }
       if (!name.trim()) setName(a.name?.split(' ')[0] || '');
     } catch (e) {

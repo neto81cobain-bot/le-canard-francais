@@ -49,7 +49,7 @@ export default function Reminders() {
   const commit = () => {
     const r = { ...edit };
     delete r.isNew;
-    if (r.kind === 'custom' && !r.text.trim()) return Alert.alert('Escreva a mensagem', 'O lembrete personalizado precisa de um texto. 🙂');
+    if (r.kind === 'custom' && !r.text.trim()) return Alert.alert('Escreva a mensagem', 'O lembrete personalizado precisa de um texto.');
     if (!r.days.length) return Alert.alert('Escolha os dias', 'Marque pelo menos um dia da semana.');
     save(edit.isNew ? [...list, r] : list.map((x) => (x.id === r.id ? r : x)));
     setEdit(null);

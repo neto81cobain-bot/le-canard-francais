@@ -62,7 +62,7 @@ const light = {
   goldSoft: '#FFF3DA',
   sky: '#2E4FC7',
   skySoft: '#E8EDFB',
-  streak: '#F26A1B',
+  streak: '#D4560F', // chama da ofensiva: 3.4:1 no papel e 4:1 no branco (ícone que informa pede 3:1)
   xp: '#A87400', // 4.1:1 sobre o branco: ícone que informa precisa de 3:1 (skill 2.0, seção 4)
   heart: '#E5484D',
   hero: '#17244D',

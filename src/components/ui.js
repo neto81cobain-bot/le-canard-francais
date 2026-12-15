@@ -16,8 +16,10 @@ export function T({ v = 'body', color, style, children, center, ...rest }) {
   const base = { ...(type[v] || type.body), color: v === 'small' ? t.text2 : v === 'caption' || v === 'label' ? t.text3 : t.text };
   const k = a11y.textScale;
   const scaled = k !== 1 ? { fontSize: base.fontSize * k, lineHeight: base.lineHeight * k } : null;
+  // Títulos viram cabeçalhos para o leitor de tela: dá para pular de seção em seção.
+  const heading = v === 'h1' || v === 'h2' || v === 'h3' ? { accessibilityRole: 'header' } : null;
   return (
-    <Text style={[base, scaled, color && { color }, center && { textAlign: 'center' }, style]} {...rest}>
+    <Text {...heading} style={[base, scaled, color && { color }, center && { textAlign: 'center' }, style]} {...rest}>
       {children}
     </Text>
   );
@@ -118,7 +120,7 @@ export function Card({ children, style, onPress, padded = true, tone }) {
 // ─── CHIP ─────────────────────────────────────────────────
 // Metadado em texto, sem pílula colorida. Só a cor de erro passa adiante (é estado, não enfeite).
 // Com `big` e `bg` é um filtro tocável: contorno fino; selecionado = borda de tinta e fundo levemente mais escuro.
-export function Chip({ label, color, icon, style, big, bg }) {
+export function Chip({ label, color, icon, style, big, bg, a11yLabel }) {
   const t = useTheme();
   if (big && bg !== undefined) {
     const on = !!bg && ![t.surface, t.surface2, t.surface3, t.bg, 'transparent'].includes(bg);
@@ -134,7 +136,7 @@ export function Chip({ label, color, icon, style, big, bg }) {
   }
   const c = color && (color === t.error || color === t.btn.error.bg) ? t.error : t.text2;
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 4 }, style]}>
+    <View accessible={!!a11yLabel} accessibilityLabel={a11yLabel} style={[{ flexDirection: 'row', alignItems: 'center', gap: 4 }, style]}>
       {icon ? <Icon name={icon} size={big ? 16 : 14} color={c} stroke={2} /> : null}
       <Text style={[{ fontFamily: fonts.bodyBold, fontSize: big ? 15 : 13, color: c }, tnum]}>{label}</Text>
     </View>
@@ -271,7 +273,8 @@ export function Row({ icon, iconBg, iconColor, title, subtitle, right, onPress, 
       {right !== undefined ? right : onPress ? <Icon name="chevron" size={20} color={t.text3} /> : null}
     </View>
   );
-  if (onPress) return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title} android_ripple={{ color: t.surface2 }}>{inner}</Pressable>;
+  // Retorno ao toque em todas as plataformas (o ripple só existe no Android).
+  if (onPress) return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title} android_ripple={{ color: t.surface2 }} style={({ pressed }) => (pressed && Platform.OS !== 'android' ? { backgroundColor: t.surface2 } : null)}>{inner}</Pressable>;
   return inner;
 }
 
@@ -285,7 +288,7 @@ export function Sheet({ visible, onClose, children }) {
     <Modal visible={visible} transparent animationType={a11y.reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose} statusBarTranslucent>
       <View ref={ref} style={{ flex: 1, paddingBottom: overlap, backgroundColor: t.overlay }}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" />
-        <View style={[{ backgroundColor: t.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 12, maxHeight: '88%' }, Platform.OS === 'web' ? { width: '100%', maxWidth: 620, alignSelf: 'center' } : null]}>
+        <View accessibilityViewIsModal style={[{ backgroundColor: t.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingTop: 12, maxHeight: '88%' }, Platform.OS === 'web' ? { width: '100%', maxWidth: 620, alignSelf: 'center' } : null]}>
           <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: t.borderStrong, alignSelf: 'center', marginBottom: 6 }} />
           <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 10, paddingBottom: 24 + (overlap ? 0 : insets.bottom) }} keyboardShouldPersistTaps="handled" bounces={false}>
             {children}

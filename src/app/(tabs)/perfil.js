@@ -148,7 +148,7 @@ export default function Profile() {
               const today = d === dayKey();
               const future = d > dayKey();
               return (
-                <View key={d} style={{ width: '14.28%', alignItems: 'center' }}>
+                <View key={d} accessible accessibilityLabel={`Dia ${parseInt(d.slice(-2), 10)}${today ? ', hoje' : ''}${hit ? ', meta cumprida' : frozen ? ', protegido por croissant' : xp > 0 ? `, ${xp} XP` : future ? '' : ', sem estudo'}`} style={{ width: '14.28%', alignItems: 'center' }}>
                   <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: hit ? t.ink : xp > 0 ? t.surface2 : 'transparent', borderWidth: today ? 2 : 0, borderColor: t.ink }}>
                     {frozen && !hit ? <Text style={{ fontSize: 14 }}>🥐</Text> : <Text style={[{ fontFamily: hit || today ? fonts.bodyHeavy : fonts.bodyBold, fontSize: 13, color: hit ? t.onInk : future ? t.borderStrong : xp > 0 || today ? t.text : t.text3 }, tnum]}>{parseInt(d.slice(-2), 10)}</Text>}
                   </View>
@@ -173,14 +173,14 @@ export default function Profile() {
           ))}
         </View>
         <Button
-          title={`Comprar croissant de reserva · 60 euros (você tem ${state.coins})`}
+          title="Comprar croissant · 60 euros"
           small
           variant="secondary"
           style={{ marginTop: 16 }}
           disabled={state.coins < 60 || (state.streak.freezes || 0) >= 3}
           onPress={() => { actions.buyFreeze(60); toast('Croissant guardado. Sua ofensiva está protegida por 1 dia.'); }}
         />
-        {(state.streak.freezes || 0) >= 3 ? <T v="caption" style={{ marginTop: 4 }}>Máximo de 3 croissants guardados.</T> : null}
+        <T v="caption" style={[{ marginTop: 4 }, tnum]}>{(state.streak.freezes || 0) >= 3 ? 'Máximo de 3 croissants guardados.' : state.coins < 60 ? `Você tem ${state.coins} euros. Faltam ${60 - state.coins} para o próximo croissant.` : `Você tem ${state.coins} euros.`}</T>
 
         {/* SEMANA + MEDALHAS */}
         {state.week?.xp || state.week?.correct ? (
@@ -195,7 +195,7 @@ export default function Profile() {
                 <View key={wk} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 44, borderBottomWidth: i === arr.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
                   <Icon name="medal" size={18} color={t.text2} />
                   <T v="body" style={{ flex: 1 }} numberOfLines={1}>{c.title}</T>
-                  <T v="caption" style={tnum}>{wk}</T>
+                  <T v="caption" style={tnum}>{/^\d{4}-W\d+$/.test(wk) ? `Semana ${parseInt(wk.split('-W')[1], 10)} · ${wk.slice(0, 4)}` : wk}</T>
                 </View>
               );
             })}
@@ -215,7 +215,7 @@ export default function Profile() {
           {days7.map((d) => {
             const xp = state.history[d] || 0;
             return (
-              <View key={d} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
+              <View key={d} accessible accessibilityLabel={`${weekdayShort[weekdayOf(d)]}: ${xp} XP${xp >= goal ? ', meta cumprida' : ''}`} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
                 <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.text2 }, tnum]}>{xp || ''}</Text>
                 <View style={{ width: '100%', height: Math.max(2, (xp / maxXP) * 90), borderRadius: 2, backgroundColor: xp >= goal ? t.ink : xp ? inkAt(0.35) : t.surface2 }} />
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: d === dayKey() ? t.text : t.text3 }}>{weekdayShort[weekdayOf(d)]}</Text>

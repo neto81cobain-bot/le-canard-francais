@@ -9,6 +9,7 @@ import { T, Tap, Button, Tricolore } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { Appear } from '../../components/extras';
+import { a11y } from '../../services/a11y';
 import { GridCard, CardGrid, CoverCarousel } from '../../components/Home';
 import { dueItems } from '../../store/logic';
 import { BANK_TOPICS, LESSON_TOPICS } from '../../content';
@@ -31,8 +32,8 @@ function Glyph({ emoji, size = 20, color }) {
 // Item: cartão de grade com ícone, nome e uma linha curta.
 // Cor suave por família: escuta, escrita, fala, palavras, provas e vida real.
 const TONE = { '⚡': 'blue', '🎯': 'coral', '🔥': 'ocre', '⏱️': 'blue', '👂': 'teal', '🎧': 'teal', '✍️': 'green', '📝': 'green', '📓': 'green', '🗣️': 'coral', '💬': 'coral', '🗨️': 'coral', '🗂️': 'ocre', '📐': 'ocre', '🃏': 'ocre', '📘': 'ocre', '📖': 'ocre', '🔁': 'ocre', '🎭': 'ocre', '🩻': 'plum', '🎓': 'plum', '✈️': 'plum', '🥖': 'plum', '📚': 'blue' };
-function Tile({ emoji, title, sub, onPress, badge }) {
-  return <GridCard icon={ICON[emoji]} emoji={ICON[emoji] ? null : emoji} tone={TONE[emoji] || 'blue'} title={title} sub={sub} badge={badge} onPress={onPress} />;
+function Tile({ emoji, title, sub, onPress, badge, done }) {
+  return <GridCard icon={ICON[emoji]} emoji={ICON[emoji] ? null : emoji} tone={TONE[emoji] || 'blue'} title={title} sub={sub} badge={badge} done={done} onPress={onPress} />;
 }
 
 // Grupo de linhas num cartão: a primeira linha esconde o traço de cima.
@@ -50,7 +51,7 @@ function Drawer({ id, emoji, title, sub, children }) {
   const t = useTheme();
   const open = (state.ui?.drawers || {})[id] ?? ['skills', 'library'].includes(id);
   const toggle = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    if (!a11y.reduceMotion) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     actions.set((s) => ({ ui: { ...(s.ui || {}), drawers: { ...((s.ui || {}).drawers || {}), [id]: !open } } }));
   };
   // Gaveta = título de seção que abre e fecha. Sem fundo, sem caixa.
@@ -117,8 +118,8 @@ export default function Practice() {
       <CardGrid style={{ marginTop: 20 }}>
         <Tile emoji="⚡" title="5 minutos" sub="Treino rápido" onPress={() => go('quick')} />
         <Tile emoji="🎯" title="Meus erros" sub="O que você errou" badge={state.mistakes.length || null} onPress={() => router.push('/mistakes')} />
-        <Tile emoji="🔥" title="Desafio diário" sub={state.daily.challengeDone ? 'Feito hoje' : 'XP em dobro'} onPress={() => go('daily')} />
-        <Tile emoji="⏱️" title="Contra o relógio" sub={`Recorde: ${state.stats.timedBest}`} onPress={() => go('timed')} />
+        <Tile emoji="🔥" title="Desafio diário" sub={state.daily.challengeDone ? 'Feito hoje' : 'XP em dobro'} done={!!state.daily.challengeDone} onPress={() => go('daily')} />
+        <Tile emoji="⏱️" title="Contra o relógio" sub={state.stats.timedBest ? `Recorde: ${state.stats.timedBest}` : '90 segundos, sem recorde ainda'} onPress={() => go('timed')} />
       </CardGrid>
 
       <T v="h3" style={{ marginTop: 32 }}>Ouvir, falar e escrever</T>
@@ -153,8 +154,8 @@ export default function Practice() {
         <Tile emoji="🎭" title="Falsos cognatos" sub="Palavras que enganam" onPress={() => router.push('/false-friends')} />
       </Drawer>
 
-      <Drawer id="review" emoji="🧠" title="Revisar e desafiar" sub="Memória, velocidade e recordes">
-        <Tile emoji="🎯" title="Caderno de erros" sub="Separado por tipo" onPress={() => router.push('/mistakes')} />
+      <Drawer id="review" emoji="🧠" title="Revisar" sub="Revisão espaçada e revisão só ouvindo">
+        <Tile emoji="🧠" title="Revisão espaçada" sub={due ? `${due} para hoje` : 'Em dia'} badge={due || null} onPress={() => go('review')} />
         <Tile emoji="🎧" title="Mãos-livres" sub="Revise só ouvindo" onPress={() => router.push('/handsfree')} />
       </Drawer>
 

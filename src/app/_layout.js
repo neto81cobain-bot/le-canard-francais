@@ -86,7 +86,7 @@ function Effects() {
   useEffect(() => {
     if (!isUpdatePending || asked.current) return;
     asked.current = true;
-    Alert.alert('Atualização pronta! 🦆', 'Uma versão nova do app foi baixada. Reiniciar agora para usar?', [
+    Alert.alert('Atualização pronta', 'Uma versão nova do app foi baixada. Reiniciar agora para usar?', [
       { text: 'Depois', style: 'cancel' },
       { text: 'Reiniciar', onPress: () => Updates.reloadAsync().catch(() => {}) },
     ]);

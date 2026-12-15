@@ -37,12 +37,12 @@ export default function ResultView({ title, subtitle, xp, correct, total, second
           {subtitle ? <T v="body" center color={t.text2} style={{ marginTop: 6, maxWidth: 320 }}>{subtitle}</T> : null}
         </Appear>
         <Appear delay={240} style={{ alignSelf: 'stretch' }}>
-          <View style={{ flexDirection: 'row', gap: 16, marginTop: 32, paddingTop: 24, borderTopWidth: 1, borderTopColor: t.border }}>
+          <View accessible accessibilityLabel={`Mais ${xp} XP, precisão de ${pct}%, tempo de ${m} minutos e ${s} segundos`} style={{ flexDirection: 'row', gap: 16, marginTop: 32, paddingTop: 24, borderTopWidth: 1, borderTopColor: t.border }}>
             <Tile label="XP">
               <CountUp to={xp} style={[{ fontFamily: fonts.bodyBold, fontSize: 28, lineHeight: 34, color: t.text }, tnum]} prefix="+" />
             </Tile>
             <Tile label="Precisão">
-              <CountUp to={pct} style={[{ fontFamily: fonts.bodyBold, fontSize: 28, lineHeight: 34, color: pct < 50 ? t.error : t.text }, tnum]} suffix="%" />
+              <CountUp to={pct} style={[{ fontFamily: fonts.bodyBold, fontSize: 28, lineHeight: 34, color: t.text }, tnum]} suffix="%" />
             </Tile>
             <Tile label="Tempo">
               <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 28, lineHeight: 34, color: t.text }, tnum]}>{m}:{String(s).padStart(2, '0')}</Text>

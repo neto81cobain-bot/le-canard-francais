@@ -21,7 +21,7 @@ function TabBar({ state, navigation, emitter, navigateToTab }) {
   const { desktop } = useDesktop();
   if (desktop) return null; // no computador a navegação fica na barra lateral
   return (
-    <View style={{ flexDirection: 'row', backgroundColor: t.tabBar, borderTopWidth: 1, borderTopColor: t.border, paddingBottom: Math.max(insets.bottom, 8), paddingTop: 8, paddingHorizontal: 6 }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: t.tabBar, borderTopWidth: 1, borderTopColor: t.border, paddingBottom: Math.max(insets.bottom, 8), paddingTop: 8, paddingHorizontal: 6 }}>
       {state.routes.map((route, i) => {
         const cfg = TABS[route.name];
         if (!cfg) return null;

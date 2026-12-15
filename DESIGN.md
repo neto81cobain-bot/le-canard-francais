@@ -18,7 +18,7 @@ tamanho ou raio solto numa tela. Se algo aqui conflitar com o gosto do momento, 
 | Campo, trilho | `surface2` | `#EFE9DF` | `#22262E` |
 | Texto 1 / 2 / 3 | `text` `text2` `text3` | `#121A33` `#454E68` `#5E6780` | `#F3F4F7` `#B9BEC9` `#8F95A2` |
 | Link, ícone, progresso | `link` `icon` `ink` | `#2E4FC7` | `#AFC0FF` `#8FA8FF` `#7C9BFF` |
-| Ofensiva | `streak` | `#F26A1B` | `#FF7A2F` |
+| Ofensiva | `streak` | `#D4560F` | `#FF7A2F` |
 | XP e recompensa | `xp` | `#A87400` | `#FFC23D` |
 | Erro | `error`, `btn.error` | `#B42A38` | `#FF6B76` |
 | Acerto | `success` | `#1F7A4D` | `#3DCB82` |

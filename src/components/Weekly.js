@@ -104,7 +104,7 @@ export function WeeklyChestCard({ style }) {
     if (!r) return;
     fx.complete();
     const item = r.item && SHOP.find((x) => x.id === r.item);
-    Alert.alert(item ? `${item.emoji} Item raro!` : '🎁 Baú da semana!', item ? `Você ganhou: ${item.title}! Vista o Canard na Loja. (+${r.coins} 💶, +${r.xp} XP)` : `+${r.coins} 💶 e +${r.xp} XP. Semana que vem tem mais!`);
+    Alert.alert(item ? 'Item raro!' : 'Baú da semana!', item ? `Você ganhou: ${item.title}! Vista o Canard na Loja. Mais ${r.coins} euros e ${r.xp} XP.` : `Mais ${r.coins} euros e ${r.xp} XP. Semana que vem tem mais!`);
   };
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 16 }, style]}>

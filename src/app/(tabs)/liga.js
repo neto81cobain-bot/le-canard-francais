@@ -134,21 +134,21 @@ export default function League() {
       const mine = d.theme && d.theme !== 'xp' ? pastWeek?.[d.theme] || 0 : sumDays(state.history || {}, weekDaysFrom(d.mon || addDays(thisMon, -7)));
       const win = mine > (d.theirXP || 0);
       if (win) won++;
-      return `${win ? '🏆' : mine === (d.theirXP || 0) ? '🤝' : '💪'} Você ${mine} × ${d.theirXP || 0} ${d.name}`;
+      return `${win ? 'Vitória' : mine === (d.theirXP || 0) ? 'Empate' : 'Revanche'}: você ${mine} × ${d.theirXP || 0} ${d.name}`;
     });
     actions.set((s) => ({
       duels: (s.duels || []).filter((d) => d.week === wk),
       coins: (s.coins || 0) + won * 50,
       stats: { ...s.stats, duelsWon: (s.stats.duelsWon || 0) + won },
     }));
-    Alert.alert('Resultado dos duelos ⚔️', lines.join('\n') + (won ? `\n\n+${won * 50} 💶 pelas vitórias!` : '\n\nEssa semana tem revanche!'));
+    Alert.alert('Resultado dos duelos', lines.join('\n') + (won ? `\n\n+${won * 50} euros pelas vitórias.` : '\n\nEsta semana tem revanche.'));
   }, []);
 
   const challenge = (f) => {
     const wk = weekKey();
     if ((state.duels || []).find((d) => d.uid === f.uid && d.week === wk)) return Alert.alert('Duelo em andamento', `Você já está duelando com ${f.name} esta semana.`);
-    Alert.alert(`Desafiar ${f.name} ⚔️`, 'Escolha o tema do duelo desta semana:', [
-      ...['xp', 'listen', 'written', 'spoken'].map((k) => ({ text: `${DUEL_THEMES[k].emoji} ${DUEL_THEMES[k].label}`, onPress: () => sendChallenge(f, k) })),
+    Alert.alert(`Desafiar ${f.name}`, 'Escolha o tema do duelo desta semana:', [
+      ...['xp', 'listen', 'written', 'spoken'].map((k) => ({ text: DUEL_THEMES[k].label, onPress: () => sendChallenge(f, k) })),
       { text: 'Cancelar', style: 'cancel' },
     ]);
   };
@@ -158,7 +158,7 @@ export default function League() {
       await sendDuel(auth, f.uid, state.profile.name || auth.name, wk, theme);
       actions.set((s) => ({ duels: [...(s.duels || []), { uid: f.uid, name: f.name, week: wk, mon: thisMon, theme, theirXP: theirScore(f, theme, wk), status: 'active', invitedBy: 'me' }] }));
       const th = DUEL_THEMES[theme];
-      Alert.alert('Desafio enviado! ⚔️', `Duelo de ${th.label}: quem fizer mais ${th.unit} até domingo vence e ganha 50 💶. Boa sorte contra ${f.name}!`);
+      Alert.alert('Desafio enviado!', `Duelo de ${th.label}: quem fizer mais ${th.unit} até domingo vence e ganha 50 euros. Boa sorte contra ${f.name}!`);
     } catch (e) {
       Alert.alert('Erro', e.message);
     }
@@ -247,7 +247,7 @@ export default function League() {
 
         <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 40, gap: 8 }}>
           <T v="h3" style={{ flex: 1 }}>Você vs. semana passada</T>
-          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: diff >= 0 ? t.text : t.error }, tnum]}>{diff >= 0 ? '+' : ''}{diff} XP</Text>
+          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: diff >= 0 ? t.text : t.text2 }, tnum]}>{diff >= 0 ? '+' : ''}{diff} XP</Text>
         </View>
         {weekXP + lastXP === 0 ? (
           // Sem XP nas duas semanas o gráfico ficaria vazio e com cara de quebrado: mostra um convite.
@@ -257,7 +257,7 @@ export default function League() {
           </View>
         ) : (
         <View style={{ marginTop: 12, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', height: 120, paddingTop: 8 }}>
+        <View accessible accessibilityLabel={`Esta semana ${weekXP} XP, semana passada ${lastXP} XP. ` + thisDays.slice(0, todayIdx + 1).map((k, i) => `${['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'][i]} ${state.history?.[k] || 0}`).join(', ')} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', height: 120, paddingTop: 8 }}>
           {thisDays.map((k, i) => {
             const a = state.history?.[k] || 0;
             const b = state.history?.[lastDays[i]] || 0;
@@ -305,15 +305,20 @@ export default function League() {
     );
   };
 
+  const [adding, setAdding] = useState(false);
   const addFriend = async () => {
+    if (adding) return;
+    setAdding(true);
     try {
       const f = await findFriend(auth, code);
       actions.addFriend({ uid: f.uid, name: f.name });
       setFriends((x) => [...x.filter((y) => y.uid !== f.uid), f]);
       setCode('');
-      Alert.alert('Amigo adicionado!', `${f.name} agora está no seu clube. 🤝`);
+      Alert.alert('Amigo adicionado!', `${f.name} agora está no seu clube.`);
     } catch (e) {
-      Alert.alert('Ops', e.message);
+      Alert.alert('Não deu para adicionar', e.message);
+    } finally {
+      setAdding(false);
     }
   };
 
@@ -356,7 +361,7 @@ export default function League() {
                     <View style={{ flex: mine / total || 0.5, backgroundColor: t.ink }} />
                     <View style={{ flex: (d.theirXP || 0) / total || 0.5, backgroundColor: ink(0.2) }} />
                   </View>
-                  <T v="small" color={ahead ? t.text2 : t.error}>{ahead ? 'Você está na frente. Não deixe virar.' : `Faltam ${(d.theirXP || 0) - mine + 1} ${th.unit} para virar o jogo.`}</T>
+                  <T v="small">{ahead ? 'Você está na frente.' : `Faltam ${(d.theirXP || 0) - mine + 1} ${th.unit} para virar o jogo.`}</T>
                 </View>
               );
             })}
@@ -376,7 +381,7 @@ export default function League() {
                 </View>
                 {!f.me ? (
                   <>
-                    <Pressable onPress={() => challenge(f)} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Desafiar ${f.name}`} style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                    <Pressable onPress={() => challenge(f)} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Desafiar ${f.name}`} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
                       <Icon name="target" size={20} color={t.text2} />
                     </Pressable>
                     <Pressable
@@ -386,11 +391,11 @@ export default function League() {
                       hitSlop={6}
                       accessibilityRole="button"
                       accessibilityLabel={`Mandar incentivo para ${f.name}`}
-                      style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}
+                      style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
                     >
                       <Icon name="heart" size={20} color={t.text2} />
                     </Pressable>
-                    <Pressable onPress={() => Alert.alert('Remover amigo?', f.name, [{ text: 'Cancelar' }, { text: 'Remover', style: 'destructive', onPress: () => { actions.removeFriend(f.uid); setFriends((x) => x.filter((y) => y.uid !== f.uid)); } }])} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Remover ${f.name}`} style={{ width: 32, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                    <Pressable onPress={() => Alert.alert('Remover amigo?', f.name, [{ text: 'Cancelar' }, { text: 'Remover', style: 'destructive', onPress: () => { actions.removeFriend(f.uid); setFriends((x) => x.filter((y) => y.uid !== f.uid)); } }])} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Remover ${f.name}`} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
                       <Icon name="close" size={18} color={t.text3} />
                     </Pressable>
                   </>
@@ -401,11 +406,11 @@ export default function League() {
         ) : loading ? (
           <ActivityIndicator style={{ marginTop: 10 }} color={t.link} />
         ) : (
-          <Empty emoji="🤝" title="Seu clube está vazio" text="Mande seu código para alguém que também quer aprender francês. Vocês vão ver o XP um do outro, trocar incentivos e se desafiar em duelos semanais ⚔️." />
+          <Empty emoji="🤝" title="Seu clube está vazio" text="Mande seu código para alguém que também quer aprender francês. Vocês vão ver o XP um do outro, trocar incentivos e se desafiar em duelos semanais." />
         )}
         {err === 'offline' ? (
           <T v="caption" center>Offline · mostrando o último placar salvo</T>
-        ) : err ? <T v="small" center color={t.error}>Não deu para atualizar os amigos: {err}</T> : null}
+        ) : err ? <T v="small" center>Não deu para atualizar os amigos agora. Puxe a tela para baixo para tentar de novo.</T> : null}
 
         <View style={{ gap: 4, paddingTop: 24, borderTopWidth: 1, borderTopColor: t.border }}>
           <T v="label">Seu código de amigo</T>
@@ -418,8 +423,8 @@ export default function League() {
         <View style={{ gap: 8 }}>
           <T v="label">Adicionar amigo</T>
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <TextInput value={code} onChangeText={(x) => setCode(x.toUpperCase())} placeholder="CÓDIGO" placeholderTextColor={t.text3} autoCapitalize="characters" maxLength={8} accessibilityLabel="Código do amigo" style={{ flex: 1, minHeight: 44, backgroundColor: t.surface2, borderRadius: radius.md, paddingHorizontal: 16, fontFamily: fonts.bodyBold, fontSize: 18, letterSpacing: 2, color: t.text }} />
-            <Button title="Adicionar" small variant="secondary" onPress={addFriend} disabled={code.length < 6} />
+            <TextInput value={code} onChangeText={(x) => setCode(x.toUpperCase())} placeholder="CÓDIGO" placeholderTextColor={t.text3} autoCapitalize="characters" maxLength={8} accessibilityLabel="Código do amigo" style={{ flex: 1, minHeight: 44, backgroundColor: t.surface2, borderRadius: radius.md, borderWidth: 1, borderColor: t.inputBorder, paddingHorizontal: 16, fontFamily: fonts.bodyBold, fontSize: 18, letterSpacing: 2, color: t.text }} />
+            <Button title="Adicionar" small variant="secondary" onPress={addFriend} loading={adding} disabled={code.length < 6} />
           </View>
         </View>
       </View>
@@ -456,10 +461,10 @@ export default function League() {
         {settle ? (
           <View style={{ alignItems: 'center', gap: 10 }}>
             <Duck mood={settle.result === 'up' || settle.top ? 'celebrate' : settle.result === 'down' ? 'comfort' : 'happy'} size={100} />
-            <T v="h2" center>{settle.result === 'up' ? 'Você subiu de divisão! 📈' : settle.top ? 'Meta batida no topo! 🗼' : settle.result === 'down' ? 'Você desceu de divisão' : 'Semana encerrada'}</T>
+            <T v="h2" center>{settle.result === 'up' ? 'Você subiu de divisão!' : settle.top ? 'Meta batida no topo!' : settle.result === 'down' ? 'Você desceu de divisão' : 'Semana encerrada'}</T>
             <T v="body" center color={t.text2}>
               {`Você fez ${settle.xp} de ${settle.target} XP. `}
-              {settle.result === 'up' ? `Bem-vindo à divisão ${LEAGUES[Math.min(LEAGUES.length - 1, tier + 1)].name}! +30 💶` : settle.top ? '+30 💶 pela semana perfeita.' : settle.result === 'down' ? 'Sem drama — a meta nova é menor. Você volta logo!' : 'Continua na mesma divisão. Bora bater a meta essa semana?'}
+              {settle.result === 'up' ? `Boas-vindas à divisão ${LEAGUES[Math.min(LEAGUES.length - 1, tier + 1)].name}! +30 euros.` : settle.top ? '+30 euros pela semana perfeita.' : settle.result === 'down' ? 'A meta nova é menor, do tamanho desta fase. Dá para subir de novo já na próxima semana.' : 'Continua na mesma divisão. Bora bater a meta essa semana?'}
             </T>
             <Button title="Continuar" onPress={closeSettle} style={{ alignSelf: 'stretch', marginTop: 6 }} />
           </View>

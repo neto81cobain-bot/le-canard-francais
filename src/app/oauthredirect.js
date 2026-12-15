@@ -25,7 +25,7 @@ export default function OAuthRedirect() {
       if (!alive) return;
       if (r.auth) {
         actions.setAuth(r.auth);
-        Alert.alert('Conectado!', `Bem-vindo, ${r.auth.name}! 🦆`);
+        Alert.alert('Conectado!', `Boas-vindas, ${r.auth.name}!`);
       } else if (r.error) {
         Alert.alert('Não foi possível entrar', r.error);
       }

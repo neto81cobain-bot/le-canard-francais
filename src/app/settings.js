@@ -28,7 +28,7 @@ function Group({ title, children }) {
   const t = useTheme();
   return (
     <View style={{ marginTop: 32 }}>
-      <T v="label" style={{ marginBottom: 8 }}>{title}</T>
+      <T v="label" accessibilityRole="header" style={{ marginBottom: 8 }}>{title}</T>
       <Card padded={false}>{children}</Card>
     </View>
   );
@@ -37,7 +37,7 @@ function Group({ title, children }) {
 function Toggle({ icon, title, subtitle, value, onChange, last }) {
   const t = useTheme();
   return (
-    <Row icon={icon} title={title} subtitle={subtitle} last={last} right={<Switch value={!!value} onValueChange={onChange} trackColor={{ true: t.ink, false: t.surface3 }} thumbColor="#fff" />} />
+    <Row icon={icon} title={title} subtitle={subtitle} last={last} onPress={() => onChange(!value)} right={<Switch value={!!value} onValueChange={onChange} accessibilityLabel={title} trackColor={{ true: t.ink, false: t.inputBorder }} thumbColor="#fff" />} />
   );
 }
 
@@ -46,7 +46,7 @@ function Choice({ options, value, onChange }) {
   return (
     <View style={{ flexDirection: 'row', gap: 8, padding: 14, paddingTop: 0, flexWrap: 'wrap' }}>
       {options.map(([v, l]) => (
-        <Pressable key={String(v)} onPress={() => onChange(v)} style={{ flexGrow: 1, alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: 8, borderWidth: value === v ? 1.5 : 1, borderColor: value === v ? t.text : t.border, backgroundColor: value === v ? t.surface2 : 'transparent' }}>
+        <Pressable key={String(v)} onPress={() => onChange(v)} accessibilityRole="radio" accessibilityState={{ checked: value === v }} style={{ flexGrow: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: 8, borderWidth: value === v ? 1.5 : 1, borderColor: value === v ? t.text : t.border, backgroundColor: value === v ? t.surface2 : 'transparent' }}>
           <Text style={{ fontFamily: fonts.bodyBold, color: value === v ? t.text : t.text2, fontSize: 14 }}>{l}</Text>
         </Pressable>
       ))}
@@ -85,7 +85,7 @@ export default function Settings() {
         const legacy = await fetchLegacy(a);
         if (legacy?.xp > state.xp) {
           actions.mergeCloud(legacy);
-          Alert.alert('Bem-vindo de volta!', `Recuperamos seus ${legacy.xp} XP da versão anterior. 🦆`);
+          Alert.alert('Que bom te ver de novo!', `Recuperamos seus ${legacy.xp} XP da versão anterior.`);
         }
       }
     } catch (e) {
@@ -101,7 +101,7 @@ export default function Settings() {
       const a = await pushProgress(state.auth, state, getStateSnapshotForCloud(state));
       actions.setAuth(a);
       actions.set({ lastSyncAt: Date.now(), lastSyncError: null });
-      Alert.alert('Sincronizado! ☁️');
+      Alert.alert('Sincronizado');
     } catch (e) {
       if (e?.code !== 'rules' && isNetworkError(e)) {
         markOffline();
@@ -148,14 +148,14 @@ export default function Settings() {
         {state.auth ? (
           <>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 }}>
-              <Pressable onPress={() => setPhotoOpen(true)}><DuckAvatar size={48} photo={avatarOf(state)} /></Pressable>
+              <Pressable onPress={() => setPhotoOpen(true)} accessibilityRole="button" accessibilityLabel="Trocar foto do perfil" hitSlop={4}><DuckAvatar size={48} photo={avatarOf(state)} /></Pressable>
               <View style={{ flex: 1 }}>
                 <T v="bodyBold">{state.auth.name}</T>
                 <T v="small" numberOfLines={1}>{state.auth.email}</T>
               </View>
               <Chip label="Online" />
             </View>
-            <Row icon="cloud" title="Sincronizar agora" subtitle={state.lastSyncError ? '⚠️ ' + (/trancada/.test(state.lastSyncError) ? 'Nuvem trancada: publique as regras do Firebase' : /internet/.test(state.lastSyncError) ? 'Sem internet na última tentativa' : state.lastSyncError.slice(0, 70)) : state.lastSyncAt ? `Última vez: ${new Date(state.lastSyncAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : 'Salva todo o progresso na nuvem'} onPress={syncNow} right={busy === 'sync' ? <ActivityIndicator color={t.link} /> : undefined} />
+            <Row icon="cloud" title="Sincronizar agora" subtitle={state.lastSyncError ? (/trancada/.test(state.lastSyncError) ? 'Nuvem trancada: publique as regras do Firebase' : /internet/.test(state.lastSyncError) ? 'Sem internet na última tentativa. Toque para tentar de novo' : 'Não deu para sincronizar. Toque para tentar de novo') : state.lastSyncAt ? `Última vez: ${new Date(state.lastSyncAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : 'Salva todo o progresso na nuvem'} onPress={syncNow} right={busy === 'sync' ? <ActivityIndicator color={t.link} /> : undefined} />
             <Row icon="logout" iconColor={t.error} title="Sair da conta" onPress={() => Alert.alert('Sair?', 'Seu progresso continua salvo neste aparelho.', [{ text: 'Cancelar' }, { text: 'Sair', style: 'destructive', onPress: () => actions.setAuth(null) }])} last />
           </>
         ) : (
@@ -177,7 +177,7 @@ export default function Settings() {
         <View style={{ padding: 16, gap: 10 }}>
           <T v="caption">Seu nome</T>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <TextInput value={name} onChangeText={setName} style={{ flex: 1, backgroundColor: t.bg, borderRadius: 12, paddingHorizontal: 14, fontFamily: fonts.bodyBold, fontSize: 16, color: t.text, borderWidth: 1, borderColor: t.border }} />
+            <TextInput value={name} onChangeText={setName} accessibilityLabel="Seu nome" autoCapitalize="words" style={{ flex: 1, minHeight: 48, backgroundColor: t.bg, borderRadius: radius.md, paddingHorizontal: 14, fontFamily: fonts.bodyBold, fontSize: 16, color: t.text, borderWidth: 1, borderColor: t.inputBorder }} />
             <Button title="Salvar" small onPress={() => { actions.setProfile({ name: name.trim() }); Alert.alert('Salvo!'); }} disabled={!name.trim() || name === p.name} />
           </View>
         </View>
@@ -200,10 +200,10 @@ export default function Settings() {
       <Group title="Aprendizado">
         <Toggle icon="volume" title="Áudio automático" subtitle="Toca a frase em francês sozinho" value={s.autoAudio} onChange={(v) => actions.setSettings({ autoAudio: v })} />
         <Row icon="turtle" title="Velocidade da voz" subtitle="Também dá para trocar no botão 🔊 durante os exercícios" />
-        <Choice options={[[0.6, '🐢'], [0.75, '0.75×'], [0.9, '1×'], [1.05, '1.15×'], [1.2, '🐇']]} value={s.speechRate} onChange={(v) => actions.setSettings({ speechRate: v })} />
+        <Choice options={[[0.6, '0.6×'], [0.75, '0.75×'], [0.9, '1×'], [1.05, '1.15×'], [1.2, '1.3×']]} value={s.speechRate} onChange={(v) => actions.setSettings({ speechRate: v })} />
         {isDesktopApp ? <DesktopVoiceRow /> : (
           <>
-        <Row icon="volume" title="Voz francesa do celular" subtitle={voice ? (voice.error ? 'Não consegui verificar' : voice.fr ? `${voice.fr} voz(es) em francês${voice.local ? ' · funciona offline ✓' : ' · baixe a voz para usar offline'}` : '⚠️ Nenhuma voz francesa instalada') : 'Toque para verificar'} onPress={checkVoice} />
+        <Row icon="volume" title="Voz francesa do celular" subtitle={voice ? (voice.error ? 'Não consegui verificar' : voice.fr ? `${voice.fr} voz(es) em francês${voice.local ? ' · funciona sem internet' : ' · baixe a voz para usar sem internet'}` : 'Nenhuma voz francesa instalada. Veja abaixo como baixar') : 'Toque para verificar'} onPress={checkVoice} />
         {voice && (!voice.fr || !voice.local) ? (
           <View style={{ padding: 16, paddingTop: 0, gap: 8 }}>
             {isWeb ? (
@@ -238,7 +238,7 @@ export default function Settings() {
       {/* APPEARANCE & ACCESSIBILITY */}
       <Group title="Aparência e acessibilidade">
         <View style={{ paddingTop: 14 }}>
-          <Choice options={[['light', '☀️ Claro'], ['dark', '🌙 Escuro'], ['system', '📱 Sistema']]} value={s.theme} onChange={(v) => actions.setSettings({ theme: v })} />
+          <Choice options={[['light', 'Claro'], ['dark', 'Escuro'], ['system', 'Igual ao celular']]} value={s.theme} onChange={(v) => actions.setSettings({ theme: v })} />
         </View>
         <Row icon="edit" title="Tamanho do texto" subtitle="Vale para os textos do app" />
         <Choice options={[[1, 'A'], [1.15, 'A+'], [1.3, 'A++']]} value={s.textScale || 1} onChange={(v) => actions.setSettings({ textScale: v })} />
@@ -298,14 +298,14 @@ export default function Settings() {
 
       {/* ADVANCED */}
       <Group title="Avançado">
-        <Row icon="sparkles" title="Servidor de IA" subtitle={CONFIG.apiUrl || s.apiUrl ? 'Servidor configurado ✓' : s.ownGroqKey ? 'Chave Groq configurada ✓' : 'Não configurado — toque para ativar'} onPress={() => setAdv(!adv)} right={<Icon name={adv ? 'down' : 'chevron'} size={20} color={t.text3} />} last={!adv} />
+        <Row icon="sparkles" title="Servidor de IA" subtitle={CONFIG.apiUrl || s.apiUrl ? 'Servidor configurado' : s.ownGroqKey ? 'Chave Groq configurada' : 'Não configurado. Toque para ativar'} onPress={() => setAdv(!adv)} right={<Icon name={adv ? 'down' : 'chevron'} size={20} color={t.text3} />} last={!adv} />
         {adv ? (
           <View style={{ padding: 16, gap: 10 }}>
             <T v="small">A pronúncia, o tradutor e a conversa usam IA (Groq). O jeito seguro é o servidor (pasta <Text style={{ fontFamily: fonts.bodyHeavy }}>worker/</Text> do projeto) — a chave fica só nele. Para testes, dá para usar sua própria chave Groq neste aparelho.</T>
             <T v="caption">URL do servidor (Cloudflare Worker)</T>
-            <TextInput value={apiUrl} onChangeText={setApiUrl} placeholder={CONFIG.apiUrl || 'https://canard-ai.seu-usuario.workers.dev'} placeholderTextColor={t.text3} autoCapitalize="none" style={{ backgroundColor: t.bg, borderRadius: 12, padding: 12, fontFamily: fonts.bodySemi, color: t.text, borderWidth: 1, borderColor: t.border }} />
+            <TextInput value={apiUrl} onChangeText={setApiUrl} placeholder={CONFIG.apiUrl || 'https://canard-ai.seu-usuario.workers.dev'} placeholderTextColor={t.text3} autoCapitalize="none" accessibilityLabel="Endereço do servidor de IA" style={{ minHeight: 48, backgroundColor: t.bg, borderRadius: radius.md, padding: 12, fontFamily: fonts.bodySemi, color: t.text, borderWidth: 1, borderColor: t.inputBorder }} />
             <T v="caption">Ou sua chave Groq pessoal (fica só neste aparelho)</T>
-            <TextInput value={groq} onChangeText={setGroq} placeholder="gsk_…" placeholderTextColor={t.text3} autoCapitalize="none" secureTextEntry style={{ backgroundColor: t.bg, borderRadius: 12, padding: 12, fontFamily: fonts.bodySemi, color: t.text, borderWidth: 1, borderColor: t.border }} />
+            <TextInput value={groq} onChangeText={setGroq} placeholder="gsk_…" placeholderTextColor={t.text3} autoCapitalize="none" secureTextEntry accessibilityLabel="Chave Groq" style={{ minHeight: 48, backgroundColor: t.bg, borderRadius: radius.md, padding: 12, fontFamily: fonts.bodySemi, color: t.text, borderWidth: 1, borderColor: t.inputBorder }} />
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <Button title="Salvar" small style={{ flex: 1 }} onPress={() => { actions.setSettings({ apiUrl: apiUrl.trim(), ownGroqKey: groq.trim() }); Alert.alert('Salvo!'); }} />
               <Button title="Pegar chave grátis" small variant="secondary" style={{ flex: 1 }} onPress={() => Linking.openURL('https://console.groq.com/keys')} />
@@ -313,7 +313,7 @@ export default function Settings() {
             <Button title="Testar IA" icon="sparkles" small variant="ghost" onPress={async () => {
               actions.setSettings({ apiUrl: apiUrl.trim(), ownGroqKey: groq.trim() });
               setAiOverride({ apiUrl: apiUrl.trim(), key: groq.trim() });
-              try { const r = await testAi(); Alert.alert('Funcionando! 🎉', `“bom dia” → ${r}`); } catch (e) { Alert.alert('Não funcionou', 'Confira a chave/URL e a internet. ' + (e?.message || '')); }
+              try { const r = await testAi(); Alert.alert('Funcionando!', `“bom dia” → ${r}`); } catch (e) { Alert.alert('Não funcionou', 'Confira a chave, o endereço do servidor e a internet, e tente de novo.'); }
             }} />
           </View>
         ) : null}
@@ -352,7 +352,7 @@ export default function Settings() {
               if (typeof obj !== 'object' || obj.xp === undefined) throw new Error();
               actions.importState({ ...obj, auth: state.auth });
               setImportOpen(false);
-              Alert.alert('Importado!', 'Seu progresso foi restaurado. 🎉');
+              Alert.alert('Importado!', 'Seu progresso foi restaurado.');
             } catch {
               Alert.alert('Backup inválido', 'Confira se você colou o texto completo.');
             }

@@ -184,7 +184,7 @@ export default function LessonScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair da lição"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
           <T v="h3" style={{ flex: 1 }} numberOfLines={1}>{lesson.title}</T>
-          <Pressable onPress={() => setShowPt(!showPt)} hitSlop={8} accessibilityLabel="Mostrar tradução" style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: showPt ? t.text : t.border, backgroundColor: showPt ? t.surface2 : 'transparent' }}>
+          <Pressable onPress={() => setShowPt(!showPt)} accessibilityRole="switch" accessibilityState={{ checked: showPt }} accessibilityLabel="Mostrar tradução em português" style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: showPt ? t.text : t.border, backgroundColor: showPt ? t.surface2 : 'transparent' }}>
             <Text style={{ fontFamily: fonts.bodyBold, color: showPt ? t.text : t.text2, fontSize: 13 }}>PT</Text>
           </Pressable>
         </View>
@@ -193,7 +193,7 @@ export default function LessonScreen() {
           {lesson.dialogue.map((d, i) => {
             const right = speakers.indexOf(d.who) % 2 === 1;
             return (
-              <Appear key={i} delay={i * 120}>
+              <Appear key={i} delay={Math.min(i, 8) * 50}>
                 <View style={{ flexDirection: right ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 8 }}>
                   {right ? <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text2 }}>{String(d.who).charAt(0)}</Text></View> : <Duck size={44} head noBadge />}
                   <View style={{ maxWidth: '78%', backgroundColor: right ? t.surface2 : t.surface, borderRadius: 16, borderBottomLeftRadius: right ? 16 : 4, borderBottomRightRadius: right ? 4 : 16, padding: 12 }}>
@@ -240,13 +240,13 @@ export default function LessonScreen() {
   const subtitle = r.perfect
     ? 'Nenhum erro! Você ganhou bônus de XP.'
     : r.wrong > 0
-      ? `Você errou ${r.wrong} — elas já foram para “Meus erros” e voltam na revisão.`
+      ? `${r.wrong === 1 ? 'A questão que você errou voltará' : `As ${r.wrong} questões que você errou voltarão`} na revisão, para fixar.`
       : 'Excelente! Siga para a próxima.';
   const acts = [
     { title: 'Continuar', icon: 'chevron', onPress: () => router.back() },
   ];
   if (r.wrongList.length) acts.push({ title: `Revisar meus ${r.wrongList.length} erros`, icon: 'refresh', onPress: () => { setRetry(r.wrongList); setRound(round + 1); setPhase('practice'); } });
-  if (lesson.bank) acts.push({ title: 'Treino extra (questões do banco)', icon: 'dumbbell', onPress: () => router.replace({ pathname: '/practice/[mode]', params: { mode: 'bank', key: lesson.bank } }) });
+  if (lesson.bank) acts.push({ title: 'Treino extra com mais questões', icon: 'dumbbell', onPress: () => router.replace({ pathname: '/practice/[mode]', params: { mode: 'bank', key: lesson.bank } }) });
   return (
     <ResultView
       title={title}

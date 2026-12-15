@@ -14,14 +14,15 @@ import { createAudioPlayer } from 'expo-audio';
 import { shuffle } from '../engine/exercises';
 
 // Shared option card
-export function OptionCard({ label, sub, emoji, selected, status, onPress, disabled, big, style }) {
+export function OptionCard({ label, sub, emoji, icon, selected, status, onPress, disabled, big, style }) {
   const t = useTheme();
   const border = status === 'ok' ? t.success : status === 'bad' ? t.error : selected ? t.text : t.borderStrong;
   const bg = status === 'ok' ? t.successSoft : status === 'bad' ? t.errorSoft : selected ? t.surface2 : t.surface;
   return (
-    <Tap testID="kb-opt" onPress={onPress} disabled={disabled} accessibilityLabel={[label, sub, status === 'ok' ? 'certa' : status === 'bad' ? 'errada' : null].filter(Boolean).join(', ')} accessibilityState={{ selected: !!selected, disabled: !!disabled }} style={[{ borderRadius: radius.md, borderWidth: selected || status ? 1.5 : 1, borderColor: border, backgroundColor: bg, paddingVertical: big ? 18 : 15, paddingHorizontal: 16, alignItems: emoji ? 'center' : 'flex-start', justifyContent: 'center', gap: 6 }, style]}>
+    <Tap testID="kb-opt" onPress={onPress} disabled={disabled} accessibilityLabel={[label, sub, status === 'ok' ? 'certa' : status === 'bad' ? 'errada' : null].filter(Boolean).join(', ')} accessibilityState={{ selected: !!selected, disabled: !!disabled }} style={[{ borderRadius: radius.md, borderWidth: selected || status ? 1.5 : 1, borderColor: border, backgroundColor: bg, paddingVertical: big ? 18 : 15, paddingHorizontal: 16, alignItems: emoji || icon ? 'center' : 'flex-start', justifyContent: 'center', gap: 6 }, style]}>
       {emoji ? <Text style={{ fontSize: 40 }}>{emoji}</Text> : null}
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 17, color: selected && !status ? t.text : t.text, textAlign: emoji ? 'center' : 'left' }}>{label}</Text>
+      {icon ? <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={26} color={t.text} stroke={2.4} /></View> : null}
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 17, color: t.text, textAlign: emoji || icon ? 'center' : 'left' }}>{label}</Text>
       {sub ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text2 }}>{sub}</Text> : null}
     </Tap>
   );
@@ -280,7 +281,7 @@ export function MatchEx({ ex, onComplete }) {
         onPress={() => {
           if (side === 'L') { setSelL(item.id); speak(item.text); } else setSelR(item.id);
         }}
-        style={{ minHeight: 58, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1, opacity: isDone ? 0.35 : 1, borderColor: isWrong ? t.error : isDone ? t.success : sel ? t.text : t.borderStrong, backgroundColor: isWrong ? t.errorSoft : isDone ? t.successSoft : sel ? t.surface2 : t.surface }}
+        style={{ minHeight: 58, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1, opacity: isDone ? 0.6 : 1, borderColor: isWrong ? t.error : isDone ? t.success : sel ? t.text : t.borderStrong, backgroundColor: isWrong ? t.errorSoft : isDone ? t.successSoft : sel ? t.surface2 : t.surface }}
       >
         <Text style={{ fontFamily: side === 'L' ? fonts.displayItalic : fonts.bodyBold, fontSize: 16, color: t.text, textAlign: 'center' }}>{item.text}</Text>
       </Tap>
@@ -477,9 +478,9 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
         ) : (
           <>
             {rec.recording ? <Waveform level={rec.level} active color={t.accent} /> : <View style={{ height: 50 }} />}
-            <Pressable onPress={() => (rec.recording ? rec.stop() : rec.start())} accessibilityLabel={rec.recording ? 'Parar' : 'Gravar'}>
+            <Pressable onPress={() => (rec.recording ? rec.stop() : rec.start())} accessibilityRole="button" accessibilityLabel={rec.recording ? 'Parar a gravação' : 'Gravar sua voz'}>
               <Animated.View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: rec.recording ? t.accent : t.hero, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) }] }}>
-                <Icon name={rec.recording ? 'stop' : 'mic'} size={40} color="#fff" stroke={2.4} fill={rec.recording ? '#fff' : 'none'} />
+                <Icon name={rec.recording ? 'stop' : 'mic'} size={40} color={rec.recording ? t.onPrimary : t.heroText} stroke={2.4} fill={rec.recording ? t.onPrimary : 'none'} />
               </Animated.View>
             </Pressable>
             <T v="label">{rec.phase === 'denied' ? 'Permita o microfone nas configurações' : rec.recording ? 'Gravando… toque para parar' : 'Toque para falar'}</T>
@@ -602,8 +603,8 @@ export function TrueFalseEx({ ex, value, onChange, locked }) {
       </Prompt>
       {ex.context ? <T v="small" style={{ marginBottom: 12 }}>{ex.context}</T> : null}
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        {[['V', '✅', 'Verdadeiro'], ['F', '❌', 'Falso']].map(([k, e, l]) => (
-          <OptionCard key={k} emoji={e} label={l} big selected={value === k} disabled={locked} onPress={() => { onChange(k); fx.select(); }} style={{ flex: 1, minHeight: 120 }} />
+        {[['V', 'check', 'Verdadeiro'], ['F', 'close', 'Falso']].map(([k, ic, l]) => (
+          <OptionCard key={k} icon={ic} label={l} big selected={value === k} disabled={locked} onPress={() => { onChange(k); fx.select(); }} style={{ flex: 1, minHeight: 120 }} />
         ))}
       </View>
     </View>
