@@ -58,8 +58,17 @@ function TabBar({ state, navigation, emitter, navigateToTab }) {
   );
 }
 
+// Faixa da barra de status: o conteúdo que rola não passa por baixo do relógio e da bateria.
+function StatusShade() {
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  if (!insets.top) return null;
+  return <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: t.bg }} />;
+}
+
 export default function TabsLayout() {
   return (
+    <View style={{ flex: 1 }}>
     <Tabs tabBar={(p) => <TabBar {...p} />} screenOptions={{ headerShown: false }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="praticar" />
@@ -67,5 +76,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="liga" />
       <Tabs.Screen name="perfil" />
     </Tabs>
+    <StatusShade />
+    </View>
   );
 }

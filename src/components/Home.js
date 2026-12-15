@@ -77,8 +77,76 @@ export function ActIcon({ a, size = 54, done }) {
   );
 }
 
+// ─── CARDS ────────────────────────────────────────────────
+// Cartão de grade: ícone num círculo, nome, e uma linha curta embaixo (francês em itálico ou o progresso).
+export function GridCard({ icon, emoji, title, sub, fr, onPress, badge, done, dim }) {
+  const t = useTheme();
+  return (
+    <Tap onPress={onPress} scaleTo={0.97} accessibilityLabel={[title, sub, done ? 'feito hoje' : null, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} style={{ flex: 1, minHeight: 116, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, gap: 10, opacity: dim ? 0.55 : 1 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+        <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: t.skySoft, alignItems: 'center', justifyContent: 'center' }}>
+          {icon ? <Icon name={icon} size={21} color={t.icon} stroke={2.2} /> : <Text style={{ fontSize: 20 }}>{emoji}</Text>}
+        </View>
+        {done ? (
+          <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: t.success, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="check" size={12} color={t.mode === 'dark' ? t.bg : '#fff'} stroke={3} />
+          </View>
+        ) : badge ? (
+          <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: t.error, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={[{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: '#fff' }, tnum]}>{badge > 99 ? '99+' : badge}</Text>
+          </View>
+        ) : null}
+      </View>
+      <View style={{ gap: 2 }}>
+        <Text numberOfLines={1} style={{ fontFamily: fonts.bodyHeavy, fontSize: 15, lineHeight: 20, color: t.text }}>{title}</Text>
+        {fr ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 14, lineHeight: 19, color: t.text2 }}>{fr}</Text> : null}
+        {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 17, color: t.text3 }, tnum]}>{sub}</Text> : null}
+      </View>
+    </Tap>
+  );
+}
+
+// Grade de duas colunas: as linhas ficam com a mesma altura.
+export function CardGrid({ children, style }) {
+  const items = React.Children.toArray(children).filter(Boolean);
+  const rows = [];
+  for (let i = 0; i < items.length; i += 2) rows.push(items.slice(i, i + 2));
+  return (
+    <View style={[{ gap: 10 }, style]}>
+      {rows.map((r, i) => (
+        <View key={i} style={{ flexDirection: 'row', gap: 10 }}>
+          {r}
+          {r.length === 1 ? <View style={{ flex: 1 }} /> : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+// Capas largas que deslizam para o lado (Biblioteca).
+export const COVER_COLORS = ['#22357A', '#1F5C57', '#7A2E3A', '#5A3A7A', '#7A5A1F', '#2F4F6B'];
+export function CoverCarousel({ items, style }) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[{ marginHorizontal: -20 }, style]} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}>
+      {items.map((it, i) => (
+        <Tap key={it.title} onPress={it.onPress} scaleTo={0.97} accessibilityLabel={[it.title, it.sub].filter(Boolean).join(', ')} style={{ width: 232, height: 148, borderRadius: radius.lg, backgroundColor: it.color || COVER_COLORS[i % COVER_COLORS.length], padding: 16, justifyContent: 'space-between', overflow: 'hidden' }}>
+          <View style={{ position: 'absolute', right: -30, top: -30, width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(255,255,255,0.07)' }} />
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={it.icon} size={20} color="#FFFFFF" stroke={2.2} />
+          </View>
+          <View>
+            {it.fr ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 14, color: 'rgba(255,255,255,0.75)' }}>{it.fr}</Text> : null}
+            <Text numberOfLines={1} style={{ fontFamily: fonts.bodyHeavy, fontSize: 19, lineHeight: 24, color: '#FFFFFF' }}>{it.title}</Text>
+            {it.sub ? <Text numberOfLines={1} style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: 'rgba(255,255,255,0.8)' }, tnum]}>{it.sub}</Text> : null}
+          </View>
+        </Tap>
+      ))}
+    </ScrollView>
+  );
+}
+
 // Nome em francês de cada atividade: aparece em itálico embaixo do nome em português.
-const FR = {
+export const FR = {
   quick: 'Vite fait', review: 'Révision', listening: "L'écoute", speaking: 'Prononcer', writing: 'Écrire', dictation: 'La dictée',
   marathon: 'Marathon', timed: 'Chrono', daily: 'Le défi', verbs: 'Les verbes', mistakes: 'Mes erreurs', flashcards: 'Les cartes',
   library: 'Bibliothèque', adventure: "L'aventure", news: 'Les infos', music: 'La musique', vocab: 'Les mots', grammar: 'Grammaire',
@@ -276,6 +344,14 @@ export function SundayCard({ style }) {
 }
 
 // Explorar: every activity, grouped
+const COVER_SUB = {
+  library: () => `${STORY_LIST.length} histórias`,
+  news: (st) => `${NEWS_LIST.filter((n) => levelOpen(n.level, st)).length} textos abertos`,
+  adventure: () => 'Você escolhe o final',
+  music: () => 'Cante junto',
+  handsfree: () => 'Revise só ouvindo',
+  wordquiz: () => '3 perguntas',
+};
 const GROUPS = [
   ['Treinar agora', ['quick', 'marathon', 'timed', 'daily', 'review', 'mistakes']],
   ['Habilidades', ['listening', 'speaking', 'writing', 'dictation', 'sounds', 'verbs']],
@@ -300,8 +376,14 @@ export function ExploreTab() {
       </Tap>
       {GROUPS.map(([title, ids]) => (
         <View key={title}>
-          <T v="label" style={{ marginBottom: 4 }}>{title}</T>
-          {ids.map((id, i) => <ActRow key={id} id={id} last={i === ids.length - 1} done={(state.daily.kinds || []).includes(ACTIVITIES[id].kind)} />)}
+          <T v="h3" style={{ marginBottom: 12 }}>{title}</T>
+          {title === 'Ler, ouvir e jogar' ? (
+            <CoverCarousel items={ids.map((id) => ({ icon: ACTIVITIES[id].icon, title: ACTIVITIES[id].label, fr: FR[id], sub: COVER_SUB[id]?.(state), onPress: ACTIVITIES[id].go }))} />
+          ) : (
+            <CardGrid>
+              {ids.map((id) => <GridCard key={id} icon={ACTIVITIES[id].icon} title={ACTIVITIES[id].label} fr={FR[id]} done={(state.daily.kinds || []).includes(ACTIVITIES[id].kind)} onPress={ACTIVITIES[id].go} />)}
+            </CardGrid>
+          )}
         </View>
       ))}
       <T v="caption" center style={tnum}>{STORY_LIST.length} histórias · {newsOpen}/{NEWS_LIST.length} notícias abertas · {SHOP.filter((i) => i.kind === 'outfit').length} itens para o Canard</T>

@@ -9,6 +9,7 @@ import { T, Tap, Button, Tricolore } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { Appear } from '../../components/extras';
+import { GridCard, CardGrid, CoverCarousel } from '../../components/Home';
 import { dueItems } from '../../store/logic';
 import { BANK_TOPICS, LESSON_TOPICS } from '../../content';
 import { VERBS } from '../../content/verbs';
@@ -27,20 +28,9 @@ function Glyph({ emoji, size = 20, color }) {
   return name ? <Icon name={name} size={size} color={color} stroke={2.1} /> : <Text style={{ fontSize: size - 2 }}>{emoji}</Text>;
 }
 
-// Item de gaveta: linha com ícone solto, sem caixa (DESIGN.md)
+// Item: cartão de grade com ícone, nome e uma linha curta.
 function Tile({ emoji, title, sub, onPress, badge }) {
-  const t = useTheme();
-  return (
-    <Tap onPress={onPress} scaleTo={0.99} accessibilityLabel={[title, sub, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingVertical: 10, borderTopWidth: 1, borderTopColor: t.border }}>
-      <View style={{ width: 24, alignItems: 'center' }}><Glyph emoji={emoji} size={21} color={t.icon} /></View>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: t.text }}>{title}</Text>
-        {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.text3 }, tnum]}>{sub}</Text> : null}
-      </View>
-      {badge ? <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.error }, tnum]}>{badge}</Text> : null}
-      <Icon name="chevron" size={18} color={t.text3} />
-    </Tap>
-  );
+  return <GridCard icon={ICON[emoji]} emoji={ICON[emoji] ? null : emoji} title={title} sub={sub} badge={badge} onPress={onPress} />;
 }
 
 // Grupo de linhas num cartão: a primeira linha esconde o traço de cima.
@@ -73,7 +63,7 @@ function Drawer({ id, emoji, title, sub, children }) {
           <Icon name="chevron" size={20} color={t.text3} />
         </View>
       </Pressable>
-      {open ? <Group style={{ marginTop: 8 }}>{children}</Group> : null}
+      {open ? <CardGrid style={{ marginTop: 8 }}>{children}</CardGrid> : null}
     </View>
   );
 }
@@ -112,30 +102,35 @@ export default function Practice() {
         <Button title={due ? 'Revisar agora' : 'Reforçar as mais fracas'} variant={due ? 'primary' : 'secondary'} onPress={() => go('review')} style={{ marginTop: 16 }} />
       </Appear>
 
-      {/* ATALHOS: linhas de texto, sem tiles */}
-      <Group style={{ marginTop: 16 }}>
-        {[
-          { e: '⚡', l: '5 minutos', s: 'Treino rápido', on: () => go('quick') },
-          { e: '🎯', l: 'Meus erros', s: 'O que você errou recentemente', on: () => router.push('/mistakes'), b: state.mistakes.length },
-          { e: '🔥', l: 'Desafio diário', s: state.daily.challengeDone ? 'Feito hoje' : 'XP em dobro', on: () => go('daily') },
-        ].map((x) => <Tile key={x.l} emoji={x.e} title={x.l} sub={x.s} badge={x.b || null} onPress={x.on} />)}
-      </Group>
+      {/* ATALHOS: quatro cartões em grade */}
+      <CardGrid style={{ marginTop: 20 }}>
+        <Tile emoji="⚡" title="5 minutos" sub="Treino rápido" onPress={() => go('quick')} />
+        <Tile emoji="🎯" title="Meus erros" sub="O que você errou" badge={state.mistakes.length || null} onPress={() => router.push('/mistakes')} />
+        <Tile emoji="🔥" title="Desafio diário" sub={state.daily.challengeDone ? 'Feito hoje' : 'XP em dobro'} onPress={() => go('daily')} />
+        <Tile emoji="⏱️" title="Contra o relógio" sub={`Recorde: ${state.stats.timedBest}`} onPress={() => go('timed')} />
+      </CardGrid>
 
-      <Drawer id="skills" emoji="🎯" title="As 4 habilidades" sub="Ler, ouvir, escrever e falar">
+      <T v="h3" style={{ marginTop: 32 }}>As 4 habilidades</T>
+      <T v="caption" style={{ marginTop: 2, marginBottom: 12 }}>Ler, ouvir, escrever e falar</T>
+      <CardGrid>
         <Tile emoji="👂" title="Escuta" sub="Pares de sons e ditado" onPress={() => go('listening')} />
         <Tile emoji="✍️" title="Escrita" sub="Frases em francês" onPress={() => go('writing')} />
         <Tile emoji="🗣️" title="Pronúncia" sub="Grave e receba nota" onPress={() => go('speaking')} />
         <Tile emoji="📝" title="Ditado longo" sub="Frases inteiras" onPress={() => go('dictation')} />
         <Tile emoji="🎧" title="Mapa de sons" sub="Som por som" onPress={() => router.push('/sounds')} />
         <Tile emoji="📓" title="Diário" sub="Escreva e seja corrigido" onPress={() => router.push('/diary')} />
-      </Drawer>
+      </CardGrid>
 
-      <Drawer id="library" emoji="📚" title="Biblioteca" sub="Histórias, aventuras, notícias e música">
-        <Tile emoji="📖" title="Histórias" sub={`${storiesRead(state)}/${STORY_LIST.length} lidas`} onPress={() => lib('stories')} />
-        <Tile emoji="🎮" title="Aventuras" sub={`${ADVENTURES.length} interativas`} onPress={() => lib('adventures')} />
-        <Tile emoji="📰" title="Notícias fáceis" sub={`${NEWS_LIST.length} textos`} onPress={() => lib('news')} />
-        <Tile emoji="🎵" title="Música" sub={`${SONGS.length} canções`} onPress={() => lib('music')} />
-      </Drawer>
+      <T v="h3" style={{ marginTop: 32 }}>Biblioteca</T>
+      <T v="caption" style={{ marginTop: 2, marginBottom: 12 }}>Histórias, aventuras, notícias e música</T>
+      <CoverCarousel
+        items={[
+          { icon: 'book', title: 'Histórias', fr: 'Les histoires', sub: `${storiesRead(state)} de ${STORY_LIST.length} lidas`, onPress: () => lib('stories') },
+          { icon: 'map', title: 'Aventuras', fr: "L'aventure", sub: `${ADVENTURES.length} interativas`, onPress: () => lib('adventures') },
+          { icon: 'info', title: 'Notícias fáceis', fr: 'Les infos', sub: `${NEWS_LIST.length} textos`, onPress: () => lib('news') },
+          { icon: 'volume', title: 'Música', fr: 'La musique', sub: `${SONGS.length} canções`, onPress: () => lib('music') },
+        ]}
+      />
 
       <Drawer id="words" emoji="🔤" title="Vocabulário e gramática" sub="Palavras, regras e verbos">
         <Tile emoji="🗂️" title="Trilhas" sub={`${VOCAB_THEMES.length} assuntos`} onPress={() => router.push('/vocab')} />
@@ -148,10 +143,8 @@ export default function Practice() {
       </Drawer>
 
       <Drawer id="review" emoji="🧠" title="Revisar e desafiar" sub="Memória, velocidade e recordes">
-        <Tile emoji="🎯" title="Caderno de erros" sub="Separado por tipo" badge={state.mistakes.length || null} onPress={() => router.push('/mistakes')} />
-        <Tile emoji="⏱️" title="Contra o relógio" sub={`Recorde: ${state.stats.timedBest}`} onPress={() => go('timed')} />
+        <Tile emoji="🎯" title="Caderno de erros" sub="Separado por tipo" onPress={() => router.push('/mistakes')} />
         <Tile emoji="🎧" title="Mãos-livres" sub="Revise só ouvindo" onPress={() => router.push('/handsfree')} />
-        <Tile emoji="🔥" title="Desafio diário" sub={state.daily.challengeDone ? 'Feito hoje' : 'XP em dobro'} onPress={() => go('daily')} />
       </Drawer>
 
       <Drawer id="exams" emoji="🎓" title="Provas e simulados" sub="Teste de nível e treino no estilo TCF">

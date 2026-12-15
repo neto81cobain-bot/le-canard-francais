@@ -243,18 +243,20 @@ export default function Learn() {
                 <View style={{ marginTop: 12, padding: 16, borderRadius: radius.xl, backgroundColor: t.hero, overflow: 'hidden' }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                     <View style={{ flex: 1 }}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 40 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 48 }}>
                         <Tricolore width={28} />
-                        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.heroText2 }, tnum]}>Unidade {next.unit.number} · {up.done} de {up.total} lições</Text>
+                        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.heroText2 }, tnum]}>Unidade {next.unit.number} · {up.done}/{up.total}</Text>
                       </View>
-                      <Text numberOfLines={2} style={{ fontFamily: next.test ? fonts.display : fonts.displayItalic, fontSize: 27, lineHeight: 33, color: t.heroText, marginTop: 6 }}>{next.test ? 'Teste da unidade' : next.lesson.title}</Text>
-                      <Text numberOfLines={1} style={{ fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 19, color: t.heroText2 }}>{next.test ? 'Passe com 80% para liberar a próxima unidade' : next.lesson.goal}</Text>
+                      <Text numberOfLines={2} style={{ fontFamily: next.test ? fonts.display : fonts.displayItalic, fontSize: 24, lineHeight: 30, color: t.heroText, marginTop: 6 }}>{next.test ? 'Teste da unidade' : next.lesson.title}</Text>
+                      <Text numberOfLines={2} style={{ fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 19, color: t.heroText2 }}>{next.test ? 'Passe com 80% para liberar a próxima unidade' : next.lesson.goal}</Text>
                     </View>
-                    <View style={{ width: 64, alignItems: 'center', paddingTop: 22 }}>
-                      <View style={{ position: 'absolute', top: -2, right: -4, backgroundColor: t.heroText, borderRadius: 12, borderBottomRightRadius: 3, paddingHorizontal: 9, paddingVertical: 4 }}>
-                        <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 13, color: t.hero }}>{up.done ? 'On continue ?' : 'On y va ?'}</Text>
+                    <View style={{ width: 56, alignItems: 'center', paddingTop: 24 }}>
+                      <View style={{ position: 'absolute', top: -2, right: -4, width: 112, alignItems: 'flex-end' }}>
+                        <View style={{ backgroundColor: t.heroText, borderRadius: 12, borderBottomRightRadius: 3, paddingHorizontal: 9, paddingVertical: 4 }}>
+                        <Text style={{ fontFamily: fonts.displayItalic, fontSize: 13, color: t.hero }}>{up.done ? 'On continue ?' : 'On y va ?'}</Text>
+                        </View>
                       </View>
-                      <Duck size={64} mood={duckMood === 'worried' ? 'worried' : 'wave'} noBadge />
+                      <Duck size={56} mood={duckMood === 'worried' ? 'worried' : 'wave'} noBadge />
                     </View>
                   </View>
                   <ProgressBar value={up.done / up.total} track={t.heroTrack} style={{ marginTop: 10 }} />

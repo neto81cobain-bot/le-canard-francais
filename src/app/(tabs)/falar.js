@@ -74,21 +74,29 @@ export default function Speak() {
       <T v="small" style={{ marginBottom: 16 }}>Situações reais: você fala, o Canard responde e corrige com gentileza.</T>
       <TierTabs tiers={SC_TIERS} value={scTier} onChange={setScTier} counts={Object.fromEntries(SC_TIERS.map((x) => [x.id, SCENARIOS.filter((s) => tierOf(s.level).id === x.id).length]))} />
       <View style={{ height: 8 }} />
-      <View style={{ borderRadius: radius.lg, backgroundColor: t.surface, paddingHorizontal: 16 }}>
-      {scList.map((s, i) => {
+      {/* Uma cena por cartão, deslizando para o lado */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}>
+      {scList.map((s) => {
         const open = levelOpen(s.level, state);
         return (
-          <Tap key={s.id} scaleTo={0.99} accessibilityLabel={`${s.title}, nível ${s.level}${open ? '' : ', bloqueada'}`} onPress={() => (open ? router.push({ pathname: '/conversation/[id]', params: { id: s.id } }) : toast(`Libera no nível ${unlockAt(s.level)}`))} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12, borderBottomWidth: i === scList.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
-            <Text style={{ fontSize: 22, opacity: open ? 1 : 0.4 }}>{s.emoji}</Text>
-            <View style={{ flex: 1 }}>
-              <T v="bodyBold" color={open ? t.text : t.text3}>{s.title}</T>
-              <T v="small" numberOfLines={1}>{s.goal}</T>
+          <Tap key={s.id} scaleTo={0.97} accessibilityLabel={`${s.title}, nível ${s.level}${open ? '' : ', bloqueada'}`} onPress={() => (open ? router.push({ pathname: '/conversation/[id]', params: { id: s.id } }) : toast(`Libera no nível ${unlockAt(s.level)}`))} style={{ width: 196, minHeight: 196, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, justifyContent: 'space-between', gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+              <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 34, opacity: open ? 1 : 0.45 }}>{s.emoji}</Text>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, height: 26, borderRadius: 13, backgroundColor: open ? t.skySoft : t.surface2 }}>
+                {open ? null : <Icon name="lock" size={12} color={t.text3} />}
+                <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: open ? t.link : t.text3 }}>{s.level}</Text>
+              </View>
             </View>
-            {open ? <T v="caption">{s.level}</T> : <Icon name="lock" size={16} color={t.text3} />}
+            <View style={{ gap: 4 }}>
+              <Text numberOfLines={2} style={{ fontFamily: fonts.bodyHeavy, fontSize: 17, lineHeight: 22, color: open ? t.text : t.text3 }}>{s.title}</Text>
+              <Text numberOfLines={3} style={{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.text3 }}>{s.goal}</Text>
+            </View>
           </Tap>
         );
       })}
-      </View>
+      </ScrollView>
       {!ai ? (
         // Convite discreto no fim: o passo a passo técnico (chave da Groq) fica numa folha.
         <Tap onPress={() => setAiOpen(true)} scaleTo={0.99} accessibilityLabel="Ativar a IA grátis" style={{ marginTop: 28, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 }}>
