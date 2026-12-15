@@ -75,7 +75,7 @@ export default function Profile() {
 
       <View style={{ paddingHorizontal: 20 }}>
         {/* NÍVEL */}
-        <View style={{ marginTop: 28, gap: 10, padding: 20, borderRadius: radius.xl, backgroundColor: t.hero }}>
+        <View style={{ marginTop: 16, gap: 8, padding: 18, borderRadius: radius.xl, backgroundColor: t.hero }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Tricolore />
             <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.heroText2 }}>Seu título</Text>

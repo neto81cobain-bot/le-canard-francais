@@ -1,6 +1,6 @@
 // Home building blocks: tabs, shortcuts, daily plan, next milestone, night mode, Sunday review, Explore.
 import React, { useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
 import { useTheme, fonts, radius, tnum } from '../theme';
@@ -58,8 +58,8 @@ export function HomeTabs({ value, onChange }) {
       {tabs.map(([id, l]) => {
         const on = value === id;
         return (
-          <Pressable key={id} onPress={() => onChange(id)} accessibilityRole="tab" accessibilityLabel={l} accessibilityState={{ selected: on }} style={{ minHeight: 44, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: on ? t.text : 'transparent', marginBottom: -1 }}>
-            <Text numberOfLines={1} style={{ fontFamily: on ? fonts.bodyHeavy : fonts.bodyBold, fontSize: 17, color: on ? t.text : t.text3 }}>{l}</Text>
+          <Pressable key={id} onPress={() => onChange(id)} accessibilityRole="tab" accessibilityLabel={l} accessibilityState={{ selected: on }} style={{ minHeight: 40, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: on ? t.text : 'transparent', marginBottom: -1 }}>
+            <Text numberOfLines={1} style={{ fontFamily: on ? fonts.bodyHeavy : fonts.bodyBold, fontSize: 16, color: on ? t.text : t.text3 }}>{l}</Text>
           </Pressable>
         );
       })}
@@ -85,20 +85,17 @@ const FR = {
   sounds: 'Les sons', handsfree: 'Mains libres', travel: 'Le voyage', diary: 'Le journal', conversation: 'Bavarder', translate: 'Traduire', wordquiz: 'Le mot du jour',
 };
 
-// Atalho em formato de bilhete: ícone num círculo, nome em português e o nome em francês em itálico.
+// Atalho em pílula: ícone e nome numa linha só, os quatro cabem numa faixa que rola de lado.
 function ActTile({ id, done }) {
   const t = useTheme();
   const a = ACTIVITIES[id];
   if (!a) return null;
   return (
-    <Tap onPress={a.go} accessibilityLabel={done ? `${a.label}, feito hoje` : a.label} style={{ width: '48.5%', flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, borderRadius: radius.lg, backgroundColor: t.surface }}>
-      <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? t.successSoft : t.skySoft }}>
-        <Icon name={done ? 'check' : a.icon} size={20} color={done ? t.success : t.icon} stroke={2.2} />
+    <Tap onPress={a.go} accessibilityLabel={done ? `${a.label}, feito hoje` : a.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingLeft: 6, paddingRight: 14, borderRadius: radius.pill, backgroundColor: t.surface }}>
+      <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? t.successSoft : t.skySoft }}>
+        <Icon name={done ? 'check' : a.icon} size={16} color={done ? t.success : t.icon} stroke={2.2} />
       </View>
-      <View style={{ flex: 1 }}>
-        <Text numberOfLines={1} style={{ fontFamily: fonts.bodyHeavy, fontSize: 15, color: done ? t.text3 : t.text }}>{a.label}</Text>
-        <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 13, lineHeight: 17, color: t.text3 }}>{done ? 'Feito hoje' : FR[id] || ''}</Text>
-      </View>
+      <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: done ? t.text3 : t.text }}>{a.label}</Text>
     </Tap>
   );
 }
@@ -128,14 +125,14 @@ export function Shortcuts() {
   const inPlan = new Set(dailyPlan(state).map((p) => p.kind));
   const shown = [...list, ...SHORTCUT_POOL].filter((id, i, arr) => ACTIVITIES[id] && arr.indexOf(id) === i && !inPlan.has(ACTIVITIES[id].kind)).slice(0, 4);
   return (
-    <View style={{ marginTop: 28 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+    <View style={{ marginTop: 16 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
         <T v="label" style={{ flex: 1 }}>Atalhos</T>
         <Pressable onPress={() => { setDraft(list); setEdit(true); }} hitSlop={16} accessibilityRole="button" accessibilityLabel="Editar atalhos"><Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.link }}>Editar</Text></Pressable>
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
         {shown.map((id) => <ActTile key={id} id={id} done={(state.daily.kinds || []).includes(ACTIVITIES[id].kind)} />)}
-      </View>
+      </ScrollView>
       <Sheet visible={edit} onClose={() => setEdit(false)}>
         <Text style={{ fontFamily: fonts.display, fontSize: 21, color: t.text }}>Escolha 4 atalhos</Text>
         <T v="small" style={{ marginBottom: 12 }}>Eles aparecem no topo da tela inicial. {draft.length}/4</T>
@@ -189,13 +186,13 @@ export function DailyPlanCard({ style }) {
   const done = plan.filter((p) => p.done).length;
   return (
     <View style={style}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 8 }}>
         <Text style={{ flex: 1, fontFamily: fonts.bodyHeavy, fontSize: 18, color: t.text }}>Plano de hoje</Text>
         <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: done === plan.length ? t.successText : t.text2 }, tnum]}>{done === plan.length ? 'Completo' : `${done} de ${plan.length}`}</Text>
       </View>
       <View style={{ backgroundColor: t.surface, borderRadius: radius.lg, paddingHorizontal: 16 }}>
         {plan.map((p, i) => (
-          <Tap key={p.id} onPress={p.go} scaleTo={0.99} accessibilityLabel={p.done ? `${p.label}, feito` : p.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, borderBottomWidth: i === plan.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
+          <Tap key={p.id} onPress={p.go} scaleTo={0.99} accessibilityLabel={p.done ? `${p.label}, feito` : p.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 50, borderBottomWidth: i === plan.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
             <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: p.done ? t.success : 'transparent', borderWidth: p.done ? 0 : 2, borderColor: t.borderStrong }}>
               {p.done ? <Icon name="check" size={16} color={t.mode === 'dark' ? t.bg : '#fff'} stroke={3} /> : null}
             </View>

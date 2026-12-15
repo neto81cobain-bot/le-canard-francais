@@ -161,13 +161,13 @@ export default function Learn() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       {/* HEADER */}
-      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: 12, backgroundColor: t.bg, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 20, paddingBottom: 6, backgroundColor: t.bg, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Pressable onPress={() => router.push('/(tabs)/perfil')} hitSlop={4} accessibilityRole="button" accessibilityLabel="Abrir perfil">
-          <DuckAvatar size={42} photo={avatarOf(state)} mood={duckMood} />
+          <DuckAvatar size={36} photo={avatarOf(state)} mood={duckMood} />
         </Pressable>
         <View style={{ flex: 1, minWidth: 0 }}>
           <T v="caption" numberOfLines={1}>{duckMood === 'worried' ? 'O Canard está preocupado' : duckMood === 'sad' ? 'O Canard sentiu sua falta' : duckMood === 'sleep' ? 'O Canard cochilou esperando' : greet + ','}</T>
-          <T v="h3" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28 }}>{firstName}</T>
+          <T v="h3" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontFamily: fonts.display, fontSize: 19, lineHeight: 24 }}>{firstName}</T>
         </View>
         {/* Contadores juntos numa pílula compacta: sobra espaço para o nome */}
         <Pressable
@@ -189,9 +189,8 @@ export default function Learn() {
         </Pressable>
       </View>
 
-      <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 20, paddingBottom: 60 }} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scrollRef} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         <HomeTabs value={homeTab} onChange={setHomeTab} />
-        <View style={{ height: 8 }} />
         {homeTab === 'hoje' ? (
           <>
         {/* CHEERS & DUEL INVITES */}
@@ -222,33 +221,29 @@ export default function Learn() {
             {(() => {
               const up = unitProgress(state, next.unit);
               return (
-                <View style={{ marginTop: 20, padding: 20, paddingTop: 18, borderRadius: radius.xl, backgroundColor: t.hero, overflow: 'hidden' }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                    <Tricolore />
-                    <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.heroText2 }, tnum]}>Unidade {next.unit.number} · {next.unit.level}</Text>
-                  </View>
-                  <View style={{ gap: 6, marginTop: 14 }}>
-                    <Text style={{ fontFamily: next.test ? fonts.display : fonts.displayItalic, fontSize: 32, lineHeight: 38, color: t.heroText }}>{next.test ? 'Teste da unidade' : next.lesson.title}</Text>
-                    <Text numberOfLines={3} style={{ fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: t.heroText2 }}>{next.test ? 'Passe com 80% para liberar a próxima unidade' : next.lesson.goal}</Text>
-                  </View>
-                  {/* O pato fala de verdade: balão grande ao lado dele, sem brigar com o título */}
-                  <View style={{ flexDirection: 'row', alignItems: 'flex-end', marginTop: 10 }}>
-                    <View style={{ flex: 1, alignItems: 'flex-end', paddingBottom: 30 }}>
-                      <View style={{ backgroundColor: t.heroText, borderRadius: 18, borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 10 }}>
-                        <Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, lineHeight: 22, color: t.hero }}>{up.done ? 'On continue ?' : 'On y va ?'}</Text>
+                <View style={{ marginTop: 12, padding: 16, borderRadius: radius.xl, backgroundColor: t.hero, overflow: 'hidden' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <View style={{ flex: 1 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 40 }}>
+                        <Tricolore width={28} />
+                        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.heroText2 }, tnum]}>Unidade {next.unit.number} · {up.done} de {up.total} lições</Text>
                       </View>
+                      <Text numberOfLines={2} style={{ fontFamily: next.test ? fonts.display : fonts.displayItalic, fontSize: 27, lineHeight: 33, color: t.heroText, marginTop: 6 }}>{next.test ? 'Teste da unidade' : next.lesson.title}</Text>
+                      <Text numberOfLines={1} style={{ fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 19, color: t.heroText2 }}>{next.test ? 'Passe com 80% para liberar a próxima unidade' : next.lesson.goal}</Text>
                     </View>
-                    <Duck size={96} mood={duckMood === 'worried' ? 'worried' : 'wave'} noBadge />
+                    <View style={{ width: 64, alignItems: 'center', paddingTop: 22 }}>
+                      <View style={{ position: 'absolute', top: -2, right: -4, backgroundColor: t.heroText, borderRadius: 12, borderBottomRightRadius: 3, paddingHorizontal: 9, paddingVertical: 4 }}>
+                        <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 13, color: t.hero }}>{up.done ? 'On continue ?' : 'On y va ?'}</Text>
+                      </View>
+                      <Duck size={64} mood={duckMood === 'worried' ? 'worried' : 'wave'} noBadge />
+                    </View>
                   </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 }}>
-                    <ProgressBar value={up.done / up.total} track={t.heroTrack} style={{ flex: 1 }} />
-                    <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.heroText2 }, tnum]}>{up.done} de {up.total} lições</Text>
-                  </View>
+                  <ProgressBar value={up.done / up.total} track={t.heroTrack} style={{ marginTop: 10 }} />
                   <Button
                     title={state.lastLessonId ? 'Continuar' : 'Começar'}
                     icon="play"
                     onPress={startNext}
-                    style={{ marginTop: 18 }}
+                    style={{ marginTop: 14 }}
                   />
                 </View>
               );
@@ -261,6 +256,26 @@ export default function Learn() {
             <T v="small" center>Continue revisando na aba Praticar para não esquecer.</T>
           </View>
         )}
+
+        {/* META DO DIA numa faixa só: anel, XP e missões, sem rolar */}
+        <Appear delay={90}>
+          <View style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingHorizontal: 14, borderRadius: radius.lg, backgroundColor: t.surface }}>
+            <Ring value={state.daily.xp / goal} size={48} stroke={6} color={state.daily.goalHit ? t.success : t.xp}>
+              <Icon name={state.daily.goalHit ? 'check' : 'bolt'} size={18} color={state.daily.goalHit ? t.success : t.xp} fill={state.daily.goalHit ? 'none' : t.xp} stroke={2.4} />
+            </Ring>
+            <View style={{ flex: 1 }}>
+              <Text style={[{ fontFamily: fonts.bodyHeavy, fontSize: 16, color: t.text }, tnum]}>{Math.min(state.daily.xp, goal)} de {goal} XP hoje</Text>
+              <T v="caption" numberOfLines={1}>{state.daily.goalHit ? 'Meta cumprida, ofensiva garantida' : `Faltam ${goal - state.daily.xp} XP para a ofensiva`}</T>
+            </View>
+            <View style={{ alignItems: 'center', paddingLeft: 12, borderLeftWidth: 1, borderLeftColor: t.border }}>
+              <Text style={[{ fontFamily: fonts.bodyHeavy, fontSize: 16, color: t.text }, tnum]}>{missions.filter((m) => m.done).length}/{missions.length}</Text>
+              <T v="caption">missões</T>
+            </View>
+            {state.daily.goalHit ? (
+              <Pressable onPress={() => setShareOpen(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Compartilhar meu dia"><Icon name="send" size={18} color={t.link} /></Pressable>
+            ) : null}
+          </View>
+        </Appear>
 
         <Shortcuts />
         {duckMood === 'worried' ? (
@@ -278,34 +293,13 @@ export default function Learn() {
 
         {duckMood !== 'worried' && new Date().getHours() >= 21 && state.streak.lastDay === dayKey() ? <NightCard style={{ marginTop: 32 }} /> : null}
         <Appear delay={90}>
-          <DailyPlanCard style={{ marginTop: 40 }} />
+          <DailyPlanCard style={{ marginTop: 22 }} />
         </Appear>
         <SundayCard style={{ marginTop: 16 }} />
         {/* DAILY GOAL + MISSIONS */}
         <Appear delay={100}>
-          <View style={{ marginTop: 40 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-              <Text style={{ flex: 1, fontFamily: fonts.bodyHeavy, fontSize: 18, color: t.text }}>Meta diária</Text>
-              {state.daily.goalHit ? (
-                <Pressable onPress={() => setShareOpen(true)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Compartilhar meu dia">
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.link }}>Compartilhar</Text>
-                </Pressable>
-              ) : null}
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18, marginTop: 12, padding: 20, borderRadius: radius.lg, backgroundColor: t.surface }}>
-              <Ring value={state.daily.xp / goal} size={84} stroke={8} color={state.daily.goalHit ? t.success : t.xp}>
-                <Icon name={state.daily.goalHit ? 'check' : 'bolt'} size={26} color={state.daily.goalHit ? t.success : t.xp} fill={state.daily.goalHit ? 'none' : t.xp} stroke={2.4} />
-              </Ring>
-              <View style={{ flex: 1, gap: 4 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-                  <Text style={[{ fontFamily: fonts.display, fontSize: 32, lineHeight: 38, color: t.text }, tnum]}>{Math.min(state.daily.xp, goal)}</Text>
-                  <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text3 }, tnum]}>/ {goal} XP</Text>
-                </View>
-                <T v="small">{state.daily.goalHit ? 'Meta cumprida, streak garantido' : `Faltam ${goal - state.daily.xp} XP para o streak de hoje`}</T>
-              </View>
-            </View>
-
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 32, marginBottom: 12 }}>
+          <View style={{ marginTop: 22 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', marginBottom: 8 }}>
               <Text style={{ flex: 1, fontFamily: fonts.bodyHeavy, fontSize: 18, color: t.text }}>Missões do dia</Text>
               <Pressable
                 onPress={() => {
@@ -326,7 +320,7 @@ export default function Learn() {
             </View>
             <View style={{ backgroundColor: t.surface, borderRadius: radius.lg, paddingHorizontal: 16 }}>
             {missions.map((m, i) => (
-              <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: i === missions.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
+              <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: i === missions.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
                 <Icon name={m.done ? 'check' : m.icon} size={22} color={m.done ? t.success : t.icon} stroke={2} />
                 <View style={{ flex: 1 }}>
                   <T v="bodyBold" color={m.done ? t.text3 : t.text}>{m.title}</T>
@@ -338,20 +332,20 @@ export default function Learn() {
           </View>
         </Appear>
 
-        <MilestoneCard style={{ marginTop: 40 }} />
+        <MilestoneCard style={{ marginTop: 22 }} />
         {/* WEEKLY CHALLENGE + LAST WEEK */}
         <Appear delay={125}>
-          <WeeklyChallengeCard style={{ marginTop: 40 }} />
-          <WeeklyChestCard style={{ marginTop: 24 }} />
-          {!state.settings.compactHome ? <WeeklyPlanCard style={{ marginTop: 40 }} /> : null}
-          {!state.settings.compactHome && state.lastWeek && new Date().getDay() >= 1 && new Date().getDay() <= 2 ? <WeeklySummaryCard week={state.lastWeek} style={{ marginTop: 40 }} /> : null}
+          <WeeklyChallengeCard style={{ marginTop: 22 }} />
+          <WeeklyChestCard style={{ marginTop: 16 }} />
+          {!state.settings.compactHome ? <WeeklyPlanCard style={{ marginTop: 22 }} /> : null}
+          {!state.settings.compactHome && state.lastWeek && new Date().getDay() >= 1 && new Date().getDay() <= 2 ? <WeeklySummaryCard week={state.lastWeek} style={{ marginTop: 22 }} /> : null}
         </Appear>
 
         {!state.settings.compactHome ? (
           <>
         {/* PHRASE OF THE DAY */}
         <Appear delay={140}>
-          <View style={{ marginTop: 40, padding: 20, borderRadius: radius.lg, backgroundColor: t.surface }}>
+          <View style={{ marginTop: 22, padding: 18, borderRadius: radius.lg, backgroundColor: t.surface }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <T v="label" style={{ flex: 1 }}>Frase do dia</T>
               <Pressable
