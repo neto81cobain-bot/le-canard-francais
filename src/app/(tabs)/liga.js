@@ -447,7 +447,7 @@ export default function League() {
 
   return (
     <View ref={wrapRef} style={{ flex: 1, backgroundColor: t.bg }}>
-      <ScrollView ref={svRef} onScroll={(e) => { svOff.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={32} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: insets.top + 20, paddingBottom: 50 + kbPad }} refreshControl={<RefreshControl refreshing={loading} onRefresh={loadFriends} />}>
+      <ScrollView ref={svRef} onScroll={(e) => { svOff.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={32} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: 50 + kbPad }} refreshControl={<RefreshControl refreshing={loading} onRefresh={loadFriends} />}>
         {header}
         <Segmented value={tab} onChange={setTab} items={[['semana', 'Semana'], ['amigos', 'Amigos'], ['conquistas', 'Conquistas']]} />
         {tab === 'semana' ? renderWeek() : tab === 'amigos' ? renderFriends() : renderAchievements()}

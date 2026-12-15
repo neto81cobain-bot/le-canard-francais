@@ -31,13 +31,7 @@ export default function Speak() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: 50 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ flex: 1 }}>
-          <T v="h1">Falar</T>
-          <T v="body" color={t.text2} style={{ marginTop: 4 }}>Pronúncia, conversação e tradução por voz.</T>
-        </View>
-        <Duck mood="speak" size={100} style={{ marginRight: -8, marginTop: -8 }} />
-      </View>
+      <T v="h1">Falar</T>
 
       {!ai ? (
         // O passo a passo técnico (chave da Groq) fica numa folha: na tela, só um convite curto.

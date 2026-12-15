@@ -116,6 +116,8 @@ export default function Learn() {
   const [shareOpen, setShareOpen] = useState(false);
   const [homeTab, setHomeTab] = useState('hoje');
   const [lockedInfo, setLockedInfo] = useState(null);
+  const [peek, setPeek] = useState(null);
+  const [awayFromCurrent, setAwayFromCurrent] = useState(0);
 
   const next = useMemo(() => nextLesson(state), [state.lessons, state.unitTests, state.unlockedUnit]);
   const goal = goalXP(state.profile.dailyMinutes);
@@ -189,7 +191,18 @@ export default function Learn() {
         </Pressable>
       </View>
 
-      <ScrollView ref={scrollRef} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        ref={scrollRef}
+        scrollEventThrottle={64}
+        onScroll={(e) => {
+          if (homeTab !== 'trilha') return;
+          const y = e.nativeEvent.contentOffset.y;
+          const target = unitY.current[next?.unit?.id];
+          if (target == null) return;
+          const dir = y > target + 500 ? -1 : y < target - 700 ? 1 : 0;
+          if (dir !== awayFromCurrent) setAwayFromCurrent(dir);
+        }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         <HomeTabs value={homeTab} onChange={setHomeTab} />
         {homeTab === 'hoje' ? (
           <>
@@ -318,9 +331,9 @@ export default function Learn() {
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: allMissions && !state.daily.chestOpened ? t.link : t.text3 }}>{state.daily.chestOpened ? 'Baú aberto' : allMissions ? 'Abrir o baú' : 'Baú'}</Text>
               </Pressable>
             </View>
-            <View style={{ backgroundColor: t.surface, borderRadius: radius.lg, paddingHorizontal: 16 }}>
+            <View style={{ borderTopWidth: 1, borderTopColor: t.border }}>
             {missions.map((m, i) => (
-              <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: i === missions.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
+              <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: t.border }}>
                 <Icon name={m.done ? 'check' : m.icon} size={22} color={m.done ? t.success : t.icon} stroke={2} />
                 <View style={{ flex: 1 }}>
                   <T v="bodyBold" color={m.done ? t.text3 : t.text}>{m.title}</T>
@@ -419,7 +432,7 @@ export default function Learn() {
                 needsReview={st === 'done' && (dueByLesson[l.id] || 0) >= 2}
                 onPress={() => {
                   if (st === 'locked') return setLockedInfo(unitLocked ? `Passe no teste da unidade ${unit.number - 1} para liberar esta unidade — ou faça o teste para pular!` : 'Complete a lição anterior para liberar esta.');
-                  router.push({ pathname: '/lesson/[id]', params: { id: l.id } });
+                  setPeek({ lesson: l, unit, done: st === 'done', index: li + 1, total: unit.lessons.length, review: st === 'done' && (dueByLesson[l.id] || 0) >= 2 });
                 }}
               />
             );
@@ -480,6 +493,42 @@ export default function Learn() {
         ) : null}
       <ShareSheet visible={shareOpen} onClose={() => setShareOpen(false)} initial="dia" />
       </ScrollView>
+
+      {homeTab === 'trilha' && awayFromCurrent && next?.unit ? (
+        <Tap
+          onPress={() => {
+            const y = unitY.current[next.unit.id];
+            if (y != null) scrollRef.current?.scrollTo({ y: Math.max(0, y - 120), animated: true });
+          }}
+          accessibilityLabel="Voltar para a lição atual"
+          style={{ position: 'absolute', right: 20, bottom: 24, width: 52, height: 52, borderRadius: 26, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
+          <View style={{ transform: [{ rotate: awayFromCurrent < 0 ? '-90deg' : '90deg' }] }}>
+            <Icon name="chevron" size={24} color={t.onPrimary} stroke={2.6} />
+          </View>
+        </Tap>
+      ) : null}
+
+      <Sheet visible={!!peek} onClose={() => setPeek(null)}>
+        {peek ? (
+          <View style={{ gap: 6 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Tricolore width={24} />
+              <T v="label" color={t.text2} style={tnum}>Unidade {peek.unit.number} · Lição {peek.index} de {peek.total}</T>
+            </View>
+            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 30, lineHeight: 36, color: t.text, marginTop: 4 }}>{peek.lesson.title}</Text>
+            {peek.lesson.goal ? <T v="body" color={t.text2}>{peek.lesson.goal}</T> : null}
+            {peek.done ? (
+              <T v="small" color={t.text3} style={{ marginTop: 2 }}>{peek.review ? 'Algumas palavras desta lição estão para revisar.' : 'Lição concluída. Refazer ajuda a fixar.'}</T>
+            ) : null}
+            <Button
+              title={peek.done ? 'Revisar lição' : 'Começar'}
+              variant={peek.done ? 'secondary' : undefined}
+              onPress={() => { const id = peek.lesson.id; setPeek(null); router.push({ pathname: '/lesson/[id]', params: { id } }); }}
+              style={{ alignSelf: 'stretch', marginTop: 12 }}
+            />
+          </View>
+        ) : null}
+      </Sheet>
 
       <Sheet visible={!!lockedInfo} onClose={() => setLockedInfo(null)}>
         <View style={{ alignItems: 'center', gap: 10 }}>
