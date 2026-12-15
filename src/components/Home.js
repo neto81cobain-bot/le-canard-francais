@@ -58,7 +58,7 @@ export function HomeTabs({ value, onChange }) {
       {tabs.map(([id, l]) => {
         const on = value === id;
         return (
-          <Pressable key={id} onPress={() => onChange(id)} accessibilityRole="tab" accessibilityLabel={l} accessibilityState={{ selected: on }} style={{ minHeight: 44, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: on ? t.primary : 'transparent', marginBottom: -1 }}>
+          <Pressable key={id} onPress={() => onChange(id)} accessibilityRole="tab" accessibilityLabel={l} accessibilityState={{ selected: on }} style={{ minHeight: 44, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: on ? t.text : 'transparent', marginBottom: -1 }}>
             <Text numberOfLines={1} style={{ fontFamily: on ? fonts.bodyHeavy : fonts.bodyBold, fontSize: 17, color: on ? t.text : t.text3 }}>{l}</Text>
           </Pressable>
         );

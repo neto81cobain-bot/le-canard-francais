@@ -30,7 +30,7 @@ export const palette = {
 // Assinatura do Le Canard: azul da noite de Paris + o laranja do bico do pato.
 // Laranja = ação (botão, progresso, aba ativa). Azul claro = ícones. Vermelho = ofensiva/vidas. Ouro = XP.
 // O cartão de destaque ("hero") é azul noite em qualquer modo, com a faixa tricolor no topo.
-// No escuro o fundo é um preto quente (café, couro, luz de rua), não azul: assim o azul do destaque aparece.
+// No escuro o fundo é um quase-preto neutro (nem azul, nem marrom): assim o azul do destaque aparece sem puxar para o amarelo.
 const light = {
   mode: 'light',
   bg: '#F7F3EC',
@@ -67,7 +67,9 @@ const light = {
   heroText: '#F7F3EC',
   heroText2: 'rgba(247,243,236,0.72)',
   heroTrack: 'rgba(255,255,255,0.16)',
-  ink: '#FF9F2E',
+  ink: '#2E4FC7',
+  inkRgb: '46,79,199',
+  onInk: '#FFFFFF',
   line: '#E8E1D5',
   shadow: 'rgba(18, 26, 51, 0.06)',
   overlay: 'rgba(10, 14, 28, 0.45)',
@@ -85,55 +87,72 @@ const light = {
 
 const dark = {
   mode: 'dark',
-  bg: '#13110E',
-  surface: '#1F1B16',
-  surface2: '#2A251E',
-  surface3: '#3A3329',
-  border: '#2E2820',
-  borderStrong: '#4A4135',
-  text: '#F7F1E6',
-  text2: '#C9BFAE',
-  text3: '#A0968A',
+  bg: '#0F1115',
+  surface: '#191C22',
+  surface2: '#22262E',
+  surface3: '#2F343E',
+  border: '#262A33',
+  borderStrong: '#3B414D',
+  text: '#F3F4F7',
+  text2: '#B9BEC9',
+  text3: '#8F95A2',
   link: '#AFC0FF',
   icon: '#8FA8FF',
   successText: '#5FD69A',
   goldText: '#FFC94D',
-  warnSoft: '#33240F',
+  warnSoft: '#2A2216',
   primary: '#FF9F2E',
   primaryDark: '#E5861A',
-  primarySoft: '#33240F',
+  primarySoft: '#2A2216',
   onPrimary: '#1A1206',
   accent: '#FF9F2E',
   success: '#3DCB82',
-  successSoft: '#16281D',
+  successSoft: '#13261D',
   error: '#FF6B76',
-  errorSoft: '#3A1D1C',
+  errorSoft: '#33191D',
   gold: '#FFC23D',
-  goldSoft: '#33290F',
+  goldSoft: '#2A2416',
   sky: '#8FA8FF',
   skySoft: '#1E2747',
   streak: '#FF5E54',
   xp: '#FFC23D',
   heart: '#FF5A65',
   hero: '#22357A',
-  heroText: '#F5F1E8',
+  heroText: '#F3F4F7',
   heroText2: 'rgba(245,241,232,0.78)',
   heroTrack: 'rgba(255,255,255,0.18)',
-  ink: '#FF9F2E',
-  line: '#2E2820',
+  ink: '#7C9BFF',
+  inkRgb: '124,155,255',
+  onInk: '#0F1115',
+  line: '#262A33',
   shadow: 'rgba(0,0,0,0.4)',
   overlay: 'rgba(0, 0, 0, 0.65)',
-  tabBar: '#191612',
-  tabActive: '#F7F1E6',
+  tabBar: '#14161B',
+  tabActive: '#F3F4F7',
   statusBar: 'light',
   btn: {
     primary: { bg: '#FF9F2E', ledge: '#E5861A', fg: '#1A1206' },
-    success: { bg: '#3DCB82', ledge: '#2EA56A', fg: '#13110E' },
-    danger: { bg: '#FF6B76', ledge: '#D9505B', fg: '#13110E' },
+    success: { bg: '#3DCB82', ledge: '#2EA56A', fg: '#0F1115' },
+    danger: { bg: '#FF6B76', ledge: '#D9505B', fg: '#0F1115' },
     gold: { bg: '#FF9F2E', ledge: '#E5861A', fg: '#1A1206' },
-    error: { bg: '#FF6B76', ledge: '#D9505B', fg: '#13110E' },
+    error: { bg: '#FF6B76', ledge: '#D9505B', fg: '#0F1115' },
   },
 };
+
+// Cor de ação. Versão "laranja": o laranja do bico fica só no botão principal e na lição atual.
+// Versão "azul": o azul da noite de Paris vira a cor de ação, sem laranja nenhum (o bico do pato continua laranja).
+export const ACCENT = process.env.EXPO_PUBLIC_ACCENT === 'azul' ? 'azul' : 'laranja';
+if (ACCENT === 'azul') {
+  Object.assign(light, {
+    primary: '#2D50D6', primaryDark: '#2141B5', primarySoft: '#E8EDFB', onPrimary: '#FFFFFF', accent: '#2D50D6',
+    warnSoft: '#FFF3DA', link: '#2D50D6',
+  });
+  light.btn = { ...light.btn, primary: { bg: '#2D50D6', ledge: '#2141B5', fg: '#FFFFFF' }, gold: { bg: '#2D50D6', ledge: '#2141B5', fg: '#FFFFFF' } };
+  Object.assign(dark, {
+    primary: '#4A6CF0', primaryDark: '#3A58D0', primarySoft: '#1C2547', onPrimary: '#FFFFFF', accent: '#4A6CF0',
+  });
+  dark.btn = { ...dark.btn, primary: { bg: '#4A6CF0', ledge: '#3A58D0', fg: '#FFFFFF' }, gold: { bg: '#4A6CF0', ledge: '#3A58D0', fg: '#FFFFFF' } };
+}
 
 // As três cores da faixa tricolor (assinatura, aparece pequena no topo dos destaques)
 export const tricolore = ['#3A63E0', '#F5F1E8', '#E8473F'];

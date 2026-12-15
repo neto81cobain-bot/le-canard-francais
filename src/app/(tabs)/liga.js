@@ -200,7 +200,7 @@ export default function League() {
   const myCode = auth ? friendCode(auth.uid) : '';
   const pct = Math.min(1, weekXP / Math.max(1, target));
 
-  const ink = (o) => (t.mode === 'dark' ? `rgba(255,159,46,${o})` : `rgba(229,134,26,${o})`);
+  const ink = (o) => `rgba(${t.inkRgb},${o})`;
   const header = (
     <View style={{ gap: 4 }}>
       <T v="h1">Clube</T>
@@ -266,7 +266,7 @@ export default function League() {
               <View key={k} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 92 }}>
                   <View style={{ width: 8, height: Math.max(2, (b / max) * 90), borderRadius: 2, backgroundColor: t.surface3 }} />
-                  <View style={{ width: 12, height: Math.max(2, (a / max) * 90), borderRadius: 2, backgroundColor: future ? 'transparent' : t.primary }} />
+                  <View style={{ width: 12, height: Math.max(2, (a / max) * 90), borderRadius: 2, backgroundColor: future ? 'transparent' : t.ink }} />
                 </View>
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: i === todayIdx ? t.text : t.text3 }}>{DAY_LABELS[i]}</Text>
               </View>
@@ -274,7 +274,7 @@ export default function League() {
           })}
         </View>
         <View style={{ flexDirection: 'row', gap: 20, marginTop: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: t.primary }} /><T v="caption" style={tnum}>Esta semana ({weekXP})</T></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: t.ink }} /><T v="caption" style={tnum}>Esta semana ({weekXP})</T></View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: t.surface3 }} /><T v="caption" style={tnum}>Passada ({lastXP})</T></View>
         </View>
         </View>

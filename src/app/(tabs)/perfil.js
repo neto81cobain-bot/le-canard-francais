@@ -38,7 +38,7 @@ export default function Profile() {
   const totalLessons = UNITS.reduce((s, u) => s + u.lessons.length, 0);
   const doneLessons = Object.values(state.lessons).filter((l) => l.done).length;
 
-  const inkAt = (o) => `rgba(255,159,46,${o})`;
+  const inkAt = (o) => `rgba(${t.inkRgb},${o})`;
   // Calendário de verdade: um mês por vez, semana começando no domingo, com setas para voltar.
   const [calBack, setCalBack] = useState(0);
   const cal = useMemo(() => {
@@ -150,7 +150,7 @@ export default function Profile() {
               return (
                 <View key={d} style={{ width: '14.28%', alignItems: 'center' }}>
                   <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: hit ? t.ink : xp > 0 ? t.surface2 : 'transparent', borderWidth: today ? 2 : 0, borderColor: t.ink }}>
-                    {frozen && !hit ? <Text style={{ fontSize: 14 }}>🥐</Text> : <Text style={[{ fontFamily: hit || today ? fonts.bodyHeavy : fonts.bodyBold, fontSize: 13, color: hit ? t.onPrimary : future ? t.borderStrong : xp > 0 || today ? t.text : t.text3 }, tnum]}>{parseInt(d.slice(-2), 10)}</Text>}
+                    {frozen && !hit ? <Text style={{ fontSize: 14 }}>🥐</Text> : <Text style={[{ fontFamily: hit || today ? fonts.bodyHeavy : fonts.bodyBold, fontSize: 13, color: hit ? t.onInk : future ? t.borderStrong : xp > 0 || today ? t.text : t.text3 }, tnum]}>{parseInt(d.slice(-2), 10)}</Text>}
                   </View>
                 </View>
               );
