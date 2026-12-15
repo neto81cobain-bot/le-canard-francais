@@ -3,7 +3,7 @@ import { View, Text, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, tnum } from '../../theme';
+import { useTheme, fonts, radius, tnum } from '../../theme';
 import { T, Tap, Section, Row, Button } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
@@ -39,7 +39,7 @@ export default function Speak() {
       </View>
 
       {!ai ? (
-        <View style={{ marginTop: 24, paddingLeft: 16, borderLeftWidth: 2, borderLeftColor: t.borderStrong }}>
+        <View style={{ marginTop: 24, padding: 16, borderRadius: radius.xl, backgroundColor: t.surface }}>
           <AiSetup compact feature="A nota de pronúncia, a conversa e o tradutor" />
         </View>
       ) : !online ? (
@@ -53,19 +53,20 @@ export default function Speak() {
       ) : null}
 
       {/* CTA principal + atalhos em linhas */}
-      <View style={{ marginTop: 32, gap: 4 }}>
+      <View style={{ marginTop: 24, gap: 4, padding: 20, borderRadius: radius.xl, backgroundColor: t.surface }}>
         <T v="h3">Avaliação de fala</T>
         <T v="small">Grave uma frase e receba nota palavra por palavra.</T>
         <Button title="Gravar e avaliar" icon="mic" onPress={() => router.push('/speak')} style={{ marginTop: 12 }} />
       </View>
 
-      <View style={{ marginTop: 24 }}>
+      <View style={{ marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, overflow: 'hidden' }}>
         <Row icon="swap" title="Falar e traduzir" subtitle="PT ⇄ FR por voz" onPress={() => router.push('/translate')} />
         <Row icon="wave" title="Mapa de sons" subtitle="U × OU, nasais, É × È… com dica de boca" onPress={() => router.push('/sounds')} />
         <Row icon="chat" title="Conversas guiadas" subtitle={`${GUIDED.length} diálogos, sem IA, funciona offline`} onPress={() => router.push('/guided')} last />
       </View>
 
       <Section title="Sons do francês" />
+      <View style={{ borderRadius: radius.lg, backgroundColor: t.surface, paddingHorizontal: 16 }}>
       {SOUNDS.map((s, i) => {
         const best = state.soundBest?.[s.id];
         return (
@@ -76,11 +77,13 @@ export default function Speak() {
           </Tap>
         );
       })}
+      </View>
 
       <Section title="Conversa com o Canard" />
       <T v="small" style={{ marginBottom: 16 }}>Situações reais: você fala, o Canard responde e corrige com gentileza.</T>
       <TierTabs tiers={SC_TIERS} value={scTier} onChange={setScTier} counts={Object.fromEntries(SC_TIERS.map((x) => [x.id, SCENARIOS.filter((s) => tierOf(s.level).id === x.id).length]))} />
       <View style={{ height: 8 }} />
+      <View style={{ borderRadius: radius.lg, backgroundColor: t.surface, paddingHorizontal: 16 }}>
       {scList.map((s, i) => {
         const open = levelOpen(s.level, state);
         return (
@@ -94,6 +97,7 @@ export default function Speak() {
           </Tap>
         );
       })}
+      </View>
     </ScrollView>
   );
 }

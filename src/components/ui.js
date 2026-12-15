@@ -259,7 +259,7 @@ export function Row({ icon, iconBg, iconColor, title, subtitle, right, onPress, 
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, gap: 16, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.border }}>
       {icon || emoji ? (
         <View style={{ width: 24, alignItems: 'center' }}>
-          {emoji ? <Text style={{ fontSize: 20 }}>{emoji}</Text> : <Icon name={icon} size={22} color={t.text2} stroke={2} />}
+          {emoji ? <Text style={{ fontSize: 20 }}>{emoji}</Text> : <Icon name={icon} size={22} color={t.link} stroke={2} />}
         </View>
       ) : null}
       <View style={{ flex: 1 }}>

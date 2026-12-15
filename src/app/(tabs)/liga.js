@@ -200,12 +200,18 @@ export default function League() {
   const myCode = auth ? friendCode(auth.uid) : '';
   const pct = Math.min(1, weekXP / Math.max(1, target));
 
-  const ink = (o) => (t.mode === 'dark' ? `rgba(241,236,226,${o})` : `rgba(29,27,23,${o})`);
+  const ink = (o) => (t.mode === 'dark' ? `rgba(91,130,255,${o})` : `rgba(47,91,234,${o})`);
   const header = (
     <View style={{ gap: 4 }}>
       <T v="h1">Clube</T>
-      <T v="label" style={{ marginTop: 16 }}>Sua divisão</T>
-      <T v="h2">{league.name}</T>
+      <View style={{ marginTop: 16, padding: 20, borderRadius: radius.xl, backgroundColor: t.surface, gap: 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <T v="label" color={t.link}>Sua divisão</T>
+          <T v="h2">{league.name}</T>
+        </View>
+        <Icon name="trophy" size={40} color={t.xp} stroke={1.8} />
+      </View>
       <T v="small" style={tnum}>Bata a meta da semana para subir · termina em {days}d {hours}h</T>
       {/* Escada das divisões: traços, sem medalhas coloridas */}
       <View style={{ flexDirection: 'row', gap: 4, marginTop: 12 }} accessibilityLabel={`Divisão ${tier + 1} de ${LEAGUES.length}`}>
@@ -216,6 +222,7 @@ export default function League() {
           </View>
         ))}
       </View>
+      </View>
     </View>
   );
 
@@ -224,17 +231,19 @@ export default function League() {
     const diff = weekXP - lastSoFar;
     return (
       <View style={{ marginTop: 24 }}>
+        <View style={{ padding: 20, borderRadius: radius.lg, backgroundColor: t.surface }}>
         <T v="label">Meta da semana</T>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
           <Text style={[{ fontFamily: fonts.display, fontSize: 40, lineHeight: 46, color: t.text }, tnum]}>{weekXP}</Text>
           <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text3 }, tnum]}>/ {target} XP</Text>
         </View>
-        <ProgressBar value={pct} style={{ marginTop: 8 }} />
+        <ProgressBar value={pct} color={t.xp} style={{ marginTop: 8 }} />
         <T v="small" style={[{ marginTop: 8 }, tnum]}>
           {pct >= 1
             ? tier === LEAGUES.length - 1 ? 'Meta batida. Você está na divisão máxima: +30 euros no fim da semana.' : `Meta batida. Você sobe para ${LEAGUES[tier + 1].name} na segunda-feira.`
             : `Faltam ${target - weekXP} XP para subir de divisão. Abaixo de ${Math.round(target * 0.3)} XP você desce.`}
         </T>
+        </View>
 
         <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 40, gap: 8 }}>
           <T v="h3" style={{ flex: 1 }}>Você vs. semana passada</T>
@@ -261,15 +270,14 @@ export default function League() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: ink(0.18) }} /><T v="caption" style={tnum}>Passada ({lastXP})</T></View>
         </View>
 
-        <View style={{ height: 1, backgroundColor: t.border, marginVertical: 32 }} />
-        <View style={{ flexDirection: 'row', gap: 16 }}>
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 28 }}>
           {[
             [record, 'Recorde semanal'],
             [`${thisDays.filter((k) => (state.history?.[k] || 0) > 0).length}/7`, 'Dias ativos'],
             [Math.max(0, record - weekXP), 'XP para o recorde'],
           ].map(([v, l]) => (
-            <View key={l} style={{ flex: 1, gap: 2 }}>
-              <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 24, lineHeight: 30, color: t.text }, tnum]}>{v}</Text>
+            <View key={l} style={{ flex: 1, gap: 2, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface }}>
+              <Text style={[{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: t.text }, tnum]}>{v}</Text>
               <T v="caption">{l}</T>
             </View>
           ))}

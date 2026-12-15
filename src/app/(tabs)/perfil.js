@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, tnum } from '../../theme';
+import { useTheme, fonts, radius, tnum } from '../../theme';
 import { T, Stat, ProgressBar, Section, Row, Button } from '../../components/ui';
 import { WeeklySummaryCard } from '../../components/Weekly';
 import PhotoSheet from '../../components/PhotoSheet';
@@ -38,7 +38,7 @@ export default function Profile() {
   const totalLessons = UNITS.reduce((s, u) => s + u.lessons.length, 0);
   const doneLessons = Object.values(state.lessons).filter((l) => l.done).length;
 
-  const inkAt = (o) => (t.mode === 'dark' ? `rgba(241,236,226,${o})` : `rgba(29,27,23,${o})`);
+  const inkAt = (o) => (t.mode === 'dark' ? `rgba(91,130,255,${o})` : `rgba(47,91,234,${o})`);
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ paddingBottom: 50 }}>
       {/* CABEÇALHO: sem faixa colorida, a foto e o nome bastam */}
@@ -62,7 +62,7 @@ export default function Profile() {
 
       <View style={{ paddingHorizontal: 20 }}>
         {/* NÍVEL */}
-        <View style={{ marginTop: 32, gap: 8 }}>
+        <View style={{ marginTop: 28, gap: 10, padding: 20, borderRadius: radius.lg, backgroundColor: t.surface }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
             <T v="h3" style={{ flex: 1 }}>{lvl.name} <Text style={{ fontFamily: fonts.bodySemi, color: t.text3, fontSize: 14 }}>· {lvl.pt}</Text></T>
             <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text }, tnum]}>{state.xp} XP</Text>
@@ -72,16 +72,21 @@ export default function Profile() {
         </View>
 
         {/* NÚMEROS: tipografia, sem caixas */}
-        <View style={{ flexDirection: 'row', gap: 16, marginTop: 32 }}>
-          <Stat value={state.streak.count} label="Streak atual" />
-          <Stat value={state.streak.best} label="Recorde" />
-          <Stat value={state.coins} label="Euros" />
-        </View>
-        <View style={{ height: 1, backgroundColor: t.border, marginVertical: 16 }} />
-        <View style={{ flexDirection: 'row', gap: 16 }}>
-          <Stat value={`${doneLessons}/${totalLessons}`} label="Lições" />
-          <Stat value={Object.keys(state.words).length} label="Palavras" />
-          <Stat value={state.stats.minutes} label="Minutos" />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 28 }}>
+          {[
+            ['flame', t.streak, state.streak.count, 'Streak atual'],
+            ['trophy', t.xp, state.streak.best, 'Recorde'],
+            ['gem', t.link, state.coins, 'Euros'],
+            ['book', t.link, `${doneLessons}/${totalLessons}`, 'Lições'],
+            ['layers', t.link, Object.keys(state.words).length, 'Palavras'],
+            ['clock', t.link, state.stats.minutes, 'Minutos'],
+          ].map(([ic, c, v, l]) => (
+            <View key={l} style={{ width: '30%', flexGrow: 1, padding: 14, gap: 6, borderRadius: radius.lg, backgroundColor: t.surface }}>
+              <Icon name={ic} size={20} color={c} fill={ic === 'flame' ? c : 'none'} stroke={2} />
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: t.text }, tnum]}>{v}</Text>
+              <T v="caption">{l}</T>
+            </View>
+          ))}
         </View>
 
         {/* CALENDÁRIO */}

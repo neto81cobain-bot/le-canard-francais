@@ -31,15 +31,25 @@ function Glyph({ emoji, size = 20, color }) {
 function Tile({ emoji, title, sub, onPress, badge }) {
   const t = useTheme();
   return (
-    <Tap onPress={onPress} scaleTo={0.99} accessibilityLabel={[title, sub, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 56, paddingVertical: 8, borderTopWidth: 1, borderTopColor: t.border }}>
-      <View style={{ width: 24, alignItems: 'center' }}><Glyph emoji={emoji} size={20} color={t.text2} /></View>
+    <Tap onPress={onPress} scaleTo={0.99} accessibilityLabel={[title, sub, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingVertical: 10, borderTopWidth: 1, borderTopColor: t.border }}>
+      <View style={{ width: 24, alignItems: 'center' }}><Glyph emoji={emoji} size={21} color={t.link} /></View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={2} style={{ fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 22, color: t.text }}>{title}</Text>
+        <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: t.text }}>{title}</Text>
         {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.text3 }, tnum]}>{sub}</Text> : null}
       </View>
       {badge ? <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.error }, tnum]}>{badge}</Text> : null}
       <Icon name="chevron" size={18} color={t.text3} />
     </Tap>
+  );
+}
+
+// Grupo de linhas num cartão: a primeira linha esconde o traço de cima.
+function Group({ children, style }) {
+  const t = useTheme();
+  return (
+    <View style={[{ backgroundColor: t.surface, borderRadius: radius.lg, paddingHorizontal: 16, overflow: 'hidden' }, style]}>
+      <View style={{ marginTop: -1 }}>{children}</View>
+    </View>
   );
 }
 
@@ -63,7 +73,7 @@ function Drawer({ id, emoji, title, sub, children }) {
           <Icon name="chevron" size={20} color={t.text3} />
         </View>
       </Pressable>
-      {open ? <View style={{ marginTop: 4 }}>{children}</View> : null}
+      {open ? <Group style={{ marginTop: 8 }}>{children}</Group> : null}
     </View>
   );
 }
@@ -84,25 +94,27 @@ export default function Practice() {
 
       {/* REVISÃO: o único CTA da tela */}
       <Appear>
-        <View style={{ marginTop: 32, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <View style={{ marginTop: 24, padding: 20, borderRadius: radius.xl, backgroundColor: t.surface }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
           <View style={{ flex: 1, gap: 4 }}>
-            <T v="label">Revisão inteligente</T>
+            <T v="label" color={t.link}>Revisão inteligente</T>
             <Text style={[{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: t.text }, tnum]}>{due ? `${due} itens para revisar` : 'Tudo em dia'}</Text>
             <T v="small">{due ? 'O que você está quase esquecendo' : 'Treine os itens mais fracos mesmo assim'}</T>
           </View>
-          <Duck mood="think" size={72} />
+          <Duck mood="think" size={80} />
         </View>
-        <Button title={due ? 'Revisar agora' : 'Treinar os mais fracos'} onPress={() => go('review')} style={{ marginTop: 16 }} />
+        <Button title={due ? 'Revisar agora' : 'Treinar os mais fracos'} onPress={() => go('review')} style={{ marginTop: 18 }} />
+        </View>
       </Appear>
 
       {/* ATALHOS: linhas de texto, sem tiles */}
-      <View style={{ marginTop: 24 }}>
+      <Group style={{ marginTop: 16 }}>
         {[
           { e: '⚡', l: '5 minutos', s: 'Treino rápido', on: () => go('quick') },
           { e: '🎯', l: 'Meus erros', s: 'O que você errou recentemente', on: () => router.push('/mistakes'), b: state.mistakes.length },
           { e: '🔥', l: 'Desafio diário', s: state.daily.challengeDone ? 'Feito hoje' : 'XP em dobro', on: () => go('daily') },
         ].map((x) => <Tile key={x.l} emoji={x.e} title={x.l} sub={x.s} badge={x.b || null} onPress={x.on} />)}
-      </View>
+      </Group>
 
       <Drawer id="skills" emoji="🎯" title="As 4 habilidades" sub="Ler, ouvir, escrever e falar">
         <Tile emoji="👂" title="Escuta" sub="Pares de sons e ditado" onPress={() => go('listening')} />

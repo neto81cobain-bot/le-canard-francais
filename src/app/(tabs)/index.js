@@ -204,7 +204,7 @@ export default function Learn() {
                       <T v="h1" style={{ fontSize: 26, lineHeight: 32 }}>{next.test ? 'Teste da unidade' : next.lesson.title}</T>
                       <T v="small" numberOfLines={3}>{next.test ? 'Passe com 80% para liberar a próxima unidade' : next.lesson.goal}</T>
                     </View>
-                    <Duck size={92} mood={duckMood === 'worried' ? 'worried' : 'happy'} noBadge />
+                    <Duck size={80} mood={duckMood === 'worried' ? 'worried' : 'happy'} noBadge />
                   </View>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 18 }}>
                     <ProgressBar value={up.done / up.total} style={{ flex: 1 }} />
