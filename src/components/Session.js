@@ -341,7 +341,8 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
             <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: result.ok ? t.btn.success.bg : t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={result.ok ? 'check' : 'close'} size={18} color={result.ok ? t.btn.success.fg : t.btn.error.fg} stroke={2.8} />
             </View>
-            <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 24, lineHeight: 30, color: fbColor }}>{result.praise}</Text>
+            {/* O erro não pinta o título de vermelho (DESIGN.md: sem culpa): a cor fica no selo e no fundo. */}
+            <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 24, lineHeight: 30, color: result.ok ? fbColor : t.text }}>{result.praise}</Text>
             {audio ? <AudioButton text={audio} size={40} color={fbColor} /> : null}
             <Pressable onPress={() => { actions.set((s) => ({ reports: [...(s.reports || []), { ex: snapshot(ex), at: Date.now() }].slice(-50) })); Alert.alert('Obrigado!', 'Esta questão foi marcada para revisão.'); }} hitSlop={12} accessibilityRole="button" accessibilityLabel="Marcar questão com problema">
               <Icon name="flag" size={20} color={t.text2} />
@@ -349,8 +350,9 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
           </View>
           {!result.ok ? (
             <View>
-              <T v="bodyBold" color={fbColor}>Resposta certa:</T>
-              <T v="body" color={t.text}>{correctText(ex)}</T>
+              {/* A resposta certa é o que a pessoa precisa levar: vira o maior texto do painel. */}
+              <T v="label" color={t.text2}>Resposta certa</T>
+              <Text style={{ fontFamily: fonts.displaySemi, fontSize: 20, lineHeight: 27, color: t.text, marginTop: 2 }}>{correctText(ex)}</Text>
               {result.words?.length ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
                   {result.words.map((w, i) => (

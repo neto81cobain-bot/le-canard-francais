@@ -44,8 +44,8 @@ export default function Shop() {
   return (
     <Screen title="Loja do Canard" scroll={false} right={<Chip icon="gem" label={`${state.coins} moedas`} />}>
       {/* FITTING ROOM */}
-      <View style={{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: t.mode === 'dark' ? '#22304A' : '#EAF0FB', borderWidth: 1, borderColor: t.border }}>
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 46, backgroundColor: t.mode === 'dark' ? '#1B263B' : '#DCE5F5' }} />
+      <View style={{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: t.primarySoft, borderWidth: 1, borderColor: t.border }}>
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 46, backgroundColor: `rgba(${t.inkRgb},0.12)` }} />
         <View style={{ alignItems: 'center', paddingTop: 12 }}>
           <View style={{ borderRadius: 24, overflow: 'hidden' }}>
             <Duck size={180} mood={tryItem ? 'celebrate' : 'happy'} noBadge outfit={preview} scene />

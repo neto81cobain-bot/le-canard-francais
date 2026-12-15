@@ -148,7 +148,7 @@ export function RightRail() {
       {next ? (
         <Panel t={t}>
           <T v="label">{next.test ? 'Prova da unidade' : `Continuar · Unidade ${next.unit.number}`}</T>
-          <Text style={{ fontFamily: fonts.display, fontSize: 21, lineHeight: 27, color: t.text }} numberOfLines={2}>{next.test ? next.unit.title : next.lesson.title}</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: 20, lineHeight: 27, color: t.text }} numberOfLines={2}>{next.test ? next.unit.title : next.lesson.title}</Text>
           <Button title={next.test ? 'Fazer a prova' : 'Começar lição'} icon="play" onPress={startNext} small />
         </Panel>
       ) : null}

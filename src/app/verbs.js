@@ -6,7 +6,6 @@ import { Screen, T, Chip, Button } from '../components/ui';
 import Icon from '../components/Icon';
 import { VERBS, MODEL_LABEL, VERB_LEVELS } from '../content/verbs';
 
-const LEVEL_COLOR = { A1: '#2F6F5A', A2: '#8A5A14', B1: '#6B3F63', B2: '#B5442F', C1: '#26407A' };
 
 export default function Verbs() {
   const t = useTheme();
@@ -29,12 +28,12 @@ export default function Verbs() {
         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
           {VERB_LEVELS.map((l) => (
             <Pressable key={l} onPress={() => setLvl(lvl === l ? null : l)}>
-              <Chip label={l} big bg={lvl === l ? LEVEL_COLOR[l] : t.surface2} color={lvl === l ? '#fff' : t.text2} />
+              <Chip label={l} big bg={lvl === l ? t.skySoft : t.surface2} />
             </Pressable>
           ))}
           {[['top', '⭐ Essenciais'], ['irr', 'Irregulares'], ['refl', 'Pronominais']].map(([k, l]) => (
             <Pressable key={k} onPress={() => setKind(kind === k ? null : k)}>
-              <Chip label={l} big bg={kind === k ? t.primary : t.surface2} color={kind === k ? '#fff' : t.text2} />
+              <Chip label={l} big bg={kind === k ? t.skySoft : t.surface2} />
             </Pressable>
           ))}
         </View>
@@ -47,8 +46,13 @@ export default function Verbs() {
         ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
         renderItem={({ item: v }) => (
           <Pressable onPress={() => router.push({ pathname: '/verb/[inf]', params: { inf: v.inf } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 1, borderColor: t.border, padding: 14 }}>
-            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: LEVEL_COLOR[v.level], alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontFamily: fonts.bodyHeavy, color: '#fff', fontSize: 13 }}>{v.level}</Text>
+            {/* Nível por FORMA, não por cor: selo tonal único com degraus que enchem (A1 = 1 ... C1 = 5).
+                As cinco cores de antes colidiam com os papéis fixos (B2 era vermelho = erro). */}
+            <View accessibilityLabel={`Nível ${v.level}`} style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+              <Text style={{ fontFamily: fonts.bodyBold, color: t.mode === 'dark' ? t.link : t.primaryDark, fontSize: 13, lineHeight: 16 }}>{v.level}</Text>
+              <View style={{ flexDirection: 'row', gap: 2 }}>
+                {[0, 1, 2, 3, 4].map((i) => <View key={i} style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: i <= VERB_LEVELS.indexOf(v.level) ? t.ink : `rgba(${t.inkRgb},0.25)` }} />)}
+              </View>
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, color: t.text }}>{v.inf}{v.top ? ' ⭐' : ''}</Text>

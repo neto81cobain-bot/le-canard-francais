@@ -230,10 +230,11 @@ export default function Learn() {
         }}
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         {homeTab === 'hoje' ? (
-          <View style={{ marginTop: 8, marginBottom: 18 }}>
+          <View style={{ marginTop: 4, marginBottom: 8 }}>
             <Eyebrow>{todayLabel()}</Eyebrow>
-            <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 36, lineHeight: 42, letterSpacing: -0.8, color: t.text, marginTop: 2 }}>
-              {duckMood === 'sad' ? 'Que bom te ver,' : duckMood === 'sleep' ? 'Bonne nuit,' : greet + ','}{'\n'}
+            {/* Saudação numa linha (quebra só se o nome for longo): o destaque da lição sobe para a primeira dobra. */}
+            <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 36, letterSpacing: -0.7, color: t.text, marginTop: 2 }}>
+              {duckMood === 'sad' ? 'Que bom te ver,' : duckMood === 'sleep' ? 'Bonne nuit,' : greet + ','}{' '}
               <Text style={{ fontFamily: fonts.displayItalic, color: t.link }}>{firstName}.</Text>
             </Text>
           </View>

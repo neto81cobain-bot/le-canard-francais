@@ -131,7 +131,7 @@ export default function Translate() {
                   <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}>{item.source}</Text>
                 </View>
                 <View style={{ alignSelf: 'flex-start', maxWidth: '90%', backgroundColor: t.hero, borderRadius: 18, borderBottomLeftRadius: 4, padding: 14, gap: 8 }}>
-                  <Text style={{ fontFamily: item.dir === 'pt-fr' ? fonts.displayItalic : fonts.bodyBold, fontSize: 19, color: '#fff' }}>{item.translation}</Text>
+                  <Text style={{ fontFamily: item.dir === 'pt-fr' ? fonts.displayItalic : fonts.bodyBold, fontSize: 20, color: '#fff' }}>{item.translation}</Text>
                   {item.note ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: 'rgba(255,255,255,0.85)' }}>💡 {item.note}</Text> : null}
                   <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
                     <AudioButton text={item.fr} size={36} color="rgba(255,255,255,0.25)" />

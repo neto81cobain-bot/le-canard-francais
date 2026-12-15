@@ -69,7 +69,7 @@ export default function Reminders() {
           return (
             <Pressable key={r.id} onPress={() => setEdit({ ...r })} style={{ ...elevation(t, 1), flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, opacity: r.enabled ? 1 : 0.6 }}>
               <View style={{ alignItems: 'center', width: 70 }}>
-                <Text style={{ fontFamily: fonts.display, fontSize: 26, color: t.text }}>{r.auto ? '🧠' : `${pad(r.hour)}:${pad(r.minute)}`}</Text>
+                <Text style={{ fontFamily: fonts.display, fontSize: 24, color: t.text }}>{r.auto ? '🧠' : `${pad(r.hour)}:${pad(r.minute)}`}</Text>
                 {r.auto ? <T v="caption">{usual != null ? `~${usual}h` : 'auto'}</T> : null}
               </View>
               <View style={{ flex: 1, gap: 2 }}>
@@ -97,7 +97,7 @@ export default function Reminders() {
       <Sheet visible={!!edit} onClose={() => setEdit(null)}>
         {edit ? (
           <View style={{ gap: 14 }}>
-            <Text style={{ fontFamily: fonts.display, fontSize: 21, color: t.text }}>{edit.isNew ? 'Novo lembrete' : 'Editar lembrete'}</Text>
+            <Text style={{ fontFamily: fonts.display, fontSize: 20, color: t.text }}>{edit.isNew ? 'Novo lembrete' : 'Editar lembrete'}</Text>
 
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Pressable onPress={() => setEdit({ ...edit, auto: false })} style={{ flex: 1 }}><Chip label="Horário fixo" big bg={!edit.auto ? t.primary : t.surface2} color={!edit.auto ? '#fff' : t.text2} /></Pressable>

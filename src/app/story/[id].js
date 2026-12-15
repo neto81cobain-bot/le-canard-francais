@@ -150,7 +150,7 @@ export default function StoryScreen() {
               <Pressable key={i} onPress={() => playLine(i)} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 12, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: active ? t.text : t.border }}>
                 <View style={{ flex: 1, gap: 4 }}>
                   {l.who ? <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.text2, letterSpacing: 0.5 }}>{l.who.toUpperCase()}</Text> : null}
-                  <Text style={{ fontFamily: fonts.displayItalic, fontSize: 19, lineHeight: 27, color: t.text }}>{l.fr}</Text>
+                  <Text style={{ fontFamily: fonts.displayItalic, fontSize: 20, lineHeight: 27, color: t.text }}>{l.fr}</Text>
                   {tr && l.pt ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20, color: t.text2 }}>{l.pt}</Text> : null}
                 </View>
                 {l.pt ? (

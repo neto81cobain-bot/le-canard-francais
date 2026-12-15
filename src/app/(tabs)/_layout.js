@@ -36,7 +36,10 @@ function TabItem({ cfg, focused, onPress }) {
     >
       <View style={{ width: 64, height: 32, alignItems: 'center', justifyContent: 'center' }}>
         <Animated.View style={{ position: 'absolute', width: 64, height: 32, borderRadius: 16, backgroundColor: t.tabPill, opacity: a, transform: [{ scaleX: a.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] }} />
-        <Icon name={focused ? cfg.icon + '_on' : cfg.icon} size={22} color={color} fill={focused ? color : 'none'} stroke={2.2} />
+        {/* zIndex: na web um irmão com position absolute pinta por cima de um irmão sem posição; sem isso a pílula cobria o ícone ativo. */}
+        <View style={{ zIndex: 1 }}>
+          <Icon name={focused ? cfg.icon + '_on' : cfg.icon} size={22} color={color} fill={focused ? color : 'none'} stroke={2.2} />
+        </View>
       </View>
       <Text numberOfLines={1} style={{ fontFamily: focused ? fonts.bodyBold : fonts.bodySemi, fontSize: 12, lineHeight: 16, letterSpacing: 0.1, color: focused ? t.text : t.text3 }}>{cfg.label}</Text>
     </Pressable>

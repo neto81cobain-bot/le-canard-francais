@@ -26,7 +26,7 @@ export default function Mistakes() {
   if (!state.mistakes.length) {
     return (
       <Screen title="Caderno de erros">
-        <Empty emoji="🎉" title="Nenhum erro guardado!" text="Quando você errar algo, ele entra aqui, separado por tipo, para você treinar depois." action="Voltar" onAction={() => router.back()} />
+        <Empty emoji="🎉" title="Nenhum erro guardado!" text="Quando você errar algo, ele entra aqui, separado por tipo, para você treinar depois." action="Fazer o treino de 5 min" onAction={() => router.replace({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} />
         <RuleStats style={{ marginTop: 10 }} limit={3} />
       </Screen>
     );

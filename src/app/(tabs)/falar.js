@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum, elevation } from '../../theme';
-import { T, Tap, Section, Row, Button, Sheet, Hero, Eyebrow } from '../../components/ui';
+import { T, Tap, Section, Row, Button, Sheet, Eyebrow, TabTitle } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { Appear } from '../../components/extras';
@@ -31,7 +31,7 @@ export default function Speak() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: 50 }}>
-      <T v="h1">Falar</T>
+      <TabTitle title="Falar" fr="Parler" />
 
       {ai && !online ? (
         <View style={{ marginTop: 24, flexDirection: 'row', gap: 16, alignItems: 'center' }}>
@@ -43,18 +43,25 @@ export default function Speak() {
         </View>
       ) : null}
 
-      {/* CTA principal + atalhos em linhas */}
-      <Hero style={{ marginTop: 20 }} padding={22}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ flex: 1, gap: 6 }}>
-            <Eyebrow color={t.heroText2}>Avaliação de fala</Eyebrow>
-            <Text style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.3, color: t.heroText }}>Fale, e o Canard dá a nota</Text>
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: t.heroText2 }}>Grave uma frase e veja palavra por palavra.</Text>
+      {/* Assinatura do Falar: o próprio microfone é o destaque. Um alvo enorme (120) no centro, na zona do polegar
+          (Fitts), com dois anéis suaves que dizem "toque aqui". A frase explica o que acontece depois do toque. */}
+      <View style={{ ...elevation(t, 1), marginTop: 20, borderRadius: radius.xl, backgroundColor: t.surface, paddingVertical: 28, paddingHorizontal: 22, alignItems: 'center' }}>
+        <Eyebrow color={t.link}>Avaliação de fala</Eyebrow>
+        <Tap
+          onPress={() => router.push('/speak')}
+          scaleTo={0.95}
+          accessibilityLabel="Gravar e avaliar minha pronúncia"
+          style={{ marginTop: 18, width: 184, height: 184, borderRadius: 92, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <View style={{ width: 148, height: 148, borderRadius: 74, borderWidth: 2, borderColor: `rgba(${t.inkRgb},0.18)`, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 112, height: 112, borderRadius: 56, backgroundColor: t.btn.primary.bg, alignItems: 'center', justifyContent: 'center', ...(t.mode === 'light' ? { boxShadow: `0px 10px 24px -10px ${t.btn.primary.bg}` } : null) }}>
+              <Icon name="mic_on" size={44} color={t.btn.primary.fg} fill={t.btn.primary.fg} stroke={2.2} />
+            </View>
           </View>
-          <Duck mood="happy" size={72} noBadge />
-        </View>
-        <Button title="Gravar e avaliar" icon="mic" variant="inverse" onPress={() => router.push('/speak')} style={{ marginTop: 18 }} />
-      </Hero>
+        </Tap>
+        <Text style={{ fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.4, color: t.text, textAlign: 'center', marginTop: 18 }}>{'Toque e fale.\nO Canard dá a nota.'}</Text>
+        <T v="small" center style={{ marginTop: 6, maxWidth: 300 }}>Você vê palavra por palavra o que acertou e como melhorar.</T>
+      </View>
 
       <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, overflow: 'hidden' }}>
         <Row icon="swap" title="Falar e traduzir" subtitle="PT ⇄ FR por voz" onPress={() => router.push('/translate')} />
@@ -96,7 +103,7 @@ export default function Speak() {
               </View>
             </View>
             <View style={{ gap: 4 }}>
-              <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 19, lineHeight: 24, color: open ? t.text : t.text3 }}>{s.title}</Text>
+              <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 20, lineHeight: 24, color: open ? t.text : t.text3 }}>{s.title}</Text>
               <Text numberOfLines={3} style={{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.text3 }}>{s.goal}</Text>
             </View>
           </Tap>
