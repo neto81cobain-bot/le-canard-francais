@@ -3,7 +3,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, Pressable, ScrollView, Animated } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, tnum, elevation, motion } from '../theme';
+import { useTheme, fonts, radius, tnum, elevation, motion, METRO, PLAQUE } from '../theme';
+import { Plaque } from './Paris';
 import { a11y } from '../services/a11y';
 import { T, Card, Tap, Chip, ProgressBar, Sheet, Button, Hero, Waves, Eyebrow, IconTile, surface } from './ui';
 import Icon from './Icon';
@@ -111,27 +112,35 @@ export function toneOf(t, tone) {
   return { fg, bg: `rgba(${rgb},${t.mode === 'dark' ? 0.16 : 0.12})` };
 }
 // Cartão de grade: ícone num círculo, nome, e uma linha curta embaixo (francês em itálico ou o progresso).
+// Bilhete de metrô: cada treino é um "ticket" com canhoto colorido (a família do treino), picote e o nome
+// em letreiro. Antes era o ícone num quadradinho tingido + título: o padrão de grade que todo template usa.
 export function GridCard({ icon, emoji, title, sub, fr, onPress, badge, done, dim, tone }) {
   const t = useTheme();
   const tn = toneOf(t, tone);
+  const solid = (TONES[tone] || TONES.blue)[0];
+  const notch = { position: 'absolute', top: 60, width: 14, height: 14, borderRadius: 7, backgroundColor: t.bg };
   return (
-    <Tap onPress={onPress} scaleTo={0.97} pressedStyle={{ backgroundColor: t.surface2 }} accessibilityLabel={[title, sub, done ? 'feito hoje' : null, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} style={[surface(t), { flex: 1, minHeight: 124, padding: 16, gap: 14, justifyContent: 'space-between', opacity: dim ? 0.55 : 1 }]}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-        {icon ? <IconTile icon={icon} size={44} tone={tn} /> : (
-          <View style={{ width: 44, height: 44, borderRadius: 13, backgroundColor: tn.bg, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 20 }}>{emoji}</Text></View>
-        )}
+    <Tap onPress={onPress} scaleTo={0.97} accessibilityLabel={[title, sub, done ? 'feito hoje' : null, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} style={[{ flex: 1, minHeight: 148, borderRadius: radius.sm, backgroundColor: t.surface, overflow: 'hidden', opacity: dim ? 0.55 : 1 }, elevation(t, 1)]}>
+      {/* canhoto */}
+      <View style={{ height: 67, backgroundColor: solid, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        {icon ? <Icon name={icon} size={30} color="#FFFFFF" stroke={2.2} /> : <Text style={{ fontSize: 26 }}>{emoji}</Text>}
         {done ? (
-          <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: t.btn.success.bg, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="check" size={13} color={t.btn.success.fg} stroke={3} />
+          <View style={{ height: 24, paddingHorizontal: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.95)', flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Icon name="check" size={12} color={solid} stroke={3} />
+            <Text style={{ fontFamily: fonts.sign, fontSize: 13, letterSpacing: 0.5, color: solid }}>VALIDÉ</Text>
           </View>
         ) : badge ? (
-          <View style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 16, color: t.btn.error.fg }, tnum]}>{badge > 99 ? '99+' : badge}</Text>
+          <View style={{ minWidth: 26, height: 26, paddingHorizontal: 8, borderRadius: 13, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={[{ fontFamily: fonts.sign, fontSize: 15, lineHeight: 18, color: t.btn.error.bg }, tnum]}>{badge > 99 ? '99+' : badge}</Text>
           </View>
         ) : null}
       </View>
-      <View style={{ gap: 2 }}>
-        <Text numberOfLines={2} style={{ fontFamily: fonts.displaySemi, fontSize: 18, lineHeight: 22, letterSpacing: -0.2, color: t.text }}>{title}</Text>
+      {/* picote: furinhos na linha de corte e um entalhe de cada lado */}
+      <View style={{ height: 0, borderTopWidth: 2, borderStyle: 'dashed', borderColor: t.border }} />
+      <View pointerEvents="none" style={[notch, { left: -7 }]} />
+      <View pointerEvents="none" style={[notch, { right: -7 }]} />
+      <View style={{ flex: 1, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 12, gap: 2 }}>
+        <Text numberOfLines={2} style={{ fontFamily: fonts.sign, fontSize: 22, lineHeight: 24, letterSpacing: 0.2, textTransform: 'uppercase', color: t.text }}>{title}</Text>
         {fr ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 14, lineHeight: 19, color: t.text2 }}>{fr}</Text> : null}
         {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.text3 }, tnum]}>{sub}</Text> : null}
       </View>
@@ -404,22 +413,18 @@ export function ExploreTab() {
   const roundsDone = (f) => Array.from({ length: PRACTICE_ROUNDS }, (_, i) => state.unitPractice?.[`${unit.id}:${f}:${i + 1}`] != null).filter(Boolean).length;
   return (
     <View style={{ paddingTop: 12 }}>
-      <Hero style={{ gap: 4 }}>
-        <Eyebrow color={t.heroText2}>{LEVEL_INFO[unit.level].name} · Unidade {unit.number}</Eyebrow>
-        <Text style={{ fontFamily: fonts.displayItalic, fontSize: 32, lineHeight: 38, color: t.heroText }}>{unit.title}</Text>
-        <T v="small" color={t.heroText2} style={tnum}>{unit.pt} · {prog.done} de {prog.total} lições</T>
-        <ProgressBar value={prog.total ? prog.done / prog.total : 0} track={t.heroTrack} style={{ marginTop: 10 }} />
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-          <Tap onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })} scaleTo={0.97} accessibilityLabel="Guia da unidade" style={{ flex: 1, minHeight: 44, borderRadius: radius.md, borderWidth: 1.5, borderColor: t.heroTrack, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-            <Icon name="book" size={17} color={t.heroText} />
-            <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: t.heroText }}>Guia</Text>
+      <Plaque unit={unit} line={METRO[(unit.number - 1) % METRO.length]} prog={prog}>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Tap onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })} scaleTo={0.97} accessibilityLabel="Guia da unidade" style={{ flex: 1, minHeight: 48, borderRadius: radius.btn, borderWidth: 1.5, borderColor: PLAQUE.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+            <Icon name="book" size={17} color={PLAQUE.text} />
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: PLAQUE.text }}>Guia</Text>
           </Tap>
-          <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'test', unit: unit.id } })} scaleTo={0.97} accessibilityLabel="Teste da unidade" style={{ flex: 1, minHeight: 44, borderRadius: radius.md, borderWidth: 1.5, borderColor: t.heroTrack, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-            <Icon name="target" size={17} color={t.heroText} />
-            <Text style={[{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: t.heroText }, tnum]}>{prog.tested ? `Teste · ${state.unitTests[unit.id]}%` : 'Teste'}</Text>
+          <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'test', unit: unit.id } })} scaleTo={0.97} accessibilityLabel="Teste da unidade" style={{ flex: 1, minHeight: 48, borderRadius: radius.btn, borderWidth: 1.5, borderColor: PLAQUE.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+            <Icon name="target" size={17} color={PLAQUE.text} />
+            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 15, color: PLAQUE.text }, tnum]}>{prog.tested ? `Teste · ${state.unitTests[unit.id]}%` : 'Teste'}</Text>
           </Tap>
         </View>
-      </Hero>
+      </Plaque>
 
       <T v="h3" style={{ marginTop: 32 }}>Treinos da unidade</T>
       <T v="caption" style={{ marginTop: 2, marginBottom: 12 }}>5 rodadas de cada, só com o que você já estudou</T>

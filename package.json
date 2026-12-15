@@ -3,6 +3,7 @@
   "version": "2.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/barlow-condensed": "^0.4.1",
     "@expo-google-fonts/fraunces": "^0.4.1",
     "@expo-google-fonts/nunito": "^0.4.2",
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -48,6 +49,5 @@
     "build:apk": "eas build -p android --profile production",
     "update": "eas update --branch production --auto"
   },
-  "private": true,
-  "devDependencies": {}
+  "private": true
 }
