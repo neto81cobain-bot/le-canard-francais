@@ -573,7 +573,7 @@ export const PRACTICE_FOCUS = [
   { id: 'vocab', title: 'Vocabulário', emoji: '🔤', color: '#8A5A14' },
   { id: 'listen', title: 'Escuta', emoji: '👂', color: '#22606B' },
   { id: 'write', title: 'Escrita', emoji: '✍️', color: '#2F6F5A' },
-  { id: 'grammar', title: 'Gramática', emoji: '📐', color: '#26407A' },
+  { id: 'grammar', title: 'Gramática', emoji: '📐', color: '#0B4A50' },
   { id: 'speak', title: 'Fala', emoji: '🗣️', color: '#B5442F' },
   { id: 'dialog', title: 'Conversa', emoji: '💬', color: '#6B3F63' },
   { id: 'mix', title: 'Mistão', emoji: '🎲', color: '#9E3D5B' },

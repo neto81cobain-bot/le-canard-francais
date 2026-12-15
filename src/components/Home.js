@@ -4,7 +4,7 @@ import { View, Text, Pressable, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
 import { useTheme, fonts, radius, tnum } from '../theme';
-import { T, Card, Tap, Chip, ProgressBar, Sheet, Button } from './ui';
+import { T, Card, Tap, Chip, ProgressBar, Sheet, Button, Hero, Waves, Eyebrow } from './ui';
 import Icon from './Icon';
 import Duck from './Duck';
 import { dayKey } from '../store/dates';
@@ -53,14 +53,14 @@ const SHORTCUT_POOL = ['quick', 'flashcards', 'mistakes', 'timed', 'grammar', 's
 export function HomeTabs({ value, onChange }) {
   const t = useTheme();
   const tabs = [['hoje', 'Hoje'], ['trilha', 'Trilha'], ['explorar', 'Explorar']];
-  // Controle segmentado: uma pílula clara marca a aba ativa.
+  // Controle segmentado (padrão iOS/Android): trilho em superfície 2, a aba ativa sobe como um cartão.
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 24, borderBottomWidth: 1, borderBottomColor: t.border }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', padding: 4, borderRadius: radius.btn, backgroundColor: t.surface2 }}>
       {tabs.map(([id, l]) => {
         const on = value === id;
         return (
-          <Pressable key={id} onPress={() => onChange(id)} accessibilityRole="tab" accessibilityLabel={l} accessibilityState={{ selected: on }} style={{ minHeight: 44, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: on ? t.text : 'transparent', marginBottom: -1 }}>
-            <Text numberOfLines={1} style={{ fontFamily: on ? fonts.bodyHeavy : fonts.bodyBold, fontSize: 16, color: on ? t.text : t.text3 }}>{l}</Text>
+          <Pressable key={id} onPress={() => onChange(id)} accessibilityRole="tab" accessibilityLabel={l} accessibilityState={{ selected: on }} style={{ flex: 1, minHeight: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.surface : 'transparent', shadowColor: '#000', shadowOpacity: on && t.mode === 'light' ? 0.06 : 0, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: on ? 1 : 0 }}>
+            <Text numberOfLines={1} style={{ fontFamily: on ? fonts.bodyHeavy : fonts.bodyBold, fontSize: 15, color: on ? t.text : t.text2 }}>{l}</Text>
           </Pressable>
         );
       })}
@@ -81,7 +81,7 @@ export function ActIcon({ a, size = 54, done }) {
 // ─── CARDS ────────────────────────────────────────────────
 // Uma cor suave por família de treino: escuta, escrita, fala, palavras, leitura, rapidez.
 const TONES = {
-  blue: ['#2E4FC7', '#9DB1FF'],
+  blue: ['#0D5E64', '#74CFCB'],
   teal: ['#17736B', '#6FD3C6'],
   green: ['#2F7A45', '#86D69B'],
   coral: ['#C2462E', '#FF9A85'],
@@ -102,7 +102,7 @@ export function GridCard({ icon, emoji, title, sub, fr, onPress, badge, done, di
   return (
     <Tap onPress={onPress} scaleTo={0.97} accessibilityLabel={[title, sub, done ? 'feito hoje' : null, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} style={{ flex: 1, minHeight: 116, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, gap: 10, opacity: dim ? 0.55 : 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-        <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: tn.bg, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: tn.bg, alignItems: 'center', justifyContent: 'center' }}>
           {icon ? <Icon name={icon} size={21} color={tn.fg} stroke={2.2} /> : <Text style={{ fontSize: 20 }}>{emoji}</Text>}
         </View>
         {done ? (
@@ -116,7 +116,7 @@ export function GridCard({ icon, emoji, title, sub, fr, onPress, badge, done, di
         ) : null}
       </View>
       <View style={{ gap: 2 }}>
-        <Text numberOfLines={2} style={{ fontFamily: fonts.bodyHeavy, fontSize: 15, lineHeight: 20, color: t.text }}>{title}</Text>
+        <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 17, lineHeight: 22, color: t.text }}>{title}</Text>
         {fr ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 14, lineHeight: 19, color: t.text2 }}>{fr}</Text> : null}
         {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.text3 }, tnum]}>{sub}</Text> : null}
       </View>
@@ -142,19 +142,19 @@ export function CardGrid({ children, style }) {
 }
 
 // Capas largas que deslizam para o lado (Biblioteca).
-export const COVER_COLORS = ['#22357A', '#1F5C57', '#7A2E3A', '#5A3A7A', '#7A5A1F', '#2F4F6B'];
+export const COVER_COLORS = ['#0B4A50', '#7A2E3A', '#2F4F6B', '#5A3A7A', '#7A5A1F', '#1F5C57'];
 export function CoverCarousel({ items, style }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[{ marginHorizontal: -20 }, style]} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}>
       {items.map((it, i) => (
         <Tap key={it.title} onPress={it.onPress} scaleTo={0.97} accessibilityLabel={[it.title, it.sub].filter(Boolean).join(', ')} style={{ width: 232, height: 148, borderRadius: radius.lg, backgroundColor: it.color || COVER_COLORS[i % COVER_COLORS.length], padding: 16, justifyContent: 'space-between', overflow: 'hidden' }}>
-          <View style={{ position: 'absolute', right: -30, top: -30, width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(255,255,255,0.07)' }} />
+          <Waves color="rgba(255,255,255,0.10)" />
           <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={it.icon} size={20} color="#FFFFFF" stroke={2.2} />
           </View>
           <View>
             {it.fr ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 14, color: 'rgba(255,255,255,0.75)' }}>{it.fr}</Text> : null}
-            <Text numberOfLines={1} style={{ fontFamily: fonts.bodyHeavy, fontSize: 19, lineHeight: 24, color: '#FFFFFF' }}>{it.title}</Text>
+            <Text numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 21, lineHeight: 26, color: '#FFFFFF' }}>{it.title}</Text>
             {it.sub ? <Text numberOfLines={1} style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: 'rgba(255,255,255,0.8)' }, tnum]}>{it.sub}</Text> : null}
           </View>
         </Tap>
@@ -177,11 +177,14 @@ function ActTile({ id, done }) {
   const a = ACTIVITIES[id];
   if (!a) return null;
   return (
-    <Tap onPress={a.go} accessibilityLabel={done ? `${a.label}, feito hoje` : a.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingLeft: 6, paddingRight: 14, borderRadius: radius.pill, backgroundColor: t.surface }}>
-      <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? t.successSoft : t.skySoft }}>
-        <Icon name={done ? 'check' : a.icon} size={16} color={done ? t.success : t.icon} stroke={2.2} />
+    <Tap onPress={a.go} accessibilityLabel={done ? `${a.label}, feito hoje` : a.label} style={{ width: 108, minHeight: 100, padding: 12, justifyContent: 'space-between', gap: 10, borderRadius: radius.lg, backgroundColor: t.surface }}>
+      <View style={{ width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? t.successSoft : t.primarySoft }}>
+        <Icon name={done ? 'check' : a.icon} size={20} color={done ? t.success : t.icon} stroke={2.2} />
       </View>
-      <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: done ? t.text3 : t.text }}>{a.label}</Text>
+      <View>
+        <Text numberOfLines={2} style={{ fontFamily: fonts.bodyHeavy, fontSize: 14, lineHeight: 18, color: done ? t.text3 : t.text }}>{a.label}</Text>
+        {FR[id] ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 13, lineHeight: 17, color: t.text3 }}>{FR[id]}</Text> : null}
+      </View>
     </Tap>
   );
 }
@@ -211,12 +214,12 @@ export function Shortcuts() {
   const inPlan = new Set(dailyPlan(state).map((p) => p.kind));
   const shown = [...list, ...SHORTCUT_POOL].filter((id, i, arr) => ACTIVITIES[id] && arr.indexOf(id) === i && !inPlan.has(ACTIVITIES[id].kind)).slice(0, 4);
   return (
-    <View style={{ marginTop: 16 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-        <T v="label" style={{ flex: 1 }}>Atalhos</T>
+    <View style={{ marginTop: 32 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', marginBottom: 12 }}>
+        <T v="h3" style={{ flex: 1 }}>Atalhos</T>
         <Pressable onPress={() => { setDraft(list); setEdit(true); }} hitSlop={16} accessibilityRole="button" accessibilityLabel="Editar atalhos"><Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.link }}>Editar</Text></Pressable>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}>
         {shown.map((id) => <ActTile key={id} id={id} done={(state.daily.kinds || []).includes(ACTIVITIES[id].kind)} />)}
       </ScrollView>
       <Sheet visible={edit} onClose={() => setEdit(false)}>
@@ -272,13 +275,13 @@ export function DailyPlanCard({ style }) {
   const done = plan.filter((p) => p.done).length;
   return (
     <View style={style}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 12 }}>
         <T v="h3" style={{ flex: 1 }}>Plano de hoje</T>
         <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: done === plan.length ? t.successText : t.text2 }, tnum]}>{done === plan.length ? 'Completo' : `${done} de ${plan.length}`}</Text>
       </View>
-      <View style={{ borderTopWidth: 1, borderTopColor: t.border }}>
+      <View style={{ borderRadius: radius.lg, backgroundColor: t.surface, paddingHorizontal: 16 }}>
         {plan.map((p, i) => (
-          <Tap key={p.id} onPress={p.go} scaleTo={0.99} accessibilityLabel={p.done ? `${p.label}, feito` : p.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, borderBottomWidth: 1, borderBottomColor: t.border }}>
+          <Tap key={p.id} onPress={p.go} scaleTo={0.99} accessibilityLabel={p.done ? `${p.label}, feito` : p.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, borderBottomWidth: i === plan.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
             <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: p.done ? t.success : 'transparent', borderWidth: p.done ? 0 : 2, borderColor: t.borderStrong }}>
               {p.done ? <Icon name="check" size={16} color={t.btn.success.fg} stroke={3} /> : null}
             </View>
@@ -315,9 +318,9 @@ export function MilestoneCard({ style }) {
   if (!m) return null;
   return (
     <Tap onPress={() => router.push('/shop')} scaleTo={0.99} accessibilityLabel={`Próximo marco: ${m.title}, ${m.sub}`} style={[{ gap: 10, padding: 20, borderRadius: radius.lg, backgroundColor: t.surface }, style]}>
-      <T v="label">Próximo marco</T>
+      <Eyebrow>Próximo marco</Eyebrow>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-        <T v="title" style={{ flex: 1 }}>{m.title}</T>
+        <T v="h3" style={{ flex: 1 }}>{m.title}</T>
         <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2 }, tnum]}>{m.v}/{m.max}</Text>
       </View>
       <ProgressBar value={m.v / m.max} />
@@ -390,24 +393,24 @@ export function ExploreTab() {
   const roundsDone = (f) => Array.from({ length: PRACTICE_ROUNDS }, (_, i) => state.unitPractice?.[`${unit.id}:${f}:${i + 1}`] != null).filter(Boolean).length;
   return (
     <View style={{ paddingTop: 12 }}>
-      <View style={{ padding: 18, borderRadius: radius.xl, backgroundColor: t.hero, gap: 4 }}>
-        <T v="label" color={t.heroText2} style={tnum}>{LEVEL_INFO[unit.level].name} · Unidade {unit.number}</T>
-        <Text style={{ fontFamily: fonts.displayItalic, fontSize: 28, lineHeight: 34, color: t.heroText }}>{unit.title}</Text>
+      <Hero style={{ gap: 4 }}>
+        <Eyebrow color={t.heroText2}>{LEVEL_INFO[unit.level].name} · Unidade {unit.number}</Eyebrow>
+        <Text style={{ fontFamily: fonts.displayItalic, fontSize: 32, lineHeight: 38, color: t.heroText }}>{unit.title}</Text>
         <T v="small" color={t.heroText2} style={tnum}>{unit.pt} · {prog.done} de {prog.total} lições</T>
         <ProgressBar value={prog.total ? prog.done / prog.total : 0} track={t.heroTrack} style={{ marginTop: 10 }} />
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-          <Tap onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })} scaleTo={0.97} accessibilityLabel="Guia da unidade" style={{ flex: 1, minHeight: 44, borderRadius: 22, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.38)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+          <Tap onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })} scaleTo={0.97} accessibilityLabel="Guia da unidade" style={{ flex: 1, minHeight: 44, borderRadius: radius.md, borderWidth: 1.5, borderColor: t.heroTrack, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
             <Icon name="book" size={17} color={t.heroText} />
             <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: t.heroText }}>Guia</Text>
           </Tap>
-          <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'test', unit: unit.id } })} scaleTo={0.97} accessibilityLabel="Teste da unidade" style={{ flex: 1, minHeight: 44, borderRadius: 22, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.38)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+          <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'test', unit: unit.id } })} scaleTo={0.97} accessibilityLabel="Teste da unidade" style={{ flex: 1, minHeight: 44, borderRadius: radius.md, borderWidth: 1.5, borderColor: t.heroTrack, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
             <Icon name="target" size={17} color={t.heroText} />
             <Text style={[{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: t.heroText }, tnum]}>{prog.tested ? `Teste · ${state.unitTests[unit.id]}%` : 'Teste'}</Text>
           </Tap>
         </View>
-      </View>
+      </Hero>
 
-      <T v="h3" style={{ marginTop: 28 }}>Treinos da unidade</T>
+      <T v="h3" style={{ marginTop: 32 }}>Treinos da unidade</T>
       <T v="caption" style={{ marginTop: 2, marginBottom: 12 }}>5 rodadas de cada, só com o que você já estudou</T>
       <CardGrid>
         {PRACTICE_FOCUS.map((f) => {

@@ -10,7 +10,7 @@ const SKILLS = [
   ['listen', 'Escuta', '#22606B'],
   ['written', 'Escrita', '#3D7A4E'],
   ['spoken', 'Fala', '#B5442F'],
-  ['lessons', 'Lições', '#26407A'],
+  ['lessons', 'Lições', '#0B4A50'],
   ['stories', 'Leitura', '#6B3F63'],
 ];
 

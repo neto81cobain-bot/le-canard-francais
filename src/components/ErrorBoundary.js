@@ -2,7 +2,7 @@
 import React from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 
-const C = { bg: '#F6F2EA', navy: '#26407A', red: '#B5442F', text: '#1D1B17', soft: '#6B655C' };
+const C = { bg: '#F6F2EA', navy: '#0B4A50', red: '#B5442F', text: '#1D1B17', soft: '#6B655C' };
 
 export class ExerciseBoundary extends React.Component {
   state = { error: null };

@@ -292,10 +292,10 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
         <Pressable onPress={quit} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair da lição"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
         {timed ? (
           <View style={{ flex: 1 }}>
-            <ProgressBar value={timeLeft / 90} color={timeLeft > 15 ? undefined : t.error} height={6} />
+            <ProgressBar value={timeLeft / 90} color={timeLeft > 15 ? undefined : t.error} height={10} />
           </View>
         ) : (
-          <ProgressBar value={progress} style={{ flex: 1 }} height={6} />
+          <ProgressBar value={progress} style={{ flex: 1 }} height={10} />
         )}
         {timed ? <Chip icon="clock" label={`${Math.max(0, timeLeft)}s`} big color={timeLeft > 15 ? t.text : t.error} a11yLabel={`${Math.max(0, timeLeft)} segundos restantes`} /> : null}
         {heartsOn ? <Chip icon="heart" label={String(state.hearts.count)} big a11yLabel={`${state.hearts.count} vidas`} /> : null}
@@ -322,20 +322,22 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
 
       {/* BOTTOM: check button or feedback */}
       {!selfGraded && !timed && !result ? (
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: kb, padding: 20, paddingBottom: kb ? 12 : 20 + insets.bottom, backgroundColor: t.bg, borderTopWidth: 1, borderTopColor: t.border }}>
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: kb, padding: 20, paddingBottom: kb ? 12 : 20 + insets.bottom, backgroundColor: t.bg }}>
           <Button testID="kb-primary" title="Verificar" disabled={!hasValue(ex, value)} onPress={check} />
         </View>
       ) : null}
 
       {result && !result.flash ? (
-        <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 0, right: 0, bottom: kb, padding: 20, paddingBottom: kb ? 12 : 20 + insets.bottom, backgroundColor: fbBg, borderTopWidth: 1, borderTopColor: fbColor, gap: 8 }}>
+        <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 0, right: 0, bottom: kb, padding: 20, paddingBottom: kb ? 12 : 20 + insets.bottom, backgroundColor: fbBg, borderTopLeftRadius: 28, borderTopRightRadius: 28, gap: 8 }}>
           {/* o pato reage: comemora sequências e consola no erro. Nunca fica triste com vida perdida (DESIGN.md: sem culpa) */}
           <View pointerEvents="none" style={{ position: 'absolute', right: 14, top: -58 }}>
             <Duck size={66} noBadge mood={result.ok ? (combo >= 5 ? 'celebrate' : combo >= 3 ? 'proud' : 'happy') : 'comfort'} />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Icon name={result.ok ? 'check' : 'close'} size={24} color={fbColor} stroke={2.6} />
-            <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 22, color: fbColor }}>{result.praise}</Text>
+            <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: result.ok ? t.btn.success.bg : t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={result.ok ? 'check' : 'close'} size={20} color={result.ok ? t.btn.success.fg : t.btn.error.fg} stroke={3} />
+            </View>
+            <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 24, lineHeight: 30, color: fbColor }}>{result.praise}</Text>
             {audio ? <AudioButton text={audio} size={40} color={fbColor} /> : null}
             <Pressable onPress={() => { actions.set((s) => ({ reports: [...(s.reports || []), { ex: snapshot(ex), at: Date.now() }].slice(-50) })); Alert.alert('Obrigado!', 'Esta questão foi marcada para revisão.'); }} hitSlop={12} accessibilityRole="button" accessibilityLabel="Marcar questão com problema">
               <Icon name="flag" size={20} color={t.text2} />

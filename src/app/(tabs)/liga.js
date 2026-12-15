@@ -10,7 +10,7 @@ import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum } from '../../theme';
-import { T, Button, Sheet, Empty, ProgressBar } from '../../components/ui';
+import { T, Button, Sheet, Empty, ProgressBar, Hero, Eyebrow } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck, { DuckAvatar } from '../../components/Duck';
 import { LEAGUES, ACHIEVEMENTS, goalXP } from '../../store/logic';
@@ -204,25 +204,27 @@ export default function League() {
   const header = (
     <View style={{ gap: 4 }}>
       <T v="h1">Clube</T>
-      <View style={{ marginTop: 16, padding: 20, borderRadius: radius.xl, backgroundColor: t.surface, gap: 4 }}>
+      <Hero style={{ marginTop: 16, gap: 4 }} padding={22}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1, gap: 4 }}>
-          <T v="label" color={t.link}>Sua divisão</T>
-          <T v="h2">{league.name}</T>
+          <Eyebrow color={t.heroText2}>Sua divisão</Eyebrow>
+          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 38, lineHeight: 44, color: t.heroText }}>{league.name}</Text>
         </View>
-        <Icon name="trophy" size={40} color={t.xp} stroke={1.8} />
+        <View style={{ width: 60, height: 60, borderRadius: radius.lg, backgroundColor: t.heroTrack, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="trophy" size={32} color={t.mode === 'dark' ? t.xp : '#FFC23D'} stroke={1.9} />
+        </View>
       </View>
-      <T v="small" style={tnum}>Bata a meta da semana para subir · termina em {days}d {hours}h</T>
+      <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20, color: t.heroText2 }, tnum]}>Bata a meta da semana para subir · termina em {days}d {hours}h</Text>
       {/* Escada das divisões: traços, sem medalhas coloridas */}
       <View style={{ flexDirection: 'row', gap: 4, marginTop: 12 }} accessibilityLabel={`Divisão ${tier + 1} de ${LEAGUES.length}`}>
         {LEAGUES.map((l, i) => (
           <View key={l.id} style={{ flex: 1, gap: 4 }}>
-            <View style={{ height: 4, borderRadius: 2, backgroundColor: i <= tier ? t.ink : t.surface2 }} />
-            <Text numberOfLines={1} style={{ fontFamily: i === tier ? fonts.bodyBold : fonts.bodySemi, fontSize: 12, color: i === tier ? t.text : t.text3 }}>{l.id === 'eiffel' ? 'Eiffel' : l.name}</Text>
+            <View style={{ height: 6, borderRadius: 3, backgroundColor: i < tier ? t.heroText : i === tier ? t.accent : t.heroTrack }} />
+            <Text numberOfLines={1} style={{ fontFamily: i === tier ? fonts.bodyHeavy : fonts.bodySemi, fontSize: 12, color: i === tier ? t.heroText : t.heroText2 }}>{l.id === 'eiffel' ? 'Eiffel' : l.name}</Text>
           </View>
         ))}
       </View>
-      </View>
+      </Hero>
     </View>
   );
 
@@ -232,9 +234,9 @@ export default function League() {
     return (
       <View style={{ marginTop: 24 }}>
         <View style={{ padding: 20, borderRadius: radius.lg, backgroundColor: t.surface }}>
-        <T v="label">Meta da semana</T>
+        <Eyebrow>Meta da semana</Eyebrow>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-          <Text style={[{ fontFamily: fonts.display, fontSize: 40, lineHeight: 46, color: t.text }, tnum]}>{weekXP}</Text>
+          <Text style={[{ fontFamily: fonts.display, fontSize: 48, lineHeight: 54, letterSpacing: -1, color: t.text }, tnum]}>{weekXP}</Text>
           <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text3 }, tnum]}>/ {target} XP</Text>
         </View>
         <ProgressBar value={pct} style={{ marginTop: 8 }} />

@@ -62,16 +62,16 @@ function NavItem({ active, label, icon, emoji, onPress, t }) {
         paddingVertical: icon ? 11 : 8,
         paddingHorizontal: 14,
         borderRadius: 12,
-        backgroundColor: active ? t.surface2 : hovered ? t.surface2 : 'transparent',
+        backgroundColor: active ? t.tabPill : hovered ? t.surface2 : 'transparent',
         cursor: 'pointer',
       })}
     >
       {icon ? (
-        <Icon name={icon} size={22} color={active ? t.text : t.text2} stroke={2} />
+        <Icon name={icon} size={22} color={active ? t.tabActive : t.text2} stroke={2} />
       ) : (
         <View style={{ width: 22 }} />
       )}
-      <Text style={{ fontFamily: active ? fonts.bodyHeavy : fonts.bodyBold, fontSize: icon ? 15 : 14, color: active ? t.text : t.text2 }}>{label}</Text>
+      <Text style={{ fontFamily: active ? fonts.bodyHeavy : fonts.bodyBold, fontSize: icon ? 15 : 14, color: active ? t.tabActive : t.text2 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -87,8 +87,8 @@ export function Sidebar() {
       <Pressable onPress={() => go('/')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 8, marginBottom: 22, cursor: 'pointer' }}>
         <Duck size={44} head noBadge />
         <View>
-          <Text style={{ fontFamily: fonts.display, fontSize: 20, color: t.mode === 'dark' ? '#fff' : palette.navy, lineHeight: 22 }}>Le canard</Text>
-          <Text style={{ fontFamily: fonts.display, fontSize: 20, color: palette.red, lineHeight: 22 }}>français</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: 22, color: t.mode === 'dark' ? t.text : palette.navy, lineHeight: 24 }}>Le canard</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: 22, color: t.mode === 'dark' ? t.accent : palette.red, lineHeight: 24 }}>français</Text>
         </View>
       </Pressable>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 4 }} style={{ flex: 1 }}>

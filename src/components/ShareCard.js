@@ -21,7 +21,7 @@ try { FS = require('expo-file-system'); } catch { FS = null; }
 
 const W = 1080;
 const H = 1920;
-const NAVY = '#14296B';
+const NAVY = '#0B4A50';
 const GOLD = '#E3AC3F';
 const RED = '#B5442F';
 const CREAM = '#F6F2EA';
@@ -107,9 +107,9 @@ export function ShareArt({ data, wear, size, svgRef }) {
     <Svg ref={svgRef} width={size.w} height={size.h} viewBox={`0 0 ${W} ${H}`}>
       <Defs>
         <LinearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
-          <Stop offset="0" stopColor="#0E1E52" />
+          <Stop offset="0" stopColor="#062B2F" />
           <Stop offset="0.55" stopColor={NAVY} />
-          <Stop offset="1" stopColor="#2453C9" />
+          <Stop offset="1" stopColor="#13737A" />
         </LinearGradient>
         <RadialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
           <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.22" />
@@ -132,7 +132,7 @@ export function ShareArt({ data, wear, size, svgRef }) {
 
       <SvgText x={W / 2} y="128" textAnchor="middle" fill="#FFFFFF" opacity={0.75} fontFamily={HEAVY} fontSize="34" letterSpacing="8">LE CANARD FRANÇAIS</SvgText>
       <SvgText x={W / 2} y="228" textAnchor="middle" fill="#FFFFFF" fontFamily={DISPLAY} fontSize="76">{data.title}</SvgText>
-      <SvgText x={W / 2} y="290" textAnchor="middle" fill="#C7D6FF" fontFamily={BOLD} fontSize="36">{(data.name ? data.name + ' · ' : '') + data.sub}</SvgText>
+      <SvgText x={W / 2} y="290" textAnchor="middle" fill="#BFE3DF" fontFamily={BOLD} fontSize="36">{(data.name ? data.name + ' · ' : '') + data.sub}</SvgText>
 
       {/* pato */}
       <Circle cx={W / 2} cy={duckY + 270} r="330" fill="url(#glow)" />
@@ -163,7 +163,7 @@ export function ShareArt({ data, wear, size, svgRef }) {
             <Rect x={x} y={y} width={tw} height={th} rx="34" fill="url(#tile)" />
             <Rect x={x + 28} y={y + 30} width="44" height="10" rx="5" fill={TILE_COLORS[i]} />
             <SvgText x={x + 28} y={y + 112} fill="#FFFFFF" fontFamily={DISPLAY} fontSize="68">{String(v)}</SvgText>
-            <SvgText x={x + 28} y={y + 152} fill="#C7D6FF" fontFamily={BOLD} fontSize="30">{label}</SvgText>
+            <SvgText x={x + 28} y={y + 152} fill="#BFE3DF" fontFamily={BOLD} fontSize="30">{label}</SvgText>
           </G>
         );
       })}
@@ -178,7 +178,7 @@ export function ShareArt({ data, wear, size, svgRef }) {
                 <Circle cx={cx} cy="1690" r="44" fill={d.on ? GOLD : '#FFFFFF'} opacity={d.on ? 1 : 0.12} />
                 {d.today ? <Circle cx={cx} cy="1690" r="52" fill="none" stroke="#FFFFFF" strokeWidth="5" /> : null}
                 {d.on ? <Path d={`M${cx - 16} 1690 l11 12 l22 -24`} stroke={NAVY} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" fill="none" /> : null}
-                <SvgText x={cx} y="1775" textAnchor="middle" fill="#C7D6FF" fontFamily={HEAVY} fontSize="30">{d.l}</SvgText>
+                <SvgText x={cx} y="1775" textAnchor="middle" fill="#BFE3DF" fontFamily={HEAVY} fontSize="30">{d.l}</SvgText>
               </G>
             );
           })}
@@ -283,9 +283,9 @@ export function PlacementShareArt({ r, name, wear, size, svgRef }) {
     <Svg ref={svgRef} width={size.w} height={size.h} viewBox={`0 0 ${W} ${H}`}>
       <Defs>
         <LinearGradient id="pbg" x1="0" y1="0" x2="0.4" y2="1">
-          <Stop offset="0" stopColor="#0E1E52" />
+          <Stop offset="0" stopColor="#062B2F" />
           <Stop offset="0.6" stopColor={NAVY} />
-          <Stop offset="1" stopColor="#2453C9" />
+          <Stop offset="1" stopColor="#13737A" />
         </LinearGradient>
         <RadialGradient id="pglow" cx="0.5" cy="0.5" r="0.5">
           <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.22" />
@@ -297,7 +297,7 @@ export function PlacementShareArt({ r, name, wear, size, svgRef }) {
       <Rect x={W / 3} y="0" width={W / 3} height="22" fill="#FFFFFF" />
       <Rect x={(2 * W) / 3} y="0" width={W / 3} height="22" fill={RED} />
       <SvgText x={W / 2} y="128" textAnchor="middle" fill="#FFFFFF" opacity={0.75} fontFamily={HEAVY} fontSize="34" letterSpacing="8">LE CANARD FRANÇAIS</SvgText>
-      {name ? <SvgText x={W / 2} y="196" textAnchor="middle" fill="#C7D6FF" fontFamily={BOLD} fontSize="46">{`${name.split(' ')[0].slice(0, 18)}, este é o meu`}</SvgText> : null}
+      {name ? <SvgText x={W / 2} y="196" textAnchor="middle" fill="#BFE3DF" fontFamily={BOLD} fontSize="46">{`${name.split(' ')[0].slice(0, 18)}, este é o meu`}</SvgText> : null}
       <SvgText x={W / 2} y={name ? '262' : '230'} textAnchor="middle" fill="#FFFFFF" fontFamily={DISPLAY} fontSize="64">nível de francês</SvgText>
 
       <Circle cx={W / 2} cy="470" r="250" fill="url(#pglow)" />
@@ -308,7 +308,7 @@ export function PlacementShareArt({ r, name, wear, size, svgRef }) {
 
       <SvgText x={W / 2} y="890" textAnchor="middle" fill={GOLD} fontFamily={DISPLAY} fontSize="210">{level}</SvgText>
       <SvgText x={W / 2} y="965" textAnchor="middle" fill="#FFFFFF" fontFamily={HEAVY} fontSize="42">{LEVEL_NAMES[level].toUpperCase()}</SvgText>
-      {!r.passedAll && r.working ? <SvgText x={W / 2} y="1020" textAnchor="middle" fill="#C7D6FF" fontFamily={BOLD} fontSize="34">{`Agora rumo ao ${r.working}`}</SvgText> : null}
+      {!r.passedAll && r.working ? <SvgText x={W / 2} y="1020" textAnchor="middle" fill="#BFE3DF" fontFamily={BOLD} fontSize="34">{`Agora rumo ao ${r.working}`}</SvgText> : null}
 
       {P_LEVELS.map((l, i) => {
         const sc = r.levels?.[l];
@@ -332,13 +332,13 @@ export function PlacementShareArt({ r, name, wear, size, svgRef }) {
           <G key={lab}>
             <Rect x={x0} y="1500" width={cw} height="170" rx="30" fill="#FFFFFF" opacity={0.1} />
             <SvgText x={x0 + cw / 2} y="1590" textAnchor="middle" fill="#FFFFFF" fontFamily={DISPLAY} fontSize="70">{`${v}%`}</SvgText>
-            <SvgText x={x0 + cw / 2} y="1640" textAnchor="middle" fill="#C7D6FF" fontFamily={BOLD} fontSize="30">{lab}</SvgText>
+            <SvgText x={x0 + cw / 2} y="1640" textAnchor="middle" fill="#BFE3DF" fontFamily={BOLD} fontSize="30">{lab}</SvgText>
           </G>
         );
       })}
 
       <SvgText x={W / 2} y="1790" textAnchor="middle" fill="#FFFFFF" fontFamily={DISPLAY} fontSize="40">Teste no estilo TCF · A1 → C1</SvgText>
-      <SvgText x={W / 2} y="1850" textAnchor="middle" fill="#C7D6FF" fontFamily={BOLD} fontSize="32">E você, qual é o seu nível?</SvgText>
+      <SvgText x={W / 2} y="1850" textAnchor="middle" fill="#BFE3DF" fontFamily={BOLD} fontSize="32">E você, qual é o seu nível?</SvgText>
     </Svg>
   );
 }

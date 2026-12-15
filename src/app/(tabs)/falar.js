@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum } from '../../theme';
-import { T, Tap, Section, Row, Button, Sheet } from '../../components/ui';
+import { T, Tap, Section, Row, Button, Sheet, Hero, Eyebrow } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { Appear } from '../../components/extras';
@@ -44,11 +44,17 @@ export default function Speak() {
       ) : null}
 
       {/* CTA principal + atalhos em linhas */}
-      <View style={{ marginTop: 24, gap: 4, padding: 20, borderRadius: radius.xl, backgroundColor: t.surface }}>
-        <T v="h3">Avaliação de fala</T>
-        <T v="small">Grave uma frase e receba nota palavra por palavra.</T>
-        <Button title="Gravar e avaliar" icon="mic" onPress={() => router.push('/speak')} style={{ marginTop: 12 }} />
-      </View>
+      <Hero style={{ marginTop: 20 }} padding={22}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1, gap: 6 }}>
+            <Eyebrow color={t.heroText2}>Avaliação de fala</Eyebrow>
+            <Text style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.3, color: t.heroText }}>Fale, e o Canard dá a nota</Text>
+            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: t.heroText2 }}>Grave uma frase e veja palavra por palavra.</Text>
+          </View>
+          <Duck mood="happy" size={72} noBadge />
+        </View>
+        <Button title="Gravar e avaliar" icon="mic" variant="inverse" onPress={() => router.push('/speak')} style={{ marginTop: 18 }} />
+      </Hero>
 
       <View style={{ marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, overflow: 'hidden' }}>
         <Row icon="swap" title="Falar e traduzir" subtitle="PT ⇄ FR por voz" onPress={() => router.push('/translate')} />
@@ -81,7 +87,7 @@ export default function Speak() {
         return (
           <Tap key={s.id} scaleTo={0.97} accessibilityLabel={`${s.title}, nível ${s.level}${open ? '' : ', bloqueada'}`} onPress={() => (open ? router.push({ pathname: '/conversation/[id]', params: { id: s.id } }) : toast(`Libera no nível ${unlockAt(s.level)}`))} style={{ width: 196, minHeight: 196, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, gap: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 56, height: 56, borderRadius: radius.md, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontSize: 30, opacity: open ? 1 : 0.45 }}>{s.emoji}</Text>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, height: 26, borderRadius: 13, backgroundColor: open ? t.skySoft : t.surface2 }}>
@@ -90,7 +96,7 @@ export default function Speak() {
               </View>
             </View>
             <View style={{ gap: 4 }}>
-              <Text numberOfLines={2} style={{ fontFamily: fonts.bodyHeavy, fontSize: 17, lineHeight: 22, color: open ? t.text : t.text3 }}>{s.title}</Text>
+              <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 19, lineHeight: 24, color: open ? t.text : t.text3 }}>{s.title}</Text>
               <Text numberOfLines={3} style={{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.text3 }}>{s.goal}</Text>
             </View>
           </Tap>

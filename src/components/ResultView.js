@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { View, Text, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, fonts, tnum } from '../theme';
-import { T, Button } from './ui';
+import { T, Button, Hero, Eyebrow } from './ui';
 import Duck from './Duck';
 import Icon from './Icon';
 import { Confetti, CountUp, Appear } from './extras';
@@ -10,10 +10,11 @@ import { fx } from '../services/feedback';
 
 // Métrica do resultado: número grande e legenda, sem caixa colorida.
 function Tile({ label, children }) {
+  const t = useTheme();
   return (
     <View style={{ flex: 1, gap: 2 }}>
       {children}
-      <T v="caption">{label}</T>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.heroText2 }}>{label}</Text>
     </View>
   );
 }
@@ -31,23 +32,24 @@ export default function ResultView({ title, subtitle, xp, correct, total, second
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
       <Confetti run={passed} />
       <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: 40 + insets.bottom, alignItems: 'center' }}>
-        <Appear><Duck mood={mood || (passed ? (pct === 100 ? 'proud' : 'celebrate') : 'comfort')} size={140} /></Appear>
-        <Appear delay={120}>
-          <T v="h1" center style={{ marginTop: 10 }}>{title}</T>
-          {subtitle ? <T v="body" center color={t.text2} style={{ marginTop: 6, maxWidth: 320 }}>{subtitle}</T> : null}
-        </Appear>
-        <Appear delay={240} style={{ alignSelf: 'stretch' }}>
-          <View accessible accessibilityLabel={`Mais ${xp} XP, precisão de ${pct}%, tempo de ${m} minutos e ${s} segundos`} style={{ flexDirection: 'row', gap: 16, marginTop: 32, paddingTop: 24, borderTopWidth: 1, borderTopColor: t.border }}>
-            <Tile label="XP">
-              <CountUp to={xp} style={[{ fontFamily: fonts.bodyBold, fontSize: 28, lineHeight: 34, color: t.text }, tnum]} prefix="+" />
-            </Tile>
-            <Tile label="Precisão">
-              <CountUp to={pct} style={[{ fontFamily: fonts.bodyBold, fontSize: 28, lineHeight: 34, color: t.text }, tnum]} suffix="%" />
-            </Tile>
-            <Tile label="Tempo">
-              <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 28, lineHeight: 34, color: t.text }, tnum]}>{m}:{String(s).padStart(2, '0')}</Text>
-            </Tile>
-          </View>
+        {/* Pico-fim: o fim da lição é um cartaz em canard, com o pato, o título e os três números */}
+        <Appear style={{ alignSelf: 'stretch' }}>
+          <Hero padding={24} style={{ alignItems: 'center', marginTop: 8 }}>
+            <Duck mood={mood || (passed ? (pct === 100 ? 'proud' : 'celebrate') : 'comfort')} size={132} />
+            <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 34, lineHeight: 40, letterSpacing: -0.5, color: t.heroText, textAlign: 'center', marginTop: 8 }}>{title}</Text>
+            {subtitle ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 23, color: t.heroText2, textAlign: 'center', marginTop: 6, maxWidth: 320 }}>{subtitle}</Text> : null}
+            <View accessible accessibilityLabel={`Mais ${xp} XP, precisão de ${pct}%, tempo de ${m} minutos e ${s} segundos`} style={{ alignSelf: 'stretch', flexDirection: 'row', gap: 16, marginTop: 24, paddingTop: 20, borderTopWidth: 1, borderTopColor: t.heroTrack }}>
+              <Tile label="XP">
+                <CountUp to={xp} style={[{ fontFamily: fonts.display, fontSize: 32, lineHeight: 38, color: t.heroText }, tnum]} prefix="+" />
+              </Tile>
+              <Tile label="Precisão">
+                <CountUp to={pct} style={[{ fontFamily: fonts.display, fontSize: 32, lineHeight: 38, color: t.heroText }, tnum]} suffix="%" />
+              </Tile>
+              <Tile label="Tempo">
+                <Text style={[{ fontFamily: fonts.display, fontSize: 32, lineHeight: 38, color: t.heroText }, tnum]}>{m}:{String(s).padStart(2, '0')}</Text>
+              </Tile>
+            </View>
+          </Hero>
         </Appear>
         {bestCombo >= 3 ? (
           <Appear delay={320} style={{ alignSelf: 'stretch' }}>
@@ -57,8 +59,8 @@ export default function ResultView({ title, subtitle, xp, correct, total, second
         {words.length ? (
           <Appear delay={380} style={{ alignSelf: 'stretch' }}>
             <View style={{ marginTop: 32 }}>
-              <T v="label" style={{ marginBottom: 8 }}>Palavras desta lição</T>
-              <Text style={{ fontFamily: fonts.displayItalic, color: t.text, fontSize: 18, lineHeight: 28 }}>
+              <Eyebrow style={{ marginBottom: 8 }}>Palavras desta lição</Eyebrow>
+              <Text style={{ fontFamily: fonts.displayItalic, color: t.text, fontSize: 20, lineHeight: 30 }}>
                 {words.slice(0, 12).map((w) => w.fr).join(' · ')}
               </Text>
             </View>

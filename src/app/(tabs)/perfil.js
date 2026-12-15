@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum } from '../../theme';
-import { T, Stat, ProgressBar, Section, Row, Button, Tricolore } from '../../components/ui';
+import { T, Stat, ProgressBar, Section, Row, Button, Tricolore, Hero, Eyebrow } from '../../components/ui';
 import { WeeklySummaryCard } from '../../components/Weekly';
 import PhotoSheet from '../../components/PhotoSheet';
 import SkillHistory from '../../components/SkillHistory';
@@ -75,31 +75,33 @@ export default function Profile() {
 
       <View style={{ paddingHorizontal: 20 }}>
         {/* NÍVEL */}
-        <View style={{ marginTop: 16, gap: 8, padding: 18, borderRadius: radius.xl, backgroundColor: t.hero }}>
+        <Hero style={{ marginTop: 20, gap: 8 }} padding={22}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Tricolore />
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.heroText2 }}>Seu título</Text>
+            <Eyebrow color={t.heroText2}>Seu título</Eyebrow>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-            <Text style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: 34, lineHeight: 42, color: t.heroText }}>{lvl.name} <Text style={{ fontFamily: fonts.bodySemi, fontStyle: 'normal', color: t.heroText2, fontSize: 15 }}>· {lvl.pt}</Text></Text>
+            <Text style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: 38, lineHeight: 46, color: t.heroText }}>{lvl.name} <Text style={{ fontFamily: fonts.bodySemi, fontStyle: 'normal', color: t.heroText2, fontSize: 15 }}>· {lvl.pt}</Text></Text>
             <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.heroText2 }, tnum]}>{state.xp} XP</Text>
           </View>
           <ProgressBar value={lvl.progress} track={t.heroTrack} />
           <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 14, color: t.heroText2 }, tnum]}>{lvl.next ? `${lvl.toNext} XP para ` : 'Nível máximo'}{lvl.next ? <Text style={{ fontFamily: fonts.displayItalic, color: t.heroText }}>{lvl.next.name}</Text> : null}</Text>
-        </View>
+        </Hero>
 
         {/* NÚMEROS: tipografia, sem caixas */}
         {/* Ofensiva em destaque (azul noite) e os outros números numa linha só: nada de grade de blocos iguais */}
-        <View style={{ marginTop: 10, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Icon name="flame" size={36} color={t.streak} fill={t.streak} stroke={1.6} />
+        <View style={{ marginTop: 12, padding: 18, borderRadius: radius.lg, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <View style={{ width: 52, height: 52, borderRadius: radius.md, backgroundColor: t.warnSoft, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="flame" size={30} color={t.streak} fill={t.streak} stroke={1.6} />
+          </View>
           <View style={{ flex: 1 }}>
-            <Text style={[{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: t.text }, tnum]}>{state.streak.count} {state.streak.count === 1 ? 'dia seguido' : 'dias seguidos'}</Text>
+            <Text style={[{ fontFamily: fonts.display, fontSize: 24, lineHeight: 30, color: t.text }, tnum]}>{state.streak.count} {state.streak.count === 1 ? 'dia seguido' : 'dias seguidos'}</Text>
             <T v="caption" style={tnum}>Ofensiva · seu recorde é {state.streak.best}</T>
           </View>
         </View>
         {/* Carteira: os euros que você ganha nas lições e gasta na loja */}
         <Pressable onPress={() => router.push('/shop')} accessibilityRole="button" accessibilityLabel={`Carteira: ${state.coins} euros. Abrir a loja`} style={({ pressed }) => ({ marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, opacity: pressed ? 0.85 : 1 })}>
-          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: t.goldSoft, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 52, height: 52, borderRadius: radius.md, backgroundColor: t.goldSoft, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ fontFamily: fonts.display, fontSize: 22, color: t.goldText }}>€</Text>
           </View>
           <View style={{ flex: 1 }}>

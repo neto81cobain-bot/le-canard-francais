@@ -21,7 +21,7 @@ function TabBar({ state, navigation, emitter, navigateToTab }) {
   const { desktop } = useDesktop();
   if (desktop) return null; // no computador a navegação fica na barra lateral
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: t.tabBar, borderTopWidth: 1, borderTopColor: t.border, paddingBottom: Math.max(insets.bottom, 8), paddingTop: 8, paddingHorizontal: 6 }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: t.tabBar, borderTopWidth: 1, borderTopColor: t.border, paddingBottom: Math.max(insets.bottom, 10), paddingTop: 10, paddingHorizontal: 6 }}>
       {state.routes.map((route, i) => {
         const cfg = TABS[route.name];
         if (!cfg) return null;
@@ -47,10 +47,13 @@ function TabBar({ state, navigation, emitter, navigateToTab }) {
               else if (navigation?.navigate) navigation.navigate(route.name);
               else router.navigate(route.name === 'index' ? '/' : '/' + route.name);
             }}
-            style={{ flex: 1, alignItems: 'center', gap: 3, paddingVertical: 4, minHeight: minTouch }}
+            style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 2, minHeight: minTouch }}
           >
-            <Icon name={focused ? cfg.icon + '_on' : cfg.icon} size={24} color={color} fill={focused ? color : 'none'} stroke={2.1} style={{ marginTop: 4 }} />
-            <Text style={{ fontFamily: focused ? fonts.bodyBold : fonts.bodySemi, fontSize: 12, color }}>{cfg.label}</Text>
+            {/* Aba ativa: pílula canard suave atrás do ícone (forma + cor + peso, não só cor) */}
+            <View style={{ width: 60, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? t.tabPill : 'transparent' }}>
+              <Icon name={focused ? cfg.icon + '_on' : cfg.icon} size={22} color={color} fill={focused ? color : 'none'} stroke={2.1} />
+            </View>
+            <Text style={{ fontFamily: focused ? fonts.bodyHeavy : fonts.bodySemi, fontSize: 12, color: focused ? t.text : t.text3 }}>{cfg.label}</Text>
           </Pressable>
         );
       })}

@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum } from '../../theme';
-import { T, Tap, Button, Tricolore } from '../../components/ui';
+import { T, Tap, Button, Tricolore, Hero, Eyebrow } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { Appear } from '../../components/extras';
@@ -94,22 +94,22 @@ export default function Practice() {
           : { label: 'Revisão em dia', n: null, unit: 'Que tal 5 minutos para manter o ritmo?', cta: 'Treinar 5 minutos', mood: 'happy', go: () => go('quick') };
         return (
           <Appear>
-            <View style={{ marginTop: 16, padding: 18, borderRadius: radius.xl, backgroundColor: t.hero, overflow: 'hidden' }}>
+            <Hero style={{ marginTop: 16 }} padding={22}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <Tricolore width={24} />
-                    <T v="label" color={t.heroText2}>{f.label}</T>
+                    <Eyebrow color={t.heroText2}>{f.label}</Eyebrow>
                   </View>
                   {f.n != null ? (
-                    <Text style={[{ fontFamily: fonts.display, fontSize: 52, lineHeight: 58, color: t.heroText, marginTop: 4 }, tnum]}>{f.n}</Text>
+                    <Text style={[{ fontFamily: fonts.display, fontSize: 64, lineHeight: 70, letterSpacing: -1, color: t.heroText, marginTop: 4 }, tnum]}>{f.n}</Text>
                   ) : null}
                   <Text style={{ fontFamily: fonts.bodyBold, fontSize: f.n != null ? 15 : 18, lineHeight: f.n != null ? 20 : 24, color: f.n != null ? t.heroText2 : t.heroText, marginTop: f.n != null ? 0 : 8 }}>{f.unit}</Text>
                 </View>
                 <Duck mood={f.mood} size={84} />
               </View>
-              <Button title={f.cta} onPress={f.go} style={{ marginTop: 16 }} />
-            </View>
+              <Button title={f.cta} variant="inverse" onPress={f.go} style={{ marginTop: 16 }} />
+            </Hero>
           </Appear>
         );
       })()}

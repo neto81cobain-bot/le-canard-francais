@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, unitColors, tnum, radius } from '../../theme';
-import { T, Button, ProgressBar, Bubble, Tricolore } from '../../components/ui';
+import { T, Button, ProgressBar, Bubble, Tricolore, Hero, Eyebrow } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { Appear, AudioButton, SpeakableText } from '../../components/extras';
@@ -53,9 +53,9 @@ export default function LessonScreen() {
           <Appear>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Tricolore />
-              <T v="label" color={t.text3}>Unidade {unit.number} · {lesson.story ? 'História' : `Lição ${lesson.index + 1}`}</T>
+              <Eyebrow>Unidade {unit.number} · {lesson.story ? 'História' : `Lição ${lesson.index + 1}`}</Eyebrow>
             </View>
-            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 36, lineHeight: 44, color: t.text, marginTop: 10 }}>{lesson.title}</Text>
+            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 42, lineHeight: 48, letterSpacing: -0.6, color: t.text, marginTop: 10 }}>{lesson.title}</Text>
             <T v="body" color={t.text2} style={{ marginTop: 4 }}>{lesson.goal}</T>
           </Appear>
           <Appear delay={150}>
@@ -66,11 +66,11 @@ export default function LessonScreen() {
           </Appear>
           {lesson.vocab.length ? (
             <Appear delay={300}>
-              <View style={{ marginTop: 24, padding: 20, borderRadius: radius.xl, backgroundColor: t.hero }}>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.heroText2 }}>Você vai aprender</Text>
+              <Hero style={{ marginTop: 24 }}>
+                <Eyebrow color={t.heroText2}>Você vai aprender</Eyebrow>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
                   {lesson.vocab.slice(0, 6).map((v) => (
-                    <Pressable key={v.fr} onPress={() => speak(v.fr)} accessibilityLabel={`Ouvir ${v.fr}, ${v.pt}`} style={({ pressed }) => ({ paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, backgroundColor: pressed ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.12)' })}>
+                    <Pressable key={v.fr} onPress={() => speak(v.fr)} accessibilityLabel={`Ouvir ${v.fr}, ${v.pt}`} style={({ pressed }) => ({ paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.md, backgroundColor: pressed ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.13)' })}>
                       <Text style={{ fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 22, color: t.heroText }}>{v.fr}</Text>
                     </Pressable>
                   ))}
@@ -81,7 +81,7 @@ export default function LessonScreen() {
                   ) : null}
                 </View>
                 <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.heroText2, marginTop: 12 }}>Toque numa palavra para ouvir</Text>
-              </View>
+              </Hero>
             </Appear>
           ) : null}
           <Appear delay={400}>
@@ -93,7 +93,7 @@ export default function LessonScreen() {
               ].map(([ic, v, l], i) => (
                 <View key={l} style={{ flex: 1, alignItems: 'center', gap: 2, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.border }}>
                   <Icon name={ic} size={18} color={t.icon} stroke={2} />
-                  <Text style={[{ fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: t.text }, tnum]}>{v}</Text>
+                  <Text style={[{ fontFamily: fonts.display, fontSize: 26, lineHeight: 32, color: t.text }, tnum]}>{v}</Text>
                   <T v="caption">{l}</T>
                 </View>
               ))}

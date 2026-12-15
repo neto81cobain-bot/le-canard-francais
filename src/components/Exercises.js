@@ -16,13 +16,14 @@ import { shuffle } from '../engine/exercises';
 // Shared option card
 export function OptionCard({ label, sub, emoji, icon, selected, status, onPress, disabled, big, style }) {
   const t = useTheme();
-  const border = status === 'ok' ? t.success : status === 'bad' ? t.error : selected ? t.text : t.borderStrong;
-  const bg = status === 'ok' ? t.successSoft : status === 'bad' ? t.errorSoft : selected ? t.surface2 : t.surface;
+  // Escolhida = borda e fundo canard (forma + cor), certa = verde, errada = tijolo.
+  const border = status === 'ok' ? t.success : status === 'bad' ? t.error : selected ? t.primary : t.border;
+  const bg = status === 'ok' ? t.successSoft : status === 'bad' ? t.errorSoft : selected ? t.primarySoft : t.surface;
   return (
-    <Tap testID="kb-opt" onPress={onPress} disabled={disabled} accessibilityLabel={[label, sub, status === 'ok' ? 'certa' : status === 'bad' ? 'errada' : null].filter(Boolean).join(', ')} accessibilityState={{ selected: !!selected, disabled: !!disabled }} style={[{ borderRadius: radius.md, borderWidth: selected || status ? 1.5 : 1, borderColor: border, backgroundColor: bg, paddingVertical: big ? 18 : 15, paddingHorizontal: 16, alignItems: emoji || icon ? 'center' : 'flex-start', justifyContent: 'center', gap: 6 }, style]}>
+    <Tap testID="kb-opt" onPress={onPress} disabled={disabled} accessibilityLabel={[label, sub, status === 'ok' ? 'certa' : status === 'bad' ? 'errada' : null].filter(Boolean).join(', ')} accessibilityState={{ selected: !!selected, disabled: !!disabled }} style={[{ borderRadius: radius.lg, borderWidth: selected || status ? 2 : 1.5, borderBottomWidth: selected || status ? 2 : 3, borderColor: border, backgroundColor: bg, paddingVertical: big ? 18 : 16, paddingHorizontal: 16, alignItems: emoji || icon ? 'center' : 'flex-start', justifyContent: 'center', gap: 6 }, style]}>
       {emoji ? <Text style={{ fontSize: 40 }}>{emoji}</Text> : null}
-      {icon ? <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={26} color={t.text} stroke={2.4} /></View> : null}
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 17, color: t.text, textAlign: emoji || icon ? 'center' : 'left' }}>{label}</Text>
+      {icon ? <View style={{ width: 52, height: 52, borderRadius: radius.md, backgroundColor: selected ? t.surface : t.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={26} color={t.icon} stroke={2.4} /></View> : null}
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 17, color: selected && !status ? (t.mode === 'dark' ? t.link : t.primaryDark) : t.text, textAlign: emoji || icon ? 'center' : 'left' }}>{label}</Text>
       {sub ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text2 }}>{sub}</Text> : null}
     </Tap>
   );
@@ -31,7 +32,7 @@ export function OptionCard({ label, sub, emoji, icon, selected, status, onPress,
 function Prompt({ title, children, mood = 'happy' }) {
   return (
     <View style={{ marginBottom: 20 }}>
-      {title ? <T v="h3" style={{ marginBottom: 14 }}>{title}</T> : null}
+      {title ? <T v="h2" style={{ marginBottom: 16 }}>{title}</T> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Duck size={78} mood={mood} noBadge={mood === 'happy'} />
         <View style={{ flex: 1 }}>{children}</View>
@@ -140,7 +141,7 @@ export function BuildEx({ ex, value: rawValue, onChange, locked, autoAudio }) {
     onChange(value.filter((v) => v.id !== tile.id));
   };
   const Tile = ({ tile, onPress, ghost }) => (
-    <Pressable onPress={onPress} disabled={ghost} accessibilityElementsHidden={ghost} importantForAccessibility={ghost ? 'no-hide-descendants' : 'auto'} accessibilityRole="button" accessibilityLabel={tile.w} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1, borderColor: ghost ? 'transparent' : t.borderStrong, backgroundColor: ghost ? t.surface2 : t.surface }}>
+    <Pressable onPress={onPress} disabled={ghost} accessibilityElementsHidden={ghost} importantForAccessibility={ghost ? 'no-hide-descendants' : 'auto'} accessibilityRole="button" accessibilityLabel={tile.w} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1.5, borderBottomWidth: ghost ? 1.5 : 3, borderColor: ghost ? 'transparent' : t.border, backgroundColor: ghost ? t.surface2 : t.surface }}>
       <Text style={{ fontFamily: fonts.bodyBold, fontSize: 17, color: ghost ? 'transparent' : t.text }}>{tile.w}</Text>
     </Pressable>
   );
@@ -281,7 +282,7 @@ export function MatchEx({ ex, onComplete }) {
         onPress={() => {
           if (side === 'L') { setSelL(item.id); speak(item.text); } else setSelR(item.id);
         }}
-        style={{ minHeight: 58, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1, opacity: isDone ? 0.6 : 1, borderColor: isWrong ? t.error : isDone ? t.success : sel ? t.text : t.borderStrong, backgroundColor: isWrong ? t.errorSoft : isDone ? t.successSoft : sel ? t.surface2 : t.surface }}
+        style={{ minHeight: 58, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1, opacity: isDone ? 0.6 : 1, borderColor: isWrong ? t.error : isDone ? t.success : sel ? t.primary : t.border, borderWidth: sel || isWrong || isDone ? 2 : 1.5, backgroundColor: isWrong ? t.errorSoft : isDone ? t.successSoft : sel ? t.primarySoft : t.surface }}
       >
         <Text style={{ fontFamily: side === 'L' ? fonts.displayItalic : fonts.bodyBold, fontSize: 16, color: t.text, textAlign: 'center' }}>{item.text}</Text>
       </Tap>

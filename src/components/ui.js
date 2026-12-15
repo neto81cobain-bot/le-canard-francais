@@ -3,7 +3,7 @@ import React, { useRef, useEffect } from 'react';
 import { View, Text, Pressable, Animated, StyleSheet, ScrollView, Modal, ActivityIndicator, Easing, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { useTheme, fonts, radius, type, minTouch, readableOn, tnum, tricolore } from '../theme';
 import Icon from './Icon';
 import { fx } from '../services/feedback';
@@ -51,19 +51,22 @@ export function Tap({ onPress, style, children, disabled, haptic = true, scaleTo
 }
 
 // ─── BUTTON ───────────────────────────────────────────────
-// Plano, sem degrau 3D. A cor de ação (primary) é para o CTA principal da tela.
+// Retângulo macio (raio 16), sem pílula e sem degrau 3D. Um primário por tela.
+// primary = bleu canard; inverse = creme sobre os destaques em canard; secondary = tonal (fundo canard suave);
+// accent = laranja do bico, só para "você está aqui"; ghost = só texto.
 export function Button({ title, onPress, variant = 'primary', icon, disabled, loading, style, small, color, testID }) {
   const t = useTheme();
   const variants = {
     ...t.btn,
-    secondary: { bg: 'transparent', fg: t.text, border: t.borderStrong },
-    ghost: { bg: 'transparent', fg: t.text2 },
+    secondary: { bg: t.primarySoft, fg: t.mode === 'dark' ? t.link : t.primaryDark },
+    outline: { bg: 'transparent', fg: t.text, border: t.borderStrong },
+    ghost: { bg: 'transparent', fg: t.link },
   };
   const base = variants[variant] || variants.primary;
   // Cor personalizada: escolhe texto branco ou escuro conforme o contraste
   const v = color ? { ...base, fg: readableOn(color, base.fg) } : base;
   const bg = color || v.bg;
-  const h = small ? 44 : 54;
+  const h = small ? 44 : 56;
   const off = disabled ? { bg: t.surface2, fg: t.text3 } : null;
   return (
     <Tap
@@ -72,18 +75,18 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
       accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
       disabled={disabled || loading}
       onPress={onPress}
-      scaleTo={0.98}
+      scaleTo={0.97}
       style={[
         {
           height: h,
-          borderRadius: radius.pill,
+          borderRadius: small ? radius.md : radius.btn,
           backgroundColor: off ? off.bg : bg,
-          borderWidth: v.border && !off ? 1 : 0,
+          borderWidth: v.border && !off ? 1.5 : 0,
           borderColor: v.border,
           alignItems: 'center',
           justifyContent: 'center',
           flexDirection: 'row',
-          gap: 8,
+          gap: 10,
           paddingHorizontal: 20,
         },
         style,
@@ -93,12 +96,49 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
         <ActivityIndicator color={off ? off.fg : v.fg} />
       ) : (
         <>
-          {icon ? <Icon name={icon} size={small ? 18 : 20} color={off ? off.fg : v.fg} stroke={2.2} /> : null}
-          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: small ? 15 : 17, letterSpacing: 0.1, color: off ? off.fg : v.fg }}>{title}</Text>
+          {icon ? <Icon name={icon} size={small ? 18 : 20} color={off ? off.fg : v.fg} stroke={2.3} /> : null}
+          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: small ? 15 : 17, letterSpacing: 0.2, color: off ? off.fg : v.fg }}>{title}</Text>
         </>
       )}
     </Tap>
   );
+}
+
+// ─── WAVES ────────────────────────────────────────────────
+// Assinatura da repaginada: ondas finas de lago no canto dos destaques em canard (o pato está na água).
+// Puramente decorativa: o leitor de tela pula.
+export function Waves({ color, opacity = 1, style }) {
+  const t = useTheme();
+  const c = color || t.heroLine;
+  const lines = [0, 1, 2, 3, 4, 5, 6];
+  return (
+    <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={[StyleSheet.absoluteFill, { opacity }, style]}>
+      <Svg width="100%" height="100%" viewBox="0 0 360 220" preserveAspectRatio="xMaxYMax slice">
+        {lines.map((i) => {
+          const y = 96 + i * 18;
+          const a = 7 + i;
+          return <Path key={i} d={`M120 ${y} C150 ${y - a}, 170 ${y - a}, 200 ${y} S250 ${y + a}, 280 ${y} S330 ${y - a}, 380 ${y}`} stroke={c} strokeWidth={2.4} fill="none" strokeLinecap="round" />;
+        })}
+      </Svg>
+    </View>
+  );
+}
+
+// Destaque em canard com as ondas: o cartão mais importante de cada aba.
+export function Hero({ children, style, waves = true, padding = 20 }) {
+  const t = useTheme();
+  return (
+    <View style={[{ borderRadius: radius.xl, backgroundColor: t.hero, padding, overflow: 'hidden' }, style]}>
+      {waves ? <Waves /> : null}
+      {children}
+    </View>
+  );
+}
+
+// Rótulo pequeno acima de um título (unidade, seção do destaque).
+export function Eyebrow({ children, color, style }) {
+  const t = useTheme();
+  return <Text style={[type.eyebrow, { color: color || t.text3, letterSpacing: 0.4, fontSize: 13, lineHeight: 18 }, tnum, style]}>{children}</Text>;
 }
 
 // ─── CARD ─────────────────────────────────────────────────
@@ -245,8 +285,8 @@ export function Header({ title, back = true, right, onBack }) {
 export function Section({ title, action, onAction, style }) {
   const t = useTheme();
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 32, marginBottom: 8 }, style]}>
-      <T v="h3">{title}</T>
+    <View style={[{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 36, marginBottom: 12, gap: 12 }, style]}>
+      <T v="h3" style={{ flex: 1 }}>{title}</T>
       {action ? (
         <Pressable onPress={onAction} hitSlop={14} accessibilityRole="button">
           <Text style={{ fontFamily: fonts.bodyBold, color: t.link, fontSize: 14 }}>{action}</Text>
@@ -313,7 +353,7 @@ export function Tricolore({ width = 36, style }) {
 export function Bubble({ children, style, tail = 'left', tone }) {
   const t = useTheme();
   return (
-    <View style={[{ backgroundColor: tone || t.surface, borderRadius: 18, borderWidth: 1, borderColor: t.border, paddingVertical: 12, paddingHorizontal: 16 }, tail === 'left' && { borderBottomLeftRadius: 4 }, tail === 'top' && { borderTopLeftRadius: 4 }, style]}>
+    <View style={[{ backgroundColor: tone || t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, paddingVertical: 12, paddingHorizontal: 16 }, tail === 'left' && { borderBottomLeftRadius: 4 }, tail === 'top' && { borderTopLeftRadius: 4 }, style]}>
       {children}
     </View>
   );
@@ -325,7 +365,7 @@ export function Stat({ icon, value, label, style }) {
   const t = useTheme();
   return (
     <View style={[{ flex: 1, gap: 2, paddingVertical: 4 }, style]}>
-      <T v="num" style={{ fontSize: 24, lineHeight: 30 }}>{value}</T>
+      <T v="num" style={{ fontSize: 28, lineHeight: 34 }}>{value}</T>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
         {icon ? <Icon name={icon} size={13} color={t.text3} stroke={2} /> : null}
         <T v="caption">{label}</T>
