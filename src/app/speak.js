@@ -12,6 +12,7 @@ import { Waveform } from '../components/Exercises';
 import { SPEAK_PHRASES, SOUNDS } from '../content/extras';
 import { SPEAK_CATEGORIES } from '../content/speakbank';
 import { useRecorder } from '../services/recorder';
+import MicGate from '../components/MicGate';
 import { evaluatePronunciation, aiAvailable } from '../services/ai';
 import { speak } from '../services/speech';
 import { isOnline } from '../services/net';
@@ -164,7 +165,8 @@ export default function SpeakScreen() {
                 <Icon name={rec.recording ? 'stop' : 'mic'} size={40} color={rec.recording ? t.btn.error.fg : t.heroText} stroke={2} fill={rec.recording ? t.btn.error.fg : 'none'} />
               </View>
             </Pressable>
-            <T v="small">{rec.phase === 'denied' ? 'Permita o microfone nas configurações do Android' : rec.recording ? 'Gravando… para sozinho quando você terminar' : 'Toque e fale a frase'}</T>
+            <T v="small">{rec.recording ? 'Gravando… para sozinho quando você terminar' : 'Toque e fale a frase'}</T>
+            <MicGate rec={rec} />
           </>
         )}
       </View>

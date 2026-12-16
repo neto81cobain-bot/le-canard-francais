@@ -19,8 +19,10 @@ export function T({ v = 'body', color, style, children, center, ...rest }) {
   const scaled = k !== 1 ? { fontSize: base.fontSize * k, lineHeight: base.lineHeight * k } : null;
   // Títulos viram cabeçalhos para o leitor de tela: dá para pular de seção em seção.
   const heading = v === 'h1' || v === 'h2' || v === 'h3' ? { accessibilityRole: 'header' } : null;
+  // Texto em francês lido com a voz francesa do leitor de tela (TalkBack/VoiceOver), não com a portuguesa.
+  const lang = v === 'fr' || v === 'frBig' || v === 'reading' ? { accessibilityLanguage: 'fr-FR' } : null;
   return (
-    <Text {...heading} style={[base, scaled, color && { color }, center && { textAlign: 'center' }, style]} {...rest}>
+    <Text {...heading} {...lang} style={[base, scaled, color && { color }, center && { textAlign: 'center' }, style]} {...rest}>
       {children}
     </Text>
   );

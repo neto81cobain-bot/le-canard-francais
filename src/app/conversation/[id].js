@@ -15,6 +15,7 @@ import { Confetti, AccentBar } from '../../components/extras';
 import { Waveform } from '../../components/Exercises';
 import { SCENARIOS } from '../../content/extras';
 import { useRecorder } from '../../services/recorder';
+import MicGate from '../../components/MicGate';
 import { conversationTurn, transcribeFrench, aiAvailable } from '../../services/ai';
 import { speak } from '../../services/speech';
 import AiSetup from '../../components/AiSetup';
@@ -185,6 +186,7 @@ export default function Conversation() {
           )}
         </View>
         {kb ? <AccentBar onInsert={(c) => setText(text + c)} /> : null}
+        <MicGate rec={rec} />
       </View>
     </KeyboardAwareView>
   );
