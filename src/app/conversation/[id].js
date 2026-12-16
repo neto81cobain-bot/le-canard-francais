@@ -180,7 +180,7 @@ export default function Conversation() {
             </Pressable>
           ) : (
             <Pressable accessibilityRole="button" accessibilityLabel={rec.recording ? 'Parar gravação' : 'Falar a frase'} disabled={busy} onPress={() => (rec.recording ? rec.stop() : rec.start())} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: rec.recording ? t.error : t.hero, alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.5 : 1 }}>
-              <Icon name={rec.recording ? 'stop' : 'mic'} size={24} color="#fff" fill={rec.recording ? '#fff' : 'none'} />
+              <Icon name={rec.recording ? 'stop' : 'mic'} size={24} color={rec.recording ? t.btn.error.fg : t.heroText} fill={rec.recording ? t.btn.error.fg : 'none'} />
             </Pressable>
           )}
         </View>

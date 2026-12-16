@@ -175,7 +175,7 @@ export default function Translate() {
               </Pressable>
             ) : (
               <Pressable accessibilityRole="button" accessibilityLabel={rec.recording ? 'Parar gravação' : 'Falar a frase'} onPress={() => (!online && !rec.recording ? toast('A tradução por voz precisa de internet. Digite a frase que eu guardo para depois!') : rec.recording ? rec.stop() : rec.start())} style={{ width: 52, height: 52, borderRadius: 26, opacity: online ? 1 : 0.5, backgroundColor: rec.recording ? t.error : t.hero, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={rec.recording ? 'stop' : 'mic'} size={24} color="#fff" fill={rec.recording ? '#fff' : 'none'} />
+                <Icon name={rec.recording ? 'stop' : 'mic'} size={24} color={rec.recording ? t.btn.error.fg : t.heroText} fill={rec.recording ? t.btn.error.fg : 'none'} />
               </Pressable>
             )}
           </View>

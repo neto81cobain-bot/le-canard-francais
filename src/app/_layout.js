@@ -9,14 +9,10 @@ import * as SystemUI from 'expo-system-ui';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { Fraunces_600SemiBold_Italic } from '@expo-google-fonts/fraunces/600SemiBold_Italic';
-import { Nunito_400Regular } from '@expo-google-fonts/nunito/400Regular';
 import { Nunito_500Medium } from '@expo-google-fonts/nunito/500Medium';
 import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
 import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
 import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
-import { Nunito_900Black } from '@expo-google-fonts/nunito/900Black';
-import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
-import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
 import { StoreProvider, useStore, getStateSnapshotForCloud } from '../store';
 import { ThemeProvider, useTheme } from '../theme';
 import Celebration from '../components/Celebration';
@@ -201,12 +197,10 @@ export default function RootLayout() {
     Fraunces_700Bold,
     Fraunces_600SemiBold,
     Fraunces_600SemiBold_Italic,
-    Nunito_400Regular,
     Nunito_500Medium,
     Nunito_600SemiBold,
     Nunito_700Bold,
-    Nunito_800ExtraBold, Nunito_900Black,
-    BarlowCondensed_600SemiBold, BarlowCondensed_700Bold,
+    Nunito_800ExtraBold,
   });
   useEffect(() => {
     if (loaded) SplashScreen.hideAsync().catch(() => {});

@@ -27,7 +27,7 @@ export default function Travel() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
         {TRAVEL.map((x) => (
           <Pressable key={x.id} onPress={() => setSit(x.id)}>
-            <Chip label={`${x.emoji} ${x.title}`} big bg={sit === x.id ? t.primary : t.surface2} color={sit === x.id ? '#fff' : t.text2} />
+            <Chip label={`${x.emoji} ${x.title}`} big bg={sit === x.id ? t.primary : t.surface2} color={sit === x.id ? t.onPrimary : t.text2} />
           </Pressable>
         ))}
       </View>

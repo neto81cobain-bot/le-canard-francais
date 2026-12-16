@@ -48,6 +48,9 @@ const light = {
   icon: '#0D5E64',
   successText: '#1F7A4D',
   goldText: '#8A5A00',
+  // Chama e XP como TEXTO (número da ofensiva, "+20 XP"): ≥ 4.5:1 no papel e no branco. streak/xp seguem para ícones (3:1).
+  streakText: '#A9440B', // 5.2:1 no papel
+  xpText: '#8A5A00',
   warnSoft: '#FBEBD6',
   primary: '#0D5E64', // bleu canard: botão principal, 7.4:1 com o texto creme
   primaryDark: '#0B4A50',
@@ -117,6 +120,8 @@ const dark = {
   icon: '#74CFCB',
   successText: '#5FD69A',
   goldText: '#FFC94D',
+  streakText: '#FF9B5E',
+  xpText: '#FFC94D',
   warnSoft: '#2A2216',
   primary: '#74CFCB', // canard clareado: no escuro a cor saturada "vibra"
   primaryDark: '#5BB8B4',
@@ -178,16 +183,18 @@ export const fonts = {
   displaySemi: 'Fraunces_600SemiBold',
   displayItalic: 'Fraunces_600SemiBold_Italic',
   body: 'Nunito_500Medium',
-  bodyRegular: 'Nunito_400Regular',
+  bodyRegular: 'Nunito_500Medium', // o 400 saiu: corpo é 500
   bodySemi: 'Nunito_600SemiBold',
   bodyBold: 'Nunito_700Bold',
   // Dois pesos de Nunito no app inteiro (Skill 2.0): 500 para ler, 700 para dar ênfase.
   // O 800 deixava botões e rótulos com cara de app infantil; bodyHeavy agora é o mesmo 700.
   bodyHeavy: 'Nunito_700Bold',
-  // Letreiro: sem serifa condensada, como as placas de rua e do metrô de Paris. Só em sinalização
-  // (placa da unidade, nome de estação, bilhete). É o que dá ao app uma voz que não é de template.
-  sign: 'BarlowCondensed_700Bold',
-  signSemi: 'BarlowCondensed_600SemiBold',
+  // Número-herói (ofensiva, placar final): o único lugar do 800.
+  stat: 'Nunito_800ExtraBold',
+  // Letreiro (placa, estação, bilhete). A Barlow Condensed saiu: no máximo 2 famílias (Fraunces + Nunito).
+  // As chaves ficam para não quebrar quem usa; agora apontam para a Nunito.
+  sign: 'Nunito_700Bold',
+  signSemi: 'Nunito_700Bold',
 };
 
 // ─── PARIS ────────────────────────────────────────────────
@@ -216,7 +223,8 @@ export const BOARD = { bg: '#12171E', band: '#1B222C', edge: '#2A3340', text: '#
 export const PLAQUE = { bg: '#1F3A5F', frame: '#2F5D46', line: 'rgba(255,255,255,0.92)', text: '#FFFFFF', text2: 'rgba(255,255,255,0.86)' };
 
 // Botões e campos usam `btn` (14): retângulo macio, não pílula. Destaques usam `xl` (28).
-export const radius = { xs: 6, sm: 8, md: 12, btn: 14, lg: 20, xl: 28, pill: 999 };
+// Escala única 8 · 12 · 16 · 24 · pílula (Le Canard 3.0). Chaves antigas mantidas como apelidos.
+export const radius = { xs: 8, sm: 8, md: 12, btn: 12, lg: 16, xl: 24, pill: 999, full: 999 };
 // Números alinhados (XP, dias, placar, %): use em qualquer Text que mostre número.
 export const tnum = { fontVariant: ['tabular-nums'] };
 export const space = (n) => n * 4;
@@ -235,23 +243,30 @@ export const minTouch = 48;
 
 // Escala tipográfica única: o componente <T v="..."> lê daqui.
 export const type = {
-  // Escala minimalista (iOS como referência): 12 · 13 · 15 · 17 · 20 · 22 · 28. Serifa (Fraunces) só nos títulos;
-  // o resto é texto de interface, sem gritar. Antes ia até 40 e tinha números de 64.
-  display: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.5 },
+  // Escala Le Canard 3.0: 12 · 14 · 16 · 20 · 24 · 32. Fraunces só em título de tela e de seção; o resto é Nunito
+  // em dois pesos (500 ler, 700 ênfase), 600 só na legenda e 800 só no número-herói. Corpo 16/24 (iOS 17, Android 16).
+  screenTitle: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },
+  sectionTitle: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26, letterSpacing: -0.2 },
+  cardTitle: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22 },
+  heroStat: { fontFamily: fonts.stat, fontSize: 32, lineHeight: 36, fontVariant: ['lining-nums', 'tabular-nums'] },
+  // Apelidos antigos, agora na escala nova (o componente <T v="..."> e as telas continuam funcionando).
+  display: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },
   h1: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },
   h2: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26, letterSpacing: -0.2 },
-  h3: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22 },
-  title: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 21 },
-  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
-  bodyBold: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 22 },
-  small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
-  caption: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16 },
-  label: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18 },
+  h3: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22 },
+  title: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22 },
+  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24 },
+  bodyBold: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 24 },
+  small: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
+  label: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20 },
+  caption: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 16 },
   fr: { fontFamily: fonts.displayItalic, fontSize: 20, lineHeight: 26 },
   frBig: { fontFamily: fonts.displayItalic, fontSize: 24, lineHeight: 30, letterSpacing: -0.2 },
+  // Leitura longa em francês (leitor de histórias): serifa 18/28.
+  reading: { fontFamily: fonts.displaySemi, fontSize: 18, lineHeight: 28 },
   num: { fontFamily: fonts.display, fontSize: 20, lineHeight: 24, letterSpacing: -0.2, fontVariant: ['lining-nums', 'tabular-nums'] },
-  // Rótulo pequeno acima de título: condensado e maiúsculo, mas discreto (12 pt, cinza).
-  eyebrow: { fontFamily: fonts.signSemi, fontSize: 12, lineHeight: 16, letterSpacing: 1, textTransform: 'uppercase' },
+  // Rótulo pequeno acima de título: maiúsculo e discreto.
+  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 16, letterSpacing: 0.8, textTransform: 'uppercase' },
 };
 
 // Seis tons de tinta que se repetem pela trilha: variam sem virar arco-íris.
@@ -295,9 +310,9 @@ export function elevation(t, level = 1) {
 // Durações e curvas únicas (Material 3 / Skill 2.0). Entrar desacelera, sair acelera, dentro da tela usa a padrão.
 export const motion = {
   instant: 100, // toque, troca de ícone
-  fast: 160, // estados de componente
-  base: 260, // componentes que entram
-  slow: 420, // telas, painéis
+  fast: 120, // estados de componente
+  base: 240, // componentes que entram
+  slow: 360, // telas, painéis
   stagger: 45, // atraso entre itens de uma cascata
   standard: Easing.bezier(0.2, 0, 0, 1),
   enter: Easing.bezier(0.05, 0.7, 0.1, 1),

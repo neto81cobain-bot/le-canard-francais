@@ -89,7 +89,7 @@ export default function HandsFree() {
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
         {GAPS.map(([ms, l]) => (
           <Pressable key={ms} onPress={() => setGap(ms)} style={{ flex: 1 }}>
-            <Chip label={l} big bg={gap === ms ? t.primary : t.surface2} color={gap === ms ? '#fff' : t.text2} />
+            <Chip label={l} big bg={gap === ms ? t.primary : t.surface2} color={gap === ms ? t.onPrimary : t.text2} />
           </Pressable>
         ))}
       </View>

@@ -40,7 +40,7 @@ export default function VerbScreen() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 16 }} contentContainerStyle={{ gap: 8 }}>
         {TENSES.map((x) => (
           <Pressable key={x.id} onPress={() => setTense(x.id)}>
-            <Chip label={x.name} big bg={tense === x.id ? t.primary : t.surface2} color={tense === x.id ? '#fff' : t.text2} />
+            <Chip label={x.name} big bg={tense === x.id ? t.primary : t.surface2} color={tense === x.id ? t.onPrimary : t.text2} />
           </Pressable>
         ))}
       </ScrollView>
