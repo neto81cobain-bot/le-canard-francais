@@ -32,6 +32,9 @@ function Stamp({ passed }) {
   useEffect(() => {
     if (a11y.reduceMotion) return;
     Animated.sequence([Animated.delay(450), Animated.spring(k, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true })]).start();
+    // o som e a vibração do carimbo batem junto com ele (450 ms + o primeiro quique da mola)
+    const id = passed ? setTimeout(() => fx.stamp(), 520) : null;
+    return () => clearTimeout(id);
   }, []);
   const ink = passed ? (t.mode === 'dark' ? '#B9A3F0' : '#5B3E9E') : t.text3;
   const d = new Date();

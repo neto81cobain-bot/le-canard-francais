@@ -10,6 +10,8 @@ const PACKS = {
     levelup: require('../../assets/sounds/canard/levelup.wav'),
     tap: require('../../assets/sounds/canard/tap.wav'),
     chest: require('../../assets/sounds/canard/chest.wav'),
+    // Assinatura do app: picote + carimbo do bilhete "VALIDÉ" no fim da lição (som gerado para o Le Canard).
+    stamp: require('../../assets/sounds/canard/stamp.wav'),
   },
   suave: {
     correct: require('../../assets/sounds/suave/correct.wav'),
@@ -50,8 +52,10 @@ function play(name) {
   ensureMode();
   try {
     const pack = PACKS[prefs.pack] ? prefs.pack : 'canard';
+    const src = PACKS[pack][name] || PACKS.canard[name];
+    if (!src) return;
     const key = pack + ':' + name;
-    if (!players[key]) players[key] = createAudioPlayer(PACKS[pack][name]);
+    if (!players[key]) players[key] = createAudioPlayer(src);
     const p = players[key];
     p.seekTo(0);
     p.play();
@@ -74,6 +78,15 @@ export const fx = {
   complete: () => { play('complete'); buzz('success'); },
   levelup: () => { play('levelup'); buzz('heavy'); },
   chest: () => { play('chest'); buzz('heavy'); },
+  // Carimbo: som de picote e duas batidas na mão (leve, depois forte), no ritmo do som.
+  stamp: () => {
+    play('stamp');
+    if (!prefs.haptics) return;
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      setTimeout(() => { try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy); } catch {} }, 85);
+    } catch {}
+  },
   tap: () => { buzz('select'); },
   select: () => { if (prefs.tapSound) play('tap'); buzz('select'); },
   preview: (pack) => { const old = prefs.pack; prefs = { ...prefs, pack }; play('correct'); prefs = { ...prefs, pack: old }; },

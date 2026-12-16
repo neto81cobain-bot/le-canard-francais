@@ -33,14 +33,13 @@ function Glyph({ emoji, size = 20, color }) {
 // Item: cartão de grade com ícone, nome e uma linha curta.
 // Cor suave por família: escuta, escrita, fala, palavras, provas e vida real.
 const TONE = { '⚡': 'blue', '🎯': 'coral', '🔥': 'ocre', '⏱️': 'blue', '👂': 'teal', '🎧': 'teal', '✍️': 'green', '📝': 'green', '📓': 'green', '🗣️': 'coral', '💬': 'coral', '🗨️': 'coral', '🗂️': 'ocre', '📐': 'ocre', '🃏': 'ocre', '📘': 'ocre', '📖': 'ocre', '🔁': 'ocre', '🎭': 'ocre', '🩻': 'plum', '🎓': 'plum', '✈️': 'plum', '🥖': 'plum', '📚': 'blue' };
-// Linha de lista (56 px): ícone na cor da família, nome, uma linha curta e a seta. Antes era um cartão de grade
+// Linha de lista (56 px): nome, uma linha curta e a seta. Sem ícone: ele só repetia o nome ao lado (Occam). Antes era um cartão de grade
 // de ~120 px; uma lista agrupada mostra o dobro de opções por tela e lê de cima a baixo, como Ajustes do iOS.
 function Tile({ emoji, title, sub, onPress, badge, done }) {
   const t = useTheme();
   const tn = toneOf(t, TONE[emoji] || 'blue');
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={[title, sub, done ? 'feito hoje' : null, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingVertical: 8, borderTopWidth: 1, borderTopColor: t.hairline || t.border, opacity: pressed ? 0.6 : 1 })}>
-      <View style={{ width: 24, alignItems: 'center' }}><Glyph emoji={emoji} size={20} color={t.icon} /></View>
       <View style={{ flex: 1 }}>
         <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 21, color: t.text }}>{title}</Text>
         {sub ? <Text numberOfLines={1} style={[{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: t.text3 }, tnum]}>{sub}</Text> : null}

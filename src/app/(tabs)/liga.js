@@ -285,18 +285,11 @@ export default function League() {
         </View>
         )}
 
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 28 }}>
-          {[
-            [record, 'Recorde semanal'],
-            [`${thisDays.filter((k) => (state.history?.[k] || 0) > 0).length}/7`, 'Dias ativos'],
-            [Math.max(0, record - weekXP), 'XP para o recorde'],
-          ].map(([v, l]) => (
-            <View key={l} style={{ ...elevation(t, 1), flex: 1, gap: 2, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface }}>
-              <Text style={[{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: t.text }, tnum]}>{v}</Text>
-              <T v="caption">{l}</T>
-            </View>
-          ))}
-        </View>
+        {/* Uma frase no lugar de 3 cartões de número (o "painel de métricas" de template). */}
+        <Text style={[{ fontFamily: fonts.body, fontSize: 14, lineHeight: 21, color: t.text2, marginTop: 20 }, tnum]}>
+          {`Você estudou ${thisDays.filter((k) => (state.history?.[k] || 0) > 0).length} de 7 dias esta semana. `}
+          {record > weekXP ? `Seu recorde semanal é ${record} XP: faltam ${record - weekXP} para batê-lo.` : `Esta já é sua melhor semana: ${weekXP} XP.`}
+        </Text>
 
         <Pressable onPress={() => setTab('amigos')} accessibilityRole="button" style={{ marginTop: 40, flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.hairline }}>
           <IconTile icon="users" size={40} tone="brand" />

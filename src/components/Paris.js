@@ -141,7 +141,6 @@ export function Itinerary({ items, line }) {
               </View>
             </View>
             <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 10 }}>
-              {it.icon ? <Icon name={it.icon} size={16} color={it.done ? t.text3 : t.text2} /> : null}
               <Text numberOfLines={1} style={{ flex: 1, fontFamily: here ? fonts.bodyBold : fonts.bodySemi, fontSize: 15, lineHeight: 20, color: it.done ? t.text3 : t.text, textDecorationLine: it.done ? 'line-through' : 'none' }}>{it.label}</Text>
               {!it.done ? <Icon name="chevron" size={14} color={t.text3} /> : null}
             </View>

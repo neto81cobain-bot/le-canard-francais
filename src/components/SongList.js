@@ -4,6 +4,7 @@ import { View, Text, Pressable, Linking } from 'react-native';
 import { useStore } from '../store';
 import { useTheme, radius, palette, elevation } from '../theme';
 import { T, Chip, Button } from './ui';
+import Icon from './Icon';
 import { AudioButton } from './extras';
 import { SONGS } from '../content/music';
 import { TIERS, tierOf, levelOpen, unlockAt } from '../content/levels';
@@ -30,20 +31,20 @@ export function SongList({ tier }) {
         const heard = state.songs?.[s.id];
         return (
           <View key={s.id} style={{ ...elevation(t, 1), backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: isOpen ? t.primary : t.border, overflow: 'hidden', opacity: locked ? 0.6 : 1 }}>
-            <Pressable onPress={() => (locked ? toast(`🔒 Libera quando você chegar ao nível ${unlockAt(s.level)}`) : setOpen(isOpen ? null : s.id))} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
+            <Pressable onPress={() => (locked ? toast(`Libera quando você chegar ao nível ${unlockAt(s.level)}`) : setOpen(isOpen ? null : s.id))} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
               <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: locked ? t.surface3 : heard ? t.ink : t.text2, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontSize: 22 }}>{locked ? '🔒' : heard ? '✓' : '🎵'}</Text>
+                <Icon name={locked ? 'lock' : heard ? 'check' : 'music'} size={20} color={locked ? t.text3 : '#FFFFFF'} />
               </View>
               <View style={{ flex: 1 }}>
                 <T v="bodyBold">{s.title}</T>
-                <T v="small">{s.artist}{s.year ? ` · ${s.year}` : ''}{state.songsTrained?.[s.id] != null ? ` · 🎯 ${state.songsTrained[s.id]}%` : ''}</T>
+                <T v="small">{s.artist}{s.year ? ` · ${s.year}` : ''}{state.songsTrained?.[s.id] != null ? ` · treino ${state.songsTrained[s.id]}%` : ''}</T>
               </View>
               <Chip label={s.level} color={t.link} bg={t.primarySoft} />
             </Pressable>
             {isOpen ? (
               <View style={{ paddingHorizontal: 14, paddingBottom: 14, gap: 10 }}>
                 <View style={{ flexDirection: 'row', gap: 8, paddingLeft: 12, paddingVertical: 2, borderLeftWidth: 2, borderLeftColor: t.text }}>
-                  <Text>🎯</Text>
+                  <Icon name="target" size={16} color={t.text2} />
                   <T v="small" color={t.text} style={{ flex: 1 }}>{s.focus}</T>
                 </View>
                 <T v="label">Palavras-chave</T>

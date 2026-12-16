@@ -272,7 +272,7 @@ export default function Learn() {
             {/* Saudação numa linha (quebra só se o nome for longo): o destaque da lição sobe para a primeira dobra. */}
             <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.4, color: t.text, marginTop: 2 }}>
               {duckMood === 'sad' ? 'Que bom te ver,' : duckMood === 'sleep' ? 'Bonne nuit,' : greet + ','}{' '}
-              <Text style={{ fontFamily: fonts.displayItalic, color: t.link }}>{firstName}.</Text>
+              {firstName}
             </Text>
           </View>
         ) : null}
@@ -434,7 +434,7 @@ export default function Learn() {
               )}
               {/* culture note */}
               {unit.id === next?.unit?.id ? (
-                <View style={{ marginTop: 16, marginLeft: 40, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: t.border }}>
+                <View style={{ marginTop: 16, marginLeft: 40 }}>
                   <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: t.text3 }}>Nota cultural · {culture.title}</Text>
                   <Text style={{ fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: t.text2, marginTop: 2 }}>{culture.text.replace(/\*/g, '')}</Text>
                 </View>

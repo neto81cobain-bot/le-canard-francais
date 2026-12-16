@@ -85,19 +85,10 @@ export default function LessonScreen() {
             </Appear>
           ) : null}
           <Appear delay={400}>
-            <View style={{ ...elevation(t, 1), marginTop: 12, flexDirection: 'row', paddingVertical: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
-              {[
-                lesson.story ? ['book', '1', 'diálogo'] : ['list', `${lesson.teach.length}`, lesson.teach.length === 1 ? 'explicação' : 'explicações'],
-                ['layers', `${lesson.vocab.length}`, 'palavras'],
-                ['target', '~12', 'exercícios'],
-              ].map(([ic, v, l], i) => (
-                <View key={l} style={{ flex: 1, alignItems: 'center', gap: 2, borderLeftWidth: i ? 1 : 0, borderLeftColor: t.border }}>
-                  <Icon name={ic} size={18} color={t.icon} stroke={2} />
-                  <Text style={[{ fontFamily: fonts.display, fontSize: 24, lineHeight: 32, color: t.text }, tnum]}>{v}</Text>
-                  <T v="caption">{l}</T>
-                </View>
-              ))}
-            </View>
+            {/* Uma linha em vez da faixa de 3 números: o que importa é quanto tempo leva. */}
+            <Text style={[{ fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: t.text2, marginTop: 12 }, tnum]}>
+              {lesson.story ? '1 diálogo' : `${lesson.teach.length} ${lesson.teach.length === 1 ? 'explicação' : 'explicações'}`} · {lesson.vocab.length} palavras · uns 5 minutos
+            </Text>
           </Appear>
           {already ? (
             <T v="small" style={[{ marginTop: 12 }, tnum]}>Você já fez esta lição ({state.lessons[id].best}% de acerto). Refazer ajuda a fixar.</T>

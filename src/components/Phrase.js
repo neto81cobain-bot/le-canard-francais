@@ -21,8 +21,8 @@ export function PhraseCard({ style }) {
   const phrase = DAILY_PHRASES[dayIndex() % DAILY_PHRASES.length];
   return (
     <View style={style}>
-          <View style={{ padding: 24, borderRadius: radius.xl, backgroundColor: t.primarySoft, overflow: 'hidden' }}>
-            <Text importantForAccessibility="no" accessibilityElementsHidden style={{ position: 'absolute', right: 14, top: -18, fontFamily: fonts.display, fontSize: 120, lineHeight: 140, color: t.link, opacity: 0.12 }}>»</Text>
+          {/* Cartão liso: as aspas francesas « » já estão no rótulo; o » gigante de enfeite saiu. */}
+          <View style={{ padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Eyebrow style={{ flex: 1 }} color={t.mode === 'dark' ? t.link : t.primaryDark}>« Frase do dia »</Eyebrow>
               <Pressable
