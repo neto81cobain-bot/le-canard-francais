@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { View, Text, Animated, Pressable } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette, shadow } from '../theme';
+import { useTheme, fonts, radius } from '../theme';
 import Icon from '../components/Icon';
 import { Screen, T, Button, Empty, Chip } from '../components/ui';
 import { AudioButton, SpeedChip } from '../components/extras';

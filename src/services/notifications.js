@@ -9,14 +9,6 @@ Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
 });
 
-const MSGS = [
-  'Le Canard está esperando! 🦆 Bora praticar 5 minutinhos?',
-  'Bonjour ! Sua lição de hoje está pronta. 🥐',
-  'Um pouquinho por dia faz milagres. Petit à petit… 🐦',
-  'Seu francês sente sua falta! 🇫🇷',
-  'Hora do café… e do francês! ☕',
-];
-
 export async function ensurePermission() {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {

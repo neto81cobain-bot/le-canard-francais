@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Modal, View, Text } from 'react-native';
 import { useStore } from '../store';
 import { ACHIEVEMENTS, STREAK_MILESTONES } from '../store/logic';
-import { useTheme, fonts } from '../theme';
+import { useTheme } from '../theme';
 import { T, Button } from './ui';
 import Duck from './Duck';
 import { Confetti } from './extras';

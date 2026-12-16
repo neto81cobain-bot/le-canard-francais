@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { useTheme, fonts, radius, palette, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation } from '../theme';
 import { Screen, T, Bubble } from '../components/ui';
 import Duck from '../components/Duck';
 import { AudioButton, Appear } from '../components/extras';

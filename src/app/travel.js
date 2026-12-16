@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, Modal } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation } from '../theme';
 import { T, Screen, Chip } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck from '../components/Duck';

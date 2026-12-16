@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, TextInput, Text, ScrollView, Platform, Pressable } from 'react-native';
+import { View, TextInput, Text, ScrollView, Pressable } from 'react-native';
 import { KeyboardAwareView } from '../components/keyboard';
 import { Alert } from '../services/dialog';
 import { router } from 'expo-router';

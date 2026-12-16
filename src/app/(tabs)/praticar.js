@@ -5,19 +5,18 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum, elevation, motion } from '../../theme';
-import { T, Tap, Button, Eyebrow, TabTitle } from '../../components/ui';
+import { T, Button, TabTitle } from '../../components/ui';
 import Icon from '../../components/Icon';
-import Duck from '../../components/Duck';
 import { Appear } from '../../components/extras';
 import { a11y } from '../../services/a11y';
-import { CoverCarousel, DailyPlanCard, UnitDrillsRow, toneOf } from '../../components/Home';
+import { DailyPlanCard, UnitDrillsRow } from '../../components/Home';
 import { PhraseCard } from '../../components/Phrase';
 import { Shelf, ItemCard } from '../../components/art/Cover';
 import { readNext } from '../../components/art/collections';
 import { dueItems } from '../../store/logic';
 import { BANK_TOPICS, LESSON_TOPICS } from '../../content';
 import { VERBS } from '../../content/verbs';
-import { STORY_LIST, NEWS_LIST, storiesRead } from '../../content/stories';
+import { NEWS_LIST } from '../../content/stories';
 import { SONGS } from '../../content/music';
 import { ADVENTURES } from '../../content/adventures';
 import { VOCAB_THEMES } from '../../content/vocab';
@@ -25,21 +24,10 @@ import { GRAMMAR } from '../../content/grammar';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) UIManager.setLayoutAnimationEnabledExperimental(true);
 
-// Um ícone de linha por atividade; emoji só sobra para temas que vêm do conteúdo.
-const ICON = { '👂': 'headphones', '✍️': 'edit', '🗣️': 'mic', '📝': 'keyboard', '🎧': 'headphones', '📓': 'notebook', '📖': 'book', '🎮': 'map', '📰': 'newspaper', '🎵': 'music', '🗂️': 'layers', '📐': 'list', '🃏': 'cards', '📘': 'search', '🔁': 'refresh', '🎭': 'mask', '🎯': 'target', '⏱️': 'clock', '🔥': 'flame', '🩻': 'chart', '🎓': 'cap', '✈️': 'plane', '🥖': 'croissant', '💬': 'chat', '🗨️': 'chat', '📚': 'book', '🧠': 'refresh', '🔤': 'layers', '🌍': 'globe', '🧩': 'layers', '⚡': 'bolt' };
-function Glyph({ emoji, size = 20, color }) {
-  const name = ICON[emoji];
-  return name ? <Icon name={name} size={size} color={color} stroke={2.1} /> : <Text style={{ fontSize: size - 2 }}>{emoji}</Text>;
-}
-
-// Item: cartão de grade com ícone, nome e uma linha curta.
-// Cor suave por família: escuta, escrita, fala, palavras, provas e vida real.
-const TONE = { '⚡': 'blue', '🎯': 'coral', '🔥': 'ocre', '⏱️': 'blue', '👂': 'teal', '🎧': 'teal', '✍️': 'green', '📝': 'green', '📓': 'green', '🗣️': 'coral', '💬': 'coral', '🗨️': 'coral', '🗂️': 'ocre', '📐': 'ocre', '🃏': 'ocre', '📘': 'ocre', '📖': 'ocre', '🔁': 'ocre', '🎭': 'ocre', '🩻': 'plum', '🎓': 'plum', '✈️': 'plum', '🥖': 'plum', '📚': 'blue' };
 // Linha de lista (56 px): nome, uma linha curta e a seta. Sem ícone: ele só repetia o nome ao lado (Occam). Antes era um cartão de grade
 // de ~120 px; uma lista agrupada mostra o dobro de opções por tela e lê de cima a baixo, como Ajustes do iOS.
 function Tile({ emoji, title, sub, onPress, badge, done }) {
   const t = useTheme();
-  const tn = toneOf(t, TONE[emoji] || 'blue');
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={[title, sub, done ? 'feito hoje' : null, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingVertical: 8, borderTopWidth: 1, borderTopColor: t.hairline || t.border, opacity: pressed ? 0.6 : 1 })}>
       <View style={{ flex: 1 }}>
@@ -82,7 +70,6 @@ function Chevron({ open }) {
 
 function Drawer({ id, emoji, title, sub, children }) {
   const { state, actions } = useStore();
-  const t = useTheme();
   const open = (state.ui?.drawers || {})[id] ?? ['skills', 'library'].includes(id);
   const toggle = () => {
     if (!a11y.reduceMotion) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);

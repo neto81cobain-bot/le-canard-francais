@@ -1,8 +1,8 @@
 // Song list with tiers and level locks (used by Música and Biblioteca).
 import React, { useState } from 'react';
-import { View, Text, Pressable, Linking } from 'react-native';
+import { View, Pressable, Linking } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, radius, palette, elevation } from '../theme';
+import { useTheme, radius, elevation } from '../theme';
 import { T, Chip, Button, Sheet } from './ui';
 import Icon from './Icon';
 import { AudioButton } from './extras';

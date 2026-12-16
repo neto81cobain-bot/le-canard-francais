@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useTheme, fonts, radius, palette, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation } from '../theme';
 import { T, Screen, Chip, Button } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck from '../components/Duck';

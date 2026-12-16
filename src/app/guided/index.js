@@ -1,6 +1,6 @@
 // Lista das conversas guiadas (funcionam sem IA e sem internet).
 import { useState } from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../../store';
 import { useTheme, fonts } from '../../theme';

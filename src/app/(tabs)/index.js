@@ -1,25 +1,23 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react';
-import { View, ScrollView, Text, Pressable, Animated, Easing } from 'react-native';
-import { Alert, toast } from '../../services/dialog';
+import { View, ScrollView, Text, Pressable } from 'react-native';
+import { toast } from '../../services/dialog';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, tnum, elevation, motion, METRO, onLine, PLAQUE } from '../../theme';
-import { T, Card, Chip, Ring, Button, Tap, Sheet, ProgressBar, Tricolore, Hero, Eyebrow, IconTile } from '../../components/ui';
+import { useTheme, fonts, radius, tnum, elevation, METRO } from '../../theme';
+import { T, Chip, Button, Tap, Sheet, ProgressBar, Eyebrow, IconTile } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck, { DuckAvatar, autoMood } from '../../components/Duck';
-import { Plaque, DepartureBoard, TicketRow, SignLabel } from '../../components/Paris';
-import { AudioButton, Appear } from '../../components/extras';
+import { Plaque, DepartureBoard } from '../../components/Paris';
+import { Appear } from '../../components/extras';
 import { ShareSheet } from '../../components/ShareCard';
 import { NightCard } from '../../components/Home';
 import { avatarOf } from '../../services/photo';
-import { UNITS, lessonState, unitProgress, nextLesson, LEVEL_INFO } from '../../content';
-import { DAILY_PHRASES, CULTURE } from '../../content/extras';
-import { STORY_LIST } from '../../content/stories';
+import { UNITS, lessonState, unitProgress, nextLesson } from '../../content';
+import { CULTURE } from '../../content/extras';
 import { goalXP, missionProgress, dueItems } from '../../store/logic';
 import { dayKey } from '../../store/dates';
 import { fx } from '../../services/feedback';
-import { a11y } from '../../services/a11y';
 
 const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -28,103 +26,7 @@ function todayLabel() {
   return `${WEEKDAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
 }
 
-// Progresso da unidade em degraus (uma lição = um degrau): mostra quanto falta (gradiente de meta) e onde você está.
-function Steps({ done, total, style }) {
-  const t = useTheme();
-  return (
-    <View accessibilityRole="progressbar" accessibilityLabel={`${done} de ${total} lições`} accessibilityValue={{ min: 0, max: total, now: done }} style={[{ flexDirection: 'row', gap: 4 }, style]}>
-      {Array.from({ length: total }, (_, i) => (
-        <View key={i} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: i < done ? t.heroText : i === done ? t.accent : t.heroTrack }} />
-      ))}
-    </View>
-  );
-}
 
-function dayIndex() {
-  const d = new Date();
-  return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
-}
-
-// ─── TRAIL NODE ───────────────────────────────────────────
-function Node({ lesson, status, color, offset, onPress, needsReview, stars, index }) {
-  const t = useTheme();
-  const pulse = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (status !== 'current' || a11y.reduceMotion) return;
-    // Três respirações e para: chama o olho para a próxima lição sem ficar piscando para sempre.
-    const l = Animated.loop(Animated.sequence([
-      Animated.timing(pulse, { toValue: 1, duration: 1000, easing: motion.standard, useNativeDriver: true }),
-      Animated.timing(pulse, { toValue: 0, duration: 1000, easing: motion.standard, useNativeDriver: true }),
-    ]), { iterations: 3 });
-    l.start();
-    return () => l.stop();
-  }, [status]);
-  const done = status === 'done';
-  const locked = status === 'locked';
-  const current = status === 'current';
-  // Nó plano: atual = cor de ação, feito = tinta, bloqueado = só contorno.
-  // Como no Speak: feito = azul cheio, atual = azul maior com anel pulsando, bloqueado = superfície apagada.
-  const size = current ? 84 : 72;
-  const bg = current ? t.accent : done ? t.hero : t.surface2;
-  const fg = t.heroText;
-  return (
-    <View style={{ alignItems: 'center', transform: [{ translateX: offset }], marginVertical: 0 }}>
-      {current ? (
-        <Animated.View style={{ position: 'absolute', top: -8, width: size + 16, height: size + 16, borderRadius: (size + 16) / 2, borderWidth: 3, borderColor: t.accent, opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0.8] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] }) }] }} />
-      ) : null}
-      {current ? (
-        <View pointerEvents="none" style={{ position: 'absolute', top: -6, [offset > 0 ? 'right' : 'left']: '50%', [offset > 0 ? 'marginRight' : 'marginLeft']: size / 2 + 18, alignItems: 'center' }}>
-          <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.md, borderBottomRightRadius: radius.xs, backgroundColor: t.hero, marginBottom: 2, ...elevation(t, 1), borderWidth: 0 }}>
-            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 14, color: t.heroText }}>À toi !</Text>
-          </View>
-          <Duck size={56} />
-        </View>
-      ) : null}
-      <Pressable
-        onPress={onPress}
-        accessibilityRole="button"
-        accessibilityLabel={[lesson.title, done ? `concluída${stars ? `, ${stars} de 3 estrelas` : ''}` : locked ? 'bloqueada' : 'próxima lição', needsReview ? 'precisa revisar' : null].filter(Boolean).join(', ')}
-      >
-        {({ pressed }) => (
-          <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, borderWidth: locked ? 2 : 0, borderColor: t.borderStrong, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.96 : 1 }], ...(locked || t.mode === 'dark' ? null : { boxShadow: `0px 6px 14px -6px rgba(${t.shadowRgb}, ${current ? 0.45 : 0.3})` }) }}>
-            {locked ? <Icon name="lock" size={22} color={t.text2} stroke={2.2} /> : done ? (lesson.story ? <Icon name="book" size={24} color={fg} stroke={2.2} /> : <Text style={[{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: fg }, tnum]}>{index}</Text>) : lesson.story ? <Icon name="book" size={24} color={t.onAccent} stroke={2.2} /> : <Text style={[{ fontFamily: fonts.display, fontSize: 32, lineHeight: 38, color: t.onAccent }, tnum]}>{index}</Text>}
-            {done ? (
-              <View style={{ position: 'absolute', right: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, backgroundColor: t.btn.success.bg, borderWidth: 3, borderColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="check" size={12} color={t.btn.success.fg} stroke={2.8} />
-              </View>
-            ) : null}
-          </View>
-        )}
-      </Pressable>
-      <Text numberOfLines={2} style={{ marginTop: 8, maxWidth: 170, textAlign: 'center', fontFamily: current ? fonts.displaySemi : fonts.bodyBold, fontSize: current ? 18 : 14, lineHeight: current ? 24 : 20, color: current ? t.text : t.text2 }}>{lesson.title}</Text>
-      {needsReview ? <T v="caption" center color={t.error} style={{ marginTop: 2 }}>Revisar</T> : done && stars ? <Text importantForAccessibility="no" accessibilityElementsHidden style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.goldText, marginTop: 2, letterSpacing: 1 }]}>{'★'.repeat(stars)}{'☆'.repeat(3 - stars)}</Text> : null}
-    </View>
-  );
-}
-
-// Pontinhos entre as lições: desenham o caminho de uma bolinha à outra. Onde você já passou, na cor do progresso (ink, ≥ 5:1);
-// o laranja sobre o papel dava 1.9:1 e quase não se distinguia do cinza.
-function PathDots({ from, to, reached }) {
-  const t = useTheme();
-  return (
-    <View style={{ height: 22, justifyContent: 'space-evenly' }}>
-      {[0.25, 0.5, 0.75].map((k) => (
-        <View key={k} style={{ alignSelf: 'center', width: 6, height: 6, borderRadius: 3, backgroundColor: reached ? t.ink : t.borderStrong, transform: [{ translateX: from + (to - from) * k }] }} />
-      ))}
-    </View>
-  );
-}
-
-function ChestNode({ open, available, offset, onPress }) {
-  const t = useTheme();
-  return (
-    <View style={{ alignItems: 'center', transform: [{ translateX: offset }], marginVertical: 0 }}>
-      <Tap onPress={onPress} disabled={open} accessibilityLabel={open ? 'Baú já aberto' : available ? 'Abrir baú' : 'Baú bloqueado'} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="gift" size={28} color={available && !open ? t.xp : t.text3} stroke={2} />
-      </Tap>
-    </View>
-  );
-}
 
 // ─── MÉTRO ────────────────────────────────────────────────
 // Cada lição é uma estação na linha da unidade. A linha corre na vertical à esquerda (como no mapa
@@ -168,11 +70,9 @@ export default function Learn() {
   const insets = useSafeAreaInsets();
   const scrollRef = useRef(null);
   const unitY = useRef({});
-  const [reveal, setReveal] = useState(false);
   const [chest, setChest] = useState(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [openUnits, setOpenUnits] = useState({});
-  const homeTab = 'tudo'; // sem sub-abas: Hoje e Trilha viraram uma tela só
   // Estação bloqueada: explicação curta no rodapé (toast), não uma gaveta com "Entendi" para fechar.
   const setLockedInfo = (msg) => msg && toast(msg, 'info');
   const [peek, setPeek] = useState(null);
@@ -182,10 +82,7 @@ export default function Learn() {
   const next = useMemo(() => nextLesson(state), [state.lessons, state.unitTests, state.unlockedUnit]);
   const goal = goalXP(state.profile.dailyMinutes);
   const missions = missionProgress(state.daily);
-  const allMissions = missions.every((m) => m.done);
-  const phrase = DAILY_PHRASES[dayIndex() % DAILY_PHRASES.length];
   const due = useMemo(() => dueItems(state.srs, Date.now(), 200), [state.srs]);
-  const nextStory = useMemo(() => STORY_LIST.find((s) => s.unit <= state.unlockedUnit && !state.stories?.[s.id]), [state.stories, state.unlockedUnit]);
   const dueByLesson = useMemo(() => {
     const m = {};
     due.forEach((d) => d.lessonId && (m[d.lessonId] = (m[d.lessonId] || 0) + 1));
@@ -217,7 +114,6 @@ export default function Learn() {
     setChest(r);
   };
 
-  const offsets = [0, 60, 85, 60, 0, -60, -85, -60];
 
   const duckMood = autoMood('happy', state);
   return (

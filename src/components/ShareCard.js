@@ -6,7 +6,7 @@ import { View, Text, Pressable, Share, Platform, useWindowDimensions } from 'rea
 import Svg, { Defs, LinearGradient, RadialGradient, Stop, Rect, Circle, Path, G, Text as SvgText, Ellipse } from 'react-native-svg';
 import { useStore } from '../store';
 import { useTheme, fonts, radius } from '../theme';
-import { T, Sheet, Button } from './ui';
+import { Sheet, Button } from './ui';
 import { duckLayers, DUCK_TRANSFORM, SCENES } from './duckArt';
 import { wornOf, missionProgress, goalXP } from '../store/logic';
 import { mondayKey, addDays, dayKey } from '../store/dates';

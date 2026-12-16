@@ -11,8 +11,11 @@ import { Appear } from '../../components/extras';
 import Session from '../../components/Session';
 import ResultView from '../../components/ResultView';
 import { UNITS, LESSONS, getUnit, bankQuestions, BANK_TOPICS, LESSON_TOPICS } from '../../content';
-import { buildReview, buildFromMistakes, buildUnitTest, buildBank, buildLesson, buildConjugation, shuffle, buildListening, buildWriting, buildSpeaking, buildQuick, buildVocab, buildPairsGroup, buildDictation, mistakeGroupOf, MISTAKE_GROUPS, buildUnitPractice, buildMarathon, buildWordQuiz, PRACTICE_FOCUS, buildSongPractice, buildTcfPractice } from '../../engine/exercises';
+import { buildReview, buildFromMistakes, buildUnitTest, buildBank, buildLesson, buildConjugation, shuffle, buildListening, buildWriting, buildSpeaking, buildQuick, buildVocab, buildPairsGroup, buildDictation, mistakeGroupOf, buildUnitPractice, buildMarathon, buildWordQuiz, PRACTICE_FOCUS, buildSongPractice, buildTcfPractice } from '../../engine/exercises';
 import { PLACEMENT_BANK } from '../../content/placement2';
+import { PLACEMENT_EXTRA } from '../../content/placement3';
+// O simulado usa os dois bancos (150 + 90 questões); o teste de nivelamento continua só com o primeiro.
+const TCF_BANK = [...PLACEMENT_BANK, ...PLACEMENT_EXTRA];
 import { UNIT_GRAMMAR, grammarForBank } from '../../content/grammar';
 import { SONGS } from '../../content/music';
 import { DAILY_PHRASES } from '../../content/extras';
@@ -107,7 +110,7 @@ export default function Practice() {
       const rv = buildReview(items.slice(0, 20), { pool, count: 15 });
       return rv.length >= 6 ? rv : buildMarathon(UNITS.filter((u) => u.number <= Math.max(1, state.unlockedUnit)), { count: 15, only });
     }
-    if (mode === 'tcf') return buildTcfPractice(PLACEMENT_BANK, key || 'A1');
+    if (mode === 'tcf') return buildTcfPractice(TCF_BANK, key || 'A1');
     if (mode === 'song') {
       const song = SONGS.find((x) => x.id === key);
       return song ? buildSongPractice(song, SONGS.filter((x) => x.id !== key && x.level === song.level)) : [];

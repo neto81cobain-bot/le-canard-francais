@@ -2,9 +2,8 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, Switch, TextInput } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation } from '../theme';
 import { T, Screen, Button, Sheet, Chip } from '../components/ui';
-import Icon from '../components/Icon';
 import Duck from '../components/Duck';
 import { REMINDER_KINDS, defaultReminders, testReminder } from '../services/notifications';
 import { usualHour, dueItems } from '../store/logic';

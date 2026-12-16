@@ -3,10 +3,9 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, tnum, elevation, solidFor } from '../theme';
+import { useTheme, fonts, radius, tnum, elevation } from '../theme';
 import { T, Chip, Button, Sheet, ProgressBar, IconTile } from './ui';
 import Icon from './Icon';
-import { SignLabel } from './Paris';
 import { missionProgress } from '../store/logic';
 import { fx } from '../services/feedback';
 import { toast } from '../services/dialog';

@@ -1,10 +1,10 @@
 // Offline UI: a friendly card for features that need internet, and a slim global banner.
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, Animated, Easing, Pressable, Platform } from 'react-native';
+import { View, Text, Animated, Easing, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useSegments } from 'expo-router';
 import { useFocusMode } from './desktop';
-import { useTheme, fonts, radius, palette, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation } from '../theme';
 import Icon from './Icon';
 import { T, Button } from './ui';
 import Duck from './Duck';

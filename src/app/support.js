@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import { Alert } from '../services/dialog';
 import * as Clipboard from 'expo-clipboard';
 import Svg, { Rect } from 'react-native-svg';
-import { useTheme, fonts, radius, palette } from '../theme';
+import { useTheme, fonts } from '../theme';
 import { Screen, T, Card, Button, Bubble } from '../components/ui';
 import Duck from '../components/Duck';
 import { CONFIG } from '../services/config';

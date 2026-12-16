@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { Alert } from '../services/dialog';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation } from '../theme';
 import { Screen, T, Button, Chip } from '../components/ui';
 import Duck, { DuckAvatar } from '../components/Duck';
 import { SHOP, SLOT_NAMES, SLOT_ORDER, wornOf, isOwned } from '../store/logic';

@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, palette, elevation } from '../../theme';
+import { useTheme, fonts, radius, elevation } from '../../theme';
 import { T, Screen, Button, Chip, Empty } from '../../components/ui';
 import Duck from '../../components/Duck';
 import { AudioButton, SpeedChip } from '../../components/extras';

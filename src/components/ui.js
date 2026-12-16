@@ -1,6 +1,6 @@
 import { a11y } from '../services/a11y';
 import React, { useRef, useEffect, useState } from 'react';
-import { View, Text, Pressable, Animated, StyleSheet, ScrollView, Modal, ActivityIndicator, Easing, Platform, PanResponder } from 'react-native';
+import { View, Text, Pressable, Animated, StyleSheet, ScrollView, Modal, ActivityIndicator, Platform, PanResponder } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -78,7 +78,6 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
   const bg = color || v.bg;
   const h = small ? 44 : 48;
   const off = disabled ? { bg: t.surface2, fg: t.text3 } : null;
-  const solid = !off && !v.border && bg !== 'transparent' && variant !== 'inverse' && variant !== 'secondary';
   const lift = null; // minimalista: botão chapado, sem sombra colorida embaixo
   return (
     <Tap
@@ -508,28 +507,6 @@ export function Bubble({ children, style, tail = 'left', tone }) {
     </View>
   );
 }
-
-// ─── STAT ─────────────────────────────────────────────────
-// Número grande e legenda, sem caixa: a tipografia faz a hierarquia.
-export function Stat({ icon, value, label, style }) {
-  const t = useTheme();
-  return (
-    <View style={[{ flex: 1, gap: 2, paddingVertical: 4 }, style]}>
-      <T v="num" style={{ fontSize: 28, lineHeight: 34 }}>{value}</T>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-        {icon ? <Icon name={icon} size={13} color={t.text3} stroke={2} /> : null}
-        <T v="caption">{label}</T>
-      </View>
-    </View>
-  );
-}
-
-export function Divider({ style }) {
-  const t = useTheme();
-  return <View style={[{ height: 1, backgroundColor: t.border, marginVertical: 12 }, style]} />;
-}
-
-const EMPTY_ICON = { '📖': 'book', '📕': 'book', '📚': 'book', '🎉': 'check', '🃏': 'cards', '🗺️': 'map', '🎧': 'headphones', '🤝': 'users' };
 
 // Estado vazio com o pato no humor certo (antes: ícone cinza num quadrado, o vazio genérico de template).
 // O emoji que as telas passam vira só a chave do humor; nunca é desenhado.

@@ -28,7 +28,7 @@ import { useDesktop, useFocusMode, useKeyboardShortcuts, Sidebar, RightRail } fr
 
 installWebShims(Share, toast);
 import { RootErrorScreen } from '../components/ErrorBoundary';
-import { installGlobalHandler, logError } from '../services/diagnostics';
+import { installGlobalHandler } from '../services/diagnostics';
 import { setFeedbackPrefs } from '../services/feedback';
 import { setSpeechRate, stopSpeaking } from '../services/speech';
 import { setA11y } from '../services/a11y';

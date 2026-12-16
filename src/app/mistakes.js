@@ -1,9 +1,9 @@
 // Smart mistakes notebook: mistakes grouped by kind, with targeted training.
 import React, { useMemo, useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette, elevation } from '../theme';
+import { useTheme, radius, elevation } from '../theme';
 import { T, Screen, Button, Chip, Empty } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck from '../components/Duck';

@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, unitColors, tnum, radius, elevation } from '../../theme';
+import { useTheme, fonts, unitColors, tnum, radius } from '../../theme';
 import { T, Button, ProgressBar, Bubble, Tricolore, Hero, Eyebrow } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';

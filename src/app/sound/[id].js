@@ -24,7 +24,6 @@ function PairGame({ sound, onScore }) {
   const [score, setScore] = useState(0);
   if (i === -1) return <Button title="Jogar: qual você ouviu?" icon="headphones" color={sound.color} onPress={() => { setI(0); setTimeout(() => speak(rounds[0].answer), 300); }} />;
   if (i >= rounds.length) {
-    const pct = Math.round((score / rounds.length) * 100);
     return (
       <View style={{ alignItems: 'center', gap: 8 }}>
         <T v="h3" style={{ fontVariant: ['tabular-nums'] }}>{score}/{rounds.length} acertos</T>
@@ -68,7 +67,7 @@ function PairGame({ sound, onScore }) {
 
 export default function SoundScreen() {
   const { id } = useLocalSearchParams();
-  const { state, actions } = useStore();
+  const { actions } = useStore();
   const t = useTheme();
   const s = SOUNDS.find((x) => x.id === id);
   if (!s) return null;

@@ -2,12 +2,29 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, ActivityIndicator } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius } from '../theme';
+import { useTheme, radius } from '../theme';
 import { T, Sheet } from './ui';
 import Icon from './Icon';
 import { DuckAvatar } from './Duck';
 import { pickProfilePhoto, avatarOf } from '../services/photo';
 import { Alert, toast } from '../services/dialog';
+
+// Opção da gaveta (fora do componente: antes era recriada a cada renderização).
+function Opt({ icon, title, sub, onPress, active, right, busy }) {
+  const t = useTheme();
+  return (
+    <Pressable onPress={onPress} disabled={busy} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: active ? t.skySoft : t.bg, borderWidth: 2, borderColor: active ? t.sky : 'transparent' }}>
+      <View style={{ width: 46, height: 46, borderRadius: 23, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: t.surface2 }}>
+        {right || <Icon name={icon} size={22} color={t.text2} />}
+      </View>
+      <View style={{ flex: 1 }}>
+        <T v="bodyBold">{title}</T>
+        {sub ? <T v="small">{sub}</T> : null}
+      </View>
+      {active ? <Icon name="check" size={20} color={t.text2} /> : null}
+    </Pressable>
+  );
+}
 
 export default function PhotoSheet({ visible, onClose }) {
   const { state, actions } = useStore();
@@ -31,18 +48,6 @@ export default function PhotoSheet({ visible, onClose }) {
     }
   };
   const set = (photo, msg) => { actions.setProfile({ photo }); toast(msg, 'success'); onClose(); };
-  const Opt = ({ icon, emoji, title, sub, onPress, active, right }) => (
-    <Pressable onPress={onPress} disabled={busy} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: active ? t.skySoft : t.bg, borderWidth: 2, borderColor: active ? t.sky : 'transparent' }}>
-      <View style={{ width: 46, height: 46, borderRadius: 23, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: t.surface2 }}>
-        {right || (emoji ? <Text style={{ fontSize: 24 }}>{emoji}</Text> : <Icon name={icon} size={22} color={t.text2} />)}
-      </View>
-      <View style={{ flex: 1 }}>
-        <T v="bodyBold">{title}</T>
-        {sub ? <T v="small">{sub}</T> : null}
-      </View>
-      {active ? <Icon name="check" size={20} color={t.text2} /> : null}
-    </Pressable>
-  );
   return (
     <Sheet visible={visible} onClose={onClose} title="Foto do perfil">
       <View style={{ alignItems: 'center', gap: 8, marginBottom: 14 }}>
@@ -50,9 +55,9 @@ export default function PhotoSheet({ visible, onClose }) {
         <T v="small" center>Aparece no seu perfil e para os amigos do Clube.</T>
       </View>
       <View style={{ gap: 8 }}>
-        <Opt emoji="🖼️" title="Escolher da galeria" sub="Você recorta em quadrado" onPress={choose} right={busy ? <ActivityIndicator color={t.link} /> : null} active={!!state.profile.photo && state.profile.photo.startsWith('data:')} />
-        {google ? <Opt title="Foto do Google" sub={state.auth?.email} onPress={() => set(null, 'Usando a foto do Google')} active={!state.profile.photo} right={<DuckAvatar size={46} photo={google} />} /> : null}
-        <Opt title="Monsieur Canard" sub="Seu pato, com o visual que você montou 🦆" onPress={() => set('none', '🦆 Agora sua foto é o Canard!')} active={state.profile.photo === 'none' || (!state.profile.photo && !google)} right={<DuckAvatar size={46} photo={null} />} />
+        <Opt icon="upload" busy={busy} title="Escolher da galeria" sub="Você recorta em quadrado" onPress={choose} right={busy ? <ActivityIndicator color={t.link} /> : null} active={!!state.profile.photo && state.profile.photo.startsWith('data:')} />
+        {google ? <Opt busy={busy} title="Foto do Google" sub={state.auth?.email} onPress={() => set(null, 'Usando a foto do Google')} active={!state.profile.photo} right={<DuckAvatar size={46} photo={google} />} /> : null}
+        <Opt busy={busy} title="Monsieur Canard" sub="Seu pato, com o visual que você montou" onPress={() => set('none', 'Agora sua foto é o Canard')} active={state.profile.photo === 'none' || (!state.profile.photo && !google)} right={<DuckAvatar size={46} photo={null} />} />
       </View>
     </Sheet>
   );

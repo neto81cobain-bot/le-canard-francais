@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { View, Text, Pressable, TextInput, ActivityIndicator, FlatList, Platform } from 'react-native';
+import { View, Text, Pressable, TextInput, ActivityIndicator, FlatList } from 'react-native';
 import { KeyboardAwareView } from '../components/keyboard';
-import { Alert } from '../services/dialog';
+import { Alert, toast } from '../services/dialog';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation } from '../theme';
 import { Header, T, Empty } from '../components/ui';
 import Icon from '../components/Icon';
 import { AudioButton } from '../components/extras';
@@ -14,7 +14,6 @@ import { useRecorder } from '../services/recorder';
 import { translateAudio, translateText, aiAvailable } from '../services/ai';
 import { useOnline } from '../services/net';
 import AiSetup from '../components/AiSetup';
-import { toast } from '../services/dialog';
 
 export default function Translate() {
   const { state, actions } = useStore();

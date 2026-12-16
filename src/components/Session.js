@@ -1,6 +1,6 @@
 // Runs a sequence of exercises: progress, checking, feedback, retries, hearts, combo, timer.
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Animated, Easing, BackHandler, Keyboard, AccessibilityInfo } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { View, Text, Pressable, ScrollView, Animated, BackHandler, Keyboard, AccessibilityInfo } from 'react-native';
 import { Alert } from '../services/dialog';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, ScrollView, useWindowDimensions } from 'react-native';
 import { router, useSegments } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette, tnum } from '../theme';
+import { useTheme, fonts, palette, tnum } from '../theme';
 import { T, Ring, ProgressBar, Button, Row } from './ui';
 import Icon from './Icon';
 import Duck, { DuckAvatar, autoMood } from './Duck';

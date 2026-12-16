@@ -2,7 +2,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius } from '../theme';
+import { useTheme, fonts } from '../theme';
 import { levelOpen, unlockAt } from '../content/levels';
 import { toast } from '../services/dialog';
 import Icon from './Icon';

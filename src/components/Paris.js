@@ -1,19 +1,10 @@
 // Peças de identidade parisiense reutilizadas em mais de uma tela.
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Animated } from 'react-native';
-import { fonts, tnum, onLine, PLAQUE, BOARD as BOARD_LIGHT, radius, useTheme, motion, solidFor } from '../theme';
-const BOARD_DARK = { ...BOARD_LIGHT, bg: '#18212C', band: '#212B38', edge: '#3A4757', track: '#465264' };
+import { fonts, tnum, onLine, radius, useTheme, motion } from '../theme';
 import { Button, Tap } from './ui';
 import Icon from './Icon';
-import Duck from './Duck';
 import { a11y } from '../services/a11y';
-import { LEVEL_INFO } from '../content';
-
-// Placa de rua de Paris para o nome da unidade: esmalte azul, filete branco, moldura verde.
-// O número da unidade vira o selo da linha do metrô, na cor da linha.
-// Placa bloqueada: no claro, cinza-ardósia; no escuro, um cinza bem mais fundo, senão vira um bloco claro
-// gritando no meio da trilha escura (e o texto branco perde contraste).
-const LOCKED = { light: { bg: '#5B6470', frame: '#46505B', dot: '#8C96A1' }, dark: { bg: '#262E37', frame: '#38424D', dot: '#56616D' } };
 
 // Cabeçalho de unidade na trilha (antes: placa azul com moldura dupla de ~170 px). Minimalista: bolinha da linha
 // com o número, nível e progresso em cinza, o nome da unidade, e as ações como links pequenos embaixo.
@@ -94,29 +85,6 @@ export function MetroProgress({ value = 0, count = 0, line, style }) {
       ) : null}
     </View>
   );
-}
-
-// Bilhete na horizontal: canhoto à esquerda (cor + conteúdo curto), picote vertical, corpo à direita.
-// Usado para números do dia (meta de XP, sequência, euros): o mesmo objeto dos treinos, deitado.
-export function TicketRow({ color, stub, children, onPress, label, style }) {
-  const t = useTheme();
-  const notch = { position: 'absolute', left: 81, width: 14, height: 14, borderRadius: 7, backgroundColor: t.bg };
-  const Wrap = onPress ? Tap : View;
-  return (
-    <Wrap onPress={onPress} scaleTo={0.99} accessibilityLabel={label} style={[{ flexDirection: 'row', minHeight: 84, borderRadius: radius.sm, backgroundColor: t.surface, overflow: 'hidden', ...(t.mode === 'light' ? { boxShadow: `0px 1px 2px rgba(${t.shadowRgb},0.08), 0px 4px 12px -4px rgba(${t.shadowRgb},0.12)` } : { borderWidth: 1, borderColor: t.border }) }, style]}>
-      <View style={{ width: 88, backgroundColor: solidFor(t, color), alignItems: 'center', justifyContent: 'center', paddingVertical: 10 }}>{stub}</View>
-      <View style={{ width: 0, borderLeftWidth: 2, borderStyle: 'dashed', borderColor: t.border }} />
-      <View pointerEvents="none" style={[notch, { top: -7 }]} />
-      <View pointerEvents="none" style={[notch, { bottom: -7 }]} />
-      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>{children}</View>
-    </Wrap>
-  );
-}
-
-// Rótulo de letreiro (maiúsculas condensadas) para o topo de seções e cartões.
-export function SignLabel({ children, color, style }) {
-  const t = useTheme();
-  return <Text style={[{ fontFamily: fonts.sign, fontSize: 14, lineHeight: 18, letterSpacing: 1.4, color: color || t.link }, style]}>{String(children).toUpperCase()}</Text>;
 }
 
 // Itinerário: uma lista de paradas numa linha vertical. Feito = estação cheia com check; a próxima não feita

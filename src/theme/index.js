@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo } from 'react';
-import { useColorScheme, Easing, Platform } from 'react-native';
+import { useColorScheme, Easing } from 'react-native';
 
 // Identidade "papel e tinta": papel creme, tinta escura, um azul de caneta-tinteiro
 // como cor principal, tijolo para ofensiva/erro e mostarda (o bico do Canard) para recompensas.
