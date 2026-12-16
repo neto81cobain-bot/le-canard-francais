@@ -1,11 +1,11 @@
 import { a11y } from '../services/a11y';
 import React, { useRef, useEffect, useState } from 'react';
-import { View, Text, Pressable, Animated, StyleSheet, ScrollView, Modal, ActivityIndicator, Easing, Platform } from 'react-native';
+import { View, Text, Pressable, Animated, StyleSheet, ScrollView, Modal, ActivityIndicator, Easing, Platform, PanResponder } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useTheme, fonts, radius, type, minTouch, readableOn, tnum, tricolore, elevation, motion } from '../theme';
+import { useTheme, fonts, radius, type, minTouch, readableOn, tnum, tricolore, elevation, motion, solidFor } from '../theme';
 import Icon from './Icon';
 import { fx } from '../services/feedback';
 import { useKeyboardOverlap, scrollFocusedIntoView } from './keyboard';
@@ -76,10 +76,10 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
   // Cor personalizada: escolhe texto branco ou escuro conforme o contraste
   const v = color ? { ...base, fg: readableOn(color, base.fg), ledge: color } : base;
   const bg = color || v.bg;
-  const h = small ? 44 : 52;
+  const h = small ? 44 : 48;
   const off = disabled ? { bg: t.surface2, fg: t.text3 } : null;
   const solid = !off && !v.border && bg !== 'transparent' && variant !== 'inverse' && variant !== 'secondary';
-  const lift = solid && t.mode === 'light' && !small ? { boxShadow: `0px 1px 2px rgba(${t.shadowRgb},0.14), 0px 6px 14px -8px ${bg}` } : null;
+  const lift = null; // minimalista: botão chapado, sem sombra colorida embaixo
   return (
     <Tap
       testID={testID}
@@ -111,7 +111,7 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
       ) : (
         <>
           {icon ? <Icon name={icon} size={small ? 18 : 20} color={off ? off.fg : v.fg} stroke={2.4} /> : null}
-          <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: small ? 15 : 16, letterSpacing: 0.1, color: off ? off.fg : v.fg }}>{title}</Text>
+          <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 0.1, color: off ? off.fg : v.fg }}>{title}</Text>
         </>
       )}
     </Tap>
@@ -136,7 +136,7 @@ export function IconTile({ icon, size = 40, tone = 'brand', done, style }) {
   // Identidade Paris: os papéis fixos viram o canhoto de bilhete (quadrado cheio, cantos de 6, ícone branco).
   // Cores escuras fixas nos dois temas para o branco ler bem. Tons sob medida (objeto) e o 'hero' seguem tingidos.
   const SOLID = { brand: '#0B4A50', success: '#2F7A45', xp: '#94620F', streak: '#B5442F', error: '#B3261E', neutral: '#5B6470' };
-  const solid = done ? SOLID.success : typeof tone === 'string' ? SOLID[tone] : null;
+  const solid = solidFor(t, done ? SOLID.success : typeof tone === 'string' ? SOLID[tone] : null);
   return (
     <View style={[{ width: size, height: size, borderRadius: solid ? 6 : Math.round(size * 0.3), backgroundColor: solid ? solid : c.bg, alignItems: 'center', justifyContent: 'center' }, style]}>
       <Icon name={done ? 'check' : icon} size={Math.round(size * 0.5)} color={solid ? '#FFFFFF' : c.fg} stroke={done ? 2.8 : 2.2} />
@@ -188,8 +188,8 @@ export function TabTitle({ title, fr, right, style }) {
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }, style]}>
       <View style={{ flex: 1, minWidth: 0 }}>
-        {fr ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 16, lineHeight: 22, color: t.link }}>{fr}</Text> : null}
-        <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 34, lineHeight: 40, letterSpacing: -0.8, color: t.text }}>{title}</Text>
+        {fr ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 13, lineHeight: 18, color: t.text3 }}>{fr}</Text> : null}
+        <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.5, color: t.text }}>{title}</Text>
       </View>
       {right}
     </View>
@@ -405,27 +405,84 @@ export function Row({ icon, iconBg, iconColor, title, subtitle, right, onPress, 
 
 // ─── BOTTOM SHEET ─────────────────────────────────────────
 // O fundo escurece no lugar (fade) e só a folha sobe, com a curva de entrada. Antes o véu escuro subia junto com a folha.
-export function Sheet({ visible, onClose, children }) {
+// Gaveta (bottom sheet), regras de Apple HIG, Material 3 e NN/g:
+// - sobe de baixo e volta para baixo (o caminho de saída é o mesmo da entrada: o gesto se explica sozinho);
+// - quatro saídas, todas óbvias: X, toque fora, voltar do Android, arrastar para baixo (pela alça OU pelo
+//   conteúdo quando ele está no topo, como no iOS);
+// - cabeçalho fixo: alça, título à esquerda (diz do que se trata) e X à direita; o conteúdo rola por baixo;
+// - altura do conteúdo (até 88% da tela), nunca uma gaveta em cima da outra.
+// Quem chama só troca `visible`; a gaveta guarda o último conteúdo para animar a saída sem piscar vazio.
+export function Sheet({ visible, onClose, title, children }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const ref = useRef(null);
   const overlap = useKeyboardOverlap(ref);
-  const y = useRef(new Animated.Value(0)).current;
+  const [mounted, setMounted] = useState(visible);
+  const lastChildren = useRef(children);
+  const lastTitle = useRef(title);
+  if (visible) { lastChildren.current = children; lastTitle.current = title; }
+  const slide = useRef(new Animated.Value(visible ? 0 : 1)).current; // 0 = aberta, 1 = fora da tela
+  const drag = useRef(new Animated.Value(0)).current;
+  const scrollY = useRef(0);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  const OFF = 700;
+
   useEffect(() => {
-    if (!visible) return;
-    if (a11y.reduceMotion) return y.setValue(1);
-    y.setValue(0);
-    Animated.timing(y, { toValue: 1, duration: motion.slow, easing: motion.enter, useNativeDriver: true }).start();
+    if (visible) {
+      setMounted(true);
+      drag.setValue(0);
+      if (a11y.reduceMotion) return slide.setValue(0);
+      slide.setValue(1);
+      Animated.timing(slide, { toValue: 0, duration: motion.slow, easing: motion.enter, useNativeDriver: true }).start();
+    } else if (mounted) {
+      if (a11y.reduceMotion) return setMounted(false);
+      Animated.timing(slide, { toValue: 1, duration: motion.base, easing: motion.exit, useNativeDriver: true }).start(() => setMounted(false));
+    }
   }, [visible]);
+
+  const release = (g) => {
+    if (g.dy > 120 || g.vy > 0.8) closeRef.current?.();
+    else Animated.spring(drag, { toValue: 0, useNativeDriver: true, friction: 8 }).start();
+  };
+  const handlePan = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: (_, g) => g.dy > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+    onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
+    onPanResponderRelease: (_, g) => release(g),
+    onPanResponderTerminate: () => Animated.spring(drag, { toValue: 0, useNativeDriver: true, friction: 8 }).start(),
+  })).current;
+  // Arrastar pelo conteúdo: só quando a lista está no topo e o dedo desce (senão é rolagem normal).
+  const bodyPan = useRef(PanResponder.create({
+    onMoveShouldSetPanResponderCapture: (_, g) => scrollY.current <= 0 && g.dy > 10 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5,
+    onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
+    onPanResponderRelease: (_, g) => release(g),
+    onPanResponderTerminate: () => Animated.spring(drag, { toValue: 0, useNativeDriver: true, friction: 8 }).start(),
+  })).current;
+
+  if (!mounted) return null;
+  const head = lastTitle.current;
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <View ref={ref} style={{ flex: 1, paddingBottom: overlap, backgroundColor: t.overlay }}>
+    <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
+      <View ref={ref} style={{ flex: 1, paddingBottom: overlap }}>
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: t.overlay, opacity: slide.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]} />
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" />
-        <Animated.View accessibilityViewIsModal style={[{ backgroundColor: t.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingTop: 10, maxHeight: '88%', transform: [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }) }], opacity: y.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }) }, elevation(t, 2), Platform.OS === 'web' ? { width: '100%', maxWidth: 620, alignSelf: 'center' } : null]}>
-          <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: t.borderStrong, alignSelf: 'center', marginBottom: 6 }} />
-          <ScrollView contentContainerStyle={{ padding: 24, paddingTop: 12, paddingBottom: 24 + (overlap ? 0 : insets.bottom) }} keyboardShouldPersistTaps="handled" bounces={false}>
-            {children}
-          </ScrollView>
+        <Animated.View accessibilityViewIsModal style={[{ backgroundColor: t.raised, borderWidth: t.mode === 'dark' ? 1 : 0, borderBottomWidth: 0, borderColor: t.raisedBorder, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: '88%', transform: [{ translateY: Animated.add(slide.interpolate({ inputRange: [0, 1], outputRange: [0, OFF] }), drag) }] }, elevation(t, 2), Platform.OS === 'web' ? { width: '100%', maxWidth: 620, alignSelf: 'center' } : null]}>
+          {/* Cabeçalho: alça + título + X. A faixa inteira arrasta. */}
+          <View {...handlePan.panHandlers} style={{ paddingTop: 8, paddingBottom: head ? 4 : 0 }}>
+            <View style={{ width: 36, height: 5, borderRadius: 3, backgroundColor: t.borderStrong, alignSelf: 'center' }} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingLeft: 24, paddingRight: 8 }}>
+              <Text accessibilityRole="header" numberOfLines={1} style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 18, color: t.text }}>{head || ''}</Text>
+              <Pressable onPress={onClose} hitSlop={6} accessibilityRole="button" accessibilityLabel="Fechar" style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? t.surface3 : t.surface2 })}>
+                <Icon name="close" size={18} color={t.text2} stroke={2.4} />
+              </Pressable>
+            </View>
+          </View>
+          <View {...bodyPan.panHandlers} style={{ flexShrink: 1 }}>
+            <ScrollView onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 4, paddingBottom: 24 + (overlap ? 0 : insets.bottom) }} keyboardShouldPersistTaps="handled" bounces={false}>
+              {lastChildren.current}
+            </ScrollView>
+          </View>
         </Animated.View>
       </View>
     </Modal>
@@ -474,20 +531,15 @@ export function Divider({ style }) {
 
 const EMPTY_ICON = { '📖': 'book', '📕': 'book', '📚': 'book', '🎉': 'check', '🃏': 'cards', '🗺️': 'map', '🎧': 'headphones', '🤝': 'users' };
 
-export function Empty({ emoji, icon, title, text, action, onAction }) {
-  const t = useTheme();
-  const ic = icon || EMPTY_ICON[emoji];
+// Estado vazio com o pato no humor certo (antes: ícone cinza num quadrado, o vazio genérico de template).
+// O emoji que as telas passam vira só a chave do humor; nunca é desenhado.
+const EMPTY_MOOD = { '🎉': 'proud', '📚': 'think', '📖': 'think', '🎧': 'listen', '🗣️': 'speak', '🗺️': 'sad', '📕': 'sad', '🤝': 'wave', '🦆': 'happy' };
+export function Empty({ emoji, mood, title, text, action, onAction }) {
   return (
-    <View style={{ alignItems: 'center', paddingVertical: 40, paddingHorizontal: 8, gap: 8 }}>
-      {ic ? (
-        <IconTile icon={ic} size={64} tone="neutral" style={{ marginBottom: 8 }} />
-      ) : emoji && emoji !== '🦆' ? (
-        <Text style={{ fontSize: 40 }}>{emoji}</Text>
-      ) : (
-        <Duck size={96} mood="think" noBadge />
-      )}
-      <T v="h3" center>{title}</T>
-      {text ? <T v="small" center style={{ maxWidth: 280 }}>{text}</T> : null}
+    <View style={{ alignItems: 'center', paddingVertical: 32, paddingHorizontal: 8, gap: 6 }}>
+      <Duck size={96} mood={mood || EMPTY_MOOD[emoji] || 'think'} noBadge />
+      <T v="h3" center style={{ marginTop: 6 }}>{title}</T>
+      {text ? <T v="small" center style={{ maxWidth: 290 }}>{text}</T> : null}
       {action ? <Button title={action} onPress={onAction} small style={{ marginTop: 12, minWidth: 200 }} /> : null}
     </View>
   );

@@ -208,11 +208,21 @@ export function CountUp({ to, duration = 900, style, prefix = '', suffix = '' })
 // ─── FADE IN ON MOUNT ─────────────────────────────────────
 // Entrada: sobe 12px e aparece com a curva de entrada (desacelera no fim). Use `i` para cascata (45ms por item)
 // em vez de atrasos soltos; o atraso total nunca passa de 300ms, para a tela não parecer lenta.
+// A cascata de entrada roda só nos primeiros 2 s depois que o app abre. Voltar a uma aba já vista mostra o
+// conteúdo direto: animação que se repete a cada visita vira espera, não informação.
+let appearWindowEnd = 0;
+function appearShouldAnimate() {
+  const now = Date.now();
+  if (!appearWindowEnd) appearWindowEnd = now + 2000;
+  return now < appearWindowEnd;
+}
+
 export function Appear({ delay = 0, i, children, style, from = 12 }) {
-  const a = useRef(new Animated.Value(a11y.reduceMotion ? 1 : 0)).current;
+  const animate = useRef(!a11y.reduceMotion && appearShouldAnimate()).current;
+  const a = useRef(new Animated.Value(animate ? 0 : 1)).current;
   const wait = Math.min(300, i != null ? i * motion.stagger : delay);
   useEffect(() => {
-    if (a11y.reduceMotion) return;
+    if (!animate) return;
     Animated.timing(a, { toValue: 1, duration: motion.slow, delay: wait, easing: motion.enter, useNativeDriver: true }).start();
   }, []);
   return (

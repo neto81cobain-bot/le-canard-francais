@@ -15,6 +15,8 @@ import { weeklyChallenge } from '../../store/logic';
 import { toast } from '../../services/dialog';
 import Icon from '../../components/Icon';
 import { TicketRow, SignLabel } from '../../components/Paris';
+import { MilestoneCard, SundayCard } from '../../components/Home';
+import { WeeklyPlanCard } from '../../components/Weekly';
 import Duck, { DuckAvatar, autoMood } from '../../components/Duck';
 import { levelInfo, ACHIEVEMENTS, LEAGUES, goalXP } from '../../store/logic';
 import { lastNDays, weekdayOf, weekdayShort, dayKey } from '../../store/dates';
@@ -62,70 +64,47 @@ export default function Profile() {
             <Icon name="gear" size={22} color={t.text2} />
           </Pressable>
         </View>
-        {/* Assinatura do Perfil: o passe de transporte do Le Canard. Foto, nome em letreiro, título e a barra
-            até o próximo título, tudo num cartão do tamanho e da proporção de um passe de verdade. */}
-        <View style={[{ borderRadius: 18, backgroundColor: t.hero, padding: 18, overflow: 'hidden', aspectRatio: 1.586, justifyContent: 'space-between' }, elevation(t, 2)]}>
-          <Waves />
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ fontFamily: fonts.sign, fontSize: 16, letterSpacing: 2, color: t.heroText }}>PASSE · LE CANARD</Text>
-            <View style={{ paddingHorizontal: 10, height: 26, borderRadius: 13, backgroundColor: t.heroText, justifyContent: 'center' }}>
-              <Text style={[{ fontFamily: fonts.sign, fontSize: 15, letterSpacing: 1, color: t.hero }, tnum]}>NIVEAU {cefr}</Text>
-            </View>
+        {/* Perfil minimalista: foto, nome e nível numa linha; a barra até o próximo nível logo abaixo. */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Pressable onPress={() => setPhotoOpen(true)} accessibilityRole="button" accessibilityLabel="Trocar foto">
+            <DuckAvatar size={56} photo={avatarOf(state)} mood={autoMood('happy', state)} />
+          </Pressable>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.4, color: t.text }}>{state.profile.name || 'Aluno'}</Text>
+            <Text numberOfLines={1} style={[{ fontFamily: fonts.body, fontSize: 13, color: t.text3 }, tnum]}>{cefr} · {lvl.name} · Liga {LEAGUES[state.league.tier].name}{joined ? ` · desde ${joined}` : ''}</Text>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            <Pressable onPress={() => setPhotoOpen(true)} accessibilityRole="button" accessibilityLabel="Trocar foto" style={{ borderRadius: 14, borderWidth: 3, borderColor: t.heroText }}>
-              <DuckAvatar size={72} photo={avatarOf(state)} mood={autoMood('happy', state)} />
-            </Pressable>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text numberOfLines={1} style={{ fontFamily: fonts.sign, fontSize: 30, lineHeight: 34, letterSpacing: 0.4, color: t.heroText, textTransform: 'uppercase' }}>{state.profile.name || 'Aluno'}</Text>
-              <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 20, lineHeight: 26, color: t.heroText }}>{lvl.name} <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: t.heroText2 }}>· {lvl.pt}</Text></Text>
-              <Text numberOfLines={1} style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.heroText2 }}>Liga {LEAGUES[state.league.tier].name}{joined ? ` · desde ${joined}` : ''}</Text>
-            </View>
-            {/* chip do cartão: só um detalhe de objeto real */}
-            <View importantForAccessibility="no" accessibilityElementsHidden style={{ width: 34, height: 26, borderRadius: 5, backgroundColor: '#D9B45A', borderWidth: 1, borderColor: '#B8913A' }} />
-          </View>
-          <View>
-            <ProgressBar value={lvl.progress} height={6} color={t.accent} track={t.heroTrack} />
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
-              <Text style={[{ fontFamily: fonts.signSemi, fontSize: 14, letterSpacing: 0.5, color: t.heroText2 }, tnum]}>{lvl.next ? `${lvl.toNext} XP PARA ${lvl.next.name.toUpperCase()}` : 'NÍVEL MÁXIMO'}</Text>
-              <Text style={[{ fontFamily: fonts.sign, fontSize: 15, letterSpacing: 0.5, color: t.heroText }, tnum]}>{state.xp} XP</Text>
-            </View>
-          </View>
+        </View>
+        <ProgressBar value={lvl.progress} height={4} color={t.accent} style={{ marginTop: 14 }} />
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
+          <Text style={[{ fontFamily: fonts.body, fontSize: 12, color: t.text3 }, tnum]}>{lvl.next ? `${lvl.toNext} XP para ${lvl.next.name}` : 'Nível máximo'}</Text>
+          <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 12, color: t.text2 }, tnum]}>{state.xp} XP</Text>
         </View>
       </View>
 
       <View style={{ paddingHorizontal: 20 }}>
-        {/* Sequência e carteira = bilhetes deitados (canhoto com o número, corpo com a explicação). */}
-        <TicketRow style={{ marginTop: 16 }} color="#B5442F" label={`Ofensiva de ${state.streak.count} dias, recorde ${state.streak.best}`}
-          stub={<><Icon name="flame" size={22} color="#FFFFFF" fill="#FFFFFF" /><Text style={[{ fontFamily: fonts.sign, fontSize: 30, lineHeight: 32, color: '#FFFFFF' }, tnum]}>{state.streak.count}</Text></>}>
-          <View style={{ flex: 1 }}>
-            <SignLabel color={t.text2}>Ofensiva</SignLabel>
-            <Text style={[{ fontFamily: fonts.sign, fontSize: 24, lineHeight: 28, color: t.text }, tnum]}>{state.streak.count} {state.streak.count === 1 ? 'DIA SEGUIDO' : 'DIAS SEGUIDOS'}</Text>
-            <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }, tnum]}>Seu recorde é {state.streak.best}</Text>
-          </View>
-        </TicketRow>
-        <TicketRow style={{ marginTop: 10 }} color="#94620F" onPress={() => router.push('/shop')} label={`Carteira: ${state.coins} euros. Abrir a loja`}
-          stub={<><Text style={{ fontFamily: fonts.sign, fontSize: 22, lineHeight: 24, color: '#FFFFFF' }}>€</Text><Text style={[{ fontFamily: fonts.sign, fontSize: 30, lineHeight: 32, color: '#FFFFFF' }, tnum]}>{state.coins}</Text></>}>
-          <View style={{ flex: 1 }}>
-            <SignLabel color={t.text2}>Carteira</SignLabel>
-            <Text style={[{ fontFamily: fonts.sign, fontSize: 24, lineHeight: 28, color: t.text }, tnum]}>{state.coins} EUROS</Text>
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }}>Ganhe nas lições, gaste na loja</Text>
-          </View>
-          <Icon name="chevron" size={18} color={t.text3} />
-        </TicketRow>
-        {/* Números da viagem: letreiro grande, sem caixa; uma régua fina separa. */}
-        <View style={{ marginTop: 20, flexDirection: 'row', paddingVertical: 14, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.border }}>
+        {/* Números numa régua só: ofensiva, carteira, lições, palavras. Sem caixas coloridas. */}
+        <View style={{ marginTop: 20, flexDirection: 'row', paddingVertical: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.border }}>
           {[
-            [`${doneLessons}`, `DE ${totalLessons} LIÇÕES`],
-            [Object.keys(state.words).length, 'PALAVRAS'],
-            [state.stats.minutes, 'MINUTOS'],
-          ].map(([v, l], i) => (
-            <View key={l} style={{ flex: 1, alignItems: 'center', borderLeftWidth: i ? 1 : 0, borderLeftColor: t.border }}>
-              <Text style={[{ fontFamily: fonts.sign, fontSize: 32, lineHeight: 36, color: t.text }, tnum]}>{v}</Text>
-              <Text style={{ fontFamily: fonts.signSemi, fontSize: 13, letterSpacing: 1, color: t.text3 }}>{l}</Text>
-            </View>
-          ))}
+            [`${state.streak.count}`, state.streak.count === 1 ? 'dia seguido' : 'dias seguidos', null],
+            [`${state.coins}`, 'euros', () => router.push('/shop')],
+            [`${doneLessons}`, `de ${totalLessons} lições`, null],
+            [`${Object.keys(state.words).length}`, 'palavras', null],
+          ].map(([v, l, go], i) => {
+            const W = go ? Pressable : View;
+            return (
+              <W key={l} onPress={go} accessibilityRole={go ? 'button' : undefined} accessibilityLabel={`${v} ${l}`} style={{ flex: 1, alignItems: 'center', borderLeftWidth: i ? 1 : 0, borderLeftColor: t.border }}>
+                <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 18, lineHeight: 24, color: t.text }, tnum]}>{v}</Text>
+                <Text numberOfLines={1} style={{ fontFamily: fonts.body, fontSize: 12, color: t.text3 }}>{l}</Text>
+              </W>
+            );
+          })}
         </View>
+        <Text style={[{ fontFamily: fonts.body, fontSize: 12, color: t.text3, marginTop: 6 }, tnum]}>Recorde de ofensiva: {state.streak.best} dias · toque em euros para abrir a loja</Text>
+
+        {/* A jornada mora no Perfil: o próximo marco, o plano e o resumo da semana (vieram da aba Aprender). */}
+        <MilestoneCard style={{ marginTop: 24 }} />
+        <SundayCard style={{ marginTop: 16 }} />
+        <WeeklyPlanCard style={{ marginTop: 24 }} />
 
         {/* CALENDÁRIO */}
         <View style={{ ...elevation(t, 1), marginTop: 20, padding: 16, paddingTop: 12, borderRadius: radius.xl, backgroundColor: t.surface }}>
@@ -155,7 +134,7 @@ export default function Profile() {
               return (
                 <View key={d} accessible accessibilityLabel={`Dia ${parseInt(d.slice(-2), 10)}${today ? ', hoje' : ''}${hit ? ', meta cumprida' : frozen ? ', protegido por croissant' : xp > 0 ? `, ${xp} XP` : future ? '' : ', sem estudo'}`} style={{ width: '14.28%', alignItems: 'center' }}>
                   <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: hit ? t.ink : xp > 0 ? t.surface2 : 'transparent', borderWidth: today ? 2 : 0, borderColor: t.ink }}>
-                    {frozen && !hit ? <Text style={{ fontSize: 14 }}>🥐</Text> : <Text style={[{ fontFamily: hit || today ? fonts.bodyHeavy : fonts.bodyBold, fontSize: 13, color: hit ? t.onInk : future ? t.borderStrong : xp > 0 || today ? t.text : t.text3 }, tnum]}>{parseInt(d.slice(-2), 10)}</Text>}
+                    {frozen && !hit ? <Text style={{ fontSize: 14 }}>🥐</Text> : <Text style={[{ fontFamily: hit || today ? fonts.bodyHeavy : future ? fonts.body : fonts.bodyBold, fontSize: 13, color: hit ? t.onInk : future ? t.text3 : xp > 0 || today ? t.text : t.text3 }, tnum]}>{parseInt(d.slice(-2), 10)}</Text>}
                   </View>
                 </View>
               );
@@ -210,25 +189,15 @@ export default function Profile() {
         <Section title="Certificados" />
         <Certificates />
 
-        <Section title="Evolução por habilidade" />
-        <SkillHistory />
-        <RuleStats style={{ marginTop: 24 }} />
-
-        {/* GRÁFICO */}
-        <Section title="XP nos últimos 7 dias" />
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 130, gap: 12 }}>
-          {days7.map((d) => {
-            const xp = state.history[d] || 0;
-            return (
-              <View key={d} accessible accessibilityLabel={`${weekdayShort[weekdayOf(d)]}: ${xp} XP${xp >= goal ? ', meta cumprida' : ''}`} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
-                <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.text2 }, tnum]}>{xp || ''}</Text>
-                <View style={{ width: '100%', height: Math.max(2, (xp / maxXP) * 90), borderRadius: 2, backgroundColor: xp >= goal ? t.ink : xp ? inkAt(0.35) : t.surface2 }} />
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: d === dayKey() ? t.text : t.text3 }}>{weekdayShort[weekdayOf(d)]}</Text>
-              </View>
-            );
-          })}
-        </View>
-        <T v="caption" style={[{ marginTop: 12 }, tnum]}>Meta diária: {goal} XP ({state.profile.dailyMinutes} min)</T>
+        {/* Evolução só aparece com 2+ semanas de dados (antes era um gráfico vazio); "onde você mais erra" só com
+            erros registrados. O gráfico "XP nos últimos 7 dias" saiu: repetia o "Você vs. semana passada" do Clube. */}
+        {[...(state.weeks || []), state.week].filter((w) => w && (w.xp || w.correct)).length >= 2 ? (
+          <>
+            <Section title="Evolução por habilidade" />
+            <SkillHistory />
+          </>
+        ) : null}
+        <RuleStats style={{ marginTop: 32 }} hideEmpty />
 
         {/* CONQUISTAS */}
         <Section title="Conquistas recentes" action="Ver todas" onAction={() => router.push('/(tabs)/liga')} />

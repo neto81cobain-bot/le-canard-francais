@@ -168,11 +168,7 @@ export default function StoryScreen() {
         <Button title={`Responder perguntas (${quiz.length})`} onPress={() => { playToken.current++; stopSpeaking(); setPlaying(-1); setPhase('quiz'); }} />
       </View>
 
-      <Sheet visible={gloss} onClose={() => setGloss(false)}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <Duck mood="teach" size={56} />
-          <T v="h3" style={{ flex: 1 }}>Palavras da história</T>
-        </View>
+      <Sheet visible={gloss} onClose={() => setGloss(false)} title="Palavras da história">
         <View style={{ gap: 8 }}>
           {story.words.map((w) => (
             <View key={w.fr} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, backgroundColor: t.bg }}>

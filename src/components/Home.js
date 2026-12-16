@@ -3,8 +3,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, Pressable, ScrollView, Animated } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, tnum, elevation, motion, METRO, PLAQUE } from '../theme';
-import { Plaque, Itinerary, SignLabel } from './Paris';
+import { useTheme, fonts, radius, tnum, elevation, motion, METRO, PLAQUE, solidFor, onLine } from '../theme';
+import { Plaque, Itinerary, SignLabel, TicketRow } from './Paris';
 import { a11y } from '../services/a11y';
 import { T, Card, Tap, Chip, ProgressBar, Sheet, Button, Hero, Waves, Eyebrow, IconTile, surface } from './ui';
 import Icon from './Icon';
@@ -115,34 +115,26 @@ export function toneOf(t, tone) {
 // Bilhete de metrô: cada treino é um "ticket" com canhoto colorido (a família do treino), picote e o nome
 // em letreiro. Antes era o ícone num quadradinho tingido + título: o padrão de grade que todo template usa.
 export function GridCard({ icon, emoji, title, sub, fr, onPress, badge, done, dim, tone }) {
+  // Minimalista: cartão liso, ícone na cor da família, título em texto normal. Antes cada cartão tinha um
+  // canhoto de cor cheia + picote; numa grade de 10 cartões isso virava um mosaico de blocos coloridos.
   const t = useTheme();
   const tn = toneOf(t, tone);
-  const solid = (TONES[tone] || TONES.blue)[0];
-  const notch = { position: 'absolute', top: 60, width: 14, height: 14, borderRadius: 7, backgroundColor: t.bg };
   return (
-    <Tap onPress={onPress} scaleTo={0.97} accessibilityLabel={[title, sub, done ? 'feito hoje' : null, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} style={[{ flex: 1, minHeight: 148, borderRadius: radius.sm, backgroundColor: t.surface, overflow: 'hidden', opacity: dim ? 0.55 : 1 }, elevation(t, 1)]}>
-      {/* canhoto */}
-      <View style={{ height: 67, backgroundColor: solid, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        {icon ? <Icon name={icon} size={30} color="#FFFFFF" stroke={2.2} /> : <Text style={{ fontSize: 26 }}>{emoji}</Text>}
+    <Tap onPress={onPress} scaleTo={0.97} accessibilityLabel={[title, sub, done ? 'feito hoje' : null, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} style={[{ flex: 1, minHeight: 116, borderRadius: radius.md, backgroundColor: t.surface, padding: 16, gap: 10, opacity: dim ? 0.55 : 1 }, elevation(t, 1)]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        {icon ? <Icon name={icon} size={24} color={tn.fg} stroke={2.2} /> : <Text style={{ fontSize: 22 }}>{emoji}</Text>}
         {done ? (
-          <View style={{ height: 24, paddingHorizontal: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.95)', flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Icon name="check" size={12} color={solid} stroke={3} />
-            <Text style={{ fontFamily: fonts.sign, fontSize: 13, letterSpacing: 0.5, color: solid }}>VALIDÉ</Text>
-          </View>
+          <Icon name="check" size={18} color={t.successText} stroke={3} />
         ) : badge ? (
-          <View style={{ minWidth: 26, height: 26, paddingHorizontal: 8, borderRadius: 13, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={[{ fontFamily: fonts.sign, fontSize: 15, lineHeight: 18, color: t.btn.error.bg }, tnum]}>{badge > 99 ? '99+' : badge}</Text>
+          <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: '#FFFFFF' }, tnum]}>{badge > 99 ? '99+' : badge}</Text>
           </View>
         ) : null}
       </View>
-      {/* picote: furinhos na linha de corte e um entalhe de cada lado */}
-      <View style={{ height: 0, borderTopWidth: 2, borderStyle: 'dashed', borderColor: t.border }} />
-      <View pointerEvents="none" style={[notch, { left: -7 }]} />
-      <View pointerEvents="none" style={[notch, { right: -7 }]} />
-      <View style={{ flex: 1, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 12, gap: 2 }}>
-        <Text numberOfLines={2} style={{ fontFamily: fonts.sign, fontSize: 22, lineHeight: 24, letterSpacing: 0.2, textTransform: 'uppercase', color: t.text }}>{title}</Text>
+      <View style={{ gap: 2 }}>
+        <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 21, color: t.text }}>{title}</Text>
         {fr ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 14, lineHeight: 19, color: t.text2 }}>{fr}</Text> : null}
-        {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.text3 }, tnum]}>{sub}</Text> : null}
+        {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: t.text3 }, tnum]}>{sub}</Text> : null}
       </View>
     </Tap>
   );
@@ -171,7 +163,7 @@ export function CoverCarousel({ items, style }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[{ marginHorizontal: -20 }, style]} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}>
       {items.map((it, i) => (
-        <Tap key={it.title} onPress={it.onPress} scaleTo={0.97} accessibilityLabel={[it.title, it.sub].filter(Boolean).join(', ')} style={{ width: 240, height: 156, borderRadius: radius.lg, backgroundColor: it.color || COVER_COLORS[i % COVER_COLORS.length], padding: 18, justifyContent: 'space-between', overflow: 'hidden' }}>
+        <Tap key={it.title} onPress={it.onPress} scaleTo={0.97} accessibilityLabel={[it.title, it.sub].filter(Boolean).join(', ')} style={{ width: 196, height: 116, borderRadius: radius.lg, backgroundColor: it.color || COVER_COLORS[i % COVER_COLORS.length], padding: 18, justifyContent: 'space-between', overflow: 'hidden' }}>
           <Waves color="rgba(255,255,255,0.10)" />
           <IconTile icon={it.icon} size={40} tone="hero" />
           <View>
@@ -202,7 +194,7 @@ function ActTile({ id, done }) {
   if (!a) return null;
   const keys = Object.keys(TONES);
   const tone = ACT_TONE[id] || keys[[...id].reduce((h, c) => h + c.charCodeAt(0), 0) % keys.length];
-  const solid = TONES[tone][0];
+  const solid = solidFor(t, TONES[tone][0]);
   const notch = { position: 'absolute', top: 41, width: 12, height: 12, borderRadius: 6, backgroundColor: t.bg };
   return (
     <Tap onPress={a.go} scaleTo={0.96} accessibilityLabel={done ? `${a.label}, feito hoje` : a.label} style={[{ width: 124, minHeight: 128, borderRadius: radius.sm, backgroundColor: t.surface, overflow: 'hidden', opacity: done ? 0.6 : 1 }, elevation(t, 1)]}>
@@ -254,8 +246,7 @@ export function Shortcuts() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 6, gap: 12 }}>
         {shown.map((id) => <ActTile key={id} id={id} done={(state.daily.kinds || []).includes(ACTIVITIES[id].kind)} />)}
       </ScrollView>
-      <Sheet visible={edit} onClose={() => setEdit(false)}>
-        <T v="h2">Escolha 4 atalhos</T>
+      <Sheet visible={edit} onClose={() => setEdit(false)} title="Escolha 4 atalhos">
         <T v="small" style={{ marginBottom: 12 }}>Eles aparecem no topo da tela inicial. {draft.length}/4</T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {Object.entries(ACTIVITIES).map(([id, a]) => {
@@ -309,10 +300,9 @@ export function DailyPlanCard({ style }) {
     <View style={style}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginBottom: 8 }}>
         <View style={{ flex: 1 }}>
-          <SignLabel>Itinéraire du jour</SignLabel>
           <T v="h3">Plano de hoje</T>
         </View>
-        <Text style={[{ fontFamily: fonts.sign, fontSize: 16, letterSpacing: 0.8, color: done === plan.length ? t.successText : t.text2 }, tnum]}>{done === plan.length ? 'TERMINUS' : `${done} DE ${plan.length}`}</Text>
+        <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: done === plan.length ? t.successText : t.text3 }, tnum]}>{done === plan.length ? 'Tudo feito' : `${done} de ${plan.length}`}</Text>
       </View>
       {/* O plano do dia é um itinerário: as atividades são paradas numa linha. Sem caixa em volta; o espaço separa. */}
       <Itinerary items={plan.map((p) => ({ id: p.id, label: p.label, done: p.done, icon: p.icon, onPress: p.go }))} />
@@ -411,6 +401,29 @@ const FOCUS_LOOK = {
   speak: ['mic', 'coral'], dialog: ['chat', 'plum'], mix: ['sparkles', 'blue'],
 };
 // Explorar = o conteúdo da unidade atual. Os treinos gerais ficam só no Praticar.
+// Uma linha no Praticar em vez da placa + 6 bilhetes: os treinos completos já moram na página da unidade.
+// O canhoto mostra o número da linha; o texto, quantas rodadas faltam.
+export function UnitDrillsRow({ style }) {
+  const { state } = useStore();
+  const t = useTheme();
+  const unit = UNITS[Math.min(UNITS.length, state.unlockedUnit || 1) - 1];
+  const total = PRACTICE_FOCUS.length * PRACTICE_ROUNDS;
+  const done = PRACTICE_FOCUS.reduce((n, f) => n + Array.from({ length: PRACTICE_ROUNDS }, (_, i) => state.unitPractice?.[`${unit.id}:${f.id}:${i + 1}`] != null).filter(Boolean).length, 0);
+  const line = METRO[(unit.number - 1) % METRO.length];
+  return (
+    <Pressable onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })} accessibilityRole="button" accessibilityLabel={`Treinos da unidade ${unit.number}, ${unit.title}: ${done} de ${total} rodadas. Abrir`} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline, opacity: pressed ? 0.7 : 1 }, style]}>
+      <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: line, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: onLine(line) }, tnum]}>{unit.number}</Text>
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: t.text }}>Treinos da unidade · {unit.title}</Text>
+        <Text style={[{ fontFamily: fonts.body, fontSize: 13, color: t.text3 }, tnum]}>{done} de {total} rodadas</Text>
+      </View>
+      <Icon name="chevron" size={14} color={t.text3} />
+    </Pressable>
+  );
+}
+
 export function ExploreTab() {
   const { state } = useStore();
   const t = useTheme();

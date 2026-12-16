@@ -13,6 +13,8 @@ import { useTheme, fonts, radius, tnum, elevation, tricolore } from '../../theme
 import { T, Button, Sheet, Empty, ProgressBar, Eyebrow, IconTile, TabTitle } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck, { DuckAvatar } from '../../components/Duck';
+import { MissionsCard } from '../../components/Missions';
+import { WeeklyChallengeCard, WeeklyChestCard } from '../../components/Weekly';
 import { LEAGUES, ACHIEVEMENTS, goalXP } from '../../store/logic';
 import { msUntilWeekEnd, dayKey, addDays, weekKey, mondayKey } from '../../store/dates';
 import { friendCode, findFriend, fetchFriends, sendCheer, sendDuel } from '../../services/cloud';
@@ -206,23 +208,18 @@ export default function League() {
       <TabTitle title="Clube" fr="Le club" />
       {/* Assinatura do Clube: cartaz. Faixa tricolor larga no topo e o nome da divisão enorme; o troféu sai,
           a escada das divisões vira o elemento visual. Papel, não azul-pato: o azul com ondas é só da lição. */}
-      <View style={{ ...elevation(t, 1), marginTop: 20, borderRadius: radius.xl, backgroundColor: t.surface, overflow: 'hidden' }}>
-        <View style={{ flexDirection: 'row', height: 8 }} accessible={false}>
-          {tricolore.map((c) => <View key={c} style={{ flex: 1, backgroundColor: c === tricolore[1] ? t.surface2 : c }} />)}
+      {/* Divisão: cartão liso. Nome em 22, prazo numa linha, e a escada das divisões como uma régua segmentada fina. */}
+      <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, padding: 16 }}>
+        <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }, tnum]}>Divisão {tier + 1} de {LEAGUES.length} · termina em {days}d {hours}h</Text>
+        <Text numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, color: t.text, marginTop: 2 }}>{league.name}</Text>
+        <View style={{ flexDirection: 'row', gap: 3, marginTop: 12 }} accessibilityLabel={`Divisão ${tier + 1} de ${LEAGUES.length}`}>
+          {LEAGUES.map((l, i) => (
+            <View key={l.id} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < tier ? t.ink : i === tier ? t.accent : t.border }} />
+          ))}
         </View>
-        <View style={{ padding: 22, paddingTop: 18, gap: 4 }}>
-          <Eyebrow color={t.link}>Sua divisão · {tier + 1} de {LEAGUES.length}</Eyebrow>
-          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: fonts.sign, fontSize: 64, lineHeight: 68, letterSpacing: 0.5, color: t.ink, textTransform: 'uppercase' }}>{league.name}</Text>
-          <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20, color: t.text2 }, tnum]}>Bata a meta da semana para subir · termina em {days}d {hours}h</Text>
-          {/* Escada das divisões: degraus que sobem. Feito = tinta, atual = bico, à frente = trilho. Nome embaixo. */}
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, marginTop: 16 }} accessibilityLabel={`Divisão ${tier + 1} de ${LEAGUES.length}`}>
-            {LEAGUES.map((l, i) => (
-              <View key={l.id} style={{ flex: 1, gap: 6 }}>
-                <View style={{ height: 8 + i * 5, borderRadius: 4, backgroundColor: i < tier ? t.ink : i === tier ? t.accent : t.surface3 }} />
-                <Text numberOfLines={1} style={{ fontFamily: i === tier ? fonts.bodyBold : fonts.bodySemi, fontSize: 12, color: i === tier ? t.text : t.text3, textAlign: 'center' }}>{l.id === 'eiffel' ? 'Eiffel' : l.name}</Text>
-              </View>
-            ))}
-          </View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
+          <Text style={{ fontFamily: fonts.body, fontSize: 12, color: t.text3 }}>{LEAGUES[0].name}</Text>
+          <Text style={{ fontFamily: fonts.body, fontSize: 12, color: t.text3 }}>{LEAGUES[LEAGUES.length - 1].id === 'eiffel' ? 'Eiffel' : LEAGUES[LEAGUES.length - 1].name}</Text>
         </View>
       </View>
     </View>
@@ -233,10 +230,10 @@ export default function League() {
     const diff = weekXP - lastSoFar;
     return (
       <View style={{ marginTop: 24 }}>
-        <View style={{ ...elevation(t, 1), padding: 20, borderRadius: radius.lg, backgroundColor: t.surface }}>
-        <Eyebrow>Meta da semana</Eyebrow>
+        <View style={{ ...elevation(t, 1), padding: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }}>Meta da semana</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-          <Text style={[{ fontFamily: fonts.display, fontSize: 48, lineHeight: 54, letterSpacing: -1, color: t.text }, tnum]}>{weekXP}</Text>
+          <Text style={[{ fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.3, color: t.text }, tnum]}>{weekXP}</Text>
           <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text3 }, tnum]}>/ {target} XP</Text>
         </View>
         <ProgressBar value={pct} style={{ marginTop: 8 }} />
@@ -246,6 +243,12 @@ export default function League() {
             : `Faltam ${target - weekXP} XP para subir de divisão. Abaixo de ${Math.round(target * 0.3)} XP você desce.`}
         </T>
         </View>
+
+        {/* Todas as metas e recompensas moram no Clube (como a aba Missões do Duolingo): missões do dia com o baú,
+            desafio da semana e baú surpresa. Antes ficavam empilhadas na aba Aprender, competindo com a lição. */}
+        <MissionsCard style={{ marginTop: 32 }} />
+        <WeeklyChallengeCard style={{ marginTop: 32 }} />
+        <WeeklyChestCard style={{ marginTop: 16 }} />
 
         <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 40, gap: 8 }}>
           <T v="h3" style={{ flex: 1 }}>Você vs. semana passada</T>
@@ -282,18 +285,11 @@ export default function League() {
         </View>
         )}
 
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 28 }}>
-          {[
-            [record, 'Recorde semanal'],
-            [`${thisDays.filter((k) => (state.history?.[k] || 0) > 0).length}/7`, 'Dias ativos'],
-            [Math.max(0, record - weekXP), 'XP para o recorde'],
-          ].map(([v, l]) => (
-            <View key={l} style={{ ...elevation(t, 1), flex: 1, gap: 2, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface }}>
-              <Text style={[{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: t.text }, tnum]}>{v}</Text>
-              <T v="caption">{l}</T>
-            </View>
-          ))}
-        </View>
+        {/* Uma frase no lugar de 3 cartões de número (o "painel de métricas" de template). */}
+        <Text style={[{ fontFamily: fonts.body, fontSize: 14, lineHeight: 21, color: t.text2, marginTop: 20 }, tnum]}>
+          {`Você estudou ${thisDays.filter((k) => (state.history?.[k] || 0) > 0).length} de 7 dias esta semana. `}
+          {record > weekXP ? `Seu recorde semanal é ${record} XP: faltam ${record - weekXP} para batê-lo.` : `Esta já é sua melhor semana: ${weekXP} XP.`}
+        </Text>
 
         <Pressable onPress={() => setTab('amigos')} accessibilityRole="button" style={{ marginTop: 40, flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.hairline }}>
           <IconTile icon="users" size={40} tone="brand" />
@@ -459,7 +455,7 @@ export default function League() {
         <Segmented value={tab} onChange={setTab} items={[['semana', 'Semana'], ['amigos', 'Amigos'], ['conquistas', 'Conquistas']]} />
         {tab === 'semana' ? renderWeek() : tab === 'amigos' ? renderFriends() : renderAchievements()}
       </ScrollView>
-      <Sheet visible={!!settle} onClose={closeSettle}>
+      <Sheet visible={!!settle} onClose={closeSettle} title="Fim da semana no Clube">
         {settle ? (
           <View style={{ alignItems: 'center', gap: 10 }}>
             <Duck mood={settle.result === 'up' || settle.top ? 'celebrate' : settle.result === 'down' ? 'comfort' : 'happy'} size={100} />

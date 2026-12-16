@@ -94,11 +94,9 @@ export default function Reminders() {
       <Button title="Novo lembrete" icon="plus" style={{ marginTop: 16 }} onPress={openNew} />
       <T v="caption" center style={{ marginTop: 10 }}>Dica: o “Proteger a ofensiva” só toca nos dias em que você ainda não estudou.</T>
 
-      <Sheet visible={!!edit} onClose={() => setEdit(null)}>
+      <Sheet visible={!!edit} onClose={() => setEdit(null)} title={edit?.isNew ? 'Novo lembrete' : 'Editar lembrete'}>
         {edit ? (
           <View style={{ gap: 14 }}>
-            <Text style={{ fontFamily: fonts.display, fontSize: 20, color: t.text }}>{edit.isNew ? 'Novo lembrete' : 'Editar lembrete'}</Text>
-
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Pressable onPress={() => setEdit({ ...edit, auto: false })} style={{ flex: 1 }}><Chip label="Horário fixo" big bg={!edit.auto ? t.primary : t.surface2} color={!edit.auto ? '#fff' : t.text2} /></Pressable>
               <Pressable onPress={() => setEdit({ ...edit, auto: true })} style={{ flex: 1 }}><Chip label="Meu horário" big bg={edit.auto ? t.primary : t.surface2} color={edit.auto ? '#fff' : t.text2} /></Pressable>

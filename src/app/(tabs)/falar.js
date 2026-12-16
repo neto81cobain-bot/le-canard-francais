@@ -117,7 +117,7 @@ export default function Speak() {
           <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 14, color: t.text2 }}>Nota de pronúncia e conversa com IA. <Text style={{ fontFamily: fonts.bodyBold, color: t.link }}>Ativar grátis</Text></Text>
         </Tap>
       ) : null}
-      <Sheet visible={aiOpen} onClose={() => setAiOpen(false)}>
+      <Sheet visible={aiOpen} onClose={() => setAiOpen(false)} title="Nota de pronúncia e conversa">
         <AiSetup compact feature="A nota de pronúncia, a conversa e o tradutor" />
       </Sheet>
     </ScrollView>

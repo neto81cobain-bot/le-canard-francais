@@ -10,7 +10,10 @@ import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { Appear } from '../../components/extras';
 import { a11y } from '../../services/a11y';
-import { GridCard, CardGrid, CoverCarousel } from '../../components/Home';
+import { CoverCarousel, DailyPlanCard, UnitDrillsRow, toneOf } from '../../components/Home';
+import { PhraseCard } from '../../components/Phrase';
+import { Shelf, ItemCard } from '../../components/art/Cover';
+import { readNext } from '../../components/art/collections';
 import { dueItems } from '../../store/logic';
 import { BANK_TOPICS, LESSON_TOPICS } from '../../content';
 import { VERBS } from '../../content/verbs';
@@ -32,8 +35,24 @@ function Glyph({ emoji, size = 20, color }) {
 // Item: cartão de grade com ícone, nome e uma linha curta.
 // Cor suave por família: escuta, escrita, fala, palavras, provas e vida real.
 const TONE = { '⚡': 'blue', '🎯': 'coral', '🔥': 'ocre', '⏱️': 'blue', '👂': 'teal', '🎧': 'teal', '✍️': 'green', '📝': 'green', '📓': 'green', '🗣️': 'coral', '💬': 'coral', '🗨️': 'coral', '🗂️': 'ocre', '📐': 'ocre', '🃏': 'ocre', '📘': 'ocre', '📖': 'ocre', '🔁': 'ocre', '🎭': 'ocre', '🩻': 'plum', '🎓': 'plum', '✈️': 'plum', '🥖': 'plum', '📚': 'blue' };
+// Linha de lista (56 px): nome, uma linha curta e a seta. Sem ícone: ele só repetia o nome ao lado (Occam). Antes era um cartão de grade
+// de ~120 px; uma lista agrupada mostra o dobro de opções por tela e lê de cima a baixo, como Ajustes do iOS.
 function Tile({ emoji, title, sub, onPress, badge, done }) {
-  return <GridCard icon={ICON[emoji]} emoji={ICON[emoji] ? null : emoji} tone={TONE[emoji] || 'blue'} title={title} sub={sub} badge={badge} done={done} onPress={onPress} />;
+  const t = useTheme();
+  const tn = toneOf(t, TONE[emoji] || 'blue');
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={[title, sub, done ? 'feito hoje' : null, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingVertical: 8, borderTopWidth: 1, borderTopColor: t.hairline || t.border, opacity: pressed ? 0.6 : 1 })}>
+      <View style={{ flex: 1 }}>
+        <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 21, color: t.text }}>{title}</Text>
+        {sub ? <Text numberOfLines={1} style={[{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: t.text3 }, tnum]}>{sub}</Text> : null}
+      </View>
+      {done ? <Icon name="check" size={18} color={t.successText} stroke={3} /> : badge ? (
+        <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: '#FFFFFF' }, tnum]}>{badge > 99 ? '99+' : badge}</Text>
+        </View>
+      ) : <Icon name="chevron" size={16} color={t.text3} />}
+    </Pressable>
+  );
 }
 
 // Grupo de linhas num cartão: a primeira linha esconde o traço de cima.
@@ -79,7 +98,7 @@ function Drawer({ id, emoji, title, sub, children }) {
         </View>
         <Chevron open={open} />
       </Pressable>
-      {open ? <CardGrid style={{ marginTop: 8 }}>{children}</CardGrid> : null}
+      {open ? <Group style={{ marginTop: 8 }}>{children}</Group> : null}
     </View>
   );
 }
@@ -109,53 +128,51 @@ export default function Practice() {
           <Appear>
             {/* Assinatura do Praticar: o NÚMERO do dia em tinta, num cartão de papel (não o azul-pato, que é da lição).
                 Cada aba tem um destaque com forma própria; só a lição usa o cartão azul com ondas (Von Restorff). */}
-            <View style={{ ...elevation(t, 2), marginTop: 20, borderRadius: radius.xl, backgroundColor: t.surface, padding: 22, overflow: 'hidden' }}>
-              <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 6, backgroundColor: t.ink }} />
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <View style={{ flex: 1 }}>
-                  <Eyebrow color={t.link}>{f.label}</Eyebrow>
-                  {f.n != null ? (
-                    <Text style={[{ fontFamily: fonts.display, fontSize: 64, lineHeight: 68, letterSpacing: -2, color: t.ink, marginTop: 2 }, tnum]}>{f.n}</Text>
-                  ) : null}
-                  <Text style={{ fontFamily: f.n != null ? fonts.bodyBold : fonts.display, fontSize: f.n != null ? 16 : 20, lineHeight: f.n != null ? 22 : 26, color: f.n != null ? t.text2 : t.text, marginTop: f.n != null ? 0 : 6 }}>{f.unit}</Text>
-                </View>
-                <Duck mood={f.mood} size={84} />
-              </View>
-              <Button title={f.cta} onPress={f.go} style={{ marginTop: 18 }} />
+            {/* Destaque do Praticar: cartão liso, uma frase e um botão. Sem pato, sem faixa, sem número gigante. */}
+            <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, padding: 16 }}>
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }}>{f.label}</Text>
+              <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: t.text, marginTop: 2 }, tnum]}>{f.n != null ? `${f.n} ${f.unit}` : f.unit}</Text>
+              <Button title={f.cta} onPress={f.go} style={{ marginTop: 14 }} />
             </View>
           </Appear>
         );
       })()}
 
+      {/* Itinerário do dia: veio da aba Aprender. Aqui é sugestão para quem quer mais, não cobrança na tela de estudar. */}
+      <DailyPlanCard style={{ marginTop: 28 }} />
+
       {/* ATALHOS: quatro cartões em grade */}
-      <CardGrid style={{ marginTop: 20 }}>
+      <Group style={{ marginTop: 16 }}>
         <Tile emoji="⚡" title="5 minutos" sub="Treino rápido" onPress={() => go('quick')} />
         <Tile emoji="🎯" title="Meus erros" sub="O que você errou" badge={state.mistakes.length || null} onPress={() => router.push('/mistakes')} />
         <Tile emoji="🔥" title="Desafio diário" sub={state.daily.challengeDone ? 'Feito hoje' : 'XP em dobro'} done={!!state.daily.challengeDone} onPress={() => go('daily')} />
         <Tile emoji="⏱️" title="Contra o relógio" sub={state.stats.timedBest ? `Recorde: ${state.stats.timedBest}` : '90 segundos, sem recorde ainda'} onPress={() => go('timed')} />
-      </CardGrid>
+      </Group>
 
-      <T v="h3" style={{ marginTop: 32 }}>Ouvir, falar e escrever</T>
-      <T v="caption" style={{ marginTop: 2, marginBottom: 12 }}>Escuta, pronúncia, ditado e diário</T>
-      <CardGrid>
+      {/* Treinos da unidade atual: uma linha que abre a página da unidade (lá estão as 6 famílias de treino). */}
+      <UnitDrillsRow style={{ marginTop: 24 }} />
+
+      <T v="h3" style={{ marginTop: 28 }}>Ouvir, falar e escrever</T>
+      <T v="caption" style={{ marginTop: 2, marginBottom: 8 }}>Escuta, pronúncia, ditado e diário</T>
+      <Group>
         <Tile emoji="👂" title="Escuta" sub="Pares de sons e ditado" onPress={() => go('listening')} />
         <Tile emoji="✍️" title="Escrita" sub="Frases em francês" onPress={() => go('writing')} />
         <Tile emoji="🗣️" title="Pronúncia" sub="Grave e receba nota" onPress={() => go('speaking')} />
         <Tile emoji="📝" title="Ditado longo" sub="Frases inteiras" onPress={() => go('dictation')} />
         <Tile emoji="🎧" title="Mapa de sons" sub="Som por som" onPress={() => router.push('/sounds')} />
         <Tile emoji="📓" title="Diário" sub="Escreva e seja corrigido" onPress={() => router.push('/diary')} />
-      </CardGrid>
+      </Group>
 
-      <T v="h3" style={{ marginTop: 32 }}>Biblioteca</T>
-      <T v="caption" style={{ marginTop: 2, marginBottom: 12 }}>Histórias, aventuras, notícias e música</T>
-      <CoverCarousel
-        items={[
-          { icon: 'book', title: 'Histórias', fr: 'Les histoires', sub: `${storiesRead(state)} de ${STORY_LIST.length} lidas`, onPress: () => lib('stories') },
-          { icon: 'map', title: 'Aventuras', fr: "L'aventure", sub: `${ADVENTURES.length} interativas`, onPress: () => lib('adventures') },
-          { icon: 'info', title: 'Notícias fáceis', fr: 'Les infos', sub: `${NEWS_LIST.length} textos`, onPress: () => lib('news') },
-          { icon: 'volume', title: 'Música', fr: 'La musique', sub: `${SONGS.length} canções`, onPress: () => lib('music') },
-        ]}
-      />
+      {/* Biblioteca: prateleira de leitura com os desenhos (as próximas histórias para o seu nível).
+          "Ver tudo" abre a Biblioteca inteira, já organizada em prateleiras por tema. */}
+      <Shelf title="Para ler agora" onSeeAll={() => lib('stories')} style={{ marginTop: 28 }}>
+        {readNext(state).map((it) => <ItemCard key={it.id} it={it} />)}
+      </Shelf>
+      <Group style={{ marginTop: 16 }}>
+        <Tile emoji="🎮" title="Aventuras" sub={`${ADVENTURES.length} interativas`} onPress={() => lib('adventures')} />
+        <Tile emoji="📰" title="Notícias fáceis" sub={`${NEWS_LIST.length} textos`} onPress={() => lib('news')} />
+        <Tile emoji="🎵" title="Música" sub={`${SONGS.length} canções`} onPress={() => lib('music')} />
+      </Group>
 
       <Drawer id="words" emoji="🔤" title="Vocabulário e gramática" sub="Palavras, regras e verbos">
         <Tile emoji="🗂️" title="Trilhas" sub={`${VOCAB_THEMES.length} assuntos`} onPress={() => router.push('/vocab')} />
@@ -192,6 +209,7 @@ export default function Practice() {
           <Tile key={b.key} emoji={b.emoji} title={b.title} sub={state.bankBest[b.key] ? `Melhor: ${state.bankBest[b.key]}%` : b.level || b.sub} onPress={() => go('bank', { key: b.key })} />
         ))}
       </Drawer>
+      <PhraseCard style={{ marginTop: 32 }} />
     </ScrollView>
   );
 }

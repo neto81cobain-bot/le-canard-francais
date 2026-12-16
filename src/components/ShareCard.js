@@ -245,9 +245,8 @@ export function ShareSheet({ visible, onClose, initial = 'semana' }) {
     setBusy(false);
   };
   return (
-    <Sheet visible={visible} onClose={onClose}>
+    <Sheet visible={visible} onClose={onClose} title="Compartilhar">
       <View style={{ gap: 14, alignItems: 'center' }}>
-        <T v="h3">Compartilhar</T>
         <View style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.lg, backgroundColor: t.surface2, alignSelf: 'stretch' }}>
           {[['dia', 'Hoje'], ['semana', 'Semana']].map(([id, l]) => (
             <Pressable key={id} onPress={() => setMode(id)} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 12, backgroundColor: mode === id ? t.surface : 'transparent' }}>
@@ -368,9 +367,8 @@ export function PlacementShareSheet({ visible, onClose }) {
     setBusy(false);
   };
   return (
-    <Sheet visible={visible} onClose={onClose}>
+    <Sheet visible={visible} onClose={onClose} title="Compartilhar resultado">
       <View style={{ gap: 14, alignItems: 'center' }}>
-        <T v="h3">Compartilhar resultado</T>
         <View style={{ borderRadius: 18, overflow: 'hidden' }}>
           <PlacementShareArt r={r} name={name} wear={wear} size={size} svgRef={ref} />
         </View>

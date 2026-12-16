@@ -15,10 +15,11 @@ export function ruleRanking(state, min = 3) {
     .sort((a, b) => a.rate - b.rate || b.wrong - a.wrong);
 }
 
-export default function RuleStats({ style, limit = 5 }) {
+export default function RuleStats({ style, limit = 5, hideEmpty = false }) {
   const { state } = useStore();
   const t = useTheme();
   const list = ruleRanking(state).slice(0, limit);
+  if (hideEmpty && !list.length) return null;
   return (
     <View style={[{ gap: 4 }, style]}>
       <T v="h3">Onde você mais erra</T>

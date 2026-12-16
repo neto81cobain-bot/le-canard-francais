@@ -336,7 +336,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
         <View accessibilityLiveRegion="polite" style={{ padding: 20, paddingTop: 24, paddingBottom: kb ? 12 : 20 + insets.bottom, backgroundColor: fbBg, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, gap: 8 }}>
           {/* o pato reage: comemora sequências e consola no erro. Nunca fica triste com vida perdida (DESIGN.md: sem culpa) */}
           <View pointerEvents="none" style={{ position: 'absolute', right: 14, top: -58 }}>
-            <Duck size={66} noBadge mood={result.ok ? (combo >= 5 ? 'celebrate' : combo >= 3 ? 'proud' : 'happy') : 'comfort'} />
+            <Duck size={66} noBadge hop={result.ok} mood={result.ok ? (combo >= 5 ? 'celebrate' : combo >= 3 ? 'proud' : 'happy') : 'comfort'} />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: result.ok ? t.btn.success.bg : t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
@@ -388,10 +388,9 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
         </Appear>
       ) : null}
 
-      <Sheet visible={noHearts} onClose={() => router.back()}>
+      <Sheet visible={noHearts} onClose={() => router.back()} title="Suas vidas acabaram">
         <View style={{ alignItems: 'center', gap: 10 }}>
           <Duck mood="comfort" size={100} />
-          <T v="h2" center>Suas vidas acabaram</T>
           <T v="body" center color={t.text2}>Faça uma revisão rápida para recuperar as 5 vidas, ou espere: uma volta a cada 30 minutos.</T>
           <Button title="Revisar e recuperar" onPress={() => { setNoHearts(false); router.replace({ pathname: '/practice/[mode]', params: { mode: 'review' } }); }} style={{ alignSelf: 'stretch' }} />
           <Button title="Sair" variant="ghost" onPress={() => { setNoHearts(false); router.back(); }} style={{ alignSelf: 'stretch' }} />
