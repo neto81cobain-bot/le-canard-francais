@@ -1,115 +1,110 @@
+// Fim de sessão (Le Canard 3.0, Fase 4): tela cheia de pico-fim. Serve lição, história e prática com a mesma API.
+// Ordem: pato no traço do app (cena de Paris quando passou) com o carimbo VALIDÉ → título → 3 números-herói →
+// palavras da lição → botão laranja fixo embaixo (+ saídas secundárias). Não passar não tem vermelho nem som de erro.
 import React, { useEffect, useRef } from 'react';
 import { View, Text, ScrollView, Animated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, fonts, tnum, radius, elevation } from '../theme';
+import { useTheme, fonts, tnum, radius, type, space } from '../theme';
 import { a11y } from '../services/a11y';
-import { T, Button, Eyebrow } from './ui';
-import Duck from './Duck';
-import Icon from './Icon';
 import { Confetti, CountUp, Appear } from './extras';
 import { fx } from '../services/feedback';
+import Icon from './Icon';
+import { DuckIllustration } from './art/illustration';
+import { TactileActionButton, useLargeText } from './kit';
 
-// Métrica do resultado: número grande e legenda, sem caixa colorida.
-// Cada número entra em cascata (45ms) com o ícone do seu papel: XP, precisão, tempo.
-function Tile({ label, icon, i, children }) {
-  const t = useTheme();
-  return (
-    <Appear i={i + 3} from={8} style={{ flex: 1 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Icon name={icon} size={14} color={t.text3} stroke={2.2} />
-        <Text style={{ fontFamily: fonts.signSemi, fontSize: 14, lineHeight: 18, letterSpacing: 1, color: t.text3 }}>{label.toUpperCase()}</Text>
-      </View>
-      {children}
-    </Appear>
-  );
-}
-
-// Carimbo do validador (o "composteur" do metrô): cai sobre o bilhete com um tranco curto. Tinta roxa quando
-// passou; cinza quando é para rever (sem vermelho: errar não é punição).
+// Carimbo do validador do metrô: cai sobre o canto da cena com um tranco curto. Roxo quando passou; cinza quando é para rever.
 function Stamp({ passed }) {
   const t = useTheme();
   const k = useRef(new Animated.Value(a11y.reduceMotion ? 1 : 0)).current;
   useEffect(() => {
     if (a11y.reduceMotion) return;
     Animated.sequence([Animated.delay(450), Animated.spring(k, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true })]).start();
-    // o som e a vibração do carimbo batem junto com ele (450 ms + o primeiro quique da mola)
     const id = passed ? setTimeout(() => fx.stamp(), 520) : null;
     return () => clearTimeout(id);
   }, []);
-  const ink = passed ? (t.mode === 'dark' ? '#B9A3F0' : '#5B3E9E') : t.text3;
+  const ink = passed ? (t.mode === 'dark' ? '#B9A3F0' : '#5B3E9E') : t.text2;
   const d = new Date();
   const date = `${String(d.getDate()).padStart(2, '0')}·${String(d.getMonth() + 1).padStart(2, '0')}·${String(d.getFullYear()).slice(2)}`;
   return (
-    <Animated.View pointerEvents="none" accessibilityLabel={passed ? 'Bilhete validado' : 'Para rever'} style={{ position: 'absolute', right: 14, top: 64, width: 104, height: 104, borderRadius: 52, borderWidth: 3, borderColor: ink, alignItems: 'center', justifyContent: 'center', opacity: k, transform: [{ rotate: '-14deg' }, { scale: k.interpolate({ inputRange: [0, 1], outputRange: [1.8, 1] }) }] }}>
-      <View style={{ position: 'absolute', width: 90, height: 90, borderRadius: 45, borderWidth: 1.5, borderColor: ink }} />
-      <Text style={{ fontFamily: fonts.sign, fontSize: passed ? 24 : 19, letterSpacing: 1, color: ink }}>{passed ? 'VALIDÉ' : 'À REVOIR'}</Text>
-      <Text style={[{ fontFamily: fonts.signSemi, fontSize: 13, letterSpacing: 1, color: ink }, tnum]}>{date}</Text>
+    <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={{ position: 'absolute', right: -8, bottom: -6, width: 96, height: 96, borderRadius: 48, borderWidth: 3, borderColor: ink, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', opacity: k, transform: [{ rotate: '-12deg' }, { scale: k.interpolate({ inputRange: [0, 1], outputRange: [1.8, 1] }) }] }}>
+      <View style={{ position: 'absolute', width: 82, height: 82, borderRadius: 41, borderWidth: 1.5, borderColor: ink }} />
+      <Text maxFontSizeMultiplier={1.2} style={{ fontFamily: fonts.stat, fontSize: passed ? 17 : 14, letterSpacing: 0.6, color: ink }}>{passed ? 'VALIDÉ' : 'À REVOIR'}</Text>
+      <Text maxFontSizeMultiplier={1.2} style={[{ fontFamily: fonts.bodyBold, fontSize: 11, color: ink }, tnum]}>{date}</Text>
     </Animated.View>
+  );
+}
+
+function Stat({ label, icon, i, children }) {
+  const t = useTheme();
+  return (
+    <Appear i={i + 3} from={8} style={{ flexGrow: 1, flexBasis: 92 }}>
+      <View style={{ alignItems: 'center', paddingVertical: space(3), borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Icon name={icon} size={13} color={t.text2} stroke={2.2} />
+          <Text style={[type.caption, { color: t.text2 }]}>{label}</Text>
+        </View>
+        {children}
+      </View>
+    </Appear>
   );
 }
 
 export default function ResultView({ title, subtitle, xp, correct, total, seconds, bestCombo, passed = true, words = [], actions = [], mood }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const large = useLargeText();
   const pct = Math.round((correct / Math.max(1, total)) * 100);
   useEffect(() => {
     if (passed) fx.complete(); // não passar não ganha som de erro: o fim da sessão é o pico-fim
   }, []);
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
+  const heroNum = [type.heroStat, tnum, { color: t.text, marginTop: 2 }];
+  const duckMood = mood === 'comfort' || !passed ? 'encouraging' : 'proud';
+  const [first, ...rest] = actions;
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
+    <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Confetti run={passed} />
-      <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: 40 + insets.bottom, alignItems: 'center' }}>
-        {/* Pico-fim: o fim da lição é um cartaz em canard, com o pato, o título e os três números */}
-        <Appear style={{ alignSelf: 'stretch' }}>
-          {/* Pico-fim: o fim da aula é um bilhete validado. O pato comemora em cima; o carimbo cai sobre o bilhete. */}
-          <View style={{ alignItems: 'center' }}>
-            <Duck mood={mood || (passed ? (pct === 100 ? 'proud' : 'celebrate') : 'comfort')} size={124} />
-          </View>
-          <View style={[{ marginTop: 4, borderRadius: radius.sm, backgroundColor: t.surface, overflow: 'hidden' }, elevation(t, 2)]}>
-            <View style={{ height: 52, backgroundColor: t.hero, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={{ fontFamily: fonts.sign, fontSize: 17, letterSpacing: 1.6, color: t.heroText }}>LE CANARD · BILLET</Text>
-              <Text style={{ fontFamily: fonts.signSemi, fontSize: 14, letterSpacing: 1, color: t.heroText2 }}>{passed ? 'TRAJET COMPLET' : 'TRAJET À REFAIRE'}</Text>
-            </View>
-            <View style={{ height: 0, borderTopWidth: 2, borderStyle: 'dashed', borderColor: t.border }} />
-            <View style={{ padding: 20, paddingTop: 18 }}>
-              <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: t.text, paddingRight: 96 }}>{title}</Text>
-              {subtitle ? <Text style={{ fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: t.text2, marginTop: 6, paddingRight: 112 }}>{subtitle}</Text> : null}
-            <View accessible accessibilityLabel={`Mais ${xp} XP, precisão de ${pct}%, tempo de ${m} minutos e ${s} segundos`} style={{ alignSelf: 'stretch', flexDirection: 'row', gap: 12, marginTop: 20, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border }}>
-              <Tile label="XP" icon="bolt" i={0}>
-                <CountUp to={xp} style={[{ fontFamily: fonts.stat, fontSize: 32, lineHeight: 36, letterSpacing: 0, color: t.text, marginTop: 2 }, tnum]} prefix="+" />
-              </Tile>
-              <Tile label="Precisão" icon="target" i={1}>
-                <CountUp to={pct} style={[{ fontFamily: fonts.stat, fontSize: 32, lineHeight: 36, letterSpacing: 0, color: t.text, marginTop: 2 }, tnum]} suffix="%" />
-              </Tile>
-              <Tile label="Tempo" icon="clock" i={2}>
-                <Text style={[{ fontFamily: fonts.stat, fontSize: 32, lineHeight: 36, letterSpacing: 0, color: t.text, marginTop: 2 }, tnum]}>{m}:{String(s).padStart(2, '0')}</Text>
-              </Tile>
-            </View>
-            </View>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + space(6), paddingHorizontal: space(5), paddingBottom: space(6), alignItems: 'center' }}>
+        <Appear>
+          <View style={{ width: large ? 140 : 188, height: large ? 140 : 188 }}>
+            <DuckIllustration mood={duckMood} accessory={passed ? 'beret' : 'scarf'} sceneTheme={passed ? 'paris' : 'rest'} size={large ? 140 : 188} />
             <Stamp passed={passed} />
           </View>
         </Appear>
+        <Appear i={1} style={{ alignSelf: 'stretch' }}>
+          <Text accessibilityRole="header" style={[type.screenTitle, { color: t.text, textAlign: 'center', marginTop: space(6) }]}>{title}</Text>
+          {subtitle ? <Text style={[type.body, { color: t.text2, textAlign: 'center', marginTop: space(2) }]}>{subtitle}</Text> : null}
+        </Appear>
+        <View accessible accessibilityLabel={`Mais ${xp} XP, precisão de ${pct}%, tempo de ${m} minutos e ${s} segundos`} style={{ alignSelf: 'stretch', flexDirection: 'row', flexWrap: 'wrap', gap: space(3), marginTop: space(6) }}>
+          <Stat label="XP" icon="bolt" i={0}><CountUp to={xp} style={[...heroNum, { color: t.xpText }]} prefix="+" /></Stat>
+          <Stat label="Precisão" icon="target" i={1}><CountUp to={pct} style={heroNum} suffix="%" /></Stat>
+          <Stat label="Tempo" icon="clock" i={2}><Text style={heroNum}>{m}:{String(s).padStart(2, '0')}</Text></Stat>
+        </View>
         {bestCombo >= 3 ? (
           <Appear i={6} style={{ alignSelf: 'stretch' }}>
-            <T v="small" style={[{ marginTop: 16 }, tnum]}>Melhor sequência: {bestCombo} acertos seguidos</T>
+            <Text style={[type.small, tnum, { color: t.text2, textAlign: 'center', marginTop: space(4) }]}>Melhor sequência: {bestCombo} acertos seguidos</Text>
           </Appear>
         ) : null}
         {words.length ? (
           <Appear i={7} style={{ alignSelf: 'stretch' }}>
-            <View style={{ marginTop: 32 }}>
-              <Eyebrow style={{ marginBottom: 8 }}>Palavras desta lição</Eyebrow>
-              <Text style={{ fontFamily: fonts.displayItalic, color: t.text, fontSize: 20, lineHeight: 30 }}>
+            <View style={{ marginTop: space(8) }}>
+              <Text style={[type.eyebrow, { color: t.text3, marginBottom: space(2) }]}>Palavras desta lição</Text>
+              <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, color: t.text, fontSize: 20, lineHeight: 30 }}>
                 {words.slice(0, 12).map((w) => w.fr).join(' · ')}
               </Text>
             </View>
           </Appear>
         ) : null}
-        <View style={{ alignSelf: 'stretch', gap: 8, marginTop: 40 }}>
-          {actions.map((a, i) => <Button key={a.title} testID={i === 0 ? 'kb-primary' : undefined} title={a.title} icon={a.icon} variant={a.variant || (i === 0 ? 'primary' : 'secondary')} onPress={a.onPress} />)}
-        </View>
       </ScrollView>
+      {/* Ações fixas na zona do polegar: um laranja, o resto como secundário */}
+      {first ? (
+        <View style={{ paddingHorizontal: space(5), paddingTop: space(3), paddingBottom: insets.bottom + space(4), gap: space(2), borderTopWidth: 1, borderTopColor: t.hairline, backgroundColor: t.bg }}>
+          <TactileActionButton testID="kb-primary" title={first.title} onPress={first.onPress} />
+          {rest.map((a) => <TactileActionButton key={a.title} title={a.title} icon={a.icon} variant="secondary" onPress={a.onPress} />)}
+        </View>
+      ) : null}
     </View>
   );
 }

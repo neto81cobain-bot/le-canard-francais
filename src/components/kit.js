@@ -24,7 +24,7 @@ export function useLargeText() {
 // ─── TactileActionButton ──────────────────────────────────
 // 52 de altura, degrau de 3 embaixo (o "ledge"). Ao apertar o botão desce 3 e o degrau some: retorno em < 100 ms
 // sem depender de animação (Doherty). accent = laranja com tinta escura (8.3:1); primary = canard.
-export function TactileActionButton({ title, onPress, variant = 'accent', icon, disabled, loading, style, accessibilityHint }) {
+export function TactileActionButton({ title, onPress, variant = 'accent', icon, disabled, loading, style, accessibilityHint, testID }) {
   const t = useTheme();
   const v = { accent: t.btn.accent, primary: t.btn.primary, secondary: { bg: t.surface, ledge: t.borderStrong, fg: t.text, border: t.borderStrong }, success: t.btn.success, danger: t.btn.danger }[variant] || t.btn.accent;
   const off = disabled || loading;
@@ -33,6 +33,7 @@ export function TactileActionButton({ title, onPress, variant = 'accent', icon, 
   const large = useLargeText(); // fonte grande: o botão cresce e o rótulo quebra em 2 linhas em vez de cortar
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityHint={accessibilityHint}

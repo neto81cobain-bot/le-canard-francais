@@ -11,6 +11,7 @@ import Icon from '../components/Icon';
 import { AudioButton } from '../components/extras';
 import { Waveform } from '../components/Exercises';
 import { useRecorder } from '../services/recorder';
+import MicGate from '../components/MicGate';
 import { translateAudio, translateText, aiAvailable } from '../services/ai';
 import { useOnline } from '../services/net';
 import AiSetup from '../components/AiSetup';
@@ -181,6 +182,7 @@ export default function Translate() {
           </View>
         </View>
       ) : null}
+      <View style={{ paddingHorizontal: 16 }}><MicGate rec={rec} /></View>
     </KeyboardAwareView>
   );
 }

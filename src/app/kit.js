@@ -2,7 +2,9 @@
 // Serve para revisar os componentes nos dois temas e com fonte grande antes de as telas passarem a usá-los.
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TextInput } from 'react-native';
-import { Stack, router } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
+import ResultView from '../components/ResultView';
+import MicGate from '../components/MicGate';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, type, space, radius } from '../theme';
 import { DuckArt } from '../components/Duck';
@@ -24,7 +26,29 @@ export default function Kit() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const [txt, setTxt] = useState('');
-  const [end, setEnd] = useState(false);
+  const { view } = useLocalSearchParams();
+  const [end, setEnd] = useState(view === 'end');
+  if (view === 'result' || view === 'review') {
+    const ok = view === 'result';
+    return (
+      <>
+        <Stack.Screen options={{ headerShown: false }} />
+        <ResultView title={ok ? 'Lição concluída!' : 'Quase lá'} subtitle={ok ? 'A questão que você errou voltará na revisão, para fixar.' : 'As 4 questões que você errou voltarão na revisão, para fixar.'} xp={ok ? 24 : 9} correct={ok ? 11 : 6} total={12} seconds={221} bestCombo={ok ? 6 : 2} passed={ok}
+          words={ok ? [{ fr: 'un café' }, { fr: "l'addition" }, { fr: 's’il vous plaît' }, { fr: 'merci' }] : []}
+          actions={[{ title: 'Continuar', onPress: () => router.back() }, { title: 'Revisar meus erros', icon: 'refresh', onPress: () => {} }]} />
+      </>
+    );
+  }
+  if (view === 'mic') {
+    return (
+      <View style={{ flex: 1, backgroundColor: t.bg, padding: space(5), paddingTop: insets.top + space(5), gap: space(4) }}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <MicGate rec={{ phase: 'denied', setPhase: () => {}, start: () => {} }} fallback={() => {}} fallbackLabel="Pular este exercício" />
+        <MicGate rec={{ phase: 'error', setPhase: () => {}, start: () => {} }} fallback={() => {}} />
+        <MicGate rec={{ phase: 'primer', setPhase: () => {}, allow: () => {} }} fallback={() => {}} />
+      </View>
+    );
+  }
   if (end) {
     return (
       <>

@@ -5,6 +5,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, unitColors, tnum, radius } from '../../theme';
 import { T, Button, ProgressBar, Bubble, Tricolore, Hero, Eyebrow } from '../../components/ui';
+import { TactileActionButton, FullEndScreen } from '../../components/kit';
+import { SceneIllustration, DuckIllustration } from '../../components/art/illustration';
+import { CULTURE } from '../../content/extras';
+import { dayKey } from '../../store/dates';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { Appear, AudioButton, SpeakableText } from '../../components/extras';
@@ -32,6 +36,7 @@ export default function LessonScreen() {
   const [result, setResult] = useState(null);
   const [round, setRound] = useState(0);
   const [retry, setRetry] = useState(null);
+  const [streakUp, setStreakUp] = useState(false); // esta lição abriu a ofensiva de hoje?
 
   // Distratores e opções só de lições já feitas (+ esta): nada de palavra nunca vista.
   const allSentences = useMemo(() => LESSONS.filter((l) => l.unitId === lesson?.unitId && (l.id === id || state.lessons[l.id]?.done)).flatMap((l) => l.sentences), [id]);
@@ -55,7 +60,7 @@ export default function LessonScreen() {
               <Tricolore />
               <Eyebrow>Unidade {unit.number} · {lesson.story ? 'História' : `Lição ${lesson.index + 1}`}</Eyebrow>
             </View>
-            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 42, lineHeight: 48, letterSpacing: -0.6, color: t.text, marginTop: 10 }}>{lesson.title}</Text>
+            <Text accessibilityRole="header" accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: 36, lineHeight: 42, letterSpacing: -0.6, color: t.text, marginTop: 10 }}>{lesson.title}</Text>
             <T v="body" color={t.text2} style={{ marginTop: 4 }}>{lesson.goal}</T>
           </Appear>
           <Appear delay={150}>
@@ -71,7 +76,7 @@ export default function LessonScreen() {
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
                   {lesson.vocab.slice(0, 6).map((v) => (
                     <Pressable key={v.fr} onPress={() => speak(v.fr)} accessibilityLabel={`Ouvir ${v.fr}, ${v.pt}`} style={({ pressed }) => ({ paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.md, backgroundColor: pressed ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.13)' })}>
-                      <Text style={{ fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 22, color: t.heroText }}>{v.fr}</Text>
+                      <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 22, color: t.heroText }}>{v.fr}</Text>
                     </Pressable>
                   ))}
                   {lesson.vocab.length > 6 ? (
@@ -90,12 +95,28 @@ export default function LessonScreen() {
               {lesson.story ? '1 diálogo' : `${lesson.teach.length} ${lesson.teach.length === 1 ? 'explicação' : 'explicações'}`} · {lesson.vocab.length} palavras · uns 5 minutos
             </Text>
           </Appear>
+          {/* NOTE CULTURELLE: um costume francês ligado à unidade, antes de começar (contexto dá sentido à frase). */}
+          {(() => {
+            const c = CULTURE[(unit.number - 1) % CULTURE.length];
+            return c ? (
+              <Appear delay={500}>
+                <View style={{ marginTop: 24, flexDirection: 'row', gap: 14, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+                  <SceneIllustration name="historia" width={64} height={64} decorative />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 16, letterSpacing: 0.8, textTransform: 'uppercase', color: t.accentText }}>Note culturelle</Text>
+                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: t.text, marginTop: 2 }}>{c.title}</Text>
+                    <Rich text={c.text} />
+                  </View>
+                </View>
+              </Appear>
+            ) : null;
+          })()}
           {already ? (
             <T v="small" style={[{ marginTop: 12 }, tnum]}>Você já fez esta lição ({state.lessons[id].best}% de acerto). Refazer ajuda a fixar.</T>
           ) : null}
         </ScrollView>
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 20, paddingBottom: 20 + insets.bottom, gap: 8, backgroundColor: t.bg }}>
-          <Button testID="kb-primary" title={lesson.story ? 'Ler a história' : 'Começar a aula'} onPress={() => setPhase(lesson.story ? 'story' : 'teach')} />
+          <TactileActionButton testID="kb-primary" title={lesson.story ? 'Ler a história' : 'Começar a aula'} onPress={() => setPhase(lesson.story ? 'story' : 'teach')} />
           {already ? <Button title="Pular direto para os exercícios" variant="ghost" small onPress={() => setPhase('practice')} /> : null}
         </View>
       </View>
@@ -124,7 +145,7 @@ export default function LessonScreen() {
                     <Pressable key={v.fr} onPress={() => speak(v.fr)} accessibilityLabel={`Ouvir ${v.fr}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.border }}>
                       {/* O emoji é a ilustração da palavra (o mesmo desenho do exercício de imagem), não um ícone de botão: mora num quadro tonal. */}
                       {v.emoji ? <View style={{ width: 36, height: 36, borderRadius: radius.sm, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 20, lineHeight: 26 }}>{v.emoji}</Text></View> : null}
-                      <Text style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: 17, color: t.text }}>{v.fr}</Text>
+                      <Text accessibilityLanguage="fr-FR" style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: 17, color: t.text }}>{v.fr}</Text>
                       <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: 14, color: t.text2 }}>{v.pt}</Text>
                       <Icon name="volume" size={20} color={t.text3} />
                     </Pressable>
@@ -190,7 +211,7 @@ export default function LessonScreen() {
                   {right ? <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text2 }}>{String(d.who).charAt(0)}</Text></View> : <Duck size={44} head noBadge />}
                   <View style={{ maxWidth: '78%', backgroundColor: right ? t.surface2 : t.surface, borderRadius: 16, borderBottomLeftRadius: right ? 16 : 4, borderBottomRightRadius: right ? 4 : 16, padding: 12 }}>
                     <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.text2 }}>{d.who}</Text>
-                    <Text style={{ fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 24, color: t.text }}>{d.fr}</Text>
+                    <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 24, color: t.text }}>{d.fr}</Text>
                     {showPt ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text2, marginTop: 4 }}>{d.pt}</Text> : null}
                   </View>
                   <AudioButton text={d.fr} size={34} />
@@ -216,11 +237,32 @@ export default function LessonScreen() {
         grammarId={UNIT_GRAMMAR[unit?.number]}
         kind={retry ? 'retry' : 'lesson'}
         onFinish={(r) => {
+          if (!retry) setStreakUp(state.streak.lastDay !== dayKey());
           const xp = retry ? Math.max(3, r.correct) : lessonXP({ correct: r.correct, total: r.total, perfect: r.perfect, comboBest: r.bestCombo });
           actions.finishSession({ lessonId: retry ? null : lesson.id, correct: r.correct, total: r.total, seconds: r.seconds, xp, perfect: !retry && r.perfect, kind: retry ? 'review' : 'lesson' });
           setResult({ ...r, xp });
           setPhase('result');
         }}
+      />
+    );
+  }
+
+  // ─── SEQUÊNCIA (pico-fim do dia) ────────────────────────
+  // Só aparece quando esta lição abriu a ofensiva de hoje. À noite, a cena da bandeira no morro sob as estrelas.
+  if (phase === 'streak') {
+    const n = state.streak.count;
+    const night = new Date().getHours() >= 18;
+    const milestone = [7, 30, 100, 365].includes(n);
+    return (
+      <FullEndScreen
+        art={night ? <SceneIllustration name="noite" width={180} height={225} decorative /> : <DuckIllustration mood="proud" accessory="scarf" sceneTheme="paris" size={200} />}
+        eyebrow={milestone ? 'Marco atingido' : night ? 'Bonne nuit' : 'Ofensiva'}
+        title={n === 1 ? '1 dia de ofensiva' : `${n} dias seguidos`}
+        subtitle={night ? 'Você fechou o dia antes de dormir. Amanhã, uma lição já mantém a sequência.' : 'Amanhã, uma lição já mantém a sequência.'}
+        stats={state.streak.best > n ? [{ label: 'Recorde', value: String(state.streak.best) }] : []}
+        cta="Continuar"
+        onPress={() => router.back()}
+        sound={false}
       />
     );
   }
@@ -235,7 +277,7 @@ export default function LessonScreen() {
       ? `${r.wrong === 1 ? 'A questão que você errou voltará' : `As ${r.wrong} questões que você errou voltarão`} na revisão, para fixar.`
       : 'Excelente! Siga para a próxima.';
   const acts = [
-    { title: 'Continuar', icon: 'chevron', onPress: () => router.back() },
+    { title: 'Continuar', icon: 'chevron', onPress: () => (streakUp ? setPhase('streak') : router.back()) },
   ];
   if (r.wrongList.length) acts.push({ title: `Revisar meus ${r.wrongList.length} erros`, icon: 'refresh', onPress: () => { setRetry(r.wrongList); setRound(round + 1); setPhase('practice'); } });
   if (lesson.bank) acts.push({ title: 'Treino extra com mais questões', icon: 'dumbbell', onPress: () => router.replace({ pathname: '/practice/[mode]', params: { mode: 'bank', key: lesson.bank } }) });

@@ -180,3 +180,11 @@ Diga o que a pessoa ganha ("uma rodada de 5 minutos já conta") e celebre marcos
 - Praticar: destaque com cena + botão laranja → grade 2×2 (5 min, erros, escuta, pronúncia) → Carnet de mots (com estado vazio) → o resto.
 - Fonte grande (> 130%): `useLargeText()` empilha o que fica lado a lado, tira o desenho decorativo, deixa botão quebrar em 2 linhas; grade vira 1 coluna.
 - Abertura: `BootSkeleton` no formato da aba Aprender enquanto o progresso é lido (antes: tela em branco).
+
+## Le Canard 3.0, Fase 4 (lição, voz e fim)
+
+- Abertura da lição: Note culturelle da unidade + botão laranja.
+- Exercícios: opções em 2×2 só até fonte 130%; barra de acentos sempre à mostra; francês marcado `accessibilityLanguage="fr-FR"` (T fr/frBig/reading, SpeakableText, opções em francês, títulos e falas).
+- Fim de sessão (`ResultView`): tela cheia com o pato em cena, carimbo VALIDÉ / À REVOIR, 3 números-herói, botão laranja fixo. Serve lição, história e prática.
+- Ofensiva: quando a lição abre o dia, uma tela de sequência (à noite, a cena "noite").
+- Microfone: `MicGate` — pré-permissão antes do pedido do sistema; cartões para acesso negado e falha de gravação, sempre com uma saída sem falar.

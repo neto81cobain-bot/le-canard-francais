@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Animated, Easing, Dimensions, Text, Pressable } from 'react-native';
+import { FrenchDiacriticBar } from './kit';
 import { useTheme, fonts, motion, radius } from '../theme';
 import Icon from './Icon';
 import { Tap } from './ui';
@@ -118,7 +119,7 @@ export function SpeakableText({ text, style, color, gloss }) {
   };
   return (
     <View>
-      <Text style={[{ fontFamily: fonts.displayItalic, fontSize: 22, lineHeight: 31, color: color || t.text }, style]}>
+      <Text accessibilityLanguage="fr-FR" style={[{ fontFamily: fonts.displayItalic, fontSize: 22, lineHeight: 31, color: color || t.text }, style]}>
         {parts.map((p, i) =>
           /\s+/.test(p) ? p : (
             <Text key={i} onPress={() => tap(p, i)} suppressHighlighting style={tip?.i === i ? { textDecorationLine: 'underline' } : null}>
@@ -250,27 +251,8 @@ export function useShake() {
 }
 
 // ─── ACCENT KEYBOARD ROW ──────────────────────────────────
-const ACCENTS = ['é', 'è', 'ê', 'à', 'â', 'ç', 'ù', 'û', 'ô', 'î', 'ï', 'ë', 'œ', "'"];
-// Escondida por padrão (o teclado do celular já tem acentos: segure a letra).
-// Um toque em "Acentos" mostra/esconde; a escolha fica salva.
+// Le Canard 3.0: a barra de acentos fica sempre à mostra embaixo do campo (antes vinha escondida atrás de um link).
+// Sem ela, quem não tem teclado francês erra por falta de tecla, não por falta de saber (Tesler).
 export function AccentBar({ onInsert }) {
-  const t = useTheme();
-  const { state, actions } = useStore();
-  const open = !!state.settings.accentBar;
-  return (
-    <View style={{ marginTop: 10, gap: 8 }}>
-      <Pressable onPress={() => actions.setSettings({ accentBar: !open })} hitSlop={8} style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4 }}>
-        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.text2, textDecorationLine: 'underline' }}>{open ? 'Esconder acentos' : 'Mostrar acentos (é à ç)'}</Text>
-      </Pressable>
-      {open ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          {ACCENTS.map((c) => (
-            <Pressable key={c} onPress={() => onInsert(c)} style={{ minWidth: 38, height: 38, borderRadius: 8, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 17, color: t.text }}>{c}</Text>
-            </Pressable>
-          ))}
-        </View>
-      ) : null}
-    </View>
-  );
+  return <FrenchDiacriticBar onInsert={onInsert} style={{ marginTop: 10, borderRadius: radius.md }} />;
 }

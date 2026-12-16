@@ -1,6 +1,6 @@
 // Microphone recording with automatic stop on silence.
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { useAudioRecorder, useAudioRecorderState, RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync } from 'expo-audio';
+import { useAudioRecorder, useAudioRecorderState, RecordingPresets, requestRecordingPermissionsAsync, getRecordingPermissionsAsync, setAudioModeAsync } from 'expo-audio';
 import { stopSpeaking } from './speech';
 
 const OPTIONS = {
@@ -11,10 +11,14 @@ const OPTIONS = {
   isMeteringEnabled: true,
 };
 
+// Pré-permissão (Le Canard 3.0): antes do pedido do sistema, uma tela do app explica para que serve o microfone.
+// Quem diz "agora não" não queima o pedido do sistema (que no Android só pode ser negado duas vezes).
+let primed = false;
+
 export function useRecorder({ maxMs = 12000, onDone } = {}) {
   const recorder = useAudioRecorder(OPTIONS);
   const st = useAudioRecorderState(recorder, 100);
-  const [phase, setPhase] = useState('idle'); // idle | recording | done | denied
+  const [phase, setPhase] = useState('idle'); // idle | primer | recording | done | denied | error
   const startAt = useRef(0);
   const spoke = useRef(false);
   const silentSince = useRef(0);
@@ -37,16 +41,20 @@ export function useRecorder({ maxMs = 12000, onDone } = {}) {
     doneRef.current && doneRef.current({ uri, duration, spoke: spoke.current });
   }, [recorder]);
 
-  const start = useCallback(async () => {
-    stopSpeaking();
+  const begin = useCallback(async () => {
     const perm = await requestRecordingPermissionsAsync();
     if (!perm.granted) {
       setPhase('denied');
       return false;
     }
-    await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
-    await recorder.prepareToRecordAsync();
-    recorder.record();
+    try {
+      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      await recorder.prepareToRecordAsync();
+      recorder.record();
+    } catch {
+      setPhase('error'); // microfone ocupado por outro app, falha do aparelho…
+      return false;
+    }
     startAt.current = Date.now();
     spoke.current = false;
     silentSince.current = 0;
@@ -54,6 +62,24 @@ export function useRecorder({ maxMs = 12000, onDone } = {}) {
     setPhase('recording');
     return true;
   }, [recorder]);
+
+  const start = useCallback(async () => {
+    stopSpeaking();
+    if (!primed) {
+      try {
+        const cur = await getRecordingPermissionsAsync();
+        if (!cur.granted && cur.canAskAgain !== false) { setPhase('primer'); return false; }
+      } catch {}
+      primed = true;
+    }
+    return begin();
+  }, [begin]);
+
+  // "Permitir" na tela de pré-permissão: agora sim pede ao sistema e já começa a gravar.
+  const allow = useCallback(async () => {
+    primed = true;
+    return begin();
+  }, [begin]);
 
   // Silence detection, adaptive to the room: we learn the background-noise level during
   // the first ~0.4 s and the user's voice peak, then stop when the level falls back
@@ -92,5 +118,5 @@ export function useRecorder({ maxMs = 12000, onDone } = {}) {
   }, [st.durationMillis, st.metering, phase]);
 
   const level = Math.max(0, Math.min(1, ((st.metering ?? -60) + 60) / 50));
-  return { start, stop, phase, setPhase, level, recording: phase === 'recording' };
+  return { start, stop, allow, phase, setPhase, level, recording: phase === 'recording' };
 }

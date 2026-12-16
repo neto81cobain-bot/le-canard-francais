@@ -12,9 +12,11 @@ import { aiAvailable, evaluatePronunciation } from '../services/ai';
 import { isOnline } from '../services/net';
 import { createAudioPlayer } from 'expo-audio';
 import { shuffle } from '../engine/exercises';
+import { useLargeText } from './kit';
+import MicGate from './MicGate';
 
 // Shared option card
-export function OptionCard({ label, sub, emoji, icon, selected, status, onPress, disabled, big, style }) {
+export function OptionCard({ label, sub, emoji, icon, selected, status, onPress, disabled, big, style, lang }) {
   const t = useTheme();
   // Escolhida = borda e fundo canard (forma + cor), certa = verde, errada = tijolo.
   const border = status === 'ok' ? t.success : status === 'bad' ? t.error : selected ? t.primary : t.border;
@@ -33,7 +35,7 @@ export function OptionCard({ label, sub, emoji, icon, selected, status, onPress,
       ) : null}
       {emoji ? <Text style={{ fontSize: 40, lineHeight: 48 }}>{emoji}</Text> : null}
       {icon ? <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: selected ? t.surface : t.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={26} color={t.icon} stroke={2.2} /></View> : null}
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: selected && !status ? (t.mode === 'dark' ? t.link : t.primaryDark) : t.text, textAlign: emoji || icon ? 'center' : 'left', paddingRight: status && !(emoji || icon) ? 24 : 0 }}>{label}</Text>
+      <Text accessibilityLanguage={lang} style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: selected && !status ? (t.mode === 'dark' ? t.link : t.primaryDark) : t.text, textAlign: emoji || icon ? 'center' : 'left', paddingRight: status && !(emoji || icon) ? 24 : 0 }}>{label}</Text>
       {sub ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.text2 }}>{sub}</Text> : null}
     </Tap>
   );
@@ -57,6 +59,7 @@ function Prompt({ title, children, mood = 'happy' }) {
 // ─── IMAGE ────────────────────────────────────────────────
 export function ImageEx({ ex, value, onChange, locked, autoAudio }) {
   const t = useTheme();
+  const large = useLargeText(); // grade 2×2 só até fonte 130%; acima, uma coluna
   return (
     <View>
       <Prompt title="Selecione a imagem certa" mood="teach">
@@ -67,7 +70,7 @@ export function ImageEx({ ex, value, onChange, locked, autoAudio }) {
       </Prompt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {ex.options.map((o) => (
-          <OptionCard key={o.fr} emoji={o.emoji} label={o.pt} selected={value === o.fr} disabled={locked} onPress={() => { onChange(o.fr); fx.select(); }} style={{ width: '47%', flexGrow: 1, minHeight: 130 }} />
+          <OptionCard key={o.fr} emoji={o.emoji} label={o.pt} selected={value === o.fr} disabled={locked} onPress={() => { onChange(o.fr); fx.select(); }} style={{ width: large ? '100%' : '47%', flexGrow: 1, minHeight: 130 }} />
         ))}
       </View>
     </View>
@@ -78,7 +81,8 @@ export function ImageEx({ ex, value, onChange, locked, autoAudio }) {
 export function McqEx({ ex, value, onChange, locked }) {
   const t = useTheme();
   const isFr = ex.prompt.includes('___');
-  const short = ex.options.every((o) => o.length <= 14);
+  const large = useLargeText();
+  const short = !large && ex.options.every((o) => o.length <= 14);
   return (
     <View>
       <Prompt title={ex.title || 'Escolha a resposta certa'} mood="think">
@@ -99,6 +103,7 @@ export function McqEx({ ex, value, onChange, locked }) {
           <OptionCard
             key={o}
             label={o}
+            lang={isFr || ex.audioOptions ? 'fr-FR' : undefined}
             selected={value === o}
             disabled={locked}
             onPress={() => {
@@ -494,10 +499,11 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
             {rec.recording ? <Waveform level={rec.level} active color={t.accent} /> : <View style={{ height: 50 }} />}
             <Pressable onPress={() => (rec.recording ? rec.stop() : rec.start())} accessibilityRole="button" accessibilityLabel={rec.recording ? 'Parar a gravação' : 'Gravar sua voz'}>
               <Animated.View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: rec.recording ? t.accent : t.hero, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) }] }}>
-                <Icon name={rec.recording ? 'stop' : 'mic'} size={40} color={rec.recording ? t.onPrimary : t.heroText} stroke={2.4} fill={rec.recording ? t.onPrimary : 'none'} />
+                <Icon name={rec.recording ? 'stop' : 'mic'} size={40} color={rec.recording ? t.onAccent : t.heroText} stroke={2.4} fill={rec.recording ? t.onAccent : 'none'} />
               </Animated.View>
             </Pressable>
-            <T v="label">{rec.phase === 'denied' ? 'Permita o microfone nas configurações' : rec.recording ? 'Gravando… toque para parar' : 'Toque para falar'}</T>
+            <T v="label">{rec.recording ? 'Gravando… toque para parar' : 'Toque para falar'}</T>
+            <MicGate rec={rec} fallback={onSkip} fallbackLabel="Pular este exercício" />
           </>
         )}
         {!result && !busy ? (
