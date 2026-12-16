@@ -147,11 +147,11 @@ Diga o que a pessoa ganha ("uma rodada de 5 minutos já conta") e celebre marcos
 | Bloco | Para quê | Regra |
 |---|---|---|
 | Destaque | A única coisa principal da tela (próxima lição, revisão do dia) | Um por tela, cartão liso, um botão |
-| Prateleira | Coleção visual (histórias, aventuras, notícias, músicas) | Título + "Ver tudo (n)"; cartões-capa de 148 px rolando para o lado; liberados primeiro, bloqueados no fim |
-| Grade "Ver tudo" | A coleção inteira | Tela cheia (/colecao), 2 colunas, cartões da mesma altura |
+| Prateleira | Coleção visual (histórias, aventuras, notícias, músicas) | Título + "Ver tudo (n)"; cartões-capa de 112 px rolando para o lado; liberados primeiro, bloqueados no fim |
+| Grade "Ver tudo" | A coleção inteira | Tela cheia (/colecao), 3 colunas, o mesmo cartão de 112 px |
 | Lista agrupada | Ações e atalhos (treinos, ajustes) | Linhas de 56 px num cartão, texto + seta, sem ícone repetido |
 | Gaveta | Tarefa curta sobre um item (música, lição, baú) | Título no cabeçalho, X, arrastar para fechar; nunca uma lista longa |
 
-**Cartão-capa:** desenho do assunto sobre a cor do tema (proporção 1,12), título em até 2 linhas (15, negrito), uma linha de contexto (12). Feito = selo de check; bloqueado = desenho apagado + cadeado, e o toque explica o motivo num toast.
+**Cartão-capa:** quadrado de 112, desenho do assunto (76) sobre a cor do tema, título em até 2 linhas (13, negrito), uma linha curta de contexto (11). Feito = selo de check; bloqueado = desenho apagado + cadeado, e o toque explica o motivo num toast.
 
-**Ilustrações (src/components/art/motifs.js):** coleção própria de 58 desenhos. Grade de 64, traço 2,2 na cor da tinta, pontas redondas, uma cor de acento por tema, papel para volumes. Seis temas, cada um com fundo e acento no claro e no escuro: Viagem e transporte (azul), Casa e família (pêssego), Comida e compras (mostarda), Estudo e trabalho (verde-água), Cidade e cultura (lilás), Natureza e saúde (verde). O emoji de cada conteúdo nunca aparece: ele só diz qual desenho usar (324 de 324 conteúdos mapeados).
+**Ilustrações (src/components/art/motifs.js):** coleção própria de 58 desenhos. Grade de 64, traço 2,2 na cor da tinta, pontas redondas, quatro tons por tema (fundo do cartão, forma de fundo e sombra, cor principal, cor de detalhe), papel para volumes. Toda ilustração tem forma de fundo e sombra no chão; as 31 mais usadas têm detalhes próprios. Seis temas, cada um com fundo e acento no claro e no escuro: Viagem e transporte (azul), Casa e família (pêssego), Comida e compras (mostarda), Estudo e trabalho (verde-água), Cidade e cultura (lilás), Natureza e saúde (verde). O emoji de cada conteúdo nunca aparece: ele só diz qual desenho usar (324 de 324 conteúdos mapeados).

@@ -9,6 +9,8 @@ import { artFor, THEMES } from './motifs';
 
 const THEME_ORDER = Object.keys(THEMES);
 const MUSIC_MOTIFS = ['note', 'guitar', 'mic'];
+// Músicas não têm assunto: alternam 3 cores calmas para a prateleira não virar um bloco de uma cor só.
+const MUSIC_THEMES = ['cidade', 'viagem', 'casa'];
 
 export function storyItems(state) {
   return STORY_LIST.map((s) => {
@@ -17,7 +19,7 @@ export function storyItems(state) {
     const done = !!state.stories?.[s.id];
     return {
       id: s.id, kind: 'stories', title: s.title, ...art, done, locked, unit: s.unit, level: s.level,
-      sub: locked ? `Libera na unidade ${s.unit}` : `${s.level} · Unidade ${s.unit}`,
+      sub: locked ? `Unidade ${s.unit}` : `${s.level} · Unidade ${s.unit}`,
       lockText: `Libera na unidade ${s.unit}`,
       open: () => router.push({ pathname: '/story/[id]', params: { id: s.id } }),
     };
@@ -30,7 +32,7 @@ export function newsItems(state) {
     const locked = !levelOpen(s.level, state);
     return {
       id: s.id, kind: 'news', title: s.title, ...art, done: !!state.stories?.[s.id], locked, level: s.level,
-      sub: locked ? `Libera no nível ${unlockAt(s.level)}` : `${s.level} · ${s.pt}`,
+      sub: locked ? `Nível ${unlockAt(s.level)}` : s.level,
       lockText: `Libera no nível ${unlockAt(s.level)}`,
       open: () => router.push({ pathname: '/story/[id]', params: { id: s.id } }),
     };
@@ -43,7 +45,7 @@ export function adventureItems(state) {
     const locked = !levelOpen(a.level, state);
     return {
       id: a.id, kind: 'adventures', title: a.title, ...art, done: !!state.adventures?.[a.id], locked, level: a.level,
-      sub: locked ? `Libera no nível ${unlockAt(a.level)}` : `${a.level} · ${a.desc}`,
+      sub: locked ? `Nível ${unlockAt(a.level)}` : a.level,
       lockText: `Libera no nível ${unlockAt(a.level)}`,
       open: () => router.push({ pathname: '/adventure/[id]', params: { id: a.id } }),
     };
@@ -54,9 +56,9 @@ export function songItems(state, onOpen) {
   return SONGS.map((s, i) => {
     const locked = !levelOpen(s.level, state);
     return {
-      id: s.id, kind: 'music', title: s.title, motif: MUSIC_MOTIFS[i % MUSIC_MOTIFS.length], theme: 'cidade',
+      id: s.id, kind: 'music', title: s.title, motif: MUSIC_MOTIFS[i % MUSIC_MOTIFS.length], theme: MUSIC_THEMES[i % MUSIC_THEMES.length],
       done: !!state.songs?.[s.id], locked, level: s.level, tier: tierOf(s.level).id,
-      sub: locked ? `Libera no nível ${unlockAt(s.level)}` : `${s.artist} · ${s.level}`,
+      sub: locked ? `Nível ${unlockAt(s.level)}` : s.artist,
       lockText: `Libera quando você chegar ao nível ${unlockAt(s.level)}`,
       open: () => onOpen && onOpen(s),
     };
