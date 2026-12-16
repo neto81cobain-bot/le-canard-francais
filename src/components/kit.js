@@ -4,13 +4,22 @@
 // estado nunca só por cor (ícone ou texto junto); acessibilidade escrita junto do visual.
 // As telas passam a usar estes componentes nas Fases 3 a 5; aqui eles só nascem e são conferidos em /kit.
 import React, { useRef, useEffect, useState } from 'react';
-import { View, Text, Animated, ScrollView, Pressable } from 'react-native';
+import { View, Text, Animated, ScrollView, Pressable, useColorScheme, useWindowDimensions } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, fonts, radius, type, tnum, motion, space } from '../theme';
+import { useTheme, fonts, radius, type, tnum, motion, space, palettes } from '../theme';
 import { a11y } from '../services/a11y';
 import { fx } from '../services/feedback';
 import Icon from './Icon';
+
+// Fonte grande (acessibilidade): acima de 130% o que fica lado a lado passa a empilhar e o desenho decorativo sai,
+// para o texto não virar uma coluna de uma letra (documento 3.0: grade 2×2 só até fontScale 1,3).
+// `globalThis.__lcFontScale` deixa simular no navegador (o web não tem fontScale).
+export function useLargeText() {
+  const { fontScale } = useWindowDimensions();
+  const f = globalThis.__lcFontScale || fontScale || 1;
+  return f > 1.3;
+}
 
 // ─── TactileActionButton ──────────────────────────────────
 // 52 de altura, degrau de 3 embaixo (o "ledge"). Ao apertar o botão desce 3 e o degrau some: retorno em < 100 ms
@@ -21,6 +30,7 @@ export function TactileActionButton({ title, onPress, variant = 'accent', icon, 
   const off = disabled || loading;
   const c = off ? { bg: t.surface2, ledge: t.surface3, fg: t.text3 } : v;
   const LEDGE = 3;
+  const large = useLargeText(); // fonte grande: o botão cresce e o rótulo quebra em 2 linhas em vez de cortar
   return (
     <Pressable
       accessibilityRole="button"
@@ -29,12 +39,12 @@ export function TactileActionButton({ title, onPress, variant = 'accent', icon, 
       accessibilityState={{ disabled: !!off, busy: !!loading }}
       disabled={off}
       onPress={(e) => { fx.tap(); onPress && onPress(e); }}
-      style={[{ height: 52 + LEDGE }, style]}>
+      style={[large ? { minHeight: 52 + LEDGE } : { height: 52 + LEDGE }, style]}>
       {({ pressed }) => (
-        <View style={{ flex: 1, borderRadius: radius.md, backgroundColor: c.ledge, paddingTop: pressed && !off ? LEDGE : 0 }}>
-          <View style={{ height: 52, borderRadius: radius.md, backgroundColor: c.bg, borderWidth: c.border ? 1.5 : 0, borderColor: c.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space(2), paddingHorizontal: space(5) }}>
-            {icon ? <Icon name={icon} size={20} color={c.fg} stroke={2.4} /> : null}
-            <Text numberOfLines={1} maxFontSizeMultiplier={1.6} style={[type.cardTitle, { color: c.fg }]}>{loading ? 'Um instante…' : title}</Text>
+        <View style={{ flex: 1, borderRadius: radius.md, backgroundColor: c.ledge, paddingTop: pressed && !off ? LEDGE : 0, paddingBottom: large && !(pressed && !off) ? LEDGE : 0 }}>
+          <View style={{ ...(large ? { minHeight: 52, paddingVertical: space(2) } : { height: 52 }), borderRadius: radius.md, backgroundColor: c.bg, borderWidth: c.border ? 1.5 : 0, borderColor: c.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space(2), paddingHorizontal: space(5) }}>
+            {icon ? <View style={{ flexShrink: 0 }}><Icon name={icon} size={20} color={c.fg} stroke={2.4} /></View> : null}
+            <Text numberOfLines={large ? 2 : 1} style={[type.cardTitle, { color: c.fg, textAlign: 'center', flexShrink: 1 }]}>{loading ? 'Um instante…' : title}</Text>
           </View>
         </View>
       )}
@@ -96,15 +106,16 @@ export function PillProgressBar({ value = 0, color, track, height = 8, label, ac
 // (cena no traço do pato, Fase 2). Fundo canard suave: o cartão se destaca por cor, não por sombra.
 export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel, art, cta = 'Continuar', onPress, style }) {
   const t = useTheme();
+  const large = useLargeText();
   return (
     <View style={[{ borderRadius: radius.xl, backgroundColor: t.primarySoft, padding: space(5), gap: space(4), overflow: 'hidden' }, style]}>
       <View style={{ flexDirection: 'row', gap: space(4), alignItems: 'center' }}>
         <View style={{ flex: 1, minWidth: 0, gap: space(1) }}>
           {unit ? <Text numberOfLines={1} style={[type.eyebrow, { color: t.mode === 'dark' ? t.link : t.primary }]}>{unit}</Text> : null}
           <Text accessibilityRole="header" numberOfLines={3} style={[type.sectionTitle, { color: t.text }]}>{title}</Text>
-          {meta ? <Text numberOfLines={2} style={[type.small, { color: t.text2 }]}>{meta}</Text> : null}
+          {meta ? <Text numberOfLines={large ? undefined : 2} style={[type.small, { color: t.text2 }]}>{meta}</Text> : null}
         </View>
-        {art ? <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: 96, height: 96 }}>{art}</View> : null}
+        {art && !large ? <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: 96, height: 96 }}>{art}</View> : null}
       </View>
       <PillProgressBar value={progress} label={progressLabel} track={t.mode === 'dark' ? t.surface3 : t.surface} accessibilityLabel={`Progresso da unidade${progressLabel ? `: ${progressLabel}` : ''}`} />
       <TactileActionButton title={cta} icon="play" onPress={onPress} accessibilityHint={title} />
@@ -120,24 +131,36 @@ export function DailyGoalRingCard({ xp = 0, goal = 20, streak = 0, streakToday =
   const hit = v >= 1;
   const S = 56, SW = 6, R = (S - SW) / 2, C = 2 * Math.PI * R;
   const ringColor = hit ? t.success : t.xp;
-  const body = (
-    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: space(4), padding: space(4), borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }, style]}>
-      <View style={{ width: S, height: S, alignItems: 'center', justifyContent: 'center' }}>
-        <Svg width={S} height={S} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-          <Circle cx={S / 2} cy={S / 2} r={R} stroke={t.surface3} strokeWidth={SW} fill="none" />
-          <Circle cx={S / 2} cy={S / 2} r={R} stroke={ringColor} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${C * v} ${C}`} />
-        </Svg>
-        {hit ? <Icon name="check" size={22} color={t.successText} stroke={3} /> : <Text style={[type.label, tnum, { color: t.text }]}>{Math.round(v * 100)}%</Text>}
-      </View>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={[type.cardTitle, { color: t.text }]}>{hit ? 'Meta do dia batida' : 'Meta do dia'}</Text>
-        <Text style={[type.small, tnum, { color: t.text2 }]}>{xp} de {goal} XP</Text>
-      </View>
-      <View style={{ alignItems: 'center', minWidth: 48 }}>
-        <Icon name="flame" size={20} color={streakToday ? t.streak : t.text3} fill={streakToday ? t.streak : 'none'} stroke={2} />
-        <Text style={[type.label, tnum, { color: streakToday ? t.streakText : t.text3 }]}>{streak}</Text>
-      </View>
+  const large = useLargeText(); // fonte grande: o texto desce para a linha de baixo, o anel e a chama ficam em cima
+  const ring = (
+    <View style={{ width: S, height: S, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={S} height={S} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+        <Circle cx={S / 2} cy={S / 2} r={R} stroke={t.surface3} strokeWidth={SW} fill="none" />
+        <Circle cx={S / 2} cy={S / 2} r={R} stroke={ringColor} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${C * v} ${C}`} />
+      </Svg>
+      {hit ? <Icon name="check" size={22} color={t.successText} stroke={3} /> : <Text maxFontSizeMultiplier={1.2} style={[type.label, tnum, { color: t.text }]}>{Math.round(v * 100)}%</Text>}
     </View>
+  );
+  const text = (
+    <View style={large ? null : { flex: 1, minWidth: 0 }}>
+      <Text style={[type.cardTitle, { color: t.text }]}>{hit ? 'Meta do dia batida' : 'Meta do dia'}</Text>
+      <Text style={[type.small, tnum, { color: t.text2 }]}>{xp} de {goal} XP</Text>
+    </View>
+  );
+  const flame = (
+    <View style={{ alignItems: 'center', minWidth: 48 }}>
+      <Icon name="flame" size={20} color={streakToday ? t.streak : t.text3} fill={streakToday ? t.streak : 'none'} stroke={2} />
+      <Text style={[type.label, tnum, { color: streakToday ? t.streakText : t.text3 }]}>{streak}</Text>
+    </View>
+  );
+  const box = [{ padding: space(4), borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline, gap: space(3) }, style];
+  const body = large ? (
+    <View style={box}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>{ring}{flame}</View>
+      {text}
+    </View>
+  ) : (
+    <View style={[...box, { flexDirection: 'row', alignItems: 'center', gap: space(4) }]}>{ring}{text}{flame}</View>
   );
   const label = `${hit ? 'Meta do dia batida' : 'Meta do dia'}: ${xp} de ${goal} XP. Ofensiva de ${streak} dias${streakToday ? ', feita hoje' : ''}.`;
   if (!onPress) return <View accessible accessibilityLabel={label}>{body}</View>;
@@ -149,11 +172,12 @@ export function DailyGoalRingCard({ xp = 0, goal = 20, streak = 0, streakToday =
 // Altura mínima 72: cabe o dedo e duas linhas de texto em fonte 200% sem cortar.
 export function IllustrationListRow({ art, title, subtitle, status = 'go', onPress, style }) {
   const t = useTheme();
+  const large = useLargeText();
   const right = { go: ['chevron', t.text3, null], done: ['check', t.successText, 'concluída'], locked: ['lock', t.text3, 'bloqueada'], current: ['play', t.accentText, 'atual'] }[status] || ['chevron', t.text3, null];
   return (
     <Pressable disabled={!onPress || status === 'locked'} onPress={(e) => { fx.tap(); onPress && onPress(e); }} accessibilityRole="button" accessibilityLabel={[title, subtitle, right[2]].filter(Boolean).join(', ')} accessibilityState={{ disabled: status === 'locked' }}
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space(4), minHeight: 72, paddingVertical: space(2), paddingHorizontal: space(1), borderRadius: radius.md, backgroundColor: pressed ? t.pressed : 'transparent', opacity: status === 'locked' ? 0.6 : 1 }, style]}>
-      <View style={{ width: 56, height: 56, borderRadius: radius.md, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{art}</View>
+      {!large ? <View style={{ width: 56, height: 56, borderRadius: radius.md, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{art}</View> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={2} style={[type.cardTitle, { color: t.text }]}>{title}</Text>
         {subtitle ? <Text numberOfLines={2} style={[type.small, { color: t.text2 }]}>{subtitle}</Text> : null}
@@ -244,6 +268,70 @@ export function FullEndScreen({ art, eyebrow, title, subtitle, stats = [], cta =
           </Pressable>
         ) : null}
       </View>
+    </View>
+  );
+}
+
+// ─── Skeleton ─────────────────────────────────────────────
+// Bloco cinza no formato do que vai chegar, pulsando devagar (1,2 s). Com redução de movimento, fica parado.
+export function Skeleton({ width = '100%', height = 16, r = radius.sm, color, style }) {
+  const t = useTheme();
+  const a = useRef(new Animated.Value(0.55)).current;
+  useEffect(() => {
+    if (a11y.reduceMotion) return;
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(a, { toValue: 1, duration: 600, easing: motion.standard, useNativeDriver: true }),
+      Animated.timing(a, { toValue: 0.55, duration: 600, easing: motion.standard, useNativeDriver: true }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, []);
+  return <Animated.View style={[{ width, height, borderRadius: r, backgroundColor: color || t.surface3, opacity: a }, style]} />;
+}
+
+// Esqueleto da abertura: aparece enquanto o progresso salvo é lido do aparelho (antes: tela em branco).
+// Roda antes do tema existir, então lê a paleta direto pelo modo do sistema. Tem o formato da aba Aprender.
+export function BootSkeleton() {
+  const scheme = useColorScheme();
+  const p = scheme === 'dark' ? palettes.dark : palettes.light;
+  const c = p.surface3;
+  return (
+    <View accessibilityLabel="Carregando seu progresso" accessibilityRole="progressbar" style={{ flex: 1, backgroundColor: p.bg, paddingTop: 64, paddingHorizontal: 20, gap: space(4) }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
+        <Skeleton width={40} height={40} r={20} color={c} />
+        <Skeleton width={110} height={18} color={c} />
+        <View style={{ flex: 1 }} />
+        <Skeleton width={64} height={36} r={18} color={c} />
+        <Skeleton width={84} height={36} r={18} color={c} />
+      </View>
+      <Skeleton width={140} height={12} color={c} style={{ marginTop: space(2) }} />
+      <Skeleton width={230} height={26} color={c} />
+      <Skeleton height={236} r={radius.xl} color={c} style={{ marginTop: space(2) }} />
+      <Skeleton height={88} r={radius.lg} color={c} />
+      <Skeleton width={160} height={22} color={c} style={{ marginTop: space(4) }} />
+      {[0, 1, 2].map((i) => (
+        <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: space(4) }}>
+          <Skeleton width={56} height={56} r={radius.md} color={c} />
+          <View style={{ flex: 1, gap: space(2) }}>
+            <Skeleton width="60%" height={16} color={c} />
+            <Skeleton width="85%" height={12} color={c} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+// Grade de ladrilhos: 2 por linha; com fonte grande, 1 por linha.
+export function TileGrid({ children, style }) {
+  const large = useLargeText();
+  const items = React.Children.toArray(children);
+  const per = large ? 1 : 2;
+  const rows = [];
+  for (let i = 0; i < items.length; i += per) rows.push(items.slice(i, i + per));
+  return (
+    <View style={[{ gap: space(3) }, style]}>
+      {rows.map((r, i) => <View key={i} style={{ flexDirection: 'row', gap: space(3) }}>{r}</View>)}
     </View>
   );
 }

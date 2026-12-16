@@ -15,6 +15,7 @@ import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
 import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
 import { StoreProvider, useStore, getStateSnapshotForCloud } from '../store';
 import { ThemeProvider, useTheme } from '../theme';
+import { BootSkeleton } from '../components/kit';
 import Celebration from '../components/Celebration';
 import DialogHost from '../components/DialogHost';
 import * as Updates from 'expo-updates';
@@ -209,7 +210,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <StoreProvider>
+        <StoreProvider fallback={<BootSkeleton />}>
           <Themed />
         </StoreProvider>
       </SafeAreaProvider>

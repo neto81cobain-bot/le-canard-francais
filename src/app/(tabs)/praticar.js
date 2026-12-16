@@ -4,8 +4,10 @@ import { View, Text, ScrollView, Pressable, LayoutAnimation, Platform, UIManager
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, tnum, elevation, motion } from '../../theme';
-import { T, Button, TabTitle } from '../../components/ui';
+import { useTheme, fonts, radius, tnum, elevation, motion, type, space } from '../../theme';
+import { T, TabTitle } from '../../components/ui';
+import { QuickPracticeTile, IllustrationListRow, TactileActionButton, TileGrid, useLargeText } from '../../components/kit';
+import { SceneIllustration, MotifIcon } from '../../components/art/illustration';
 import Icon from '../../components/Icon';
 import { Appear } from '../../components/extras';
 import { a11y } from '../../services/a11y';
@@ -94,6 +96,7 @@ export default function Practice() {
   const { state } = useStore();
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const large = useLargeText();
   const due = useMemo(() => dueItems(state.srs, Date.now(), 999).length, [state.srs]);
   const words = Object.keys(state.words).length;
   const go = (mode, params = {}) => router.push({ pathname: '/practice/[mode]', params: { mode, ...params } });
@@ -103,35 +106,63 @@ export default function Practice() {
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: 50 }}>
       <TabTitle title="Praticar" fr="S'entraîner" />
 
-      {/* DESTAQUE: o ponto de partida do dia (revisão vencida, senão os erros, senão 5 minutos) */}
+      {/* DESTAQUE (Le Canard 3.0): o ponto de partida do dia — revisão vencida, senão os erros, senão 5 minutos.
+          Cena no traço do pato + uma frase + o único botão laranja da tela. */}
       {(() => {
         const errs = state.mistakes.length;
         const f = due
-          ? { label: 'Revisão do dia', n: due, unit: due === 1 ? 'item para revisar' : 'itens para revisar', cta: 'Revisar agora', mood: 'think', go: () => go('review') }
+          ? { label: 'Revisão do dia', n: due, unit: due === 1 ? 'item para revisar' : 'itens para revisar', cta: 'Revisar agora', go: () => go('review') }
           : errs
-          ? { label: 'Meus erros', n: errs, unit: errs === 1 ? 'erro para refazer' : 'erros para refazer', cta: 'Refazer meus erros', mood: 'think', go: () => router.push('/mistakes') }
-          : { label: 'Revisão em dia', n: null, unit: 'Que tal 5 minutos para manter o ritmo?', cta: 'Treinar 5 minutos', mood: 'happy', go: () => go('quick') };
+          ? { label: 'Meus erros', n: errs, unit: errs === 1 ? 'erro para refazer' : 'erros para refazer', cta: 'Refazer meus erros', go: () => router.push('/mistakes') }
+          : { label: 'Revisão em dia', n: null, unit: 'Que tal 5 minutos para manter o ritmo?', cta: 'Treinar 5 minutos', go: () => go('quick') };
         return (
           <Appear>
-            {/* Assinatura do Praticar: o NÚMERO do dia em tinta, num cartão de papel (não o azul-pato, que é da lição).
-                Cada aba tem um destaque com forma própria; só a lição usa o cartão azul com ondas (Von Restorff). */}
-            {/* Destaque do Praticar: cartão liso, uma frase e um botão. Sem pato, sem faixa, sem número gigante. */}
-            <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, padding: 16 }}>
-              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }}>{f.label}</Text>
-              <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: t.text, marginTop: 2 }, tnum]}>{f.n != null ? `${f.n} ${f.unit}` : f.unit}</Text>
-              <Button title={f.cta} onPress={f.go} style={{ marginTop: 14 }} />
+            <View style={{ marginTop: 16, borderRadius: radius.xl, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline, padding: space(5), gap: space(4) }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(4) }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={[type.eyebrow, { color: t.text3 }]}>{f.label}</Text>
+                  <Text style={[type.sectionTitle, tnum, { color: t.text, marginTop: 2 }]}>{f.n != null ? `${f.n} ${f.unit}` : f.unit}</Text>
+                </View>
+                {!large ? <SceneIllustration name="praticar" width={88} height={88} decorative /> : null}
+              </View>
+              <TactileActionButton title={f.cta} onPress={f.go} />
             </View>
           </Appear>
         );
       })()}
 
-      {/* Itinerário do dia: veio da aba Aprender. Aqui é sugestão para quem quer mais, não cobrança na tela de estudar. */}
-      <DailyPlanCard style={{ marginTop: 28 }} />
+      {/* GRADE 2×2: os quatro treinos mais usados, com desenho (Pareto). */}
+      <TileGrid style={{ marginTop: 16 }}>
+          <QuickPracticeTile art={<MotifIcon name="bolt" size={56} />} title="5 minutos" subtitle="Treino rápido" onPress={() => go('quick')} />
+          <QuickPracticeTile art={<MotifIcon name="target" size={56} />} title="Meus erros" subtitle={state.mistakes.length ? 'Refaça o que errou' : 'Nenhum erro guardado'} badge={state.mistakes.length || null} onPress={() => router.push('/mistakes')} />
+          <QuickPracticeTile art={<MotifIcon name="headphones" size={56} />} title="Escuta" subtitle="Pares de sons e ditado" onPress={() => go('listening')} />
+          <QuickPracticeTile art={<MotifIcon name="mic" size={56} />} title="Pronúncia" subtitle="Grave e receba nota" onPress={() => go('speaking')} />
+      </TileGrid>
 
-      {/* ATALHOS: quatro cartões em grade */}
+      {/* CARNET DE MOTS: o caderno do que você já aprendeu e do que errou. Vazio = explica e manda para a lição. */}
+      <Text accessibilityRole="header" style={[type.sectionTitle, { color: t.text, marginTop: 32 }]}>Carnet de mots</Text>
+      {words || state.saved.length ? (
+        <View style={{ marginTop: space(2) }}>
+          <IllustrationListRow art={<MotifIcon name="book" size={48} />} title="Minhas palavras" subtitle={`${words + state.saved.length} no caderno${due ? ` · ${due} para revisar hoje` : ' · revisão em dia'}`} onPress={() => router.push('/flashcards')} />
+          <IllustrationListRow art={<MotifIcon name="target" size={48} />} title="Caderno de erros" subtitle={state.mistakes.length ? `${state.mistakes.length} para refazer` : 'Vazio por enquanto: ótimo sinal'} onPress={() => router.push('/mistakes')} />
+          <IllustrationListRow art={<MotifIcon name="phone" size={48} />} title="Dicionário" subtitle={`${words} palavras com áudio`} onPress={() => router.push('/dictionary')} />
+        </View>
+      ) : (
+        <View style={{ marginTop: space(3), alignItems: 'center', gap: space(2), padding: space(5), borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+          <SceneIllustration name="vazio" width={120} height={120} decorative />
+          <Text style={[type.cardTitle, { color: t.text, textAlign: 'center' }]}>Seu caderno ainda está vazio</Text>
+          <Text style={[type.small, { color: t.text2, textAlign: 'center', maxWidth: 300 }]}>As palavras de cada lição entram aqui sozinhas, prontas para revisar.</Text>
+          <Pressable onPress={() => router.push('/(tabs)')} accessibilityRole="button" style={{ minHeight: 48, justifyContent: 'center' }}>
+            <Text style={[type.label, { color: t.link }]}>Fazer a próxima lição</Text>
+          </Pressable>
+        </View>
+      )}
+
+      {/* Itinerário do dia: veio da aba Aprender. Aqui é sugestão para quem quer mais, não cobrança na tela de estudar. */}
+      <DailyPlanCard style={{ marginTop: 32 }} />
+
+      {/* Desafios: os dois treinos com regra própria (XP em dobro, contra o tempo). */}
       <Group style={{ marginTop: 16 }}>
-        <Tile emoji="⚡" title="5 minutos" sub="Treino rápido" onPress={() => go('quick')} />
-        <Tile emoji="🎯" title="Meus erros" sub="O que você errou" badge={state.mistakes.length || null} onPress={() => router.push('/mistakes')} />
         <Tile emoji="🔥" title="Desafio diário" sub={state.daily.challengeDone ? 'Feito hoje' : 'XP em dobro'} done={!!state.daily.challengeDone} onPress={() => go('daily')} />
         <Tile emoji="⏱️" title="Contra o relógio" sub={state.stats.timedBest ? `Recorde: ${state.stats.timedBest}` : '90 segundos, sem recorde ainda'} onPress={() => go('timed')} />
       </Group>
@@ -139,12 +170,10 @@ export default function Practice() {
       {/* Treinos da unidade atual: uma linha que abre a página da unidade (lá estão as 6 famílias de treino). */}
       <UnitDrillsRow style={{ marginTop: 24 }} />
 
-      <T v="h3" style={{ marginTop: 28 }}>Ouvir, falar e escrever</T>
-      <T v="caption" style={{ marginTop: 2, marginBottom: 8 }}>Escuta, pronúncia, ditado e diário</T>
+      <T v="h3" style={{ marginTop: 28 }}>Escrever e ouvir mais</T>
+      <T v="caption" style={{ marginTop: 2, marginBottom: 8 }}>Escrita, ditado, sons e diário</T>
       <Group>
-        <Tile emoji="👂" title="Escuta" sub="Pares de sons e ditado" onPress={() => go('listening')} />
         <Tile emoji="✍️" title="Escrita" sub="Frases em francês" onPress={() => go('writing')} />
-        <Tile emoji="🗣️" title="Pronúncia" sub="Grave e receba nota" onPress={() => go('speaking')} />
         <Tile emoji="📝" title="Ditado longo" sub="Frases inteiras" onPress={() => go('dictation')} />
         <Tile emoji="🎧" title="Mapa de sons" sub="Som por som" onPress={() => router.push('/sounds')} />
         <Tile emoji="📓" title="Diário" sub="Escreva e seja corrigido" onPress={() => router.push('/diary')} />

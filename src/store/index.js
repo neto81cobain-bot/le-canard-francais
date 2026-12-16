@@ -147,7 +147,7 @@ function applyXP(s, amount) {
 
 const Ctx = createContext(null);
 
-export function StoreProvider({ children }) {
+export function StoreProvider({ children, fallback = null }) {
   const [state, setState] = useState(null);
   const saveTimer = useRef(null);
   const stateRef = useRef(null);
@@ -448,7 +448,7 @@ export function StoreProvider({ children }) {
   }), [update]);
 
   const value = useMemo(() => ({ state, actions }), [state, actions]);
-  if (!state) return null;
+  if (!state) return fallback;
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
