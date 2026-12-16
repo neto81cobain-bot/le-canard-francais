@@ -188,3 +188,11 @@ Diga o que a pessoa ganha ("uma rodada de 5 minutos já conta") e celebre marcos
 - Fim de sessão (`ResultView`): tela cheia com o pato em cena, carimbo VALIDÉ / À REVOIR, 3 números-herói, botão laranja fixo. Serve lição, história e prática.
 - Ofensiva: quando a lição abre o dia, uma tela de sequência (à noite, a cena "noite").
 - Microfone: `MicGate` — pré-permissão antes do pedido do sistema; cartões para acesso negado e falha de gravação, sempre com uma saída sem falar.
+
+## Le Canard 3.0, Fase 5 (o resto do app + Onda 2)
+
+- Leitura: serifa 18/28, palavra tocável (ouve, significado, salvar no Carnet), "Imersão" esconde toda tradução, tradução por frase em texto (sem bandeira).
+- Biblioteca: História da semana (cena de assunto) + filtro CEFR.
+- Clube: divisões e ranking são opcionais (`settings.league`); desligado = sem posição, sem subir/descer, semana fecha em silêncio. Conquistas em grade com medalha.
+- Onboarding invertido: micro-aula de 60 s (3 frases) antes de 3 perguntas (nome, nível, ritmo).
+- Onda 2: os 56 assuntos do motifs.js redesenhados no traço do pato (contorno #2E2723, chapado, segundo tom) + 18 cenas de assunto (`<tema>-1..3`). Capas da Biblioteca e cenários do Falar usam essa arte.

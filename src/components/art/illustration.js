@@ -13,6 +13,7 @@ import { View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { useTheme, radius, solidFor } from '../../theme';
 import { duckLayers, nodeStr, DUCK_TRANSFORM } from '../duckArt';
+import { MOTIFS, MOTIF_THEME } from './motifs';
 
 const O = '#2E2723';
 const W = 3.4;
@@ -57,9 +58,39 @@ const OBJ = {
   phone: { plate: '#DEEFEA', box: [40, 64], draw: (x, y, s = 1) => g(x, y, s, `<rect x="3" y="2" width="34" height="60" rx="8" fill="#1F2A2B" ${st}/><rect x="8" y="10" width="24" height="40" rx="3" fill="#74CFCB"/><rect x="12" y="16" width="14" height="6" rx="3" fill="#fff"/><rect x="14" y="26" width="14" height="6" rx="3" fill="#F39A3D"/><rect x="12" y="36" width="12" height="6" rx="3" fill="#fff"/>`) },
   eiffel: { plate: '#DDEBF4', box: [64, 90], draw: (x, y, s = 1) => g(x, y, s, `<path d="M32 0 L36 18 L40 40 L46 58 L62 90 H44 Q38 72 32 72 Q26 72 20 90 H2 L18 58 L24 40 L28 18 Z" fill="#B9845A" ${st}/><path d="M32 22 L36 40 L42 58 L50 76 H46 Q40 66 32 66 Z" fill="#9C6B45"/><path d="M32 0 L36 18 L40 40 L46 58 L62 90 H44 Q38 72 32 72 Q26 72 20 90 H2 L18 58 L24 40 L28 18 Z" fill="none" ${st}/><path d="M22 40 H42 M16 58 H48 M27 20 H37" ${st}/>`) },
   house: { plate: '#DEEFEA', box: [80, 76], draw: (x, y, s = 1) => g(x, y, s, `<rect x="10" y="32" width="60" height="42" rx="4" fill="#F7E7DA" ${st}/><path d="M14 54 H66 V70 H14 Z" fill="#EFD2BA"/><rect x="10" y="32" width="60" height="42" rx="4" fill="none" ${st}/><path d="M2 36 L40 4 L78 36 Z" fill="#E0505A" ${st}/><rect x="32" y="48" width="16" height="26" rx="3" fill="#0D5E64" ${st}/><rect x="52" y="42" width="12" height="12" rx="2" fill="#DDEBF4" ${st}/><rect x="16" y="42" width="12" height="12" rx="2" fill="#DDEBF4" ${st}/>`) },
+  medal: { plate: '#F6EDD3', box: [80, 92], oy: 4, draw: (x, y, s = 1) => g(x, y, s, `<path d="M10 -2 L30 -2 L40 26 L22 34 Z" fill="#0D5E64" ${st}/><path d="M70 -2 L50 -2 L40 26 L58 34 Z" fill="#E0505A" ${st}/><circle cx="40" cy="58" r="30" fill="#F2B84B" ${st}/><circle cx="40" cy="58" r="20" fill="#F7CE6E"/><circle cx="40" cy="58" r="20" fill="none" stroke="#D89A2A" stroke-width="3"/><path d="M40 46 L43.5 53 L51 54 L45.5 59 L47 66.5 L40 63 L33 66.5 L34.5 59 L29 54 L36.5 53 Z" fill="#fff" ${st} stroke-width="2.4"/>`) },
   tree: { plate: '#E4F0DC', box: [76, 88], draw: (x, y, s = 1) => g(x, y, s, `<path d="M32 50 H44 V88 H32 Z" fill="#9C6B45" ${st}/><path d="M38 2 Q60 2 64 22 Q76 28 72 44 Q70 58 52 58 H24 Q6 58 4 44 Q0 28 12 22 Q16 2 38 2 Z" fill="#7CBF6A" ${st}/><path d="M12 44 Q20 54 34 52 Q50 56 62 46 Q66 52 56 56 H22 Q12 54 12 44 Z" fill="#5FA351"/><path d="M38 2 Q60 2 64 22 Q76 28 72 44 Q70 58 52 58 H24 Q6 58 4 44 Q0 28 12 22 Q16 2 38 2 Z" fill="none" ${st}/>`) },
 };
 export const MOTIF_NAMES = Object.keys(OBJ);
+
+// ─── ONDA 2: OS OUTROS 46 ASSUNTOS ────────────────────────
+// Os desenhos de linha do motifs.js redesenhados na linguagem do pato: contorno marrom #2E2723 no lugar da tinta
+// cinza-azulada, papel branco chapado, cor do tema chapada e um segundo tom (mais escuro, sem contorno) no lugar do
+// fundo pastel. Nomes com versão feita à mão (OBJ) usam a versão à mão.
+const ALIAS = { coffee: 'cup', mobile: 'phone', books: 'book' };
+// Cores chapadas por tema, as mesmas famílias da Onda 1 (acento + segundo acento).
+const THEME_INK = {
+  viagem: ['#6FA3D0', '#F39A3D'], casa: ['#E59C6C', '#5FA39A'], comida: ['#F2B84B', '#E0505A'],
+  escola: ['#62B39E', '#F2B84B'], cidade: ['#A088CB', '#F39A3D'], natureza: ['#7CBF6A', '#F2B84B'],
+};
+const THEME_PLATE = { viagem: '#E2ECF4', casa: '#F7E7DA', comida: '#F6EDD3', escola: '#DEEFEA', cidade: '#ECE5F3', natureza: '#E4F0DC' };
+const shadeOf = (hex, k = 0.18) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, '0')).join('');
+function restyle(name) {
+  const body = MOTIFS[name];
+  if (!body) return null;
+  const [acc, acc2] = THEME_INK[MOTIF_THEME[name]] || THEME_INK.cidade;
+  const tok = { INK: O, PAPER: '#FFFFFF', ACC: acc, ACC2: acc2, MID: shadeOf(acc) };
+  const fix = (v) => (typeof v === 'string' && tok[v]) || v;
+  const node = ([tag, a, third]) => {
+    const attrs = Object.entries(a).map(([k, v]) => `${k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())}="${fix(v)}"`).join(' ');
+    if (tag === 'g') return `<g ${attrs}>${(third || []).map(node).join('')}</g>`;
+    return `<${tag} ${attrs}${third === 'dash' ? ' stroke-dasharray="3 4"' : ''}/>`;
+  };
+  // sombra chapada no chão (segundo tom), depois o desenho com o contorno do pato
+  return `<ellipse cx="32" cy="56" rx="17" ry="3" fill="${shadeOf(THEME_PLATE[MOTIF_THEME[name]] || '#F3EEE4', 0.1)}"/><g stroke="${O}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none">${body.map(node).join('')}</g>`;
+}
+export const WAVE2_NAMES = Object.keys(MOTIFS).filter((n) => !OBJ[n] && !OBJ[ALIAS[n]]);
+export const plateOf = (name) => (OBJ[ALIAS[name] || name]?.plate) || THEME_PLATE[MOTIF_THEME[name]] || '#F3EEE4';
 
 // ─── FUNDOS DE CENA (sem contorno) ────────────────────────
 const BG = {
@@ -68,11 +99,13 @@ const BG = {
   home: (w, h) => `<rect width="${w}" height="${h}" fill="#DEEFEA"/><rect x="${w * 0.62}" y="${h * 0.16}" width="${w * 0.26}" height="${h * 0.3}" rx="8" fill="#C2E1D7"/><path d="M${w * 0.75} ${h * 0.16} V${h * 0.46} M${w * 0.62} ${h * 0.31} H${w * 0.88}" stroke="#DEEFEA" stroke-width="4"/><rect x="0" y="${h * 0.78}" width="${w}" height="${h * 0.22}" fill="#C2E1D7"/>`,
   studio: (w, h) => `<rect width="${w}" height="${h}" fill="#ECE5F3"/><circle cx="${w * 0.78}" cy="${h * 0.3}" r="${h * 0.16}" fill="#DDD2EA"/><circle cx="${w * 0.78}" cy="${h * 0.3}" r="${h * 0.09}" fill="#ECE5F3"/><rect x="0" y="${h * 0.78}" width="${w}" height="${h * 0.22}" fill="#DDD2EA"/>`,
   rest: (w, h) => `<rect width="${w}" height="${h}" fill="#F3EEE4"/><circle cx="${w * 0.8}" cy="${h * 0.2}" r="${h * 0.08}" fill="#E8DFCC"/><rect x="0" y="${h * 0.8}" width="${w}" height="${h * 0.2}" fill="#E8DFCC"/>`,
+  classe: (w, h) => `<rect width="${w}" height="${h}" fill="#DEEFEA"/><rect x="${w * 0.1}" y="${h * 0.12}" width="${w * 0.5}" height="${h * 0.3}" rx="6" fill="#2F5D52"/><path d="M${w * 0.16} ${h * 0.22} H${w * 0.4} M${w * 0.16} ${h * 0.3} H${w * 0.32}" stroke="#C2E1D7" stroke-width="4" stroke-linecap="round"/><rect x="0" y="${h * 0.78}" width="${w}" height="${h * 0.22}" fill="#C2E1D7"/>`,
+  parque: (w, h) => `<rect width="${w}" height="${h}" fill="#E4F0DC"/><circle cx="${w * 0.8}" cy="${h * 0.2}" r="${h * 0.09}" fill="#FCE3A6"/><path d="M0 ${h * 0.7} Q${w * 0.25} ${h * 0.6} ${w * 0.5} ${h * 0.68} T${w} ${h * 0.64} V${h} H0 Z" fill="#CBE2BA"/><path d="M0 ${h * 0.82} Q${w * 0.4} ${h * 0.76} ${w} ${h * 0.84} V${h} H0 Z" fill="#B8D7A3"/>`,
   night: (w, h) => `<rect width="${w}" height="${h}" fill="#1B2A4A"/>${[[0.1, 0.12], [0.3, 0.2], [0.6, 0.08], [0.85, 0.3], [0.15, 0.35], [0.45, 0.14], [0.7, 0.22]].map(([a, b]) => `<circle cx="${w * a}" cy="${h * b}" r="2.2" fill="#FFF7D6"/>`).join('')}<circle cx="${w * 0.82}" cy="${h * 0.12}" r="16" fill="#FFF3C4"/><circle cx="${w * 0.84}" cy="${h * 0.1}" r="14" fill="#1B2A4A"/><path d="M${-w * 0.1} ${h} L${w * 0.5} ${h * 0.34} L${w * 1.1} ${h} Z" fill="#2E4373"/><path d="M${w * 0.5} ${h * 0.34} L${w * 0.42} ${h * 0.44} L${w * 0.47} ${h * 0.42} L${w * 0.5} ${h * 0.46} L${w * 0.54} ${h * 0.42} L${w * 0.58} ${h * 0.44} Z" fill="#F4F1EA"/>`,
 };
 export const SCENE_THEMES = Object.keys(BG);
 // Tom de prato de cada fundo (para quando a cena vira cartão sem desenho de fundo).
-const BG_PLATE = { paris: '#DDEBF4', cafe: '#F7E7DA', home: '#DEEFEA', studio: '#ECE5F3', rest: '#F3EEE4', night: '#1B2A4A' };
+const BG_PLATE = { paris: '#DDEBF4', cafe: '#F7E7DA', home: '#DEEFEA', studio: '#ECE5F3', rest: '#F3EEE4', night: '#1B2A4A', classe: '#DEEFEA', parque: '#E4F0DC' };
 
 // ─── AS 6 CENAS-HERÓI ─────────────────────────────────────
 // Cada cena é uma composição fixa numa grade 240×240 (a "noite" é vertical, 240×300).
@@ -122,7 +155,8 @@ export function DuckIllustration({ mood = 'happy', accessory, sceneTheme, size =
 }
 
 // Uma das 6 cenas-herói. `width`/`height` livres: a cena preenche cortando as bordas (slice), sem distorcer.
-export function SceneIllustration({ name, width = 200, height, rounded = true, decorative = false, style }) {
+// fit="contain": a cena inteira cabe na altura e o resto da faixa fica na cor do fundo da cena (para faixas largas).
+export function SceneIllustration({ name, width = 200, height, rounded = true, decorative = false, fit = 'cover', style }) {
   const t = useTheme();
   const dark = t.mode === 'dark';
   const sc = SCENES[name] || SCENES.aprender;
@@ -131,7 +165,7 @@ export function SceneIllustration({ name, width = 200, height, rounded = true, d
   const a11y = decorative ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' } : { accessible: true, accessibilityRole: 'image', accessibilityLabel: sc.alt };
   return (
     <View {...a11y} style={[{ width, height: h, borderRadius: rounded ? radius.lg : 0, overflow: 'hidden', backgroundColor: solidFor(t, BG_PLATE[sc.bg], DARKEN) }, style]}>
-      <SvgXml xml={xml} width={width} height={h} preserveAspectRatio="xMidYMid slice" />
+      {fit === 'contain' ? <View style={{ alignItems: 'center' }}><SvgXml xml={xml} width={h * (sc.w / sc.h)} height={h} /></View> : <SvgXml xml={xml} width={width} height={h} preserveAspectRatio="xMidYMid slice" />}
     </View>
   );
 }
@@ -140,9 +174,14 @@ export function SceneIllustration({ name, width = 200, height, rounded = true, d
 // (obrigatório no tema escuro, para o contorno não sumir; no claro é opcional).
 export function MotifIcon({ name, size = 48, plate, accessibilityLabel, style }) {
   const t = useTheme();
-  const o = OBJ[name] || OBJ.book;
+  const key = OBJ[name] ? name : ALIAS[name] && OBJ[ALIAS[name]] ? ALIAS[name] : null;
   const withPlate = plate != null ? plate : t.mode === 'dark';
   const xml = useMemo(() => {
+    if (!key) {
+      const r = restyle(name) || restyle('book');
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 60 60">${r}</svg>`;
+    }
+    const o = OBJ[key];
     const [bw, bh] = o.box;
     const k = 76 / Math.max(bw, bh);
     const x = (100 - bw * k) / 2 + (o.ox || 0) * k;
@@ -152,5 +191,25 @@ export function MotifIcon({ name, size = 48, plate, accessibilityLabel, style })
   const a11y = accessibilityLabel ? { accessible: true, accessibilityRole: 'image', accessibilityLabel } : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' };
   const art = <SvgXml xml={xml} width={withPlate ? size * 0.82 : size} height={withPlate ? size * 0.82 : size} />;
   if (!withPlate) return <View {...a11y} style={[{ width: size, height: size }, style]}>{art}</View>;
-  return <ScenePlate size={size} tint={o.plate} style={style}><View {...a11y}>{art}</View></ScenePlate>;
+  return <ScenePlate size={size} tint={plateOf(name)} style={style}><View {...a11y}>{art}</View></ScenePlate>;
 }
+
+// ─── ONDA 2: 18 CENAS DE ASSUNTO ──────────────────────────
+// 6 temas × 3 composições (o pato + os objetos do tema no fundo do tema). Nome: "<tema>-<1..3>".
+const THEME_BG = { viagem: 'paris', casa: 'home', comida: 'cafe', escola: 'classe', cidade: 'studio', natureza: 'parque' };
+const THEME_OBJS = {
+  viagem: ['suitcase', 'eiffel', 'phone'], casa: ['house', 'cup', 'book'], comida: ['croissant', 'cup', 'suitcase'],
+  escola: ['book', 'phone', 'medal'], cidade: ['eiffel', 'mic', 'headphones'], natureza: ['tree', 'book', 'cup'],
+};
+const LAYOUTS = [
+  (a, b) => duckStr({ x: -8, y: 34, s: 0.84, mood: 'happy', accessory: 'beret' }) + a(150, 140, 0.9),
+  (a, b) => duckStr({ x: 34, y: 34, s: 0.84, mood: 'speaking', accessory: 'scarf', flip: true }) + a(14, 140, 0.85),
+  (a, b) => duckStr({ x: 30, y: 40, s: 0.8, mood: 'proud', accessory: 'sunglasses' }) + a(6, 156, 0.7) + b(170, 164, 0.6),
+];
+const objAt = (n) => (x, y, k) => { const o = OBJ[n]; const kk = (k * 80) / Math.max(...o.box); return o.draw(x + (o.ox || 0) * kk, y + (o.oy || 0) * kk, kk); };
+Object.entries(THEME_OBJS).forEach(([th, objs]) => {
+  LAYOUTS.forEach((lay, i) => {
+    SCENES[`${th}-${i + 1}`] = { bg: THEME_BG[th], w: 240, h: 240, alt: `Pato num cenário de ${th}`, draw: () => lay(objAt(objs[i % objs.length]), objAt(objs[(i + 1) % objs.length])) };
+  });
+});
+export const THEME_SCENE_NAMES = Object.keys(SCENES).filter((n) => n.includes('-'));

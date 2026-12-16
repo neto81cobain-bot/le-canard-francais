@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, type, space, radius } from '../theme';
 import { DuckArt } from '../components/Duck';
 import { Art } from '../components/art/Cover';
-import { DuckIllustration, SceneIllustration, MotifIcon, MOTIF_NAMES, SCENE_NAMES, MOODS } from '../components/art/illustration';
+import { DuckIllustration, SceneIllustration, MotifIcon, MOTIF_NAMES, SCENE_NAMES, MOODS, WAVE2_NAMES, THEME_SCENE_NAMES } from '../components/art/illustration';
 import { TactileActionButton, FrenchDiacriticBar, PillProgressBar, HeroLessonCard, DailyGoalRingCard, IllustrationListRow, StoryCoverCard, QuickPracticeTile, FullEndScreen } from '../components/kit';
 
 function Section({ title, children }) {
@@ -37,6 +37,23 @@ export default function Kit() {
           words={ok ? [{ fr: 'un café' }, { fr: "l'addition" }, { fr: 's’il vous plaît' }, { fr: 'merci' }] : []}
           actions={[{ title: 'Continuar', onPress: () => router.back() }, { title: 'Revisar meus erros', icon: 'refresh', onPress: () => {} }]} />
       </>
+    );
+  }
+  if (view === 'onda2') {
+    return (
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: space(4), paddingTop: insets.top + space(4), gap: space(5) }}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <Section title={`Onda 2 · ${THEME_SCENE_NAMES.length} cenas de assunto`}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
+            {THEME_SCENE_NAMES.map((n) => <SceneIllustration key={n} name={n} width={112} height={112} />)}
+          </View>
+        </Section>
+        <Section title={`Onda 2 · ${WAVE2_NAMES.length} objetos (a 48)`}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
+            {WAVE2_NAMES.map((n) => <MotifIcon key={n} name={n} size={48} plate />)}
+          </View>
+        </Section>
+      </ScrollView>
     );
   }
   if (view === 'mic') {
