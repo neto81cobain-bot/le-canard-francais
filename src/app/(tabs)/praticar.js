@@ -12,6 +12,8 @@ import { Appear } from '../../components/extras';
 import { a11y } from '../../services/a11y';
 import { CoverCarousel, DailyPlanCard, UnitDrillsRow, toneOf } from '../../components/Home';
 import { PhraseCard } from '../../components/Phrase';
+import { Shelf, ItemCard } from '../../components/art/Cover';
+import { readNext } from '../../components/art/collections';
 import { dueItems } from '../../store/logic';
 import { BANK_TOPICS, LESSON_TOPICS } from '../../content';
 import { VERBS } from '../../content/verbs';
@@ -161,11 +163,12 @@ export default function Practice() {
         <Tile emoji="📓" title="Diário" sub="Escreva e seja corrigido" onPress={() => router.push('/diary')} />
       </Group>
 
-      <T v="h3" style={{ marginTop: 28 }}>Biblioteca</T>
-      <T v="caption" style={{ marginTop: 2, marginBottom: 8 }}>Histórias, aventuras, notícias e música</T>
-      {/* Biblioteca em lista, como o resto (antes: capas coloridas grandes num carrossel). */}
-      <Group>
-        <Tile emoji="📖" title="Histórias" sub={`${storiesRead(state)} de ${STORY_LIST.length} lidas`} onPress={() => lib('stories')} />
+      {/* Biblioteca: prateleira de leitura com os desenhos (as próximas histórias para o seu nível).
+          "Ver tudo" abre a Biblioteca inteira, já organizada em prateleiras por tema. */}
+      <Shelf title="Para ler agora" onSeeAll={() => lib('stories')} style={{ marginTop: 28 }}>
+        {readNext(state).map((it) => <ItemCard key={it.id} it={it} />)}
+      </Shelf>
+      <Group style={{ marginTop: 16 }}>
         <Tile emoji="🎮" title="Aventuras" sub={`${ADVENTURES.length} interativas`} onPress={() => lib('adventures')} />
         <Tile emoji="📰" title="Notícias fáceis" sub={`${NEWS_LIST.length} textos`} onPress={() => lib('news')} />
         <Tile emoji="🎵" title="Música" sub={`${SONGS.length} canções`} onPress={() => lib('music')} />

@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, Linking } from 'react-native';
 import { useStore } from '../store';
 import { useTheme, radius, palette, elevation } from '../theme';
-import { T, Chip, Button } from './ui';
+import { T, Chip, Button, Sheet } from './ui';
 import Icon from './Icon';
 import { AudioButton } from './extras';
 import { SONGS } from '../content/music';
@@ -77,3 +77,43 @@ export function SongList({ tier }) {
   );
 }
 
+
+// Gaveta de uma música (aberta pelo cartão da prateleira): foco, palavras-chave com áudio, dica,
+// treino e os links para ouvir. A letra não fica no app.
+export function SongSheet({ song, onClose }) {
+  const { actions } = useStore();
+  const t = useTheme();
+  const s = song;
+  const listen = (where) => {
+    const q = encodeURIComponent(`${s.title} ${s.artist}`);
+    Linking.openURL(where === 'spotify' ? `https://open.spotify.com/search/${q}` : `https://www.youtube.com/results?search_query=${q}`).catch(() => {});
+    actions.set((st) => ({ songs: { ...(st.songs || {}), [s.id]: Date.now() } }));
+  };
+  return (
+    <Sheet visible={!!song} onClose={onClose} title={s ? `${s.title} · ${s.artist}` : ''}>
+      {s ? (
+        <View style={{ gap: 12 }}>
+          <T v="small" color={t.text}>{s.focus}</T>
+          <T v="label" style={{ marginTop: 4 }}>Palavras-chave</T>
+          {s.words.map((w) => {
+            const [fr, pt] = w.split('|');
+            return (
+              <View key={w} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <AudioButton text={fr} size={30} />
+                <T v="bodyBold" style={{ flex: 1 }}>{fr}</T>
+                <T v="small">{pt}</T>
+              </View>
+            );
+          })}
+          {s.tip ? <T v="small" color={t.text2}>{s.tip}</T> : null}
+          <Button title="Treinar as palavras da música" onPress={() => { onClose(); router.push({ pathname: '/practice/[mode]', params: { mode: 'song', key: s.id } }); }} />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Button title="YouTube" icon="play" small variant="secondary" style={{ flex: 1 }} onPress={() => listen('yt')} />
+            <Button title="Spotify" icon="play" small variant="secondary" style={{ flex: 1 }} onPress={() => listen('spotify')} />
+          </View>
+          <T v="caption" center>A letra não fica no app. Ouça e leia no serviço de música de sua preferência.</T>
+        </View>
+      ) : null}
+    </Sheet>
+  );
+}

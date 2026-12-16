@@ -141,3 +141,17 @@ Diga o que a pessoa ganha ("uma rodada de 5 minutos já conta") e celebre marcos
 - **Sem sombra em cartão comum:** só um fio de contorno. Sombra suave só em gaveta, diálogo e botão flutuante. Botões chapados.
 - **Uma cor de destaque:** laranja só para a ação principal e "você está aqui"; ícones de lista em uma cor só (bleu canard). Cor de linha do metrô só na bolinha da unidade e na trilha.
 - **Peças de assinatura em versão fina:** o painel de partidas virou cartão liso com a linha de estações; a placa da unidade virou cabeçalho com bolinha numerada; o passe virou uma linha com foto, nome e barra; bilhetes viraram uma régua de números.
+
+## Organização: 5 blocos, cada um com um papel
+
+| Bloco | Para quê | Regra |
+|---|---|---|
+| Destaque | A única coisa principal da tela (próxima lição, revisão do dia) | Um por tela, cartão liso, um botão |
+| Prateleira | Coleção visual (histórias, aventuras, notícias, músicas) | Título + "Ver tudo (n)"; cartões-capa de 148 px rolando para o lado; liberados primeiro, bloqueados no fim |
+| Grade "Ver tudo" | A coleção inteira | Tela cheia (/colecao), 2 colunas, cartões da mesma altura |
+| Lista agrupada | Ações e atalhos (treinos, ajustes) | Linhas de 56 px num cartão, texto + seta, sem ícone repetido |
+| Gaveta | Tarefa curta sobre um item (música, lição, baú) | Título no cabeçalho, X, arrastar para fechar; nunca uma lista longa |
+
+**Cartão-capa:** desenho do assunto sobre a cor do tema (proporção 1,12), título em até 2 linhas (15, negrito), uma linha de contexto (12). Feito = selo de check; bloqueado = desenho apagado + cadeado, e o toque explica o motivo num toast.
+
+**Ilustrações (src/components/art/motifs.js):** coleção própria de 58 desenhos. Grade de 64, traço 2,2 na cor da tinta, pontas redondas, uma cor de acento por tema, papel para volumes. Seis temas, cada um com fundo e acento no claro e no escuro: Viagem e transporte (azul), Casa e família (pêssego), Comida e compras (mostarda), Estudo e trabalho (verde-água), Cidade e cultura (lilás), Natureza e saúde (verde). O emoji de cada conteúdo nunca aparece: ele só diz qual desenho usar (324 de 324 conteúdos mapeados).
