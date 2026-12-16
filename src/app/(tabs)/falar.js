@@ -7,6 +7,8 @@ import { useTheme, fonts, radius, tnum, elevation } from '../../theme';
 import { T, Tap, Section, Row, Sheet, Eyebrow, TabTitle } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
+import { MotifIcon } from '../../components/art/illustration';
+import { artFor } from '../../components/art/motifs';
 import { SOUNDS, SCENARIOS } from '../../content/extras';
 import { aiAvailable } from '../../services/ai';
 import { useOnline } from '../../services/net';
@@ -93,9 +95,7 @@ export default function Speak() {
         return (
           <Tap key={s.id} scaleTo={0.97} accessibilityLabel={`${s.title}, nível ${s.level}${open ? '' : ', bloqueada'}`} onPress={() => (open ? router.push({ pathname: '/conversation/[id]', params: { id: s.id } }) : toast(`Libera no nível ${unlockAt(s.level)}`))} style={{ ...elevation(t, 1), width: 196, minHeight: 196, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, gap: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-              <View style={{ width: 56, height: 56, borderRadius: radius.md, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontSize: 30, opacity: open ? 1 : 0.45 }}>{s.emoji}</Text>
-              </View>
+              <View style={{ opacity: open ? 1 : 0.45 }}><MotifIcon name={artFor(s).motif} size={56} plate /></View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, height: 26, borderRadius: 13, backgroundColor: open ? t.skySoft : t.surface2 }}>
                 {open ? null : <Icon name="lock" size={12} color={t.text3} />}
                 <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: open ? t.link : t.text3 }}>{s.level}</Text>

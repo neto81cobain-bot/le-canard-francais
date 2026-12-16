@@ -1,10 +1,15 @@
 // Story reader → comprehension quiz → result.
+// Le Canard 3.0 (Fase 5): leitura em serifa 18/28; cada PALAVRA é tocável (ouve, mostra o significado e salva no
+// Carnet de mots); a frase toca pelo alto-falante ao lado; "Imersão" esconde toda tradução.
+
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, unitColors } from '../../theme';
+import { useTheme, unitColors, type, radius, space } from '../../theme';
+import { TactileActionButton } from '../../components/kit';
+import { glossOf } from '../../content/glossary';
 import { T, Button, Sheet, Empty, Screen } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Session from '../../components/Session';
@@ -15,6 +20,53 @@ import { getStory } from '../../content/stories';
 import { buildStoryQuiz, buildShadowing } from '../../engine/exercises';
 import { speak, stopSpeaking } from '../../services/speech';
 
+// Uma frase da história com palavras tocáveis. O balão da palavra aparece logo abaixo da frase.
+function ReaderLine({ line, active, showPt, immersion, onPlay, onTogglePt, saved, onSave }) {
+  const t = useTheme();
+  const [tip, setTip] = React.useState(null);
+  const parts = String(line.fr || '').split(/(\s+)/);
+  const tapWord = (p, i) => {
+    const w = p.replace(/[.,!?;:«»"“”…()]/g, '');
+    if (!w) return;
+    speak(w);
+    setTip(tip?.i === i ? null : { i, w, g: glossOf(w) });
+  };
+  return (
+    <View style={{ paddingVertical: space(3), paddingLeft: space(3), borderLeftWidth: 3, borderLeftColor: active ? t.accent : t.border, gap: space(1) }}>
+      {line.who ? <Text style={[type.eyebrow, { color: t.text2 }]}>{line.who}</Text> : null}
+      <View style={{ flexDirection: 'row', gap: space(2), alignItems: 'flex-start' }}>
+        <Text accessibilityLanguage="fr-FR" style={[type.reading, { color: t.text, flex: 1 }]}>
+          {parts.map((p, i) => (/\s+/.test(p) ? p : (
+            <Text key={i} onPress={() => tapWord(p, i)} suppressHighlighting style={tip?.i === i ? { backgroundColor: t.primarySoft, textDecorationLine: 'underline' } : null}>{p}</Text>
+          )))}
+        </Text>
+        <Pressable onPress={onPlay} accessibilityRole="button" accessibilityLabel="Ouvir a frase" hitSlop={4} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: active ? t.primarySoft : 'transparent' }}>
+          <Icon name="volume" size={20} color={active ? t.link : t.text2} />
+        </Pressable>
+      </View>
+      {showPt && line.pt ? <Text style={[type.small, { color: t.text2 }]}>{line.pt}</Text> : null}
+      {!immersion && line.pt && !showPt ? (
+        <Pressable onPress={onTogglePt} accessibilityRole="button" accessibilityLabel="Ver a tradução desta frase" style={{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }}>
+          <Text style={[type.caption, { color: t.link }]}>Traduzir esta frase</Text>
+        </Pressable>
+      ) : null}
+      {tip ? (
+        <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), marginTop: space(1), padding: space(3), borderRadius: radius.md, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text accessibilityLanguage="fr-FR" style={[type.cardTitle, { color: t.text }]}>{tip.w}</Text>
+            <Text style={[type.small, { color: t.text2 }]}>{tip.g || 'Sem tradução no glossário'}</Text>
+          </View>
+          {tip.g ? (
+            <Pressable onPress={() => onSave(tip.w, tip.g)} accessibilityRole="button" accessibilityState={{ selected: saved(tip.w) }} accessibilityLabel={saved(tip.w) ? `Tirar ${tip.w} do Carnet` : `Salvar ${tip.w} no Carnet`} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space(3), borderRadius: radius.full, backgroundColor: saved(tip.w) ? t.primarySoft : t.surface2 }}>
+              <Icon name="bookmark" size={16} color={t.link} fill={saved(tip.w) ? t.link : 'none'} />
+              <Text style={[type.label, { color: t.link }]}>{saved(tip.w) ? 'No Carnet' : 'Salvar'}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
 export default function StoryScreen() {
   const { id } = useLocalSearchParams();
   const story = getStory(id);
@@ -26,6 +78,7 @@ export default function StoryScreen() {
   const [open, setOpen] = useState({});
   const [playing, setPlaying] = useState(-1);
   const [gloss, setGloss] = useState(false);
+  const [immersion, setImmersion] = useState(false); // modo imersão: nenhuma tradução à vista
   const [result, setResult] = useState(null);
   const playToken = useRef(0);
   const started = useRef(Date.now());
@@ -100,7 +153,7 @@ export default function StoryScreen() {
     const r = result;
     return (
       <ResultView
-        title={r.pct >= 0.75 ? 'Leitura concluída! 📖' : 'Boa leitura!'}
+        title={r.pct >= 0.75 ? 'Leitura concluída!' : 'Boa leitura!'}
         subtitle={r.pct >= 0.75 ? 'Você entendeu a história. Ler um pouco todo dia faz o vocabulário crescer sozinho.' : 'Releia a história com a tradução e tente de novo: na segunda vez fica bem mais fácil.'}
         xp={r.xp}
         correct={r.correct}
@@ -122,49 +175,42 @@ export default function StoryScreen() {
         <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Fechar a história"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
         <View style={{ flex: 1 }} />
         <SpeedChip />
-        <Pressable onPress={() => setGloss(true)} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: t.surface2 }}>
-          <Text style={{ fontSize: 16 }}>📖</Text>
-          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: t.text }}>Vocabulário</Text>
+        <Pressable onPress={() => setGloss(true)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, minHeight: 44, borderRadius: radius.md, backgroundColor: t.surface2 }}>
+          <Icon name="book" size={16} color={t.text} />
+          <Text style={[type.label, { color: t.text }]}>Vocabulário</Text>
         </Pressable>
       </View>
       <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 4, paddingBottom: 140 }}>
         <View style={{ gap: 8, marginBottom: 24 }}>
           <T v="label">{`${story.level} · Unidade ${story.unit}`}</T>
-          <Text style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: t.text }}>{story.title}</Text>
+          <Text accessibilityRole="header" accessibilityLanguage="fr-FR" style={[type.screenTitle, { color: t.text }]}>{story.title}</Text>
           <T v="small">{story.pt}</T>
         </View>
 
         <View style={{ flexDirection: 'row', gap: 10, marginBottom: 16 }}>
           <Button title={playing >= 0 ? 'Parar' : 'Ouvir tudo'} icon={playing >= 0 ? 'close' : 'volume'} small variant="secondary" style={{ flex: 1 }} onPress={playAll} />
-          <Button title={showAll ? 'Esconder tradução' : 'Ver tradução'} icon="swap" small variant="secondary" style={{ flex: 1 }} onPress={() => setShowAll((x) => !x)} />
+          <Button title={immersion ? 'Imersão ligada' : 'Imersão'} icon="eye" small variant={immersion ? 'primary' : 'secondary'} style={{ flex: 1 }} onPress={() => { setImmersion((x) => !x); setShowAll(false); setOpen({}); }} />
         </View>
+        {!immersion ? (
+          <Pressable onPress={() => setShowAll((x) => !x)} accessibilityRole="switch" accessibilityState={{ checked: showAll }} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+            <Icon name="swap" size={16} color={t.link} />
+            <Text style={[type.label, { color: t.link }]}>{showAll ? 'Esconder todas as traduções' : 'Mostrar todas as traduções'}</Text>
+          </Pressable>
+        ) : null}
         <Button title="Repita comigo (shadowing)" icon="mic" small variant="secondary" style={{ marginBottom: 12 }} onPress={() => { playToken.current++; stopSpeaking(); setPlaying(-1); setPhase('shadow'); }} />
-        <T v="caption" style={{ marginBottom: 10 }}>Toque numa frase para ouvir · toque em 🇧🇷 para traduzir só ela</T>
+        <T v="caption" style={{ marginBottom: 10 }}>{immersion ? 'Imersão: só francês. Toque numa palavra para ouvir e ver o significado.' : 'Toque numa palavra para ouvir, ver o significado e salvar no Carnet.'}</T>
 
-        <View style={{ gap: 10 }}>
-          {story.lines.map((l, i) => {
-            const active = playing === i;
-            const tr = showAll || open[i];
-            return (
-              <Pressable key={i} onPress={() => playLine(i)} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 12, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: active ? t.text : t.border }}>
-                <View style={{ flex: 1, gap: 4 }}>
-                  {l.who ? <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.text2, letterSpacing: 0.5 }}>{l.who.toUpperCase()}</Text> : null}
-                  <Text style={{ fontFamily: fonts.displayItalic, fontSize: 20, lineHeight: 27, color: t.text }}>{l.fr}</Text>
-                  {tr && l.pt ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20, color: t.text2 }}>{l.pt}</Text> : null}
-                </View>
-                {l.pt ? (
-                  <Pressable onPress={() => setOpen((o) => ({ ...o, [i]: !o[i] }))} hitSlop={10} style={{ paddingTop: 2 }}>
-                    <Text style={{ fontSize: 18, opacity: tr ? 1 : 0.55 }}>🇧🇷</Text>
-                  </Pressable>
-                ) : null}
-              </Pressable>
-            );
-          })}
+        <View style={{ gap: 4 }}>
+          {story.lines.map((l, i) => (
+            <ReaderLine key={i} line={l} active={playing === i} immersion={immersion} showPt={!immersion && (showAll || open[i])}
+              onPlay={() => playLine(i)} onTogglePt={() => setOpen((o) => ({ ...o, [i]: true }))}
+              saved={(w) => !!state.saved.find((c) => c.fr === w)} onSave={(w, g) => actions.toggleSaved({ fr: w, pt: g })} />
+          ))}
         </View>
       </ScrollView>
 
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 20, paddingBottom: 20 + insets.bottom, backgroundColor: t.bg, borderTopWidth: 1, borderTopColor: t.border }}>
-        <Button title={`Responder perguntas (${quiz.length})`} onPress={() => { playToken.current++; stopSpeaking(); setPlaying(-1); setPhase('quiz'); }} />
+        <TactileActionButton title={`Responder perguntas (${quiz.length})`} onPress={() => { playToken.current++; stopSpeaking(); setPlaying(-1); setPhase('quiz'); }} />
       </View>
 
       <Sheet visible={gloss} onClose={() => setGloss(false)} title="Palavras da história">

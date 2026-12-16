@@ -9,6 +9,7 @@ import { Screen, T, Button, Chip } from '../components/ui';
 import Duck, { DuckAvatar } from '../components/Duck';
 import { SHOP, SLOT_NAMES, SLOT_ORDER, wornOf, isOwned } from '../store/logic';
 import { fx } from '../services/feedback';
+import Icon from '../components/Icon';
 
 const CATS = [['all', 'Tudo'], ...SLOT_ORDER.map((k) => [k, SLOT_NAMES[k]]), ['items', 'Itens']];
 
@@ -63,7 +64,7 @@ export default function Shop() {
               {wornItems.map((it) => (
                 <Pressable key={it.id} onPress={() => actions.equip(it.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 4, paddingRight: 10, paddingVertical: 3, borderRadius: 99, backgroundColor: t.surface }}>
                   {['held', 'ground'].includes(it.slot) ? <Text style={{ marginLeft: 4 }}>{it.emoji}</Text> : <DuckAvatar size={24} outfit={{ [it.slot]: it.id }} />}
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.text2 }}>✕</Text>
+                  <Icon name="close" size={12} color={t.text2} stroke={2.6} />
                 </Pressable>
               ))}
               <Pressable onPress={() => actions.undressAll()} hitSlop={6}>
@@ -71,7 +72,7 @@ export default function Shop() {
               </Pressable>
             </View>
           ) : (
-            <T v="small" center>Seu pato começa sem nada. Toque num item para provar 👗</T>
+            <T v="small" center>Seu pato começa sem nada. Toque num item para provar.</T>
           )}
         </View>
       </View>

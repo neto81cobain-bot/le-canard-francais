@@ -9,7 +9,9 @@ import { Image } from 'expo-image';
 import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, tnum, elevation } from '../../theme';
+import { useTheme, fonts, radius, tnum, elevation, type, space } from '../../theme';
+import { MotifIcon } from '../../components/art/illustration';
+import { useLargeText } from '../../components/kit';
 import { T, Button, Sheet, Empty, ProgressBar, IconTile, TabTitle } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck, { DuckAvatar } from '../../components/Duck';
@@ -85,6 +87,9 @@ export default function League() {
   const svRef = useRef(null);
   const svOff = useRef(0);
   const kbPad = useKeyboardOverlap(wrapRef, (kbTop) => scrollFocusedIntoView(svRef, svOff, kbTop));
+  // Divisões e ranking são opcionais (Le Canard 3.0): quem desliga estuda no próprio ritmo, sem subir nem descer.
+  const leagueOn = state.settings.league !== false;
+  const large = useLargeText();
   const tier = state.league.tier || 0;
   const league = LEAGUES[tier] || LEAGUES[0];
   const auth = state.auth;
@@ -169,6 +174,7 @@ export default function League() {
   // Weekly result: did you hit last week's target?
   useEffect(() => {
     if (!state.league.needsResult) return;
+    if (!leagueOn) { actions.settleLeague('stay'); return; } // sem divisões: a semana fecha em silêncio
     const prevMon = addDays(thisMon, -7);
     const xp = sumDays(state.history || {}, weekDaysFrom(prevMon));
     const tgt = weekTarget(tier, minutes);
@@ -209,6 +215,12 @@ export default function League() {
       {/* Assinatura do Clube: cartaz. Faixa tricolor larga no topo e o nome da divisão enorme; o troféu sai,
           a escada das divisões vira o elemento visual. Papel, não azul-pato: o azul com ondas é só da lição. */}
       {/* Divisão: cartão liso. Nome em 22, prazo numa linha, e a escada das divisões como uma régua segmentada fina. */}
+      {!leagueOn ? (
+        <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, padding: 16, gap: 4 }}>
+          <Text style={[type.cardTitle, { color: t.text }]}>Divisões desligadas</Text>
+          <Text style={[type.small, { color: t.text2 }]}>Você estuda no seu ritmo: sem ranking, sem subir nem descer. A meta da semana continua.</Text>
+        </View>
+      ) : (
       <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, padding: 16 }}>
         <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }, tnum]}>Divisão {tier + 1} de {LEAGUES.length} · termina em {days}d {hours}h</Text>
         <Text numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, color: t.text, marginTop: 2 }}>{league.name}</Text>
@@ -222,6 +234,7 @@ export default function League() {
           <Text style={{ fontFamily: fonts.body, fontSize: 12, color: t.text3 }}>{LEAGUES[LEAGUES.length - 1].id === 'eiffel' ? 'Eiffel' : LEAGUES[LEAGUES.length - 1].name}</Text>
         </View>
       </View>
+      )}
     </View>
   );
 
@@ -238,9 +251,11 @@ export default function League() {
         </View>
         <ProgressBar value={pct} style={{ marginTop: 8 }} />
         <T v="small" style={[{ marginTop: 8 }, tnum]}>
-          {pct >= 1
+          {!leagueOn
+            ? (pct >= 1 ? 'Meta da semana batida. Bom ritmo!' : `Faltam ${target - weekXP} XP para a meta da semana.`)
+            : (pct >= 1
             ? tier === LEAGUES.length - 1 ? 'Meta batida. Você está na divisão máxima: +30 euros no fim da semana.' : `Meta batida. Você sobe para ${LEAGUES[tier + 1].name} na segunda-feira.`
-            : `Faltam ${target - weekXP} XP para subir de divisão. Abaixo de ${Math.round(target * 0.3)} XP você desce.`}
+            : `Faltam ${target - weekXP} XP para subir de divisão. Abaixo de ${Math.round(target * 0.3)} XP você desce.`)}
         </T>
         </View>
 
@@ -291,7 +306,18 @@ export default function League() {
           {record > weekXP ? `Seu recorde semanal é ${record} XP: faltam ${record - weekXP} para batê-lo.` : `Esta já é sua melhor semana: ${weekXP} XP.`}
         </Text>
 
-        <Pressable onPress={() => setTab('amigos')} accessibilityRole="button" style={{ marginTop: 40, flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.hairline }}>
+        <Pressable onPress={() => actions.setSettings({ league: !leagueOn })} accessibilityRole="switch" accessibilityState={{ checked: leagueOn }} accessibilityLabel="Participar das divisões e do ranking"
+          style={{ marginTop: 32, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={[type.cardTitle, { color: t.text }]}>Divisões e ranking</Text>
+            <Text style={[type.small, { color: t.text2 }]}>{leagueOn ? 'Ligado: sua meta semanal sobe ou desce de divisão.' : 'Desligado: só a sua meta, sem comparação.'}</Text>
+          </View>
+          <View style={{ width: 52, height: 32, borderRadius: 16, padding: 3, backgroundColor: leagueOn ? t.primary : t.surface3, alignItems: leagueOn ? 'flex-end' : 'flex-start' }}>
+            <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: leagueOn ? t.onPrimary : t.surface }} />
+          </View>
+        </Pressable>
+
+        <Pressable onPress={() => setTab('amigos')} accessibilityRole="button" style={{ marginTop: 24, flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.hairline }}>
           <IconTile icon="users" size={40} tone="brand" />
           <View style={{ flex: 1 }}>
             <T v="bodyBold">Estude com gente de verdade</T>
@@ -334,7 +360,9 @@ export default function League() {
     const wk = weekKey();
     const duels = (state.duels || []).filter((d) => d.week === wk);
     const me = { uid: auth.uid, name: state.profile.name || auth.name, photo: avatarOf(state), weekXP, streak: state.streak.count, me: true };
-    const ranking = [me, ...friends.map((f) => ({ ...f, weekXP: f.week === wk ? f.weekXP || 0 : 0 }))].sort((a, b) => (b.weekXP || 0) - (a.weekXP || 0));
+    const all = [me, ...friends.map((f) => ({ ...f, weekXP: f.week === wk ? f.weekXP || 0 : 0 }))];
+    // Sem divisões: lista por nome, sem posição (nada de comparação que a pessoa desligou).
+    const ranking = leagueOn ? all.sort((a, b) => (b.weekXP || 0) - (a.weekXP || 0)) : all.sort((a, b) => (a.me ? -1 : b.me ? 1 : String(a.name).localeCompare(String(b.name))));
     return (
       <View style={{ marginTop: 24, gap: 32 }}>
         {duels.length ? (
@@ -368,10 +396,10 @@ export default function League() {
 
         {friends.length ? (
           <View>
-            <T v="label">Ranking da semana</T>
+            <T v="label">{leagueOn ? 'Ranking da semana' : 'Seus amigos'}</T>
             {ranking.map((f, i) => (
               <View key={f.uid} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: i === ranking.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
-                <Text style={[{ width: 24, fontFamily: fonts.bodyBold, fontSize: 16, color: i === 0 ? t.text : t.text3, textAlign: 'center' }, tnum]}>{i + 1}</Text>
+                {leagueOn ? <Text style={[{ width: 24, fontFamily: fonts.bodyBold, fontSize: 16, color: i === 0 ? t.text : t.text3, textAlign: 'center' }, tnum]}>{i + 1}</Text> : null}
                 <Avatar photo={f.photo} wear={f.wear} me={f.me} size={40} />
                 <View style={{ flex: 1 }}>
                   <T v="bodyBold" numberOfLines={1}>{f.me ? `${f.name} (você)` : f.name}</T>
@@ -429,24 +457,30 @@ export default function League() {
     );
   };
 
-  const renderAchievements = () => (
-    <View style={{ marginTop: 24 }}>
-      <T v="small" style={[{ marginBottom: 8 }, tnum]}>{Object.keys(state.achievements).length} de {ACHIEVEMENTS.length} conquistas · cada uma vale +20 euros</T>
-      {ACHIEVEMENTS.map((a, i) => {
-        const got = !!state.achievements[a.id];
-        return (
-          <View key={a.id} accessibilityLabel={`${a.title}, ${got ? 'conquistada' : 'ainda não'}: ${a.desc}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12, borderBottomWidth: i === ACHIEVEMENTS.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
-            <Text style={{ fontSize: 22, opacity: got ? 1 : 0.25, width: 28, textAlign: 'center' }}>{a.emoji}</Text>
-            <View style={{ flex: 1 }}>
-              <T v="bodyBold" color={got ? t.text : t.text3}>{a.title}</T>
-              <T v="caption">{a.desc}</T>
-            </View>
-            {got ? <Icon name="check" size={18} color={t.text} /> : null}
-          </View>
-        );
-      })}
-    </View>
-  );
+  // Conquistas em grade (Le Canard 3.0): medalha no traço do pato; a ainda não conquistada fica apagada e com cadeado
+  // (estado por forma, não só por cor). Com fonte grande, 2 por linha.
+  const renderAchievements = () => {
+    const per = large ? 2 : 3;
+    return (
+      <View style={{ marginTop: 24 }}>
+        <T v="small" style={[{ marginBottom: space(3) }, tnum]}>{Object.keys(state.achievements).length} de {ACHIEVEMENTS.length} conquistas · cada uma vale +20 euros</T>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(3) }}>
+          {ACHIEVEMENTS.map((a) => {
+            const got = !!state.achievements[a.id];
+            return (
+              <View key={a.id} accessible accessibilityLabel={`${a.title}, ${got ? 'conquistada' : 'ainda não'}: ${a.desc}`}
+                style={{ width: `${100 / per - 3}%`, flexGrow: 1, alignItems: 'center', gap: space(1), padding: space(3), borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: got ? t.hairline : t.border }}>
+                <View style={{ opacity: got ? 1 : 0.35 }}><MotifIcon name="medal" size={56} plate /></View>
+                {!got ? <View style={{ position: 'absolute', top: space(3), right: space(3) }}><Icon name="lock" size={14} color={t.text3} /></View> : null}
+                <Text numberOfLines={2} style={[type.label, { color: got ? t.text : t.text2, textAlign: 'center' }]}>{a.title}</Text>
+                <Text numberOfLines={3} style={[type.caption, { color: t.text2, textAlign: 'center' }]}>{a.desc}</Text>
+              </View>
+            );
+          })}
+        </View>
+      </View>
+    );
+  };
 
   return (
     <View ref={wrapRef} style={{ flex: 1, backgroundColor: t.bg }}>

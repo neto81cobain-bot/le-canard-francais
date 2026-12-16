@@ -9,45 +9,25 @@
 //   diferentes lado a lado.
 import React from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
-import Svg, { Path, Circle, Rect, Ellipse, G } from 'react-native-svg';
-import { useTheme, fonts, radius, tnum } from '../../theme';
+import { useTheme, fonts, radius, tnum, solidFor } from '../../theme';
 import Icon from '../Icon';
-import { THEMES, layered } from './motifs';
+import { THEMES } from './motifs';
+import { MotifIcon } from './illustration';
 import { toast } from '../../services/dialog';
 
-const TAGS = { path: Path, circle: Circle, rect: Rect, ellipse: Ellipse, g: G };
-
-function draw(nodes, tok, keyBase = '') {
-  return nodes.map((n, i) => {
-    const [tag, attrs, third] = n;
-    const Comp = TAGS[tag];
-    const a = { ...attrs };
-    if (a.fill in tok) a.fill = tok[a.fill];
-    if (a.stroke in tok) a.stroke = tok[a.stroke];
-    if (tag === 'g') return <Comp key={keyBase + i} {...a}>{draw(third, tok, keyBase + i + '-')}</Comp>;
-    if (third === 'dash') a.strokeDasharray = '3 4';
-    return <Comp key={keyBase + i} {...a} />;
-  });
-}
-
 // O desenho sozinho (sem fundo). size em px; tema decide a cor de acento.
+// Le Canard 3.0 (Onda 2): a capa usa o desenho no traço do pato (MotifIcon), sobre o prato claro do tema.
 export function Art({ motif, theme = 'cidade', size = 88, dim }) {
-  const t = useTheme();
-  const dark = t.mode === 'dark';
-  const th = (THEMES[theme] || THEMES.cidade)[dark ? 'dark' : 'light'];
-  const ink = dark ? '#E8ECE7' : '#1E2A2C';
-  const tok = { INK: ink, ACC: th.acc, ACC2: th.acc2, MID: th.mid, PAPER: dark ? '#2A3836' : '#FFFDF8' };
   return (
-    <View style={{ opacity: dim ? 0.35 : 1 }} accessible={false} importantForAccessibility="no-hide-descendants">
-      <Svg width={size} height={size} viewBox="0 0 64 64" fill="none" stroke={ink} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
-        {draw(layered(motif), tok)}
-      </Svg>
+    <View style={{ opacity: dim ? 0.4 : 1 }} accessible={false} importantForAccessibility="no-hide-descendants">
+      <MotifIcon name={motif} size={size} plate={false} />
     </View>
   );
 }
 
+// Fundo da capa: o tom claro do tema nos dois modos; no escuro, escurecido 18% (o contorno marrom segue ≥ 8:1).
 export function themeBg(t, theme) {
-  return (THEMES[theme] || THEMES.cidade)[t.mode === 'dark' ? 'dark' : 'light'].bg;
+  return solidFor(t, (THEMES[theme] || THEMES.cidade).light.bg, 0.18);
 }
 
 // Cartão-capa. width: número (prateleira) ou undefined (grade: ocupa a coluna).
