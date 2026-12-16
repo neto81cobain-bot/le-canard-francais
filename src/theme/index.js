@@ -275,6 +275,9 @@ export const type = {
 const unitInk = { main: '#0B4A50', soft: '#DCEBE8', dark: '#083A3F' };
 export const unitColors = [unitInk, unitInk, unitInk, unitInk, unitInk, unitInk];
 
+// Paletas cruas, para o que roda antes do tema (o esqueleto de abertura).
+export const palettes = { light, dark };
+
 const ThemeCtx = createContext(light);
 
 export function ThemeProvider({ preference = 'light', children }) {

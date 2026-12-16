@@ -41,7 +41,7 @@ function TabItem({ cfg, focused, onPress }) {
           <Icon name={focused ? cfg.icon + '_on' : cfg.icon} size={22} color={color} fill={focused ? color : 'none'} stroke={2.2} />
         </View>
       </View>
-      <Text numberOfLines={1} style={{ fontFamily: focused ? fonts.bodyBold : fonts.bodySemi, fontSize: 12, lineHeight: 16, letterSpacing: 0.1, color: focused ? t.text : t.text3 }}>{cfg.label}</Text>
+      <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: focused ? fonts.bodyBold : fonts.bodySemi, fontSize: 12, lineHeight: 16, letterSpacing: 0.1, color: focused ? t.text : t.text3 }}>{cfg.label}</Text>
     </Pressable>
   );
 }

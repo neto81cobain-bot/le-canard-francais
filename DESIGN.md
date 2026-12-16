@@ -172,3 +172,11 @@ Diga o que a pessoa ganha ("uma rodada de 5 minutos já conta") e celebre marcos
 - Cenas-herói: aprender, praticar, historia, falar, noite, vazio. Objetos: bolt, target, headphones, mic, suitcase, croissant, cup, book, phone, eiffel, house, tree.
 - Escuro: fundo de cena escurece 18%; desenho sem cena entra num prato (contorno #2E2723 ≥ 8:1 sobre ele).
 - A Onda 2 (18 cenas de assunto + 46 objetos que faltam do motifs.js) vem na Fase 5.
+
+## Le Canard 3.0, Fase 3 (Aprender e Praticar)
+
+- Aprender: saudação → HeroLessonCard (único laranja) → DailyGoalRingCard → "Depois desta" (3 lições) → "Ver a trilha completa".
+- A trilha do metrô mora em `/trilha` e abre já na unidade atual.
+- Praticar: destaque com cena + botão laranja → grade 2×2 (5 min, erros, escuta, pronúncia) → Carnet de mots (com estado vazio) → o resto.
+- Fonte grande (> 130%): `useLargeText()` empilha o que fica lado a lado, tira o desenho decorativo, deixa botão quebrar em 2 linhas; grade vira 1 coluna.
+- Abertura: `BootSkeleton` no formato da aba Aprender enquanto o progresso é lido (antes: tela em branco).
