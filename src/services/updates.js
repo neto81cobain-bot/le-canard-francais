@@ -39,11 +39,7 @@ export async function checkForUpdates() {
     try {
       const res = await Updates.checkForUpdateAsync();
       if (res.isAvailable) return { kind: 'ota' };
-      // Downloaded in the background at launch but not running yet → just restart
-      try {
-        const st = await Updates.getStateAsync?.();
-        if (st?.isUpdatePending) return { kind: 'ota', pending: true };
-      } catch {}
+      // Atualização já baixada e esperando reinício: quem avisa é o _layout (Updates.useUpdates).
     } catch (e) {
       otaError = e?.message || String(e);
     }

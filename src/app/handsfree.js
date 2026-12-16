@@ -3,9 +3,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, palette, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation } from '../theme';
 import { T, Screen, Button, Chip, Empty, ProgressBar } from '../components/ui';
-import Icon from '../components/Icon';
 import Duck from '../components/Duck';
 import { SpeedChip } from '../components/extras';
 import { dueItems, weakestItems } from '../store/logic';

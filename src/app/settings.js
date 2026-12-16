@@ -4,7 +4,7 @@ import { Alert, toast } from '../services/dialog';
 import { router } from 'expo-router';
 import { setAiOverride, testAi } from '../services/ai';
 import { useStore, getStateSnapshotForCloud } from '../store';
-import { useTheme, fonts, radius, palette } from '../theme';
+import { useTheme, fonts, radius } from '../theme';
 import { Screen, T, Card, Button, Row, Sheet, Chip } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck, { DuckAvatar } from '../components/Duck';
@@ -15,7 +15,6 @@ import { CONFIG } from '../services/config';
 import { defaultReminders } from '../services/notifications';
 import { fx } from '../services/feedback';
 import { voiceStatus } from '../services/speech';
-import { usualHour } from '../store/logic';
 import { avatarOf } from '../services/photo';
 import PhotoSheet from '../components/PhotoSheet';
 import { isNetworkError, markOffline } from '../services/net';
@@ -25,7 +24,6 @@ import { isWeb, isDesktopApp } from '../services/webfile';
 import { DesktopVoiceRow } from '../components/desktop';
 
 function Group({ title, children }) {
-  const t = useTheme();
   return (
     <View style={{ marginTop: 32 }}>
       <T v="label" accessibilityRole="header" style={{ marginBottom: 8 }}>{title}</T>
@@ -134,11 +132,6 @@ export default function Settings() {
     } catch {
       Linking.openSettings().catch(() => {});
     }
-  };
-
-  const setReminder = (patch) => {
-    const reminder = { ...p.reminder, ...patch };
-    actions.setProfile({ reminder });
   };
 
   return (

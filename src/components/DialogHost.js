@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Modal, Pressable, Animated, Easing } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, fonts, radius, palette, shadow } from '../theme';
+import { useTheme, fonts, shadow } from '../theme';
 import { Button } from './ui';
 import Duck from './Duck';
 import Icon from './Icon';

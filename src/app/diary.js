@@ -1,12 +1,12 @@
 // Writing diary: a prompt per level, free writing, AI correction (or model answer to compare).
 import React, { useMemo, useRef, useState } from 'react';
-import { View, Text, TextInput, Pressable, ActivityIndicator } from 'react-native';
-import { Alert, toast } from '../services/dialog';
+import { View, Text, TextInput, Pressable } from 'react-native';
+import { Alert } from '../services/dialog';
 import { useOnline } from '../services/net';
 import { useStore } from '../store';
 import { useTheme, fonts, radius, tnum } from '../theme';
 import Icon from '../components/Icon';
-import { T, Screen, Card, Button, Chip } from '../components/ui';
+import { T, Screen, Button, Chip } from '../components/ui';
 import Duck from '../components/Duck';
 import { AccentBar, AudioButton } from '../components/extras';
 import { UNITS } from '../content';

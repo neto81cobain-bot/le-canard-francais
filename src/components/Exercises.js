@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TextInput, Pressable, ActivityIndicator, Animated, Easing } from 'react-native';
+import { View, Text, TextInput, Pressable, ActivityIndicator, Animated } from 'react-native';
 import { useTheme, fonts, radius, elevation } from '../theme';
 import { T, Tap, Button } from './ui';
 import Icon from './Icon';
 import Duck from './Duck';
-import { AudioButton, AudioPair, SpeakableText, AccentBar, useShake } from './extras';
+import { AudioButton, AudioPair, SpeakableText, AccentBar } from './extras';
 import { speak } from '../services/speech';
 import { fx } from '../services/feedback';
 import { useRecorder } from '../services/recorder';

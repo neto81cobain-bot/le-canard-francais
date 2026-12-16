@@ -234,8 +234,6 @@ const RAW = [
 const ER_END = ['e', 'es', 'e', 'ons', 'ez', 'ent'];
 const IMP_END = ['ais', 'ais', 'ait', 'ions', 'iez', 'aient'];
 const FUT_END = ['ai', 'as', 'a', 'ons', 'ez', 'ont'];
-const SUB_END = ['e', 'es', 'e', 'ions', 'iez', 'ent'];
-
 function soften(stem, ending) {
   // manger → mangeons, commencer → commençons (antes de a/o)
   if (/^[ao]/.test(ending)) {
@@ -393,9 +391,4 @@ export function acceptedForms(v, tense, i) {
 }
 
 export const VERB_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'];
-export const tensesForLevel = (lvl) => {
-  const order = VERB_LEVELS.indexOf(lvl);
-  return TENSES.filter((t) => VERB_LEVELS.indexOf(t.level) <= Math.max(order, 0));
-};
-
 export const MODEL_LABEL = { er: '1º grupo (-er)', ir: '2º grupo (-ir, tipo finir)', re: '3º grupo (-re, tipo vendre)', irr: 'Irregular' };

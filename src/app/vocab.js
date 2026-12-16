@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts, radius } from '../theme';
+import { useTheme, fonts } from '../theme';
 import { T, Screen, Tap, Chip, Button, Sheet, ProgressBar } from '../components/ui';
 import Duck from '../components/Duck';
 import Icon from '../components/Icon';

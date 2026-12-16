@@ -98,7 +98,9 @@ export function friendlyFace(mood) {
 
 // hop: um pulinho ao aparecer (resposta certa). O pato também pisca sozinho a cada 3 a 6 s quando está de
 // olhos abertos e grande o bastante para se notar: é o que faz ele parecer vivo sem pedir atenção.
-export default function Duck({ size = 120, mood = 'happy', head = false, style, outfit, noBadge, scene = false, live = false, hop = false }) {
+// Selos em emoji (🏆, 💤…) desligados por padrão: o humor já está no desenho, e emoji como ícone é ruído.
+// Quem quiser o selo passa noBadge={false}.
+export default function Duck({ size = 120, mood = 'happy', head = false, style, outfit, noBadge = true, scene = false, live = false, hop = false }) {
   const { state } = useStore() || {};
   const dark = useTheme().mode === 'dark';
   const a = useRef(new Animated.Value(0)).current;

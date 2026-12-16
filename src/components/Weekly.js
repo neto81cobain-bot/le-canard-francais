@@ -2,13 +2,12 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Share } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, tnum } from '../theme';
+import { useTheme, fonts, tnum } from '../theme';
 import { T, ProgressBar, Button } from './ui';
 import Icon from './Icon';
 import { weeklyProgress, weeklyChallenge, SHOP } from '../store/logic';
 import { mondayKey, addDays, dayKey } from '../store/dates';
-import { Alert } from '../services/dialog';
-import { toast } from '../services/dialog';
+import { Alert, toast } from '../services/dialog';
 import { fx } from '../services/feedback';
 import { ShareSheet } from './ShareCard';
 
@@ -21,7 +20,7 @@ export function WeeklyChallengeCard({ style }) {
     if (p.done && !claimed) {
       actions.claimMedal(p);
       fx.complete();
-      toast(`🏅 Medalha da semana! +${p.coins} 💶`);
+      toast(`Medalha da semana! +${p.coins} euros`, 'success');
     }
   }, [p.done, claimed]);
   return (

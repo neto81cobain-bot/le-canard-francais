@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, TextInput, FlatList, Pressable } from 'react-native';
 import { router } from 'expo-router';
-import { useTheme, fonts, radius, palette } from '../theme';
+import { useTheme, fonts, radius } from '../theme';
 import { Screen, T, Chip, Button } from '../components/ui';
 import Icon from '../components/Icon';
 import { VERBS, MODEL_LABEL, VERB_LEVELS } from '../content/verbs';

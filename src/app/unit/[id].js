@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '../../store';
@@ -8,7 +8,6 @@ import Icon from '../../components/Icon';
 import { TeachCard } from '../../components/Rich';
 import { getUnit, lessonState, unitProgress, LEVEL_INFO } from '../../content';
 import { PRACTICE_FOCUS, PRACTICE_ROUNDS, unitBank } from '../../engine/exercises';
-import { useMemo } from 'react';
 
 export default function UnitGuide() {
   const { id } = useLocalSearchParams();

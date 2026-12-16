@@ -1,17 +1,12 @@
 // Learn with French songs: focus, key words and a link to listen.
 import React, { useState } from 'react';
-import { View, Text, Pressable, Linking } from 'react-native';
-import { useStore } from '../store';
-import { useTheme, fonts, radius, palette } from '../theme';
-import { T, Screen, Chip, Button } from '../components/ui';
-import Icon from '../components/Icon';
+import { View } from 'react-native';
+import { T, Screen } from '../components/ui';
 import Duck from '../components/Duck';
-import { AudioButton } from '../components/extras';
 import { SONGS } from '../content/music';
 import { tierOf } from '../content/levels';
 import { SongList, SONG_TIERS } from '../components/SongList';
 import TierTabs from '../components/TierTabs';
-import { toast } from '../services/dialog';
 
 export default function Music() {
   const [tier, setTier] = useState('facil');

@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, Text } from 'react-native';
-import { useTheme, radius, unitColors } from '../theme';
+import { View } from 'react-native';
+import { useTheme } from '../theme';
 import { Screen, T } from '../components/ui';
 import { Appear } from '../components/extras';
 import { Rich } from '../components/Rich';

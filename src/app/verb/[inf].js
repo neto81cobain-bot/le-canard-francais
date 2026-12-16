@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useTheme, fonts, radius, palette } from '../../theme';
-import { Screen, T, Button, Card, Chip } from '../../components/ui';
+import { useTheme, fonts, radius } from '../../theme';
+import { Screen, T, Button, Chip } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { AudioButton, Appear } from '../../components/extras';
 import { Rich } from '../../components/Rich';
