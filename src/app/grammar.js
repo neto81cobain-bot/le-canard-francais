@@ -27,7 +27,7 @@ export default function Grammar() {
       <View style={{ flexDirection: 'row', gap: 6, marginBottom: 12, flexWrap: 'wrap' }}>
         {['all', ...LV].map((l) => (
           <Pressable key={l} onPress={() => setLv(l)}>
-            <Chip label={l === 'all' ? 'Todas' : l} big bg={lv === l ? t.primary : t.surface2} color={lv === l ? '#fff' : t.text2} />
+            <Chip label={l === 'all' ? 'Todas' : l} big bg={lv === l ? t.primary : t.surface2} color={lv === l ? t.onPrimary : t.text2} />
           </Pressable>
         ))}
       </View>

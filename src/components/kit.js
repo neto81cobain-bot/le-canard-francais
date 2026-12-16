@@ -1,0 +1,249 @@
+// ─── KIT LE CANARD 3.0 ────────────────────────────────────
+// Os 7 componentes canônicos + 2 bases do documento "Reformulação completa do Le Canard" (Fase 1).
+// Regras: tudo vem de tokens (cor, tipo, raio, espaço, movimento); toque ≥ 48; um botão laranja por tela;
+// estado nunca só por cor (ícone ou texto junto); acessibilidade escrita junto do visual.
+// As telas passam a usar estes componentes nas Fases 3 a 5; aqui eles só nascem e são conferidos em /kit.
+import React, { useRef, useEffect, useState } from 'react';
+import { View, Text, Animated, ScrollView, Pressable } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme, fonts, radius, type, tnum, motion, space } from '../theme';
+import { a11y } from '../services/a11y';
+import { fx } from '../services/feedback';
+import Icon from './Icon';
+
+// ─── TactileActionButton ──────────────────────────────────
+// 52 de altura, degrau de 3 embaixo (o "ledge"). Ao apertar o botão desce 3 e o degrau some: retorno em < 100 ms
+// sem depender de animação (Doherty). accent = laranja com tinta escura (8.3:1); primary = canard.
+export function TactileActionButton({ title, onPress, variant = 'accent', icon, disabled, loading, style, accessibilityHint }) {
+  const t = useTheme();
+  const v = { accent: t.btn.accent, primary: t.btn.primary, secondary: { bg: t.surface, ledge: t.borderStrong, fg: t.text, border: t.borderStrong }, success: t.btn.success, danger: t.btn.danger }[variant] || t.btn.accent;
+  const off = disabled || loading;
+  const c = off ? { bg: t.surface2, ledge: t.surface3, fg: t.text3 } : v;
+  const LEDGE = 3;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled: !!off, busy: !!loading }}
+      disabled={off}
+      onPress={(e) => { fx.tap(); onPress && onPress(e); }}
+      style={[{ height: 52 + LEDGE }, style]}>
+      {({ pressed }) => (
+        <View style={{ flex: 1, borderRadius: radius.md, backgroundColor: c.ledge, paddingTop: pressed && !off ? LEDGE : 0 }}>
+          <View style={{ height: 52, borderRadius: radius.md, backgroundColor: c.bg, borderWidth: c.border ? 1.5 : 0, borderColor: c.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space(2), paddingHorizontal: space(5) }}>
+            {icon ? <Icon name={icon} size={20} color={c.fg} stroke={2.4} /> : null}
+            <Text numberOfLines={1} maxFontSizeMultiplier={1.6} style={[type.cardTitle, { color: c.fg }]}>{loading ? 'Um instante…' : title}</Text>
+          </View>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+// ─── FrenchDiacriticBar ───────────────────────────────────
+// Barra fixa de acentos acima do teclado. Toques de 44×44, rolagem lateral, Maiúscula liga e desliga (é → É).
+// Sem ela, quem não tem teclado francês erra por falta de tecla, não por falta de saber (Tesler).
+const DIACRITICS = ['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'î', 'ï', 'ô', 'ù', 'û', 'œ', 'æ', '«', '»'];
+export function FrenchDiacriticBar({ onInsert, style }) {
+  const t = useTheme();
+  const [upper, setUpper] = useState(false);
+  const key = (label, onPress, a11yLabel, active) => (
+    <Pressable key={label} onPress={() => { fx.select(); onPress(); }} accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityState={active != null ? { selected: active } : undefined}
+      style={({ pressed }) => ({ minWidth: 44, height: 44, paddingHorizontal: space(2), borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? t.primarySoft : pressed ? t.surface3 : t.surface, borderWidth: 1, borderColor: active ? t.primary : t.border })}>
+      <Text maxFontSizeMultiplier={1.4} style={{ fontFamily: fonts.bodyBold, fontSize: 18, color: active ? t.primary : t.text }}>{label}</Text>
+    </Pressable>
+  );
+  return (
+    <View style={[{ backgroundColor: t.surface2, borderTopWidth: 1, borderTopColor: t.border, paddingVertical: space(2) }, style]}>
+      <ScrollView horizontal keyboardShouldPersistTaps="always" showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space(3), gap: space(2) }}>
+        {key(upper ? 'ABC' : 'abc', () => setUpper(!upper), upper ? 'Maiúsculas ligadas' : 'Maiúsculas desligadas', upper)}
+        {DIACRITICS.map((c) => {
+          const ch = upper ? c.toUpperCase() : c;
+          return key(ch, () => onInsert && onInsert(ch), `Inserir ${ch}`);
+        })}
+      </ScrollView>
+    </View>
+  );
+}
+
+// ─── PillProgressBar ──────────────────────────────────────
+// Trilho em pílula de 8. Anima por transform (nunca largura) em 360 ms; com redução de movimento, pula direto.
+// Opcional: texto à direita ("3/5") para o progresso não depender só da barra.
+export function PillProgressBar({ value = 0, color, track, height = 8, label, accessibilityLabel, style }) {
+  const t = useTheme();
+  const v = Math.max(0, Math.min(1, value || 0));
+  const a = useRef(new Animated.Value(v)).current;
+  const [W, setW] = useState(0);
+  useEffect(() => {
+    if (a11y.reduceMotion) a.setValue(v);
+    else Animated.timing(a, { toValue: v, duration: motion.slow, easing: motion.standard, useNativeDriver: true }).start();
+  }, [v]);
+  return (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: space(3) }, style]}>
+      <View onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityRole="progressbar" accessibilityLabel={accessibilityLabel} accessibilityValue={{ min: 0, max: 100, now: Math.round(v * 100) }}
+        style={{ flex: 1, height, borderRadius: radius.full, backgroundColor: track || t.surface3, overflow: 'hidden' }}>
+        <Animated.View style={{ height, width: '100%', borderRadius: radius.full, backgroundColor: color || t.primary, opacity: W ? 1 : 0, transform: [{ translateX: a.interpolate({ inputRange: [0, 1], outputRange: [-W, 0] }) }] }} />
+      </View>
+      {label ? <Text style={[type.label, tnum, { color: t.text2 }]}>{label}</Text> : null}
+    </View>
+  );
+}
+
+// ─── HeroLessonCard ───────────────────────────────────────
+// O único destaque da tela Aprender: unidade, lição, progresso e o botão laranja. A ilustração entra pelo slot `art`
+// (cena no traço do pato, Fase 2). Fundo canard suave: o cartão se destaca por cor, não por sombra.
+export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel, art, cta = 'Continuar', onPress, style }) {
+  const t = useTheme();
+  return (
+    <View style={[{ borderRadius: radius.xl, backgroundColor: t.primarySoft, padding: space(5), gap: space(4), overflow: 'hidden' }, style]}>
+      <View style={{ flexDirection: 'row', gap: space(4), alignItems: 'center' }}>
+        <View style={{ flex: 1, minWidth: 0, gap: space(1) }}>
+          {unit ? <Text numberOfLines={1} style={[type.eyebrow, { color: t.mode === 'dark' ? t.link : t.primary }]}>{unit}</Text> : null}
+          <Text accessibilityRole="header" numberOfLines={3} style={[type.sectionTitle, { color: t.text }]}>{title}</Text>
+          {meta ? <Text numberOfLines={2} style={[type.small, { color: t.text2 }]}>{meta}</Text> : null}
+        </View>
+        {art ? <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: 96, height: 96 }}>{art}</View> : null}
+      </View>
+      <PillProgressBar value={progress} label={progressLabel} track={t.mode === 'dark' ? t.surface3 : t.surface} accessibilityLabel={`Progresso da unidade${progressLabel ? `: ${progressLabel}` : ''}`} />
+      <TactileActionButton title={cta} icon="play" onPress={onPress} accessibilityHint={title} />
+    </View>
+  );
+}
+
+// ─── DailyGoalRingCard ────────────────────────────────────
+// Meta do dia num anel de 56 + ofensiva. Meta batida: anel verde + check + texto (não só cor).
+export function DailyGoalRingCard({ xp = 0, goal = 20, streak = 0, streakToday = false, onPress, style }) {
+  const t = useTheme();
+  const v = Math.max(0, Math.min(1, goal ? xp / goal : 0));
+  const hit = v >= 1;
+  const S = 56, SW = 6, R = (S - SW) / 2, C = 2 * Math.PI * R;
+  const ringColor = hit ? t.success : t.xp;
+  const body = (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: space(4), padding: space(4), borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }, style]}>
+      <View style={{ width: S, height: S, alignItems: 'center', justifyContent: 'center' }}>
+        <Svg width={S} height={S} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+          <Circle cx={S / 2} cy={S / 2} r={R} stroke={t.surface3} strokeWidth={SW} fill="none" />
+          <Circle cx={S / 2} cy={S / 2} r={R} stroke={ringColor} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${C * v} ${C}`} />
+        </Svg>
+        {hit ? <Icon name="check" size={22} color={t.successText} stroke={3} /> : <Text style={[type.label, tnum, { color: t.text }]}>{Math.round(v * 100)}%</Text>}
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={[type.cardTitle, { color: t.text }]}>{hit ? 'Meta do dia batida' : 'Meta do dia'}</Text>
+        <Text style={[type.small, tnum, { color: t.text2 }]}>{xp} de {goal} XP</Text>
+      </View>
+      <View style={{ alignItems: 'center', minWidth: 48 }}>
+        <Icon name="flame" size={20} color={streakToday ? t.streak : t.text3} fill={streakToday ? t.streak : 'none'} stroke={2} />
+        <Text style={[type.label, tnum, { color: streakToday ? t.streakText : t.text3 }]}>{streak}</Text>
+      </View>
+    </View>
+  );
+  const label = `${hit ? 'Meta do dia batida' : 'Meta do dia'}: ${xp} de ${goal} XP. Ofensiva de ${streak} dias${streakToday ? ', feita hoje' : ''}.`;
+  if (!onPress) return <View accessible accessibilityLabel={label}>{body}</View>;
+  return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>{body}</Pressable>;
+}
+
+// ─── IllustrationListRow ──────────────────────────────────
+// Linha de lista com ilustração de 56 à esquerda, título + apoio, e o estado à direita (seta, feito, bloqueado).
+// Altura mínima 72: cabe o dedo e duas linhas de texto em fonte 200% sem cortar.
+export function IllustrationListRow({ art, title, subtitle, status = 'go', onPress, style }) {
+  const t = useTheme();
+  const right = { go: ['chevron', t.text3, null], done: ['check', t.successText, 'concluída'], locked: ['lock', t.text3, 'bloqueada'], current: ['play', t.accentText, 'atual'] }[status] || ['chevron', t.text3, null];
+  return (
+    <Pressable disabled={!onPress || status === 'locked'} onPress={(e) => { fx.tap(); onPress && onPress(e); }} accessibilityRole="button" accessibilityLabel={[title, subtitle, right[2]].filter(Boolean).join(', ')} accessibilityState={{ disabled: status === 'locked' }}
+      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space(4), minHeight: 72, paddingVertical: space(2), paddingHorizontal: space(1), borderRadius: radius.md, backgroundColor: pressed ? t.pressed : 'transparent', opacity: status === 'locked' ? 0.6 : 1 }, style]}>
+      <View style={{ width: 56, height: 56, borderRadius: radius.md, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{art}</View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text numberOfLines={2} style={[type.cardTitle, { color: t.text }]}>{title}</Text>
+        {subtitle ? <Text numberOfLines={2} style={[type.small, { color: t.text2 }]}>{subtitle}</Text> : null}
+      </View>
+      <Icon name={right[0]} size={20} color={right[1]} stroke={2.4} />
+    </Pressable>
+  );
+}
+
+// ─── StoryCoverCard ───────────────────────────────────────
+// Capa de 156 de largura: ilustração de 112 de altura, título em Fraunces (2 linhas), nível CEFR + minutos.
+// Lido é marcado com ícone + texto; o nível é um selo com contorno (não uma cor solta).
+export function StoryCoverCard({ art, title, level, minutes, read, onPress, width = 156, style }) {
+  const t = useTheme();
+  const meta = [level, minutes ? `${minutes} min` : null].filter(Boolean).join(' · ');
+  return (
+    <Pressable onPress={(e) => { fx.tap(); onPress && onPress(e); }} accessibilityRole="button" accessibilityLabel={[title, level ? `nível ${level}` : null, minutes ? `${minutes} minutos` : null, read ? 'lida' : null].filter(Boolean).join(', ')}
+      style={({ pressed }) => [{ width, opacity: pressed ? 0.85 : 1 }, style]}>
+      <View style={{ height: 112, borderRadius: radius.lg, backgroundColor: t.surface2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+        {art}
+        {read ? (
+          <View style={{ position: 'absolute', top: space(2), right: space(2), flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: space(2), height: 24, borderRadius: radius.full, backgroundColor: t.surface }}>
+            <Icon name="check" size={12} color={t.successText} stroke={3} />
+            <Text style={[type.caption, { color: t.successText }]}>Lida</Text>
+          </View>
+        ) : null}
+      </View>
+      <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 16, lineHeight: 21, color: t.text, marginTop: space(2) }}>{title}</Text>
+      {meta ? <Text numberOfLines={1} style={[type.caption, tnum, { color: t.text2, marginTop: 2 }]}>{meta}</Text> : null}
+    </Pressable>
+  );
+}
+
+// ─── QuickPracticeTile ────────────────────────────────────
+// Ladrilho da grade 2×2 de Praticar: ilustração, nome, apoio e, se houver, um contador de pendências.
+// Altura mínima, não fixa: com fonte grande o ladrilho cresce em vez de cortar.
+export function QuickPracticeTile({ art, title, subtitle, badge, onPress, style }) {
+  const t = useTheme();
+  return (
+    <Pressable onPress={(e) => { fx.tap(); onPress && onPress(e); }} accessibilityRole="button" accessibilityLabel={[title, subtitle, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')}
+      style={({ pressed }) => [{ flex: 1, minHeight: 148, padding: space(4), borderRadius: radius.lg, backgroundColor: pressed ? t.surface2 : t.surface, borderWidth: 1, borderColor: t.hairline, gap: space(2) }, style]}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <View style={{ width: 56, height: 56, alignItems: 'center', justifyContent: 'center' }}>{art}</View>
+        {badge ? (
+          <View style={{ minWidth: 24, height: 24, paddingHorizontal: 6, borderRadius: radius.full, backgroundColor: t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={[type.caption, tnum, { color: t.btn.error.fg }]}>{badge > 99 ? '99+' : badge}</Text>
+          </View>
+        ) : null}
+      </View>
+      <View style={{ marginTop: 'auto' }}>
+        <Text numberOfLines={2} style={[type.cardTitle, { color: t.text }]}>{title}</Text>
+        {subtitle ? <Text numberOfLines={2} style={[type.small, { color: t.text2 }]}>{subtitle}</Text> : null}
+      </View>
+    </Pressable>
+  );
+}
+
+// ─── FullEndScreen ────────────────────────────────────────
+// Fim de lição em tela cheia (pico-fim): ilustração, título, até 3 números-herói, um botão laranja e uma saída em texto.
+// O som/vibração de conclusão toca uma vez ao montar.
+export function FullEndScreen({ art, eyebrow, title, subtitle, stats = [], cta = 'Continuar', onPress, secondary, onSecondary, sound = true }) {
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  useEffect(() => { if (sound) fx.complete(); }, []);
+  return (
+    <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top + space(6), paddingBottom: insets.bottom + space(4), paddingHorizontal: space(5) }}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: space(4) }}>
+        {art ? <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: 200, height: 200, alignItems: 'center', justifyContent: 'center' }}>{art}</View> : null}
+        {eyebrow ? <Text style={[type.eyebrow, { color: t.accentText }]}>{eyebrow}</Text> : null}
+        <Text accessibilityRole="header" style={[type.screenTitle, { color: t.text, textAlign: 'center' }]}>{title}</Text>
+        {subtitle ? <Text style={[type.body, { color: t.text2, textAlign: 'center', maxWidth: 340 }]}>{subtitle}</Text> : null}
+        {stats.length ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignSelf: 'stretch', gap: space(3), marginTop: space(2) }}>
+            {stats.map((s) => (
+              <View key={s.label} accessible accessibilityLabel={`${s.label}: ${s.value}`} style={{ flexGrow: 1, flexBasis: 90, alignItems: 'center', paddingVertical: space(3), borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+                <Text style={[type.caption, { color: t.text2 }]}>{s.label}</Text>
+                <Text maxFontSizeMultiplier={1.5} style={[type.heroStat, { color: s.color || t.text }]}>{s.value}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+      </ScrollView>
+      <View style={{ gap: space(2) }}>
+        <TactileActionButton title={cta} onPress={onPress} />
+        {secondary ? (
+          <Pressable onPress={onSecondary} accessibilityRole="button" style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={[type.label, { color: t.link }]}>{secondary}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
+  );
+}

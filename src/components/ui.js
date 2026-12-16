@@ -110,7 +110,7 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
       ) : (
         <>
           {icon ? <Icon name={icon} size={small ? 18 : 20} color={off ? off.fg : v.fg} stroke={2.4} /> : null}
-          <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 0.1, color: off ? off.fg : v.fg }}>{title}</Text>
+          <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 16, letterSpacing: 0.1, color: off ? off.fg : v.fg }}>{title}</Text>
         </>
       )}
     </Tap>
@@ -188,7 +188,7 @@ export function TabTitle({ title, fr, right, style }) {
     <View style={[{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }, style]}>
       <View style={{ flex: 1, minWidth: 0 }}>
         {fr ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 13, lineHeight: 18, color: t.text3 }}>{fr}</Text> : null}
-        <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.5, color: t.text }}>{title}</Text>
+        <Text accessibilityRole="header" numberOfLines={1} style={{ ...type.screenTitle, color: t.text }}>{title}</Text>
       </View>
       {right}
     </View>

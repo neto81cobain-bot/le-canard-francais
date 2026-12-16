@@ -108,7 +108,7 @@ export default function Diary() {
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 24, flexWrap: 'wrap' }}>
         {LEVELS.map((l) => (
           <Pressable key={l} onPress={() => { setLevel(l); setPi(0); reset(false); }}>
-            <Chip label={l} big bg={level === l ? t.primary : t.surface2} color={level === l ? '#fff' : t.text2} />
+            <Chip label={l} big bg={level === l ? t.primary : t.surface2} color={level === l ? t.onPrimary : t.text2} />
           </Pressable>
         ))}
       </View>

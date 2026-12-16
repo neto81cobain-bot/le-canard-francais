@@ -87,7 +87,7 @@ export default function SpeakScreen() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
             {[...SPEAK_CATEGORIES.map((c) => [c.id, c.title, c.level]), ['classic', 'Clássicas', '']].map(([id, label, lv]) => (
               <Pressable key={id} onPress={() => { setCat(id); setI(0); setRes(null); setMyUri(null); }}>
-                <Chip label={lv ? `${label} · ${lv}` : label} big bg={cat === id ? t.primary : t.surface2} color={cat === id ? '#fff' : t.text2} />
+                <Chip label={lv ? `${label} · ${lv}` : label} big bg={cat === id ? t.primary : t.surface2} color={cat === id ? t.onPrimary : t.text2} />
               </Pressable>
             ))}
           </ScrollView>
@@ -161,7 +161,7 @@ export default function SpeakScreen() {
             {rec.recording ? <Waveform level={rec.level} active color={t.text} /> : <View style={{ height: 50 }} />}
             <Pressable onPress={() => (rec.recording ? rec.stop() : rec.start())} accessibilityRole="button" accessibilityLabel={rec.recording ? 'Parar gravação' : 'Gravar'}>
               <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: rec.recording ? t.error : t.hero, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={rec.recording ? 'stop' : 'mic'} size={40} color="#fff" stroke={2} fill={rec.recording ? '#fff' : 'none'} />
+                <Icon name={rec.recording ? 'stop' : 'mic'} size={40} color={rec.recording ? t.btn.error.fg : t.heroText} stroke={2} fill={rec.recording ? t.btn.error.fg : 'none'} />
               </View>
             </Pressable>
             <T v="small">{rec.phase === 'denied' ? 'Permita o microfone nas configurações do Android' : rec.recording ? 'Gravando… para sozinho quando você terminar' : 'Toque e fale a frase'}</T>

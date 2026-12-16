@@ -36,7 +36,7 @@ function Tile({ emoji, title, sub, onPress, badge, done }) {
       </View>
       {done ? <Icon name="check" size={18} color={t.successText} stroke={3} /> : badge ? (
         <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: '#FFFFFF' }, tnum]}>{badge > 99 ? '99+' : badge}</Text>
+          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.btn.error.fg }, tnum]}>{badge > 99 ? '99+' : badge}</Text>
         </View>
       ) : <Icon name="chevron" size={16} color={t.text3} />}
     </Pressable>

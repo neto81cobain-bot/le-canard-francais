@@ -97,8 +97,8 @@ export default function Reminders() {
         {edit ? (
           <View style={{ gap: 14 }}>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Pressable onPress={() => setEdit({ ...edit, auto: false })} style={{ flex: 1 }}><Chip label="Horário fixo" big bg={!edit.auto ? t.primary : t.surface2} color={!edit.auto ? '#fff' : t.text2} /></Pressable>
-              <Pressable onPress={() => setEdit({ ...edit, auto: true })} style={{ flex: 1 }}><Chip label="Meu horário" big bg={edit.auto ? t.primary : t.surface2} color={edit.auto ? '#fff' : t.text2} /></Pressable>
+              <Pressable onPress={() => setEdit({ ...edit, auto: false })} style={{ flex: 1 }}><Chip label="Horário fixo" big bg={!edit.auto ? t.primary : t.surface2} color={!edit.auto ? t.onPrimary : t.text2} /></Pressable>
+              <Pressable onPress={() => setEdit({ ...edit, auto: true })} style={{ flex: 1 }}><Chip label="Meu horário" big bg={edit.auto ? t.primary : t.surface2} color={edit.auto ? t.onPrimary : t.text2} /></Pressable>
             </View>
             {edit.auto ? (
               <T v="small">{usual != null ? `Você costuma estudar por volta das ${usual}h, e o lembrete vem nesse horário.` : 'O Canard aprende seu horário depois de algumas sessões. Até lá, usa o horário abaixo.'}</T>

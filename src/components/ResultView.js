@@ -74,17 +74,17 @@ export default function ResultView({ title, subtitle, xp, correct, total, second
             </View>
             <View style={{ height: 0, borderTopWidth: 2, borderStyle: 'dashed', borderColor: t.border }} />
             <View style={{ padding: 20, paddingTop: 18 }}>
-              <Text accessibilityRole="header" style={{ fontFamily: fonts.sign, fontSize: 38, lineHeight: 40, color: t.text, textTransform: 'uppercase', paddingRight: 96 }}>{title}</Text>
+              <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: t.text, paddingRight: 96 }}>{title}</Text>
               {subtitle ? <Text style={{ fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: t.text2, marginTop: 6, paddingRight: 112 }}>{subtitle}</Text> : null}
             <View accessible accessibilityLabel={`Mais ${xp} XP, precisão de ${pct}%, tempo de ${m} minutos e ${s} segundos`} style={{ alignSelf: 'stretch', flexDirection: 'row', gap: 12, marginTop: 20, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border }}>
               <Tile label="XP" icon="bolt" i={0}>
-                <CountUp to={xp} style={[{ fontFamily: fonts.sign, fontSize: 36, lineHeight: 40, letterSpacing: 0, color: t.text, marginTop: 2 }, tnum]} prefix="+" />
+                <CountUp to={xp} style={[{ fontFamily: fonts.stat, fontSize: 32, lineHeight: 36, letterSpacing: 0, color: t.text, marginTop: 2 }, tnum]} prefix="+" />
               </Tile>
               <Tile label="Precisão" icon="target" i={1}>
-                <CountUp to={pct} style={[{ fontFamily: fonts.sign, fontSize: 36, lineHeight: 40, letterSpacing: 0, color: t.text, marginTop: 2 }, tnum]} suffix="%" />
+                <CountUp to={pct} style={[{ fontFamily: fonts.stat, fontSize: 32, lineHeight: 36, letterSpacing: 0, color: t.text, marginTop: 2 }, tnum]} suffix="%" />
               </Tile>
               <Tile label="Tempo" icon="clock" i={2}>
-                <Text style={[{ fontFamily: fonts.sign, fontSize: 36, lineHeight: 40, letterSpacing: 0, color: t.text, marginTop: 2 }, tnum]}>{m}:{String(s).padStart(2, '0')}</Text>
+                <Text style={[{ fontFamily: fonts.stat, fontSize: 32, lineHeight: 36, letterSpacing: 0, color: t.text, marginTop: 2 }, tnum]}>{m}:{String(s).padStart(2, '0')}</Text>
               </Tile>
             </View>
             </View>

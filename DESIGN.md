@@ -155,3 +155,12 @@ Diga o que a pessoa ganha ("uma rodada de 5 minutos já conta") e celebre marcos
 **Cartão-capa:** quadrado de 112, desenho do assunto (76) sobre a cor do tema, título em até 2 linhas (13, negrito), uma linha curta de contexto (11). Feito = selo de check; bloqueado = desenho apagado + cadeado, e o toque explica o motivo num toast.
 
 **Ilustrações (src/components/art/motifs.js):** coleção própria de 58 desenhos. Grade de 64, traço 2,2 na cor da tinta, pontas redondas, quatro tons por tema (fundo do cartão, forma de fundo e sombra, cor principal, cor de detalhe), papel para volumes. Toda ilustração tem forma de fundo e sombra no chão; as 31 mais usadas têm detalhes próprios. Seis temas, cada um com fundo e acento no claro e no escuro: Viagem e transporte (azul), Casa e família (pêssego), Comida e compras (mostarda), Estudo e trabalho (verde-água), Cidade e cultura (lilás), Natureza e saúde (verde). O emoji de cada conteúdo nunca aparece: ele só diz qual desenho usar (324 de 324 conteúdos mapeados).
+
+## Le Canard 3.0, Fase 1 (tokens e kit)
+
+- Tipo: 12 · 14 · 16 · 20 · 24 · 32. Corpo 16/24 (Nunito 500), ênfase 700, legenda 600, número-herói 800 (`type.heroStat`). Títulos em Fraunces (`type.screenTitle` 24/30, `type.sectionTitle` 20/26). Leitura longa: `type.reading` 18/28.
+- Duas famílias só: a Barlow Condensed saiu (`fonts.sign` agora é Nunito 700). Nunito 400 e 900 deixaram de ser carregadas.
+- Raios: 8 · 12 · 16 · 24 · pílula. Movimento: 120 · 240 · 360 ms.
+- Chama e XP como texto usam `streakText` / `xpText` (≥ 4.5:1); `streak` / `xp` ficam para ícone.
+- Texto sobre `primary`: sempre `onPrimary` (no escuro o canard é claro e branco dá 1.8:1).
+- Componentes novos em `src/components/kit.js`; conferência visual em `/kit`.

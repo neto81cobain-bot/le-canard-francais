@@ -80,7 +80,7 @@ export default function Shop() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginTop: 12 }} contentContainerStyle={{ gap: 6 }}>
         {CATS.map(([k, l]) => (
           <Pressable key={k} onPress={() => setCat(k)}>
-            <Chip label={l} big bg={cat === k ? t.primary : t.surface2} color={cat === k ? '#fff' : t.text2} />
+            <Chip label={l} big bg={cat === k ? t.primary : t.surface2} color={cat === k ? t.onPrimary : t.text2} />
           </Pressable>
         ))}
       </ScrollView>
