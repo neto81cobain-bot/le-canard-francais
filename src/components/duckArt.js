@@ -265,7 +265,7 @@ export function duckLayers({ mood = 'happy', wear = {}, blink = false }) {
 
 // SVG markup string (for the PDF certificate).
 const kebab = (k) => k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
-const nodeStr = ([tag, attrs, kids]) => `<${tag} ${Object.entries(attrs).map(([k, v]) => `${kebab(k)}="${v}"`).join(' ')}>${(kids || []).map(nodeStr).join('')}</${tag}>`;
+export const nodeStr = ([tag, attrs, kids]) => `<${tag} ${Object.entries(attrs).map(([k, v]) => `${kebab(k)}="${v}"`).join(' ')}>${(kids || []).map(nodeStr).join('')}</${tag}>`;
 export function duckSvgString({ mood = 'proud', wear = {}, size = 180, emoji = {} } = {}) {
   const em = (slot) => {
     const a = ANCHORS[slot];

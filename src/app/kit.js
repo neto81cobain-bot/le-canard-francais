@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, type, space, radius } from '../theme';
 import { DuckArt } from '../components/Duck';
 import { Art } from '../components/art/Cover';
+import { DuckIllustration, SceneIllustration, MotifIcon, MOTIF_NAMES, SCENE_NAMES, MOODS } from '../components/art/illustration';
 import { TactileActionButton, FrenchDiacriticBar, PillProgressBar, HeroLessonCard, DailyGoalRingCard, IllustrationListRow, StoryCoverCard, QuickPracticeTile, FullEndScreen } from '../components/kit';
 
 function Section({ title, children }) {
@@ -37,6 +38,39 @@ export default function Kit() {
       <Stack.Screen options={{ headerShown: false }} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + space(4), paddingHorizontal: space(5), paddingBottom: space(16), gap: space(8) }}>
         <Text accessibilityRole="header" style={[type.screenTitle, { color: t.text }]}>Kit Le Canard 3.0</Text>
+
+        <Section title="Fase 2 · 6 cenas-herói">
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(3) }}>
+            {SCENE_NAMES.map((n) => (
+              <View key={n} style={{ gap: 4 }}>
+                <SceneIllustration name={n} width={176} height={n === 'noite' ? 220 : 176} />
+                <Text style={[type.caption, { color: t.text2 }]}>{n}</Text>
+              </View>
+            ))}
+          </View>
+        </Section>
+
+        <Section title="Fase 2 · 6 humores × acessórios">
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
+            {Object.keys(MOODS).map((m, i) => (
+              <View key={m} style={{ alignItems: 'center', gap: 2 }}>
+                <DuckIllustration mood={m} accessory={[null, 'beret', 'scarf', 'headphones', 'sunglasses', null][i]} size={84} />
+                <Text style={[type.caption, { color: t.text2 }]}>{m}</Text>
+              </View>
+            ))}
+          </View>
+        </Section>
+
+        <Section title="Fase 2 · 12 objetos a 48">
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(3) }}>
+            {MOTIF_NAMES.map((n) => (
+              <View key={n} style={{ alignItems: 'center', gap: 2, width: 64 }}>
+                <MotifIcon name={n} size={48} plate />
+                <Text style={[type.caption, { color: t.text2 }]}>{n}</Text>
+              </View>
+            ))}
+          </View>
+        </Section>
 
         <Section title="HeroLessonCard">
           <HeroLessonCard unit="Unidade 2 · No café" title="Pedir um café e um croissant" meta="Lição 4 de 6 · 5 min" progress={0.5} progressLabel="3/6" art={<DuckArt size={96} mood="happy" scene={false} />} onPress={() => {}} />
