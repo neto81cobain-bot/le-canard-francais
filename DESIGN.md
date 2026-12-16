@@ -164,3 +164,11 @@ Diga o que a pessoa ganha ("uma rodada de 5 minutos já conta") e celebre marcos
 - Chama e XP como texto usam `streakText` / `xpText` (≥ 4.5:1); `streak` / `xp` ficam para ícone.
 - Texto sobre `primary`: sempre `onPrimary` (no escuro o canard é claro e branco dá 1.8:1).
 - Componentes novos em `src/components/kit.js`; conferência visual em `/kit`.
+
+## Le Canard 3.0, Fase 2 (arte no traço do pato, Onda 1)
+
+- Tudo em `src/components/art/illustration.js`: `<DuckIllustration mood accessory sceneTheme />`, `<SceneIllustration name />`, `<MotifIcon name />`, `<ScenePlate />`.
+- Humores: happy, proud, encouraging, listening, speaking, resting. Acessórios: beret, scarf, headphones, sunglasses.
+- Cenas-herói: aprender, praticar, historia, falar, noite, vazio. Objetos: bolt, target, headphones, mic, suitcase, croissant, cup, book, phone, eiffel, house, tree.
+- Escuro: fundo de cena escurece 18%; desenho sem cena entra num prato (contorno #2E2723 ≥ 8:1 sobre ele).
+- A Onda 2 (18 cenas de assunto + 46 objetos que faltam do motifs.js) vem na Fase 5.

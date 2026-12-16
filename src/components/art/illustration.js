@@ -1,0 +1,156 @@
+// ─── ILUSTRAÇÃO NO TRAÇO DO PATO (Le Canard 3.0, Fase 2) ──────────
+// Uma linguagem só para tudo que é desenho: contorno marrom #2E2723 de 3,4 (na grade de 240), cores chapadas,
+// um segundo tom sem contorno para dar volume. Fundo de cena sem contorno; pato e objetos com contorno.
+//
+//   <DuckIllustration mood="listening" accessory="headphones" sceneTheme="paris" size={160} />
+//   <SceneIllustration name="aprender" size={200} />
+//   <MotifIcon name="suitcase" size={48} />
+//
+// Tema escuro: o fundo da cena escurece 18% (o contorno segue ≥ 8:1 sobre ele); pato ou objeto sem cena
+// ganha um <ScenePlate /> claro escurecido, para a silhueta não sumir no fundo escuro.
+import React, { useMemo } from 'react';
+import { View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
+import { useTheme, radius, solidFor } from '../../theme';
+import { duckLayers, nodeStr, DUCK_TRANSFORM } from '../duckArt';
+
+const O = '#2E2723';
+const W = 3.4;
+const st = `stroke="${O}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round"`;
+const DARKEN = 0.18;
+
+// ─── O PATO ───────────────────────────────────────────────
+// Humores do documento → rostos que o pato já tem.
+export const MOODS = { happy: 'happy', proud: 'proud', encouraging: 'wave', listening: 'listen', speaking: 'speak', resting: 'sleep' };
+// Acessórios do documento → peças que o pato já veste (o fone é desenhado à parte, encaixado na cabeça).
+const ACCESSORY = { beret: { head: 'boina' }, scarf: { neck: 'scarf' }, sunglasses: { eyes: 'glasses' }, headphones: {} };
+
+function duckStr({ x = 0, y = 0, s = 1, mood = 'happy', accessory, flip = false }) {
+  const wear = ACCESSORY[accessory] || {};
+  const body = duckLayers({ mood: MOODS[mood] || mood, wear }).map(nodeStr).join('');
+  const f = flip ? 'translate(240 0) scale(-1 1)' : '';
+  const phones = accessory === 'headphones' ? phonesOn(0, 0, 1) : '';
+  return `<g transform="translate(${x} ${y}) scale(${s})"><g transform="${f}"><g transform="${DUCK_TRANSFORM}">${body}</g>${phones}</g></g>`;
+}
+// Fone na cabeça: centro da cabeça = (126,4; 94,6) na grade do pato já transformada, raio 40,5.
+function phonesOn(dx, dy, sc) {
+  const cx = dx + 126.4 * sc, cy = dy + 94.6 * sc, r = 40.5 * sc;
+  const k = (2 * r + 16) / 88;
+  return OBJ.headphones.draw(cx - 50 * k, cy - 51 * k + 6 * sc, k);
+}
+
+// ─── OBJETOS ──────────────────────────────────────────────
+// 12 objetos da Onda 1: os 4 ladrilhos de Praticar + 8 temas. Cada um tem a cor de prato (plate) que o acompanha
+// quando aparece sozinho. `draw(x, y, s)` desenha na posição; o ícone (MotifIcon) centraliza numa grade de 100.
+const g = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
+const OBJ = {
+  // Praticar
+  bolt: { plate: '#F6EDD3', box: [64, 80], draw: (x, y, s = 1) => g(x, y, s, `<path d="M36 0 L6 46 H30 L22 80 L58 30 H34 Z" fill="#F2B84B" ${st}/><path d="M30 46 L26 66 L44 40 H36 Z" fill="#E09A2E"/><path d="M36 0 L6 46 H30 L22 80 L58 30 H34 Z" fill="none" ${st}/>`) },
+  target: { plate: '#F7E7DA', box: [74, 74], draw: (x, y, s = 1) => g(x, y, s, `<circle cx="36" cy="38" r="34" fill="#fff" ${st}/><circle cx="36" cy="38" r="22" fill="#E0505A" ${st}/><circle cx="36" cy="38" r="10" fill="#fff" ${st}/><path d="M36 38 L68 8" ${st}/><path d="M62 4 L70 4 L70 12" fill="none" ${st}/>`) },
+  headphones: { plate: '#E2ECF4', box: [112, 70], draw: (x, y, s = 1) => g(x, y, s, `<path d="M6 44 Q6 0 50 0 Q94 0 94 44" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M6 44 Q6 0 50 0 Q94 0 94 44" fill="none" stroke="#F39A3D" stroke-width="3.4" stroke-linecap="round"/><rect x="-6" y="36" width="20" height="30" rx="9" fill="#F39A3D" ${st}/><rect x="86" y="36" width="20" height="30" rx="9" fill="#F39A3D" ${st}/>`), ox: 6 },
+  mic: { plate: '#ECE5F3', box: [60, 84], draw: (x, y, s = 1) => g(x, y, s, `<rect x="14" y="0" width="32" height="52" rx="16" fill="#E0505A" ${st}/><rect x="18" y="30" width="24" height="18" rx="9" fill="#C43C46"/><rect x="14" y="0" width="32" height="52" rx="16" fill="none" ${st}/><path d="M2 34 Q2 66 30 66 Q58 66 58 34 M30 66 V80 M16 82 H44" fill="none" ${st}/>`) },
+  // Temas
+  suitcase: { plate: '#F7E7DA', box: [74, 86], oy: 20, draw: (x, y, s = 1) => g(x, y, s, `<path d="M22 0 V-12 Q22 -18 28 -18 H46 Q52 -18 52 -12 V0" fill="none" ${st}/><rect x="0" y="0" width="74" height="56" rx="10" fill="#E59C6C" ${st}/><rect x="3" y="34" width="68" height="20" rx="8" fill="#D2814F"/><rect x="0" y="0" width="74" height="56" rx="10" fill="none" ${st}/><path d="M18 2 V54 M56 2 V54" ${st}/><circle cx="14" cy="62" r="5" fill="#fff" ${st}/><circle cx="60" cy="62" r="5" fill="#fff" ${st}/>`) },
+  croissant: { plate: '#F6EDD3', box: [72, 40], oy: 4, draw: (x, y, s = 1) => g(x, y, s, `<path d="M0 30 Q4 12 18 12 Q22 0 36 -2 Q50 0 54 12 Q68 12 72 30 Q62 38 54 30 Q48 22 36 22 Q24 22 18 30 Q10 38 0 30 Z" fill="#F2B84B" ${st}/><path d="M20 24 Q30 18 36 22 Q42 18 52 24 Q46 30 36 28 Q26 30 20 24 Z" fill="#E09A2E"/><path d="M18 13 Q22 22 18 30 M54 13 Q50 22 54 30 M30 2 Q34 12 30 22 M42 2 Q38 12 42 22" fill="none" ${st} stroke-width="2.6"/>`) },
+  cup: { plate: '#F7E7DA', box: [84, 82], oy: 16, ox: 6, draw: (x, y, s = 1) => g(x, y, s, `<ellipse cx="34" cy="58" rx="40" ry="8" fill="#fff" ${st}/><path d="M58 22 Q76 22 76 34 Q76 46 58 46" fill="none" ${st}/><path d="M4 14 H62 V38 Q62 58 33 58 Q4 58 4 38 Z" fill="#fff" ${st}/><path d="M8 40 Q8 54 33 54 Q58 54 58 40 Z" fill="#EFE7DA"/><path d="M4 14 H62 V38 Q62 58 33 58 Q4 58 4 38 Z" fill="none" ${st}/><ellipse cx="33" cy="14" rx="29" ry="6" fill="#8A5A3C" ${st}/><path d="M22 4 Q18 -6 24 -14 M38 4 Q34 -6 40 -14" fill="none" stroke="#B8AFA4" stroke-width="3" stroke-linecap="round"/>`) },
+  book: { plate: '#DEEFEA', box: [80, 66], draw: (x, y, s = 1) => g(x, y, s, `<path d="M40 10 Q22 0 2 6 V62 Q22 56 40 66 Q58 56 78 62 V6 Q58 0 40 10 Z" fill="#fff" ${st}/><path d="M40 10 V66" ${st}/><path d="M12 22 H30 M12 32 H30 M50 22 H68 M50 32 H64" stroke="#B8AFA4" stroke-width="3" stroke-linecap="round"/><path d="M58 0 V20 L63 15 L68 20 V0" fill="#E0505A" ${st}/>`) },
+  phone: { plate: '#DEEFEA', box: [40, 64], draw: (x, y, s = 1) => g(x, y, s, `<rect x="3" y="2" width="34" height="60" rx="8" fill="#1F2A2B" ${st}/><rect x="8" y="10" width="24" height="40" rx="3" fill="#74CFCB"/><rect x="12" y="16" width="14" height="6" rx="3" fill="#fff"/><rect x="14" y="26" width="14" height="6" rx="3" fill="#F39A3D"/><rect x="12" y="36" width="12" height="6" rx="3" fill="#fff"/>`) },
+  eiffel: { plate: '#DDEBF4', box: [64, 90], draw: (x, y, s = 1) => g(x, y, s, `<path d="M32 0 L36 18 L40 40 L46 58 L62 90 H44 Q38 72 32 72 Q26 72 20 90 H2 L18 58 L24 40 L28 18 Z" fill="#B9845A" ${st}/><path d="M32 22 L36 40 L42 58 L50 76 H46 Q40 66 32 66 Z" fill="#9C6B45"/><path d="M32 0 L36 18 L40 40 L46 58 L62 90 H44 Q38 72 32 72 Q26 72 20 90 H2 L18 58 L24 40 L28 18 Z" fill="none" ${st}/><path d="M22 40 H42 M16 58 H48 M27 20 H37" ${st}/>`) },
+  house: { plate: '#DEEFEA', box: [80, 76], draw: (x, y, s = 1) => g(x, y, s, `<rect x="10" y="32" width="60" height="42" rx="4" fill="#F7E7DA" ${st}/><path d="M14 54 H66 V70 H14 Z" fill="#EFD2BA"/><rect x="10" y="32" width="60" height="42" rx="4" fill="none" ${st}/><path d="M2 36 L40 4 L78 36 Z" fill="#E0505A" ${st}/><rect x="32" y="48" width="16" height="26" rx="3" fill="#0D5E64" ${st}/><rect x="52" y="42" width="12" height="12" rx="2" fill="#DDEBF4" ${st}/><rect x="16" y="42" width="12" height="12" rx="2" fill="#DDEBF4" ${st}/>`) },
+  tree: { plate: '#E4F0DC', box: [76, 88], draw: (x, y, s = 1) => g(x, y, s, `<path d="M32 50 H44 V88 H32 Z" fill="#9C6B45" ${st}/><path d="M38 2 Q60 2 64 22 Q76 28 72 44 Q70 58 52 58 H24 Q6 58 4 44 Q0 28 12 22 Q16 2 38 2 Z" fill="#7CBF6A" ${st}/><path d="M12 44 Q20 54 34 52 Q50 56 62 46 Q66 52 56 56 H22 Q12 54 12 44 Z" fill="#5FA351"/><path d="M38 2 Q60 2 64 22 Q76 28 72 44 Q70 58 52 58 H24 Q6 58 4 44 Q0 28 12 22 Q16 2 38 2 Z" fill="none" ${st}/>`) },
+};
+export const MOTIF_NAMES = Object.keys(OBJ);
+
+// ─── FUNDOS DE CENA (sem contorno) ────────────────────────
+const BG = {
+  paris: (w, h) => `<rect width="${w}" height="${h}" fill="#DDEBF4"/><circle cx="${w * 0.18}" cy="${h * 0.22}" r="${h * 0.09}" fill="#FCE3A6"/><path d="M${w * 0.8} ${h * 0.86} L${w * 0.84} ${h * 0.45} L${w * 0.855} ${h * 0.18} L${w * 0.87} ${h * 0.45} L${w * 0.91} ${h * 0.86} Z" fill="#B9CEDD"/><path d="M0 ${h * 0.82} Q${w * 0.3} ${h * 0.76} ${w * 0.6} ${h * 0.82} T${w} ${h * 0.8} V${h} H0 Z" fill="#CFE3C4"/>`,
+  cafe: (w, h) => `<rect width="${w}" height="${h}" fill="#F7E7DA"/><path d="M${w * 0.06} 0 V${h * 0.28} Q${w * 0.2} ${h * 0.36} ${w * 0.34} ${h * 0.28} V0" fill="#EFD2BA"/><path d="M${w * 0.06} ${h * 0.28} Q${w * 0.2} ${h * 0.36} ${w * 0.34} ${h * 0.28}" fill="none" stroke="#E59C6C" stroke-width="4"/><rect x="0" y="${h * 0.74}" width="${w}" height="${h * 0.26}" fill="#EFD2BA"/>`,
+  home: (w, h) => `<rect width="${w}" height="${h}" fill="#DEEFEA"/><rect x="${w * 0.62}" y="${h * 0.16}" width="${w * 0.26}" height="${h * 0.3}" rx="8" fill="#C2E1D7"/><path d="M${w * 0.75} ${h * 0.16} V${h * 0.46} M${w * 0.62} ${h * 0.31} H${w * 0.88}" stroke="#DEEFEA" stroke-width="4"/><rect x="0" y="${h * 0.78}" width="${w}" height="${h * 0.22}" fill="#C2E1D7"/>`,
+  studio: (w, h) => `<rect width="${w}" height="${h}" fill="#ECE5F3"/><circle cx="${w * 0.78}" cy="${h * 0.3}" r="${h * 0.16}" fill="#DDD2EA"/><circle cx="${w * 0.78}" cy="${h * 0.3}" r="${h * 0.09}" fill="#ECE5F3"/><rect x="0" y="${h * 0.78}" width="${w}" height="${h * 0.22}" fill="#DDD2EA"/>`,
+  rest: (w, h) => `<rect width="${w}" height="${h}" fill="#F3EEE4"/><circle cx="${w * 0.8}" cy="${h * 0.2}" r="${h * 0.08}" fill="#E8DFCC"/><rect x="0" y="${h * 0.8}" width="${w}" height="${h * 0.2}" fill="#E8DFCC"/>`,
+  night: (w, h) => `<rect width="${w}" height="${h}" fill="#1B2A4A"/>${[[0.1, 0.12], [0.3, 0.2], [0.6, 0.08], [0.85, 0.3], [0.15, 0.35], [0.45, 0.14], [0.7, 0.22]].map(([a, b]) => `<circle cx="${w * a}" cy="${h * b}" r="2.2" fill="#FFF7D6"/>`).join('')}<circle cx="${w * 0.82}" cy="${h * 0.12}" r="16" fill="#FFF3C4"/><circle cx="${w * 0.84}" cy="${h * 0.1}" r="14" fill="#1B2A4A"/><path d="M${-w * 0.1} ${h} L${w * 0.5} ${h * 0.34} L${w * 1.1} ${h} Z" fill="#2E4373"/><path d="M${w * 0.5} ${h * 0.34} L${w * 0.42} ${h * 0.44} L${w * 0.47} ${h * 0.42} L${w * 0.5} ${h * 0.46} L${w * 0.54} ${h * 0.42} L${w * 0.58} ${h * 0.44} Z" fill="#F4F1EA"/>`,
+};
+export const SCENE_THEMES = Object.keys(BG);
+// Tom de prato de cada fundo (para quando a cena vira cartão sem desenho de fundo).
+const BG_PLATE = { paris: '#DDEBF4', cafe: '#F7E7DA', home: '#DEEFEA', studio: '#ECE5F3', rest: '#F3EEE4', night: '#1B2A4A' };
+
+// ─── AS 6 CENAS-HERÓI ─────────────────────────────────────
+// Cada cena é uma composição fixa numa grade 240×240 (a "noite" é vertical, 240×300).
+const SCENES = {
+  // Aprender: o pato de boina, mala pronta, Paris ao fundo.
+  aprender: { bg: 'paris', w: 240, h: 240, alt: 'Pato de boina com uma mala, em Paris', draw: () => duckStr({ x: -8, y: 30, s: 0.86, mood: 'happy', accessory: 'beret' }) + OBJ.suitcase.draw(150, 160, 0.9) },
+  // Praticar: o pato torcendo ao lado do alvo.
+  praticar: { bg: 'home', w: 240, h: 240, alt: 'Pato animado ao lado de um alvo', draw: () => duckStr({ x: -10, y: 34, s: 0.84, mood: 'encouraging' }) + OBJ.target.draw(150, 120, 1) },
+  // História da semana: lendo no café.
+  historia: { bg: 'cafe', w: 240, h: 240, alt: 'Pato lendo um livro num café', draw: () => duckStr({ x: -6, y: 30, s: 0.84, mood: 'happy', accessory: 'scarf' }) + OBJ.book.draw(130, 150, 0.95) + OBJ.cup.draw(176, 92, 0.62) },
+  // Falar: pato falando no microfone, de lenço.
+  falar: { bg: 'studio', w: 240, h: 240, alt: 'Pato falando ao microfone', draw: () => duckStr({ x: 30, y: 34, s: 0.84, mood: 'speaking', accessory: 'scarf', flip: true }) + OBJ.mic.draw(8, 128, 0.92) },
+  // Sequência noturna: a bandeira no topo do morro, o pato de cachecol comemorando.
+  noite: { bg: 'night', w: 240, h: 300, alt: 'Pato de cachecol sob o céu da noite, com uma bandeira no alto do morro', draw: (w, h) => `<g transform="translate(${w * 0.5 + 4} ${h * 0.34 - 2})"><path d="M0 0 V-46" ${st}/><path d="M0 -46 L30 -38 L0 -30 Z" fill="#F39A3D" ${st}/></g>` + duckStr({ x: w * 0.5 - 86, y: h * 0.48, s: 0.66, mood: 'proud', accessory: 'scarf' }) },
+  // Estado vazio: o pato descansando ao lado da mala fechada.
+  vazio: { bg: 'rest', w: 240, h: 240, alt: 'Pato cochilando ao lado de uma mala', draw: () => duckStr({ x: -4, y: 40, s: 0.82, mood: 'resting' }) + OBJ.suitcase.draw(152, 166, 0.8) + `<path d="M176 60 H194 L176 80 H194 M200 40 H212 L200 54 H212" fill="none" stroke="#8A8478" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>` },
+};
+export const SCENE_NAMES = Object.keys(SCENES);
+
+const shade = (w, h, dark) => (dark ? `<rect width="${w}" height="${h}" fill="#0D1415" opacity="${DARKEN}"/>` : '');
+const svgWrap = (w, h, inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${inner}</svg>`;
+
+// ─── COMPONENTES ──────────────────────────────────────────
+// Prato atrás do desenho isolado. Claro: o próprio tom. Escuro: o tom escurecido 18% (contorno ≥ 8:1 sobre ele).
+export function ScenePlate({ size = 64, tint = '#F3EEE4', shape = 'rounded', style, children }) {
+  const t = useTheme();
+  const bg = solidFor(t, tint, DARKEN);
+  return (
+    <View style={[{ width: size, height: size, borderRadius: shape === 'circle' ? size / 2 : Math.max(radius.sm, Math.round(size * 0.22)), backgroundColor: bg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }, style]}>
+      {children}
+    </View>
+  );
+}
+
+// Pato com humor, acessório e cena opcional. Sem cena no tema escuro: entra num prato redondo.
+export function DuckIllustration({ mood = 'happy', accessory, sceneTheme, size = 120, accessibilityLabel, style }) {
+  const t = useTheme();
+  const dark = t.mode === 'dark';
+  const xml = useMemo(() => {
+    const bg = sceneTheme && BG[sceneTheme] ? BG[sceneTheme](240, 240) + shade(240, 240, dark) : '';
+    return svgWrap(240, 240, bg + duckStr({ mood, accessory }));
+  }, [mood, accessory, sceneTheme, dark]);
+  const a11y = accessibilityLabel ? { accessible: true, accessibilityRole: 'image', accessibilityLabel } : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' };
+  const art = <SvgXml xml={xml} width={size} height={size} />;
+  if (dark && !sceneTheme) return <ScenePlate size={size} tint="#F3EEE4" shape="circle" style={style}><View {...a11y}>{art}</View></ScenePlate>;
+  return <View {...a11y} style={[{ width: size, height: size, borderRadius: sceneTheme ? Math.round(size * 0.2) : 0, overflow: 'hidden' }, style]}>{art}</View>;
+}
+
+// Uma das 6 cenas-herói. `width`/`height` livres: a cena preenche cortando as bordas (slice), sem distorcer.
+export function SceneIllustration({ name, width = 200, height, rounded = true, decorative = false, style }) {
+  const t = useTheme();
+  const dark = t.mode === 'dark';
+  const sc = SCENES[name] || SCENES.aprender;
+  const h = height || Math.round((width * sc.h) / sc.w);
+  const xml = useMemo(() => svgWrap(sc.w, sc.h, BG[sc.bg](sc.w, sc.h) + (sc.bg === 'night' ? '' : shade(sc.w, sc.h, dark)) + sc.draw(sc.w, sc.h)), [name, dark]);
+  const a11y = decorative ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' } : { accessible: true, accessibilityRole: 'image', accessibilityLabel: sc.alt };
+  return (
+    <View {...a11y} style={[{ width, height: h, borderRadius: rounded ? radius.lg : 0, overflow: 'hidden', backgroundColor: solidFor(t, BG_PLATE[sc.bg], DARKEN) }, style]}>
+      <SvgXml xml={xml} width={width} height={h} preserveAspectRatio="xMidYMid slice" />
+    </View>
+  );
+}
+
+// Objeto isolado no traço do pato, centralizado numa grade de 100. `plate` põe o prato de cor por trás
+// (obrigatório no tema escuro, para o contorno não sumir; no claro é opcional).
+export function MotifIcon({ name, size = 48, plate, accessibilityLabel, style }) {
+  const t = useTheme();
+  const o = OBJ[name] || OBJ.book;
+  const withPlate = plate != null ? plate : t.mode === 'dark';
+  const xml = useMemo(() => {
+    const [bw, bh] = o.box;
+    const k = 76 / Math.max(bw, bh);
+    const x = (100 - bw * k) / 2 + (o.ox || 0) * k;
+    const y = (100 - bh * k) / 2 + (o.oy || 0) * k;
+    return svgWrap(100, 100, o.draw(x, y, k));
+  }, [name]);
+  const a11y = accessibilityLabel ? { accessible: true, accessibilityRole: 'image', accessibilityLabel } : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' };
+  const art = <SvgXml xml={xml} width={withPlate ? size * 0.82 : size} height={withPlate ? size * 0.82 : size} />;
+  if (!withPlate) return <View {...a11y} style={[{ width: size, height: size }, style]}>{art}</View>;
+  return <ScenePlate size={size} tint={o.plate} style={style}><View {...a11y}>{art}</View></ScenePlate>;
+}
