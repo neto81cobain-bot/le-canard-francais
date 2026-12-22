@@ -12,7 +12,7 @@ const SplashScreenHide = () => { try { NativeSplashKit.hideAsync().catch(() => {
 import Svg, { Circle } from 'react-native-svg';
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, fonts, radius, type, tnum, motion, space, palettes } from '../theme';
+import { useTheme, fonts, radius, type, tnum, motion, space, palettes, fs } from '../theme';
 import { a11y } from '../services/a11y';
 import { fx } from '../services/feedback';
 import { aiAvailable as aiOn } from '../services/ai';
@@ -89,7 +89,7 @@ export function FrenchDiacriticBar({ onInsert, style }) {
   const key = (label, onPress, a11yLabel, active) => (
     <Pressable key={label} onPress={() => { fx.select(); onPress(); }} accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityState={active != null ? { selected: active } : undefined}
       style={({ pressed }) => ({ minWidth: 40, height: 48, paddingHorizontal: space(1.5), borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? t.primarySoft : pressed ? t.surface3 : t.surface, borderWidth: 1, borderColor: active ? t.primary : t.border })}>
-      <Text maxFontSizeMultiplier={1.4} style={{ fontFamily: fonts.bodyBold, fontSize: 18, color: active ? t.primary : t.text }}>{label}</Text>
+      <Text maxFontSizeMultiplier={1.4} style={{ fontFamily: fonts.bodyBold, fontSize: fs.read, color: active ? t.primary : t.text }}>{label}</Text>
     </Pressable>
   );
   return (
@@ -240,7 +240,7 @@ export function IllustrationListRow({ art, title, subtitle, status = 'go', badge
       {badge ? (
         // Contagem em rosa só onde pede ação (5.6).
         <View style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.btn.error.fg }, tnum]}>{badge > 99 ? '99+' : badge}</Text>
+          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.xs, color: t.btn.error.fg }, tnum]}>{badge > 99 ? '99+' : badge}</Text>
         </View>
       ) : null}
       <Icon name={right[0]} size={20} color={right[1]} stroke={2.4} />
@@ -266,7 +266,7 @@ export function StoryCoverCard({ art, title, level, minutes, read, onPress, widt
           </View>
         ) : null}
       </View>
-      <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 16, lineHeight: 21, color: t.text, marginTop: space(2) }}>{title}</Text>
+      <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: fs.md, lineHeight: 21, color: t.text, marginTop: space(2) }}>{title}</Text>
       {meta ? <Text numberOfLines={2} style={[type.caption, tnum, { color: t.text2, marginTop: 2 }]}>{meta}</Text> : null}
     </Pressable>
   );

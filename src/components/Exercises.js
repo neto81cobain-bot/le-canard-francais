@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable, Animated } from 'react-native';
-import { useTheme, fonts, radius, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation, fs } from '../theme';
 import { T, Tap } from './ui';
 import Icon from './Icon';
 import Duck from './Duck';
@@ -37,11 +37,11 @@ export function OptionCard({ label, sub, emoji, icon, selected, status, onPress,
           <Icon name="check" size={13} color={t.onPrimary} stroke={3} />
         </View>
       ) : null}
-      {emoji ? <Text style={{ fontSize: 36, lineHeight: 44 }}>{emoji}</Text> : null}
+      {emoji ? <Text style={{ fontSize: fs.hero, lineHeight: 44 }}>{emoji}</Text> : null}
       {icon ? <View style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: selected ? t.surface : t.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={26} color={t.icon} stroke={2.2} /></View> : null}
       {/* 5.3: opção em francês em serifada itálica; português em sans. */}
       <Text accessibilityLanguage={lang} style={{ fontFamily: lang === 'fr-FR' ? fonts.displayItalic : fonts.bodyBold, fontSize: lang === 'fr-FR' ? 22 : 18, lineHeight: 28, color: selected && !status ? (t.mode === 'dark' ? t.link : t.primaryDark) : t.text, textAlign: 'center', paddingHorizontal: status ? 24 : 0 }}>{label}</Text>
-      {sub ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.text2 }}>{sub}</Text> : null}
+      {sub ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, lineHeight: 18, color: t.text2 }}>{sub}</Text> : null}
     </Tap>
   );
 }
@@ -63,7 +63,7 @@ function Prompt({ title, children, mood = 'happy' }) {
   // Fragmento: título e balão viram blocos do exercício, com um respiro (24 a 48) entre eles.
   return (
     <>
-      {title ? <Text accessibilityRole="header" style={{ fontFamily: fonts.bodySemi, fontSize: 28, lineHeight: 34, color: t.text }}>{title}</Text> : null}
+      {title ? <Text accessibilityRole="header" style={{ fontFamily: fonts.bodySemi, fontSize: fs.prompt, lineHeight: 34, color: t.text }}>{title}</Text> : null}
       {title ? <Gap /> : null}
       {/* Pato de 72 centrado no card (não espremido no canto de baixo). */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -110,9 +110,9 @@ export function McqEx({ ex, value, onChange, locked }) {
           {ex.speakPrompt ? <AudioButton text={ex.speakPrompt} size={40} autoPlay /> : isFr ? <AudioButton text={ex.prompt.replace(/\(.*?\)/g, '').replace(/_{2,}/g, ', ')} size={40} /> : null}
           <View style={{ flex: 1, gap: 4 }}>
             {isFr || ex.frPrompt ? (
-              <SpeakableText text={ex.prompt} style={ex.prompt.length > 90 ? { fontSize: 17, lineHeight: 25, fontFamily: fonts.bodySemi } : { fontSize: 24, lineHeight: 32 }} />
+              <SpeakableText text={ex.prompt} style={ex.prompt.length > 90 ? { fontSize: fs.fr, lineHeight: 25, fontFamily: fonts.bodySemi } : { fontSize: fs.xl, lineHeight: 32 }} />
             ) : (
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 18, lineHeight: 25, color: t.text }}>{ex.prompt}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.read, lineHeight: 25, color: t.text }}>{ex.prompt}</Text>
             )}
             {ex.sub ? <T v="small">{ex.sub}</T> : null}
           </View>
@@ -182,7 +182,7 @@ export function BuildEx({ ex, value: rawValue, onChange, locked, autoAudio }) {
   };
   const Tile = ({ tile, onPress, ghost }) => (
     <Pressable onPress={onPress} disabled={ghost} accessibilityElementsHidden={ghost} importantForAccessibility={ghost ? 'no-hide-descendants' : 'auto'} accessibilityRole="button" accessibilityLabel={tile.w} style={({ pressed }) => ({ minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1.5, borderBottomWidth: ghost || pressed ? 1.5 : 3, marginTop: pressed && !ghost ? 1.5 : 0, borderColor: ghost ? 'transparent' : t.border, backgroundColor: ghost ? t.surface2 : t.surface })}>
-      <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: 18, lineHeight: 24, color: ghost ? 'transparent' : t.text }}>{tile.w}</Text>
+      <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: fs.read, lineHeight: 24, color: ghost ? 'transparent' : t.text }}>{tile.w}</Text>
     </Pressable>
   );
   return (
@@ -196,7 +196,7 @@ export function BuildEx({ ex, value: rawValue, onChange, locked, autoAudio }) {
       ) : (
         <Prompt title="Traduza para o francês" mood="teach">
           <View style={{ paddingVertical: 4 }}>
-            <T v="bodyBold" style={{ fontSize: 18 }}>{ex.prompt}</T>
+            <T v="bodyBold" style={{ fontSize: fs.read }}>{ex.prompt}</T>
           </View>
         </Prompt>
       )}
@@ -229,7 +229,7 @@ function InlineBlank({ subject, value, onChange, locked }) {
   return (
     <View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: 24, color: t.text }}>{subject}</Text>
+        <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: fs.xl, color: t.text }}>{subject}</Text>
         <TextInput
           value={value || ''}
           onChangeText={onChange}
@@ -241,7 +241,7 @@ function InlineBlank({ subject, value, onChange, locked }) {
           placeholderTextColor={t.text3}
           autoCapitalize="none"
           {...FRENCH_INPUT}
-          style={{ flex: 1, minHeight: 56, fontFamily: fonts.displayItalic, fontSize: 24, color: t.text, borderBottomWidth: 2, borderColor: t.primary, paddingVertical: 8 }}
+          style={{ flex: 1, minHeight: 56, fontFamily: fonts.displayItalic, fontSize: fs.xl, color: t.text, borderBottomWidth: 2, borderColor: t.primary, paddingVertical: 8 }}
         />
       </View>
       {!locked ? <AccentBar onInsert={insert} /> : null}
@@ -274,7 +274,7 @@ function TypeBox({ value, onChange, locked, placeholder }) {
         autoCapitalize="none"
         {...FRENCH_INPUT}
         multiline
-        style={{ minHeight: 140, maxHeight: 160, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 20, color: t.text, backgroundColor: t.surface2, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, padding: 16 }}
+        style={{ minHeight: 140, maxHeight: 160, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: fs.lg, color: t.text, backgroundColor: t.surface2, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, padding: 16 }}
       />
       {!locked ? <AccentBar onInsert={insert} /> : null}
     </View>
@@ -306,7 +306,7 @@ export function FillEx({ ex, value, onChange, locked }) {
               <AudioButton text={ex.audio} size={38} slow />
             </View>
           ) : null}
-          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 20, lineHeight: 30, color: t.text }}>
+          <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.lg, lineHeight: 30, color: t.text }}>
             {before}
             <Text style={{ color: t.link, textDecorationLine: 'underline' }}>{value ? ' ' + value + ' ' : ' ______ '}</Text>
             {after}
@@ -363,7 +363,7 @@ export function MatchEx({ ex, onComplete }) {
         }}
         style={{ minHeight: 72, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.md, opacity: isDone ? 0.6 : 1, borderColor: isWrong ? t.error : isDone ? t.success : sel ? t.primary : t.border, borderWidth: sel || isWrong || isDone ? 2 : 1.5, backgroundColor: isWrong ? t.errorSoft : isDone ? t.successSoft : sel ? t.primarySoft : t.surface }}
       >
-        <Text style={{ fontFamily: side === 'L' ? fonts.displayItalic : fonts.bodyBold, fontSize: 16, lineHeight: 22, color: t.text, textAlign: 'center' }}>{item.text}</Text>
+        <Text style={{ fontFamily: side === 'L' ? fonts.displayItalic : fonts.bodyBold, fontSize: fs.md, lineHeight: 22, color: t.text, textAlign: 'center' }}>{item.text}</Text>
       </Tap>
     );
   };
@@ -390,10 +390,10 @@ export function DialogueEx({ ex, value: rawValue, onChange, locked }) {
       <View style={{ gap: 8, minHeight: 60, marginBottom: 16 }}>
         {value.map((l, i) => (
           <Pressable key={'p' + l.id} disabled={locked} onPress={() => onChange(value.filter((v) => v.id !== l.id))} accessibilityRole="button" accessibilityLabel={`${i + 1}. ${l.who}: ${l.fr}. Tocar para tirar`} style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-            <Text style={{ width: 20, color: t.text2, fontFamily: fonts.bodyBold, fontSize: 15, fontVariant: ['tabular-nums'] }}>{i + 1}</Text>
+            <Text style={{ width: 20, color: t.text2, fontFamily: fonts.bodyBold, fontSize: fs.btn, fontVariant: ['tabular-nums'] }}>{i + 1}</Text>
             <View style={{ flex: 1, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: t.border }}>
               <T v="caption">{l.who}</T>
-              <Text style={{ fontFamily: fonts.displayItalic, fontSize: 16, color: t.text }}>{l.fr}</Text>
+              <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.md, color: t.text }}>{l.fr}</Text>
             </View>
           </Pressable>
         ))}
@@ -402,7 +402,7 @@ export function DialogueEx({ ex, value: rawValue, onChange, locked }) {
         {ex.shuffled.filter((l) => !placed.includes(l.id)).map((l) => (
           <Tap key={l.id} disabled={locked} accessibilityLabel={`${l.who}: ${l.fr}`} onPress={() => { fx.select(); speak(l.fr); onChange([...value, l]); }} style={{ backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 1, borderColor: t.borderStrong, padding: 12 }}>
             <T v="caption">{l.who}</T>
-            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 16, color: t.text }}>{l.fr}</Text>
+            <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.md, color: t.text }}>{l.fr}</Text>
           </Tap>
         ))}
       </View>
@@ -476,7 +476,7 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken, onNoMic }) {
         <View style={{ paddingVertical: 4, gap: 6 }}>
           {ex.gap && !result ? (
             <>
-              <Text style={{ fontFamily: fonts.displayItalic, fontSize: 22, lineHeight: 31, color: t.text }}>{ex.gap.replace('___', '_____')}</Text>
+              <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.opt, lineHeight: 31, color: t.text }}>{ex.gap.replace('___', '_____')}</Text>
               <T v="small">{ex.pt}</T>
               {ex.hint ? <T v="caption">💡 {ex.hint}</T> : null}
             </>
@@ -518,7 +518,7 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken, onNoMic }) {
         {!result && !busy ? (
           // Saída digna com alvo de 48: a questão volta no fim da sessão, sem punição.
           <Pressable onPress={onSkip} accessibilityRole="button" style={{ marginTop: 6, minHeight: 48, justifyContent: 'center', paddingHorizontal: 16 }}>
-            <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: 15 }}>Não posso falar agora</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: fs.btn }}>Não posso falar agora</Text>
           </Pressable>
         ) : null}
       </View>
@@ -534,11 +534,11 @@ export function ConjugateEx({ ex, value, onChange, locked }) {
       <Prompt title={ex.choice ? 'Escolha a forma certa' : 'Conjugue o verbo'} mood="teach">
         <View style={{ paddingVertical: 4, gap: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 22, color: t.text }}>{ex.verb}</Text>
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: t.text2 }}>({ex.verbPt})</Text>
+            <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.opt, color: t.text }}>{ex.verb}</Text>
+            <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.sm, color: t.text2 }}>({ex.verbPt})</Text>
           </View>
           <View style={{ alignSelf: 'flex-start' }}>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.text2 }}>{ex.tenseName} · {ex.tensePt}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.meta, color: t.text2 }}>{ex.tenseName} · {ex.tensePt}</Text>
           </View>
         </View>
       </Prompt>
@@ -546,7 +546,7 @@ export function ConjugateEx({ ex, value, onChange, locked }) {
       {ex.choice ? (
         <>
           {/* Escolha: a linha da frase só espelha a opção (leitura, sem sublinhado de edição). */}
-          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 24, color: t.text, marginBottom: 14 }}>{ex.subject} <Text style={{ color: value ? t.text : t.text3 }}>{value || '…'}</Text></Text>
+          <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.xl, color: t.text, marginBottom: 14 }}>{ex.subject} <Text style={{ color: value ? t.text : t.text3 }}>{value || '…'}</Text></Text>
           <View style={{ gap: 10 }}>
             {ex.options.map((o) => (
               <OptionCard key={o} lang="fr-FR" label={o} selected={value === o} disabled={locked} onPress={() => { onChange(o); fx.select(); }} />
@@ -574,14 +574,14 @@ export function WriteEx({ ex, value, onChange, locked }) {
     <ExRoot>
       <Prompt title="Escreva em francês" mood="teach">
         <View style={{ paddingVertical: 4, gap: 8 }}>
-          <T v="bodyBold" style={{ fontSize: 18 }}>{ex.prompt}</T>
+          <T v="bodyBold" style={{ fontSize: fs.read }}>{ex.prompt}</T>
           {hint ? (
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, letterSpacing: 1, color: t.link }}>{hintText}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, letterSpacing: 1, color: t.link }}>{hintText}</Text>
           ) : !locked ? (
             // 5.3: dica com custo claro (dica grátis ensina a chutar).
             <Pressable onPress={() => { setHint(true); actions.addXP(-2); }} accessibilityRole="button" accessibilityLabel="Mostrar dica, custa 2 XP" style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: t.border }}>
               <Icon name="sparkles" size={16} color={t.link} />
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.link }}>Dica · −2 XP</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn, color: t.link }}>Dica · −2 XP</Text>
             </Pressable>
           ) : null}
         </View>
@@ -639,7 +639,7 @@ export function PairsEx({ ex, value, onChange, locked, autoAudio }) {
           ) : (
             <Pressable onPress={() => setHelp(true)} accessibilityRole="button" style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 16 }}>
               <Icon name="info" size={18} color={t.link} />
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.link }}>Preciso de ajuda</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.link }}>Preciso de ajuda</Text>
             </Pressable>
           )}
         </>
@@ -655,7 +655,7 @@ export function TrueFalseEx({ ex, value, onChange, locked }) {
     <ExRoot>
       <Prompt title="Verdadeiro ou falso?" mood="think">
         <View style={{ paddingVertical: 4 }}>
-          <T v="bodyBold" style={{ fontSize: 18, lineHeight: 25 }}>{ex.prompt}</T>
+          <T v="bodyBold" style={{ fontSize: fs.read, lineHeight: 25 }}>{ex.prompt}</T>
         </View>
       </Prompt>
       <Gap />

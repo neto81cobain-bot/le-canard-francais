@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { useTheme, fonts, radius, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation, fs } from '../theme';
 import { Screen, T, Bubble } from '../components/ui';
 import Duck from '../components/Duck';
 import { AudioButton, Appear } from '../components/extras';
@@ -21,7 +21,7 @@ export default function FalseFriends() {
             <Appear key={f.fr} delay={Math.min(i, 8) * 50}>
               <View style={{ ...elevation(t, 1), backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 16, gap: 8 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <Text style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: 22, color: t.text }}>{f.fr}</Text>
+                  <Text style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: fs.opt, color: t.text }}>{f.fr}</Text>
                   <AudioButton text={f.fr} size={38} />
                 </View>
                 <View style={{ gap: 4 }}>
@@ -31,7 +31,7 @@ export default function FalseFriends() {
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <AudioButton text={exFr} size={30} />
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontFamily: fonts.displayItalic, fontSize: 16, color: t.text }}>{exFr}</Text>
+                    <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.md, color: t.text }}>{exFr}</Text>
                     <T v="caption">{exPt}</T>
                   </View>
                 </View>

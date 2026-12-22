@@ -5,7 +5,7 @@ import { KeyboardAwareView } from '../components/keyboard';
 import { Alert, toast } from '../services/dialog';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation, fs } from '../theme';
 import { Header, T, Empty, Button } from '../components/ui';
 import Icon from '../components/Icon';
 import { AccentBar, AudioButton } from '../components/extras';
@@ -158,7 +158,7 @@ export default function Translate() {
               return (
                 <View style={{ gap: 6 }}>
                   <View style={{ alignSelf: 'flex-end', maxWidth: '85%', backgroundColor: t.surface2, borderRadius: 18, borderBottomRightRadius: 4, padding: 12 }}>
-                    <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}>{item.text}</Text>
+                    <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.md, color: t.text }}>{item.text}</Text>
                   </View>
                   {item.error ? (
                     <View accessibilityLiveRegion="polite" style={{ gap: 8, padding: 14, borderRadius: radius.lg, backgroundColor: t.errorSoft }}>
@@ -180,7 +180,7 @@ export default function Translate() {
               return (
                 <View style={{ gap: 6 }}>
                   <View style={{ alignSelf: 'flex-end', maxWidth: '85%', backgroundColor: t.surface2, borderRadius: 18, borderBottomRightRadius: 4, padding: 12 }}>
-                    <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}>{item.text}</Text>
+                    <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.md, color: t.text }}>{item.text}</Text>
                   </View>
                   <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.surface, borderWidth: 1, borderStyle: 'dashed', borderColor: t.border, borderRadius: 18, borderBottomLeftRadius: 4, paddingHorizontal: 14, paddingVertical: 10 }}>
                     <Icon name="clock" size={16} color={t.text2} />
@@ -195,13 +195,13 @@ export default function Translate() {
               <View style={{ gap: 6 }}>
                 {/* VOCÊ DISSE × EU ENTENDI (7.4): o que chegou, como chegou. Correção aparece, nunca em silêncio. */}
                 <View style={{ alignSelf: 'flex-end', maxWidth: '88%', backgroundColor: t.surface2, borderRadius: 18, borderBottomRightRadius: 4, padding: 12, gap: 6 }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.text2 }}>{item.voice ? 'Você disse (o que o Canard ouviu)' : 'Você escreveu'}</Text>
-                  <Text accessibilityLanguage={item.dir === 'fr-pt' ? 'fr-FR' : undefined} style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}>{item.source}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.xs, color: t.text2 }}>{item.voice ? 'Você disse (o que o Canard ouviu)' : 'Você escreveu'}</Text>
+                  <Text accessibilityLanguage={item.dir === 'fr-pt' ? 'fr-FR' : undefined} style={{ fontFamily: fonts.bodySemi, fontSize: fs.md, color: t.text }}>{item.source}</Text>
                   {(item.changes || []).length ? (
                     <View style={{ gap: 2 }}>
-                      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.text2 }}>O Canard corrigiu</Text>
+                      <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.xs, color: t.text2 }}>O Canard corrigiu</Text>
                       {item.changes.map((c) => (
-                        <Text key={c.from + c.to} style={{ fontFamily: fonts.body, fontSize: 14, color: t.text }}>
+                        <Text key={c.from + c.to} style={{ fontFamily: fonts.body, fontSize: fs.sm, color: t.text }}>
                           <Text style={{ textDecorationLine: 'line-through', color: t.text2 }}>{c.from}</Text>
                           {'  →  '}
                           <Text style={{ fontFamily: fonts.bodyBold }}>{c.to}</Text>
@@ -209,27 +209,27 @@ export default function Translate() {
                       ))}
                     </View>
                   ) : null}
-                  {(item.kept || []).length ? <Text style={{ fontFamily: fonts.body, fontSize: 13, color: t.text2 }}>Nome mantido como você disse: {item.kept.join(', ')}</Text> : null}
+                  {(item.kept || []).length ? <Text style={{ fontFamily: fonts.body, fontSize: fs.meta, color: t.text2 }}>Nome mantido como você disse: {item.kept.join(', ')}</Text> : null}
                   {(item.suggest || []).map((s) => (
                     <Pressable key={s.wrong} onPress={() => fixName(item, s)} disabled={busy} accessibilityRole="button" accessibilityLabel={`Ouvi ${s.wrong}. Trocar por ${s.right} e traduzir de novo`}
                       style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 22, backgroundColor: t.primarySoft }}>
                       <Icon name="edit" size={14} color={t.link} />
-                      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.link, flexShrink: 1 }}>Ouvi “{s.wrong}”. É “{s.right}”?</Text>
+                      <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.link, flexShrink: 1 }}>Ouvi “{s.wrong}”. É “{s.right}”?</Text>
                     </Pressable>
                   ))}
                   <Pressable onPress={() => editAgain(item)} accessibilityRole="button" accessibilityLabel="Editar a frase e traduzir de novo" style={{ alignSelf: 'flex-end', minHeight: 36, justifyContent: 'center' }}>
-                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.link }}>Editar</Text>
+                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.meta, color: t.link }}>Editar</Text>
                   </Pressable>
                 </View>
                 <View style={{ alignSelf: 'flex-start', maxWidth: '90%', backgroundColor: t.hero, borderRadius: 18, borderBottomLeftRadius: 4, padding: 14, gap: 8 }}>
-                  <Text style={{ fontFamily: item.dir === 'pt-fr' ? fonts.displayItalic : fonts.bodyBold, fontSize: 20, color: t.heroText }}>{item.translation}</Text>
+                  <Text style={{ fontFamily: item.dir === 'pt-fr' ? fonts.displayItalic : fonts.bodyBold, fontSize: fs.lg, color: t.heroText }}>{item.translation}</Text>
                   {item.note ? (
                     // 7.3: componente "Uso" — título curto, 1–2 linhas, ícone do sistema em accent (sem lâmpada).
                     <View style={{ flexDirection: 'row', gap: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: t.heroLine }}>
                       <Icon name="info" size={16} color={t.accent} />
                       <View style={{ flex: 1 }}>
-                        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.6, color: t.heroText2 }}>USO</Text>
-                        <Text numberOfLines={3} style={{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.heroText }}>{item.note}</Text>
+                        <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.xs, letterSpacing: 0.6, color: t.heroText2 }}>USO</Text>
+                        <Text numberOfLines={3} style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, lineHeight: 18, color: t.heroText }}>{item.note}</Text>
                       </View>
                     </View>
                   ) : null}
@@ -269,7 +269,7 @@ export default function Translate() {
               onSelectionChange={cur_ins.onSelectionChange}
               placeholderTextColor={t.text3}
               onSubmitEditing={() => sendText()}
-              style={{ flex: 1, backgroundColor: t.bg, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}
+              style={{ flex: 1, backgroundColor: t.bg, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, fontFamily: fonts.bodySemi, fontSize: fs.md, color: t.text }}
             />
             {busy ? (
               <ActivityIndicator color={t.link} style={{ width: 52 }} />

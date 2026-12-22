@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { View, Text, Animated, Pressable } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius } from '../theme';
+import { useTheme, fonts, radius, fs } from '../theme';
 import Icon from '../components/Icon';
 import { Screen, T, Button, Empty, Chip } from '../components/ui';
 import { AudioButton, SpeedChip } from '../components/extras';
@@ -111,17 +111,17 @@ export default function Flashcards() {
             </>
           ) : (
             <>
-                            {c.emoji ? <Text style={{ fontSize: 56 }}>{c.emoji}</Text> : null}
-              <Text style={{ fontFamily: fonts.displayItalic, fontSize: 30, color: genderColor(c.fr, t.text), textAlign: 'center' }}>{c.fr}</Text>
+                            {c.emoji ? <Text style={{ fontSize: fs.giant }}>{c.emoji}</Text> : null}
+              <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.num, color: genderColor(c.fr, t.text), textAlign: 'center' }}>{c.fr}</Text>
               <AudioButton text={c.fr} size={50} autoPlay={state.settings.autoAudio} />
               <T v="caption">Toque para virar</T>
             </>
           )}
         </Animated.View>
         <Animated.View style={[face, { backgroundColor: t.ink, transform: [{ perspective: 1000 }, { rotateY: back }] }]}>
-          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: t.onInk, opacity: 0.8 }}>Significa</Text>
-          <Text style={{ fontFamily: fonts.display, fontSize: 28, color: t.onInk, textAlign: 'center' }}>{c.pt}</Text>
-          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, color: t.onInk, opacity: 0.8, textAlign: 'center' }}>{c.fr}</Text>
+          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.meta, color: t.onInk, opacity: 0.8 }}>Significa</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: fs.prompt, color: t.onInk, textAlign: 'center' }}>{c.pt}</Text>
+          <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.read, color: t.onInk, opacity: 0.8, textAlign: 'center' }}>{c.fr}</Text>
         </Animated.View>
       </Pressable>
       <View style={{ flexDirection: 'row', gap: 12, marginTop: 28 }}>

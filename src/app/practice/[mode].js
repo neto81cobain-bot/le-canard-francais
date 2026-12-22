@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, tnum, radius } from '../../theme';
+import { useTheme, fonts, tnum, radius, fs } from '../../theme';
 import { T, Button, Empty, Screen } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
@@ -171,14 +171,14 @@ export default function Practice() {
               <Duck mood={cfg.mood} size={96} />
               <View style={{ flex: 1 }}>
                 <T v="label">{mode === 'test' ? 'Teste' : 'Treino'}</T>
-                <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 34, lineHeight: 40, color: t.text, marginTop: 4 }}>{title}</Text>
+                <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: fs.intro, lineHeight: 40, color: t.text, marginTop: 4 }}>{title}</Text>
               </View>
             </View>
             {unit ? <T v="body" color={t.text2} style={{ marginTop: 8 }}>{unit.title} · {unit.pt}</T> : null}
           </Appear>
           <Appear delay={150} style={{ alignSelf: 'stretch' }}>
             <View style={{ marginTop: 24, padding: 24, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
-              <Text style={{ fontFamily: fonts.body, fontSize: 20, lineHeight: 28, color: t.text }}>{mode === 'song' && SONGS.find((x) => x.id === key) ? `${SONGS.find((x) => x.id === key).focus} ${cfg.intro}` : cfg.intro}</Text>
+              <Text style={{ fontFamily: fonts.body, fontSize: fs.lg, lineHeight: 28, color: t.text }}>{mode === 'song' && SONGS.find((x) => x.id === key) ? `${SONGS.find((x) => x.id === key).focus} ${cfg.intro}` : cfg.intro}</Text>
             </View>
           </Appear>
           {mode === 'verbs' ? (
@@ -250,7 +250,7 @@ export default function Practice() {
                   <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
                     <Icon name={META_ICON[x.e] || 'check'} size={18} color={t.primary} />
                   </View>
-                  <Text style={[{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 17, lineHeight: 22, color: t.text }, tnum]}>{x.l}</Text>
+                  <Text style={[{ flex: 1, fontFamily: fonts.bodySemi, fontSize: fs.fr, lineHeight: 22, color: t.text }, tnum]}>{x.l}</Text>
                 </View>
               ))}
             </View>
@@ -356,7 +356,7 @@ function Toggle({ on, label, onPress }) {
   const t = useTheme();
   return (
     <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: on ? t.text : t.border, backgroundColor: on ? t.surface2 : 'transparent' }}>
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: on ? t.text : t.text2 }}>{label}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: on ? t.text : t.text2 }}>{label}</Text>
     </Pressable>
   );
 }

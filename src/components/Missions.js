@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, tnum, elevation } from '../theme';
+import { useTheme, fonts, radius, tnum, elevation, fs } from '../theme';
 import { T, Chip, Button, Sheet, ProgressBar, IconTile } from './ui';
 import Icon from './Icon';
 import { missionProgress } from '../store/logic';
@@ -37,7 +37,7 @@ export function MissionsCard({ style }) {
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
               >
                 <Icon name="gift" size={16} color={allMissions && !state.daily.chestOpened ? t.xp : t.text3} stroke={2} />
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: allMissions && !state.daily.chestOpened ? t.link : t.text3 }}>{state.daily.chestOpened ? 'Baú aberto' : allMissions ? 'Abrir o baú' : 'Baú'}</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: allMissions && !state.daily.chestOpened ? t.link : t.text3 }}>{state.daily.chestOpened ? 'Baú aberto' : allMissions ? 'Abrir o baú' : 'Baú'}</Text>
               </Pressable>
             </View>
             <View style={{ ...elevation(t, 1), borderRadius: radius.lg, backgroundColor: t.surface, paddingHorizontal: 16 }}>
@@ -51,7 +51,7 @@ export function MissionsCard({ style }) {
                   <T v="bodyBold" color={m.done ? t.text3 : t.text} numberOfLines={2}>{m.title}</T>
                   {!m.done ? <ProgressBar value={m.value / Math.max(1, m.target)} height={6} color={t.xp} /> : null}
                 </View>
-                <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20, color: m.done ? t.success : t.text2, minWidth: 36, textAlign: 'right' }, tnum]}>{m.done ? 'Feita' : `${m.value}/${m.target}`}</Text>
+                <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.sm, lineHeight: 20, color: m.done ? t.success : t.text2, minWidth: 36, textAlign: 'right' }, tnum]}>{m.done ? 'Feita' : `${m.value}/${m.target}`}</Text>
               </View>
             ))}
             </View>

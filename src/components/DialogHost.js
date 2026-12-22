@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Modal, Pressable, Animated, Easing } from 'react-native';
 import { a11y } from '../services/a11y';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, fonts, shadow, ART, radius } from '../theme';
+import { useTheme, fonts, shadow, ART, radius, fs } from '../theme';
 import { Button } from './ui';
 import Duck from './Duck';
 import Icon from './Icon';
@@ -88,8 +88,8 @@ export default function DialogHost() {
             <View style={{ position: 'absolute', top: -46, width: 96, height: 96, borderRadius: 48, backgroundColor: t.raised, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: accent }}>
               <Duck mood={mood} size={78} />
             </View>
-            {dlg.title ? <Text style={{ fontFamily: fonts.display, fontSize: 24, color: t.text, textAlign: 'center' }}>{dlg.title}</Text> : null}
-            {dlg.message ? <Text style={{ fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: t.text2, textAlign: 'center', marginTop: 8 }}>{dlg.message}</Text> : null}
+            {dlg.title ? <Text style={{ fontFamily: fonts.display, fontSize: fs.xl, color: t.text, textAlign: 'center' }}>{dlg.title}</Text> : null}
+            {dlg.message ? <Text style={{ fontFamily: fonts.body, fontSize: fs.md, lineHeight: 23, color: t.text2, textAlign: 'center', marginTop: 8 }}>{dlg.message}</Text> : null}
             {destructive ? (
               // Com ação destrutiva (cap. 3/5.4): o primário é a AÇÃO SEGURA; o destrutivo vira texto vermelho abaixo.
               <View style={{ alignSelf: 'stretch', marginTop: 20, gap: 4 }}>
@@ -98,7 +98,7 @@ export default function DialogHost() {
                 ))}
                 {buttons.filter((b) => b.style === 'destructive').map((b, i) => (
                   <Pressable key={'d' + i} onPress={() => close(b)} accessibilityRole="button" style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
-                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.error }}>{b.text}</Text>
+                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.error }}>{b.text}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -127,10 +127,10 @@ export default function DialogHost() {
             <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: kindColor, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={toastMsg.kind === 'error' ? 'close' : toastMsg.kind === 'success' ? 'check' : 'info'} size={15} color={ART.onSolid} stroke={3} />
             </View>
-            <Text style={{ flexShrink: 1, fontFamily: fonts.bodyBold, fontSize: 15, color: t.heroText }}>{toastMsg.text}</Text>
+            <Text style={{ flexShrink: 1, fontFamily: fonts.bodyBold, fontSize: fs.btn, color: t.heroText }}>{toastMsg.text}</Text>
             {toastMsg.action ? (
               <Pressable accessibilityRole="button" onPress={() => { const a = toastMsg.action; clearTimeout(toastTimer.current); setToastMsg(null); try { a.onPress?.(); } catch {} }} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 8 }}>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.heroText, textDecorationLine: 'underline' }}>{toastMsg.action.label}</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn, color: t.heroText, textDecorationLine: 'underline' }}>{toastMsg.action.label}</Text>
               </Pressable>
             ) : null}
           </View>

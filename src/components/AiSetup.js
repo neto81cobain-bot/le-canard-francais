@@ -2,7 +2,7 @@
 // de 2 minutos (chave grátis da Groq) + uma alternativa sem IA.
 import { View, Text, Linking } from 'react-native';
 import { router } from 'expo-router';
-import { useTheme, fonts, radius, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation, fs } from '../theme';
 import { T, Button } from './ui';
 import Duck from './Duck';
 
@@ -26,7 +26,7 @@ export default function AiSetup({ feature = 'Este recurso', alt, compact }) {
         {steps.map(([n, a, b]) => (
           <View key={n} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
             <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontFamily: fonts.bodyHeavy, color: t.heroText, fontSize: 12 }}>{n}</Text>
+              <Text style={{ fontFamily: fonts.bodyHeavy, color: t.heroText, fontSize: fs.xs }}>{n}</Text>
             </View>
             <View style={{ flex: 1 }}>
               <T v="bodyBold">{a}</T>

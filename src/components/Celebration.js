@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Modal, View, Text } from 'react-native';
 import { useStore } from '../store';
 import { ACHIEVEMENTS, STREAK_MILESTONES } from '../store/logic';
-import { useTheme } from '../theme';
+import { useTheme, fs } from '../theme';
 import { T, Button } from './ui';
 import Duck from './Duck';
 import { Confetti } from './extras';
@@ -49,7 +49,7 @@ export default function Celebration() {
         <Confetti run={visible} />
         <View style={{ width: '100%', maxWidth: 440, backgroundColor: t.raised, borderWidth: 1, borderColor: t.raisedBorder, borderRadius: 28, padding: 24, alignItems: 'center', gap: 10 }}>
           <Duck mood="celebrate" size={130} />
-          <Text style={{ fontSize: 46 }}>{emoji}</Text>
+          <Text style={{ fontSize: fs.huge }}>{emoji}</Text>
           <T v="h2" center>{title}</T>
           <T v="body" center color={t.text2}>{text}</T>
           <Button title="Continuar" onPress={() => actions.shiftCelebration()} style={{ alignSelf: 'stretch', marginTop: 10 }} />

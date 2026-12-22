@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useTheme, fonts, radius, type, minTouch, readableOn, tnum, tricolore, elevation, motion, solidFor, ART } from '../theme';
+import { useTheme, fonts, radius, type, minTouch, readableOn, tnum, tricolore, elevation, motion, solidFor, ART, fs } from '../theme';
 import Icon from './Icon';
 import { fx } from '../services/feedback';
 import { useKeyboardOverlap, scrollFocusedIntoView } from './keyboard';
@@ -112,7 +112,7 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
       ) : (
         <>
           {icon ? <Icon name={icon} size={small ? 18 : 20} color={off ? off.fg : v.fg} stroke={2.4} /> : null}
-          <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 16, letterSpacing: 0.1, color: off ? off.fg : v.fg }}>{title}</Text>
+          <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, letterSpacing: 0.1, color: off ? off.fg : v.fg }}>{title}</Text>
         </>
       )}
     </Tap>
@@ -189,7 +189,7 @@ export function TabTitle({ title, fr, right, style }) {
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }, style]}>
       <View style={{ flex: 1, minWidth: 0 }}>
-        {fr ? <Text numberOfLines={2} style={{ fontFamily: fonts.displayItalic, fontSize: 16, lineHeight: 20, color: t.text3 }}>{fr}</Text> : null}
+        {fr ? <Text numberOfLines={2} style={{ fontFamily: fonts.displayItalic, fontSize: fs.md, lineHeight: 20, color: t.text3 }}>{fr}</Text> : null}
         <Text accessibilityRole="header" numberOfLines={2} style={{ ...type.screenTitle, color: t.text }}>{title}</Text>
       </View>
       {right}
@@ -239,7 +239,7 @@ export function Chip({ label, color, icon, style, big, bg, a11yLabel }) {
         style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: on ? 1.5 : 1, borderColor: on ? t.ink : t.borderStrong, backgroundColor: on ? t.skySoft : 'transparent' }, style]}
       >
         {on ? <Icon name="check" size={14} color={t.link} stroke={2.6} /> : icon ? <Icon name={icon} size={16} color={t.text2} stroke={2} /> : null}
-        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: on ? t.link : t.text2 }, tnum]}>{label}</Text>
+        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: on ? t.link : t.text2 }, tnum]}>{label}</Text>
       </View>
     );
   }
@@ -374,7 +374,7 @@ export function Section({ title, action, onAction, style }) {
       <T v="h3" style={{ flex: 1 }}>{title}</T>
       {action ? (
         <Pressable onPress={onAction} hitSlop={10} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 32, opacity: pressed ? 0.6 : 1 })}>
-          <Text style={{ fontFamily: fonts.bodyBold, color: t.link, fontSize: 14 }}>{action}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, color: t.link, fontSize: fs.sm }}>{action}</Text>
           <Icon name="chevron" size={14} color={t.link} stroke={2.6} />
         </Pressable>
       ) : null}
@@ -389,7 +389,7 @@ export function Row({ icon, iconBg, iconColor, title, subtitle, right, onPress, 
     // Linha de lista: ícone no azulejo de 36, texto em dois níveis, separador que começa depois do ícone (padrão iOS).
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingVertical: 12, paddingHorizontal: 16, gap: 14 }}>
       {icon || emoji ? (
-        emoji ? <View style={{ width: 36, alignItems: 'center' }}><Text style={{ fontSize: 20 }}>{emoji}</Text></View> : <IconTile icon={icon} size={36} tone={iconColor ? { fg: iconColor, bg: iconBg || t.surface2 } : 'brand'} />
+        emoji ? <View style={{ width: 36, alignItems: 'center' }}><Text style={{ fontSize: fs.lg }}>{emoji}</Text></View> : <IconTile icon={icon} size={36} tone={iconColor ? { fg: iconColor, bg: iconBg || t.surface2 } : 'brand'} />
       ) : null}
       <View style={{ flex: 1, gap: 1 }}>
         <T v="bodyBold">{title}</T>
@@ -473,7 +473,7 @@ export function Sheet({ visible, onClose, title, children }) {
           <View {...handlePan.panHandlers} style={{ paddingTop: 8, paddingBottom: head ? 4 : 0 }}>
             <View style={{ width: 36, height: 5, borderRadius: 3, backgroundColor: t.borderStrong, alignSelf: 'center' }} />
             <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingLeft: 24, paddingRight: 8 }}>
-              <Text accessibilityRole="header" numberOfLines={2} style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 18, color: t.text }}>{head || ''}</Text>
+              <Text accessibilityRole="header" numberOfLines={2} style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: fs.read, color: t.text }}>{head || ''}</Text>
               <Pressable onPress={onClose} hitSlop={6} accessibilityRole="button" accessibilityLabel="Fechar" style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? t.surface3 : t.surface2 })}>
                 <Icon name="close" size={18} color={t.text2} stroke={2.4} />
               </Pressable>

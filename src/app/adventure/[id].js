@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, elevation } from '../../theme';
+import { useTheme, fonts, radius, elevation, fs } from '../../theme';
 import { T, Screen, Button, Chip, Empty } from '../../components/ui';
 import Duck from '../../components/Duck';
 import { AudioButton, SpeedChip } from '../../components/extras';
@@ -49,7 +49,7 @@ export default function Adventure() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Chip label={adv.level} color={t.link} bg={t.primarySoft} />
           <T v="small" style={{ flex: 1 }}>{adv.desc}</T>
-          <Pressable onPress={() => setShowPt((x) => !x)} hitSlop={8}><Text style={{ fontSize: 18, opacity: showPt ? 1 : 0.5 }}>🇧🇷</Text></Pressable>
+          <Pressable onPress={() => setShowPt((x) => !x)} hitSlop={8}><Text style={{ fontSize: fs.read, opacity: showPt ? 1 : 0.5 }}>🇧🇷</Text></Pressable>
         </View>
         {path.map((step, i) => {
           const n = adv.nodes[step.node];
@@ -60,7 +60,7 @@ export default function Adventure() {
                 const [fr, pt] = l.split('|');
                 return (
                   <Pressable key={k} onPress={() => speak(fr)} style={{ ...elevation(t, 1), padding: 12, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, gap: 4 }}>
-                    <Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, lineHeight: 25, color: t.text }}>{fr}</Text>
+                    <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.read, lineHeight: 25, color: t.text }}>{fr}</Text>
                     {showPt ? <T v="small">{pt}</T> : null}
                   </Pressable>
                 );
@@ -68,7 +68,7 @@ export default function Adventure() {
               {step.chose ? (
                 <View style={{ alignSelf: 'flex-end', maxWidth: '88%', gap: 4 }}>
                   <View style={{ backgroundColor: t.hero, borderRadius: radius.lg, borderBottomRightRadius: 4, padding: 12 }}>
-                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.heroText }}>{step.chose.fr}</Text>
+                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.heroText }}>{step.chose.fr}</Text>
                   </View>
                   {step.chose.tip ? <View style={{ flexDirection: 'row', gap: 6, paddingLeft: 12, paddingVertical: 2, borderLeftWidth: 2, borderLeftColor: t.text }}><T v="caption" color={t.text} style={{ flex: 1 }}>{step.chose.tip}</T></View> : null}
                 </View>
@@ -92,7 +92,7 @@ export default function Adventure() {
             {node?.choices?.map((c) => (
               <Pressable key={c.fr} onPress={() => choose(c)} style={{ minHeight: 52, paddingHorizontal: 16, paddingVertical: 12, borderRadius: radius.md, borderWidth: 1, borderColor: t.border, backgroundColor: t.surface, gap: 2 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, color: t.text }}>{c.fr}</Text>
+                  <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text }}>{c.fr}</Text>
                   <AudioButton text={c.fr} size={32} />
                 </View>
                 <T v="caption">{c.pt}</T>

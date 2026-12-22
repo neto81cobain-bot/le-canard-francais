@@ -4,7 +4,7 @@ import { View, Text, ScrollView, Pressable, LayoutAnimation, Platform, UIManager
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, tnum, elevation, motion, type, space } from '../../theme';
+import { useTheme, fonts, radius, tnum, elevation, motion, type, space, fs } from '../../theme';
 import { T, TabTitle } from '../../components/ui';
 import { QuickPracticeTile, IllustrationListRow, TactileActionButton, TileGrid, useLargeText } from '../../components/kit';
 import { SceneIllustration, MotifIcon } from '../../components/art/illustration';
@@ -28,12 +28,12 @@ function Tile({ emoji, title, sub, onPress, badge, done }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={[title, sub, done ? 'feito hoje' : null, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingVertical: 8, borderTopWidth: 1, borderTopColor: t.hairline || t.border, opacity: pressed ? 0.6 : 1 })}>
       <View style={{ flex: 1 }}>
-        <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 21, color: t.text }}>{title}</Text>
-        {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: t.text3 }, tnum]}>{sub}</Text> : null}
+        <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, lineHeight: 21, color: t.text }}>{title}</Text>
+        {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.body, fontSize: fs.meta, lineHeight: 18, color: t.text3 }, tnum]}>{sub}</Text> : null}
       </View>
       {done ? <Icon name="check" size={18} color={t.successText} stroke={3} /> : badge ? (
         <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.btn.error.fg }, tnum]}>{badge > 99 ? '99+' : badge}</Text>
+          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.xs, color: t.btn.error.fg }, tnum]}>{badge > 99 ? '99+' : badge}</Text>
         </View>
       ) : <Icon name="chevron" size={16} color={t.text3} />}
     </Pressable>

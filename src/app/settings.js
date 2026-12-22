@@ -6,7 +6,7 @@ import { exportBackupFile, buildBackup, pickBackupFile, parseBackup, summaryText
 import { TactileActionButton } from '../components/kit';
 import AiSettingsPanel from '../components/AiSettings';
 import { useStore, getStateSnapshotForCloud } from '../store';
-import { useTheme, fonts, radius, ART } from '../theme';
+import { useTheme, fonts, radius, ART, fs } from '../theme';
 import { Screen, T, Card, Button, Row, Sheet } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck, { DuckAvatar } from '../components/Duck';
@@ -47,7 +47,7 @@ function HoldToConfirm({ label, onConfirm }) {
       onAccessibilityAction={(e) => e.nativeEvent.actionName === 'longpress' && onConfirm()} accessibilityActions={[{ name: 'longpress', label }]}
       style={{ minHeight: 52, borderRadius: radius.md, borderWidth: 1.5, borderColor: t.error, overflow: 'hidden', justifyContent: 'center', alignItems: 'center' }}>
       <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${p * 100}%`, backgroundColor: t.errorSoft }} />
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.error }}>{p > 0 ? 'Continue segurando…' : label}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.error }}>{p > 0 ? 'Continue segurando…' : label}</Text>
     </Pressable>
   );
 }
@@ -87,7 +87,7 @@ function Choice({ options, value, onChange }) {
       <Pressable key={String(v)} onPress={() => onChange(v)} accessibilityRole="radio" accessibilityState={{ checked: on }}
         style={{ flex: scroll ? undefined : 1, minWidth: scroll ? 76 : undefined, minHeight: 48, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: on ? 2 : 1, borderColor: on ? t.primary : t.border, backgroundColor: on ? t.primarySoft : 'transparent' }}>
         {on ? <Icon name="check" size={14} color={t.primary} stroke={2.6} /> : null}
-        <Text style={{ fontFamily: fonts.bodyBold, color: on ? t.primary : t.text2, fontSize: 14 }}>{l}</Text>
+        <Text style={{ fontFamily: fonts.bodyBold, color: on ? t.primary : t.text2, fontSize: fs.sm }}>{l}</Text>
       </Pressable>
     );
   };
@@ -230,7 +230,7 @@ export default function Settings() {
         <View style={{ padding: 16, gap: 10 }}>
           <T v="caption">Seu nome</T>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <TextInput value={name} onChangeText={setName} accessibilityLabel="Seu nome" autoCapitalize="words" style={{ flex: 1, minHeight: 48, backgroundColor: t.bg, borderRadius: radius.md, paddingHorizontal: 14, fontFamily: fonts.bodyBold, fontSize: 16, color: t.text, borderWidth: 1, borderColor: t.inputBorder }} />
+            <TextInput value={name} onChangeText={setName} accessibilityLabel="Seu nome" autoCapitalize="words" style={{ flex: 1, minHeight: 48, backgroundColor: t.bg, borderRadius: radius.md, paddingHorizontal: 14, fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text, borderWidth: 1, borderColor: t.inputBorder }} />
             <Button title="Salvar" small onPress={() => { actions.setProfile({ name: name.trim() }); Alert.alert('Salvo!'); }} disabled={!name.trim() || name === p.name} />
           </View>
         </View>
@@ -379,7 +379,7 @@ export default function Settings() {
       </View>
 
       <Sheet visible={!!diag} onClose={() => setDiag(null)} title="Diagnóstico">
-        <Text selectable style={{ marginTop: 0, fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 17, color: t.text2 }}>{diag?.text}</Text>
+        <Text selectable style={{ marginTop: 0, fontFamily: fonts.bodySemi, fontSize: fs.xs, lineHeight: 17, color: t.text2 }}>{diag?.text}</Text>
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
           <Button title="Compartilhar" icon="send" small style={{ flex: 1 }} onPress={() => Share.share({ message: diag.text })} />
           <Button title="Copiar" icon="copy" small variant="secondary" style={{ flex: 1 }} onPress={() => { Clipboard.setStringAsync(diag.text); toast('Diagnóstico copiado'); }} />

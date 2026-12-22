@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, View, Pressable } from 'react-native';
-import { useTheme, fonts, radius, elevation, ART } from '../theme';
+import { useTheme, fonts, radius, elevation, ART, fs } from '../theme';
 import { T } from './ui';
 import Icon from './Icon';
 import { AudioButton, Appear } from './extras';
@@ -81,7 +81,7 @@ export function TeachCard({ card, color }) {
               <View style={{ ...elevation(t, 1), flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 12 }}>
                 <AudioButton text={e.fr} size={42} />
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, color: t.text }}>{e.fr}</Text>
+                  <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.read, color: t.text }}>{e.fr}</Text>
                   <T v="small">{e.pt}</T>
                 </View>
               </View>
@@ -94,7 +94,7 @@ export function TeachCard({ card, color }) {
           <Duck mood="teach" size={70} />
           {/* 5.2: "Dica do Canard" em superfície elevada com borda esquerda laranja de 3 (laranja como destaque, não ação). */}
           <View style={{ flex: 1, backgroundColor: t.surface2, borderRadius: radius.md, borderLeftWidth: 3, borderLeftColor: t.accent, padding: 14 }}>
-            <Text style={{ fontFamily: fonts.bodyHeavy, color: t.accentText, fontSize: 13, marginBottom: 4 }}>Dica do Canard</Text>
+            <Text style={{ fontFamily: fonts.bodyHeavy, color: t.accentText, fontSize: fs.meta, marginBottom: 4 }}>Dica do Canard</Text>
             <Rich text={card.tip} size={15} />
           </View>
         </View>

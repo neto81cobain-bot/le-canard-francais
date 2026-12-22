@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, tnum } from '../../theme';
+import { useTheme, fonts, radius, tnum, fs } from '../../theme';
 import { T, ProgressBar, Section, Row, Button, Sheet } from '../../components/ui';
 import PhotoSheet from '../../components/PhotoSheet';
 import SkillHistory from '../../components/SkillHistory';
@@ -53,14 +53,14 @@ export default function Profile() {
             <DuckAvatar size={64} photo={avatarOf(state)} mood={autoMood('happy', state)} />
           </Pressable>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text accessibilityRole="header" numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, color: t.text }}>{state.profile.name || 'Aluno'}</Text>
-            <Text numberOfLines={2} style={[{ fontFamily: fonts.body, fontSize: 13, color: t.text3 }, tnum]}>{cefr} · {lvl.name} · Liga {LEAGUES[state.league.tier].name}{joined ? ` · desde ${joined}` : ''}</Text>
+            <Text accessibilityRole="header" numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: fs.opt, lineHeight: 28, letterSpacing: -0.3, color: t.text }}>{state.profile.name || 'Aluno'}</Text>
+            <Text numberOfLines={2} style={[{ fontFamily: fonts.body, fontSize: fs.meta, color: t.text3 }, tnum]}>{cefr} · {lvl.name} · Liga {LEAGUES[state.league.tier].name}{joined ? ` · desde ${joined}` : ''}</Text>
           </View>
         </View>
         <ProgressBar value={lvl.progress} height={8} color={t.primary} style={{ marginTop: 14 }} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
-          <Text style={[{ fontFamily: fonts.body, fontSize: 12, color: t.text3 }, tnum]}>{lvl.next ? `${lvl.toNext} XP para ${lvl.next.name}` : 'Nível máximo'}</Text>
-          <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 12, color: t.text2 }, tnum]}>{state.xp} XP</Text>
+          <Text style={[{ fontFamily: fonts.body, fontSize: fs.xs, color: t.text3 }, tnum]}>{lvl.next ? `${lvl.toNext} XP para ${lvl.next.name}` : 'Nível máximo'}</Text>
+          <Text style={[{ fontFamily: fonts.bodySemi, fontSize: fs.xs, color: t.text2 }, tnum]}>{state.xp} XP</Text>
         </View>
       </View>
 
@@ -69,7 +69,7 @@ export default function Profile() {
           // 6.5: perfil zerado não é relatório de zeros — mascote, convite e uma ação. Números aparecem depois da 1ª lição.
           <View style={{ marginTop: 24, alignItems: 'center', gap: 12, padding: 24, borderRadius: radius.xl, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
             <Duck mood="happy" size={96} />
-            <Text style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: t.text, textAlign: 'center' }}>Sua primeira lição te espera</Text>
+            <Text style={{ fontFamily: fonts.display, fontSize: fs.opt, lineHeight: 28, color: t.text, textAlign: 'center' }}>Sua primeira lição te espera</Text>
             <T v="small" center>Seus dias seguidos, palavras e conquistas aparecem aqui assim que você terminar a primeira lição.</T>
             <Button title="Começar a primeira lição" onPress={() => router.push('/(tabs)')} style={{ alignSelf: 'stretch' }} />
           </View>
@@ -84,12 +84,12 @@ export default function Profile() {
             ['words', `${Object.keys(state.words).length}`, 'palavras'],
           ].map(([id, v, l], i) => (
             <Pressable key={id} onPress={() => setExplain(id)} accessibilityRole="button" accessibilityLabel={`${v} ${l}. Toque para entender`} style={{ flex: 1, alignItems: 'center', minHeight: 48, justifyContent: 'center', borderLeftWidth: i ? 1 : 0, borderLeftColor: t.border }}>
-              <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 18, lineHeight: 24, color: t.text }, tnum]}>{v}</Text>
-              <Text numberOfLines={2} style={{ fontFamily: fonts.body, fontSize: 12, color: t.text2, textAlign: 'center' }}>{l}</Text>
+              <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.read, lineHeight: 24, color: t.text }, tnum]}>{v}</Text>
+              <Text numberOfLines={2} style={{ fontFamily: fonts.body, fontSize: fs.xs, color: t.text2, textAlign: 'center' }}>{l}</Text>
             </Pressable>
           ))}
         </View>
-        <Text style={[{ fontFamily: fonts.body, fontSize: 12, color: t.text2, marginTop: 6 }, tnum]}>Recorde de ofensiva: {pl(state.streak.best || 0, 'dia', 'dias')}</Text>
+        <Text style={[{ fontFamily: fonts.body, fontSize: fs.xs, color: t.text2, marginTop: 6 }, tnum]}>Recorde de ofensiva: {pl(state.streak.best || 0, 'dia', 'dias')}</Text>
         </>
         )}
         <Sheet visible={!!explain} onClose={() => setExplain(null)} title={{ streak: 'Dias seguidos', euros: 'Euros', lessons: 'Lições', words: 'Palavras' }[explain] || ''}>

@@ -8,7 +8,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, Animated, Easing } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { useTheme, fonts, radius, tnum } from '../theme';
+import { useTheme, fonts, radius, tnum, fs } from '../theme';
 import { T, Button } from './ui';
 import Icon from './Icon';
 import Duck from './Duck';
@@ -56,7 +56,7 @@ export function RecordButton({ rec, idleLabel = 'Toque para gravar' }) {
           return <View key={i} style={{ width: 4, height: h, borderRadius: 2, backgroundColor: rec.recording ? t.accent : t.text3 }} />;
         })}
       </View>
-      {rec.recording ? <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text2 }, tnum]}>{fmt(rec.elapsed)} / {fmt(rec.maxMs || 15000)}</Text> : null}
+      {rec.recording ? <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.btn, color: t.text2 }, tnum]}>{fmt(rec.elapsed)} / {fmt(rec.maxMs || 15000)}</Text> : null}
       <Pressable onPress={() => (rec.recording ? rec.stop() : rec.start())} accessibilityRole="button" accessibilityLabel={rec.recording ? 'Parar a gravação' : 'Gravar sua voz'}>
         <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: rec.recording ? t.btn.accent.bg : t.btn.primary.bg, alignItems: 'center', justifyContent: 'center' }}>
           {rec.recording ? (
@@ -67,7 +67,7 @@ export function RecordButton({ rec, idleLabel = 'Toque para gravar' }) {
         </View>
       </Pressable>
       {/* Rótulo inteiro, nunca "Toque para…" cortado. */}
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text }}>{rec.recording ? 'Toque para parar' : idleLabel}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text }}>{rec.recording ? 'Toque para parar' : idleLabel}</Text>
       {rec.recording ? <T v="caption" color={t.text3}>Para sozinho quando você terminar de falar</T> : null}
     </View>
   );
@@ -107,7 +107,7 @@ function ScoreRing({ score, color }) {
         <Circle cx={S / 2} cy={S / 2} r={R} stroke={t.progressTrack} strokeWidth={SW} fill="none" />
         <AnimatedCircle cx={S / 2} cy={S / 2} r={R} stroke={color} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${C} ${C}`} strokeDashoffset={v.interpolate({ inputRange: [0, 100], outputRange: [C, 0] })} />
       </Svg>
-      <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 32, color: t.text }, tnum]}>{shown}</Text>
+      <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.xxl, color: t.text }, tnum]}>{shown}</Text>
     </View>
   );
 }
@@ -119,12 +119,12 @@ function ListenPair({ fr, myUri, onPlayMine }) {
     <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>
       <Pressable onPress={() => speak(fr)} accessibilityRole="button" accessibilityLabel="Ouvir o modelo" style={btn}>
         <Icon name="volume" size={18} color={t.text} />
-        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text }}>Modelo</Text>
+        <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn, color: t.text }}>Modelo</Text>
       </Pressable>
       {myUri ? (
         <Pressable onPress={onPlayMine} accessibilityRole="button" accessibilityLabel="Ouvir minha voz" style={btn}>
           <Icon name="mic" size={18} color={t.text} />
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text }}>Minha voz</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn, color: t.text }}>Minha voz</Text>
         </Pressable>
       ) : null}
     </View>
@@ -181,7 +181,7 @@ export function PronunciationResult({ res, fr, myUri, onPlayMine, onRetry, onNex
           </Pressable>
         )}
         <Duck mood="listen" size={72} />
-        <Text style={{ fontFamily: fonts.display, fontSize: 24, lineHeight: 30, color: t.text }}>Ficou parecido?</Text>
+        <Text style={{ fontFamily: fonts.display, fontSize: fs.xl, lineHeight: 30, color: t.text }}>Ficou parecido?</Text>
         <T v="small" center color={t.text2}>Ouça o modelo e depois a sua voz. Compare o ritmo e os sons.</T>
         <ListenPair fr={fr} myUri={myUri} onPlayMine={onPlayMine} />
         <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>
@@ -203,12 +203,12 @@ export function PronunciationResult({ res, fr, myUri, onPlayMine, onRetry, onNex
         <ScoreRing score={score} color={band.color} />
         <Duck mood={score >= 80 ? 'celebrate' : score >= 60 ? 'happy' : 'comfort'} size={72} />
       </View>
-      <Text style={{ fontFamily: fonts.display, fontSize: 24, lineHeight: 30, color: t.text }}>{band.label}</Text>
+      <Text style={{ fontFamily: fonts.display, fontSize: fs.xl, lineHeight: 30, color: t.text }}>{band.label}</Text>
       {res.words?.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 4, justifyContent: 'center' }}>
           {res.words.map((w, k) => (
             <Pressable key={k} onPress={() => speak(w.display)} accessibilityRole="button" accessibilityLabel={`Ouvir ${w.display}${w.status === 'good' ? '' : w.status === 'close' ? ', quase' : ', treinar'}`} style={{ minHeight: 40, justifyContent: 'center' }}>
-              <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: 20, lineHeight: 28, color: w.status === 'bad' ? t.error : t.text, textDecorationLine: w.status === 'good' ? 'none' : 'underline', textDecorationStyle: w.status === 'close' ? 'dotted' : 'solid', textDecorationColor: w.status === 'close' ? t.gold : t.error }}>{w.display}</Text>
+              <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: fs.lg, lineHeight: 28, color: w.status === 'bad' ? t.error : t.text, textDecorationLine: w.status === 'good' ? 'none' : 'underline', textDecorationStyle: w.status === 'close' ? 'dotted' : 'solid', textDecorationColor: w.status === 'close' ? t.gold : t.error }}>{w.display}</Text>
             </Pressable>
           ))}
         </View>

@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, Switch, TextInput, Linking } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation, fs } from '../theme';
 import { T, Screen, Button, Sheet, Chip } from '../components/ui';
 import Duck from '../components/Duck';
 import { REMINDER_KINDS, defaultReminders, testReminder, ensurePermission, notifPermission } from '../services/notifications';
@@ -25,13 +25,13 @@ function Stepper({ value, onChange, min, max, step = 1 }) {
   const t = useTheme();
   const btn = (d) => (
     <Pressable onPress={() => { const n = value + d; onChange(n > max ? min : n < min ? max : n); }} hitSlop={6} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 22, color: t.text }}>{d > 0 ? '+' : '−'}</Text>
+      <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.opt, color: t.text }}>{d > 0 ? '+' : '−'}</Text>
     </Pressable>
   );
   return (
     <View style={{ alignItems: 'center', gap: 6 }}>
       {btn(step)}
-      <Text style={{ fontFamily: fonts.display, fontSize: 40, color: t.text, minWidth: 64, textAlign: 'center' }}>{pad(value)}</Text>
+      <Text style={{ fontFamily: fonts.display, fontSize: fs.big, color: t.text, minWidth: 64, textAlign: 'center' }}>{pad(value)}</Text>
       {btn(-step)}
     </View>
   );
@@ -78,7 +78,7 @@ export default function Reminders() {
           return (
             <Pressable key={r.id} onPress={() => setEdit({ ...r })} style={{ ...elevation(t, 1), flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, opacity: r.enabled ? 1 : 0.6 }}>
               <View style={{ alignItems: 'center', width: 70 }}>
-                {r.auto ? <Icon name="sparkles" size={24} color={t.primary} /> : <Text style={{ fontFamily: fonts.display, fontSize: 24, color: t.text }}>{`${pad(r.hour)}:${pad(r.minute)}`}</Text>}
+                {r.auto ? <Icon name="sparkles" size={24} color={t.primary} /> : <Text style={{ fontFamily: fonts.display, fontSize: fs.xl, color: t.text }}>{`${pad(r.hour)}:${pad(r.minute)}`}</Text>}
                 {r.auto ? <T v="caption">{usual != null ? `~${usual}h` : 'auto'}</T> : null}
               </View>
               <View style={{ flex: 1, gap: 2 }}>
@@ -116,7 +116,7 @@ export default function Reminders() {
             {!edit.auto || usual == null ? (
               <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 10 }}>
                 <Stepper value={edit.hour} min={0} max={23} onChange={(h) => setEdit({ ...edit, hour: h })} />
-                <Text style={{ fontFamily: fonts.display, fontSize: 40, color: t.text3 }}>:</Text>
+                <Text style={{ fontFamily: fonts.display, fontSize: fs.big, color: t.text3 }}>:</Text>
                 <Stepper value={edit.minute - (edit.minute % 5)} min={0} max={55} step={5} onChange={(m) => setEdit({ ...edit, minute: m })} />
               </View>
             ) : null}
@@ -154,9 +154,9 @@ export default function Reminders() {
 
             <View style={{ gap: 6 }}>
               <T v="label">Nome (opcional)</T>
-              <TextInput value={edit.label} onChangeText={(v) => setEdit({ ...edit, label: v })} placeholder="Ex.: Francês no almoço" placeholderTextColor={t.text3} style={{ backgroundColor: t.bg, borderRadius: radius.md, padding: 12, fontFamily: fonts.bodyBold, fontSize: 16, color: t.text, borderWidth: 1, borderColor: t.border }} />
+              <TextInput value={edit.label} onChangeText={(v) => setEdit({ ...edit, label: v })} placeholder="Ex.: Francês no almoço" placeholderTextColor={t.text3} style={{ backgroundColor: t.bg, borderRadius: radius.md, padding: 12, fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text, borderWidth: 1, borderColor: t.border }} />
               {edit.kind === 'custom' ? (
-                <TextInput value={edit.text} onChangeText={(v) => setEdit({ ...edit, text: v })} placeholder="Ex.: Bora, Raimundo! 10 minutinhos de francês 🇫🇷" placeholderTextColor={t.text3} multiline style={{ backgroundColor: t.bg, borderRadius: radius.md, padding: 12, minHeight: 70, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 16, color: t.text, borderWidth: 1, borderColor: t.border }} />
+                <TextInput value={edit.text} onChangeText={(v) => setEdit({ ...edit, text: v })} placeholder="Ex.: Bora, Raimundo! 10 minutinhos de francês 🇫🇷" placeholderTextColor={t.text3} multiline style={{ backgroundColor: t.bg, borderRadius: radius.md, padding: 12, minHeight: 70, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text, borderWidth: 1, borderColor: t.border }} />
               ) : null}
             </View>
 

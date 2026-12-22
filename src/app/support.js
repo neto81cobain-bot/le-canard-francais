@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import { Alert } from '../services/dialog';
 import * as Clipboard from 'expo-clipboard';
 import Svg, { Rect } from 'react-native-svg';
-import { useTheme, fonts, ART, radius } from '../theme';
+import { useTheme, fonts, ART, radius, fs } from '../theme';
 import { Screen, T, Card, Button, Bubble } from '../components/ui';
 import Duck from '../components/Duck';
 import { CONFIG } from '../services/config';
@@ -39,7 +39,7 @@ export default function Support() {
       </Card>
       <Card style={{ marginTop: 14, gap: 6 }}>
         <T v="label">Chave aleatória</T>
-        <Text selectable style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text }}>{CONFIG.pixKey}</Text>
+        <Text selectable style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn, color: t.text }}>{CONFIG.pixKey}</Text>
         <T v="small">{CONFIG.pixName} · {CONFIG.pixBank}</T>
         <Button title="Copiar só a chave" small variant="secondary" icon="copy" onPress={() => { Clipboard.setStringAsync(CONFIG.pixKey); Alert.alert('Chave copiada!'); }} style={{ marginTop: 6 }} />
       </Card>

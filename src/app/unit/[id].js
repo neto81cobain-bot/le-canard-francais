@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '../../store';
-import { useTheme, fonts, unitColors, tnum } from '../../theme';
+import { useTheme, fonts, unitColors, tnum, fs } from '../../theme';
 import { Screen, T, Button, ProgressBar } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { TeachCard } from '../../components/Rich';
@@ -50,7 +50,7 @@ export default function UnitGuide() {
               accessibilityLabel={l.title}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: t.border, opacity: locked ? 0.5 : pressed ? 0.7 : 1 })}
             >
-              <Text style={[{ width: 24, fontFamily: fonts.bodyBold, fontSize: 15, color: t.text3 }, tnum]}>{i + 1}</Text>
+              <Text style={[{ width: 24, fontFamily: fonts.bodyBold, fontSize: fs.btn, color: t.text3 }, tnum]}>{i + 1}</Text>
               <View style={{ flex: 1, gap: 2 }}>
                 <T v="bodyBold">{l.title}</T>
                 <T v="small" numberOfLines={2}>{l.goal}</T>
@@ -109,7 +109,7 @@ export default function UnitGuide() {
                       ) : isCur ? (
                         <Icon name="play" size={16} color={t.primary} fill={t.primary} />
                       ) : (
-                        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.text3 }, tnum]}>{i + 1}</Text>
+                        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.meta, color: t.text3 }, tnum]}>{i + 1}</Text>
                       )}
                     </Pressable>
                   );

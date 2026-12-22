@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, ScrollView, useWindowDimensions } from 'react-native';
 import { router, useSegments } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts, palette, tnum, radius } from '../theme';
+import { useTheme, fonts, palette, tnum, radius, fs } from '../theme';
 import { T, Ring, ProgressBar, Button, Row } from './ui';
 import Icon from './Icon';
 import Duck, { DuckAvatar, autoMood } from './Duck';
@@ -87,15 +87,15 @@ export function Sidebar() {
       <Pressable onPress={() => go('/')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 8, marginBottom: 22, cursor: 'pointer' }}>
         <Duck size={44} head noBadge />
         <View>
-          <Text style={{ fontFamily: fonts.display, fontSize: 22, color: t.mode === 'dark' ? t.text : palette.navy, lineHeight: 24 }}>Le canard</Text>
-          <Text style={{ fontFamily: fonts.display, fontSize: 22, color: t.mode === 'dark' ? t.accent : palette.red, lineHeight: 24 }}>français</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: fs.opt, color: t.mode === 'dark' ? t.text : palette.navy, lineHeight: 24 }}>Le canard</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: fs.opt, color: t.mode === 'dark' ? t.accent : palette.red, lineHeight: 24 }}>français</Text>
         </View>
       </Pressable>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 4 }} style={{ flex: 1 }}>
         {MAIN.map((it) => (
           <NavItem key={it.key} t={t} active={current === it.key} label={it.label} icon={it.icon} onPress={() => go(it.href)} />
         ))}
-        <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.text3, marginTop: 18, marginBottom: 4, paddingHorizontal: 14 }} accessibilityRole="header">Mais</Text>
+        <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.xs, color: t.text3, marginTop: 18, marginBottom: 4, paddingHorizontal: 14 }} accessibilityRole="header">Mais</Text>
         {MORE.map((it) => (
           <NavItem key={it.key} t={t} active={current === it.key} label={it.label} emoji={it.emoji} onPress={() => go(it.href)} />
         ))}
@@ -103,8 +103,8 @@ export function Sidebar() {
       <Pressable onPress={() => go('/perfil')} style={({ hovered }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: radius.md, backgroundColor: hovered ? t.surface2 : 'transparent', marginTop: 8, cursor: 'pointer' })}>
         <DuckAvatar size={36} photo={avatarOf(state)} mood={autoMood('happy', state)} />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: t.text }}>{(state.profile?.name || 'Você').split(' ')[0]}</Text>
-          <Text numberOfLines={1} style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: t.text3 }}>{`${levelInfo(state.xp).pt} · ${state.xp} XP`}</Text>
+          <Text numberOfLines={1} style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.sm, color: t.text }}>{(state.profile?.name || 'Você').split(' ')[0]}</Text>
+          <Text numberOfLines={1} style={{ fontFamily: fonts.bodySemi, fontSize: fs.xs, color: t.text3 }}>{`${levelInfo(state.xp).pt} · ${state.xp} XP`}</Text>
         </View>
       </Pressable>
     </View>
@@ -140,7 +140,7 @@ export function RightRail() {
         {stats.map(([ic, v, c, l]) => (
           <Pressable key={ic} onPress={() => router.navigate('/perfil')} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, cursor: 'pointer' }} accessibilityLabel={`${v} ${l}`}>
             <Icon name={ic} size={20} color={c} stroke={2} />
-            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 17, color: t.text }, tnum]}>{v}</Text>
+            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.fr, color: t.text }, tnum]}>{v}</Text>
           </Pressable>
         ))}
       </View>
@@ -148,7 +148,7 @@ export function RightRail() {
       {next ? (
         <Panel t={t}>
           <T v="label">{next.test ? 'Teste da unidade' : `Continuar · Unidade ${next.unit.number}`}</T>
-          <Text style={{ fontFamily: fonts.display, fontSize: 20, lineHeight: 27, color: t.text }} numberOfLines={2}>{next.test ? next.unit.title : next.lesson.title}</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: fs.lg, lineHeight: 27, color: t.text }} numberOfLines={2}>{next.test ? next.unit.title : next.lesson.title}</Text>
           <Button title={next.test ? 'Fazer o teste' : 'Começar lição'} icon="play" onPress={startNext} small />
         </Panel>
       ) : null}
@@ -168,7 +168,7 @@ export function RightRail() {
       <Panel t={t}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <T v="bodyBold">Missões do dia</T>
-          <Pressable onPress={() => router.navigate('/')} style={{ cursor: 'pointer' }}><Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.text2, textDecorationLine: 'underline' }}>Ver tudo</Text></Pressable>
+          <Pressable onPress={() => router.navigate('/')} style={{ cursor: 'pointer' }}><Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.meta, color: t.text2, textDecorationLine: 'underline' }}>Ver tudo</Text></Pressable>
         </View>
         {missions.map((m) => (
           <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -189,7 +189,7 @@ export function RightRail() {
         </View>
         <ProgressBar value={lv.progress} />
         <Pressable onPress={() => router.push('/placement')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.link, textDecorationLine: 'underline' }}>Fazer o teste de nível (A1 → C1)</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.link, textDecorationLine: 'underline' }}>Fazer o teste de nível (A1 → C1)</Text>
         </Pressable>
       </Panel>
 
@@ -201,7 +201,7 @@ export function RightRail() {
           ['Esc', 'voltar'],
         ].map(([k, v]) => (
           <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.text, borderWidth: 1, borderColor: t.border, borderRadius: 7, paddingHorizontal: 7, paddingVertical: 2, minWidth: 48, textAlign: 'center' }}>{k}</Text>
+            <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.xs, color: t.text, borderWidth: 1, borderColor: t.border, borderRadius: 7, paddingHorizontal: 7, paddingVertical: 2, minWidth: 48, textAlign: 'center' }}>{k}</Text>
             <T v="small">{v}</T>
           </View>
         ))}

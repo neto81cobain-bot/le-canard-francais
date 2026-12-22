@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { createAudioPlayer } from 'expo-audio';
 import { useStore } from '../store';
-import { useTheme, fonts, tnum, radius } from '../theme';
+import { useTheme, fonts, tnum, radius, fs } from '../theme';
 import { LinearGradient } from 'expo-linear-gradient';
 import { RecordButton, Evaluating, PronunciationResult } from '../components/Pronunciation';
 import { Screen, T, Card, ProgressBar } from '../components/ui';
@@ -98,7 +98,7 @@ export default function SpeakScreen() {
                   <Pressable key={id} onPress={() => { setCat(id); setI(0); setRes(null); setMyUri(null); }} accessibilityRole="button" accessibilityState={{ selected: on }}
                     style={{ minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: on ? t.primarySoft : t.surface, borderWidth: on ? 2 : 1, borderColor: on ? t.primary : t.border }}>
                     {on ? <Icon name="check" size={14} color={t.primary} stroke={2.6} /> : null}
-                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: on ? t.primary : t.text2 }}>{lv ? `${label} · ${lv}` : label}</Text>
+                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: on ? t.primary : t.text2 }}>{lv ? `${label} · ${lv}` : label}</Text>
                   </Pressable>
                 );
               })}
@@ -120,10 +120,10 @@ export default function SpeakScreen() {
             <AudioButton text={phrase.fr} size={56} />
             <AudioButton text={phrase.fr} size={44} slow />
             <View style={{ flex: 1 }} />
-            <Text style={[{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: 13 }, tnum]}>{(i % pool.length) + 1} de {pool.length}</Text>
+            <Text style={[{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: fs.meta }, tnum]}>{(i % pool.length) + 1} de {pool.length}</Text>
           </View>
-          <SpeakableText text={phrase.fr} style={{ fontSize: 28, lineHeight: 38 }} />
-          {phrase.read ? <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text2 }}>Leia: {phrase.read}</Text> : null}
+          <SpeakableText text={phrase.fr} style={{ fontSize: fs.prompt, lineHeight: 38 }} />
+          {phrase.read ? <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn, color: t.text2 }}>Leia: {phrase.read}</Text> : null}
           <T v="small">{phrase.pt}</T>
         </Card>
       ) : null}

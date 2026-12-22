@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts } from '../theme';
+import { useTheme, fonts, fs } from '../theme';
 import { T, Screen, Tap, Chip, Button, Sheet, ProgressBar } from '../components/ui';
 import Duck from '../components/Duck';
 import Icon from '../components/Icon';
@@ -24,8 +24,8 @@ export default function Vocab() {
         <View style={{ flex: 1, gap: 4 }}>
           <T v="bodyBold">Palavras por assunto, com imagem e som.</T>
           <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap' }}>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: GENDER_COLORS.m }}>le · masculino</Text>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: GENDER_COLORS.f }}>la · feminino</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: GENDER_COLORS.m }}>le · masculino</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: GENDER_COLORS.f }}>la · feminino</Text>
           </View>
         </View>
       </View>
@@ -52,14 +52,14 @@ export default function Vocab() {
             <View style={{ gap: 6, marginTop: 12 }}>
               {theme.words.map((w) => (
                 <View key={w.fr} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
-                  <Text style={{ fontSize: 22, width: 30, textAlign: 'center' }}>{w.emoji}</Text>
+                  <Text style={{ fontSize: fs.opt, width: 30, textAlign: 'center' }}>{w.emoji}</Text>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 16, color: genderColor(w.fr, t.text) }}>{w.fr}</Text>
+                    <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.md, color: genderColor(w.fr, t.text) }}>{w.fr}</Text>
                     <T v="small">{w.pt}</T>
                   </View>
                   <AudioButton text={w.fr} size={34} />
                   <Pressable onPress={() => actions.toggleSaved({ fr: w.fr, pt: w.pt })} hitSlop={8}>
-                    <Text style={{ fontSize: 18, opacity: state.saved.find((c) => c.fr === w.fr) ? 1 : 0.35 }}>🔖</Text>
+                    <Text style={{ fontSize: fs.read, opacity: state.saved.find((c) => c.fr === w.fr) ? 1 : 0.35 }}>🔖</Text>
                   </Pressable>
                 </View>
               ))}

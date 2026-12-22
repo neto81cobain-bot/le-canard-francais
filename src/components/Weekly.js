@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Share } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, tnum } from '../theme';
+import { useTheme, fonts, tnum, fs } from '../theme';
 import { T, ProgressBar, Button } from './ui';
 import Icon from './Icon';
 import { weeklyProgress, weeklyChallenge, SHOP } from '../store/logic';
@@ -29,7 +29,7 @@ export function WeeklyChallengeCard({ style }) {
       <T v="label">Desafio da semana</T>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
         <T v="h3" style={{ flex: 1 }}>{p.title}</T>
-        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2 }, tnum]}>{claimed ? 'Feito' : `+${p.coins} euros`}</Text>
+        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.text2 }, tnum]}>{claimed ? 'Feito' : `+${p.coins} euros`}</Text>
       </View>
       <T v="small">{p.desc}</T>
       <ProgressBar value={p.pct} style={{ marginTop: 4 }} />
@@ -75,7 +75,7 @@ export function WeeklySummaryCard({ week, title = 'Resumo da semana passada', st
       {rows.map(([e, l, v], i) => (
         <View key={l} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40, borderBottomWidth: i === rows.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
           <T v="body" color={t.text2} style={{ flex: 1 }}>{l}</T>
-          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text }, tnum]}>{v}</Text>
+          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text }, tnum]}>{v}</Text>
         </View>
       ))}
       <Button title={isNow ? 'Compartilhar imagem' : 'Compartilhar'} icon="send" small variant="secondary" onPress={share} style={{ marginTop: 8 }} />
@@ -147,13 +147,13 @@ export function WeeklyPlanCard({ style }) {
     <View style={[{ gap: 4 }, style]}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 4 }}>
         <T v="h3" style={{ flex: 1 }}>Seu plano da semana</T>
-        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2 }, tnum]}>{done}/{plan.length}</Text>
+        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.text2 }, tnum]}>{done}/{plan.length}</Text>
       </View>
       {plan.map((p, i) => (
         <View key={p.field} style={{ gap: 8, paddingVertical: 12, borderBottomWidth: i === plan.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
             <T v="body" color={p.done ? t.text3 : t.text} style={{ flex: 1 }}>{p.label.charAt(0).toUpperCase() + p.label.slice(1)}{p.boost ? ' · seu foco' : ''}</T>
-            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2 }, tnum]}>{Math.min(p.value, p.target)}/{p.target}</Text>
+            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.text2 }, tnum]}>{Math.min(p.value, p.target)}/{p.target}</Text>
           </View>
           <ProgressBar value={Math.min(1, p.value / p.target)} />
         </View>

@@ -6,7 +6,7 @@ import { View, ScrollView, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, tnum, type, space } from '../../theme';
+import { useTheme, fonts, radius, tnum, type, space, fs } from '../../theme';
 import { T, Tap, IconTile, Sheet } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { DuckAvatar, autoMood } from '../../components/Duck';
@@ -91,7 +91,7 @@ export default function Learn() {
             <Pressable key={p.id} onPress={() => setExplain(p.id)} accessibilityRole="button" accessibilityLabel={`${p.a11y}. Toque para entender`}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
               <Icon name={p.icon} size={16} color={p.c} fill={p.c} stroke={2} />
-              <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: t.text }, tnum]}>{p.label}</Text>
+              <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.btn, lineHeight: 20, color: t.text }, tnum]}>{p.label}</Text>
             </Pressable>
           ))}
         </View>
@@ -190,7 +190,7 @@ export default function Learn() {
               <View style={{ flex: 1, gap: 2 }}>
                 <T v="bodyBold">{state.streak.count > 0 ? `Mantenha seus ${pl(state.streak.count, 'dia', 'dias')} seguidos` : 'Comece sua ofensiva hoje'}</T>
                 <T v="small" color={t.text}>Uma rodada de 5 minutos já conta para hoje.</T>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: t.link, marginTop: 4 }}>Fazer o treino de 5 min</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, lineHeight: 22, color: t.link, marginTop: 4 }}>Fazer o treino de 5 min</Text>
               </View>
             </Tap>
           </Appear>

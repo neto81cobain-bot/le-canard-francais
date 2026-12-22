@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, Text, ActivityIndicator, Pressable } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius } from '../theme';
+import { useTheme, fonts, radius, fs } from '../theme';
 import { T, ProgressBar } from './ui';
 import { UNITS } from '../content';
 import { pl } from '../services/plural';
@@ -41,7 +41,7 @@ export default function Certificates() {
           <T v="bodyBold" style={{ flex: 1 }}>Certificado {lv.level}</T>
           <Pressable onPress={() => go(lv)} disabled={!!busy} accessibilityRole="button" accessibilityLabel={`Baixar certificado ${lv.level}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 48 }}>
             {busy === lv.level ? <ActivityIndicator color={t.text2} /> : <Icon name="download" size={16} color={t.text} />}
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text }}>{busy === lv.level ? 'Gerando…' : 'Baixar'}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.text }}>{busy === lv.level ? 'Gerando…' : 'Baixar'}</Text>
           </Pressable>
         </View>
       ))}

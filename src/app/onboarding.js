@@ -5,7 +5,7 @@ import { Alert } from '../services/dialog';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, tnum } from '../theme';
+import { useTheme, fonts, radius, tnum, fs } from '../theme';
 import { T, Button, ProgressBar, Tap, Bubble } from '../components/ui';
 import Duck from '../components/Duck';
 import Icon from '../components/Icon';
@@ -57,14 +57,14 @@ function MicroLesson({ onDone }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <ProgressBar value={(i + (chosen ? 1 : 0)) / MICRO.length} style={{ flex: 1 }} height={6} />
         <Pressable onPress={onDone} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.link }}>Pular</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.link }}>Pular</Text>
         </Pressable>
       </View>
       <T v="label" style={[{ marginTop: 20 }, tnum]}>Sua primeira aula · {i + 1} de {MICRO.length}</T>
       <T v="h2" style={{ marginTop: 6 }}>O que isto significa?</T>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
         <AudioButton key={q.fr} text={q.fr} size={52} autoPlay />
-        <Text accessibilityLanguage="fr-FR" style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: 26, lineHeight: 32, color: t.text }}>{q.fr}</Text>
+        <Text accessibilityLanguage="fr-FR" style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: fs.frq, lineHeight: 32, color: t.text }}>{q.fr}</Text>
       </View>
       {/* A legenda mora junto do card de áudio, não sozinha no rodapé. */}
       <T v="caption" color={t.text2} style={{ marginTop: 6 }}>Toque no alto-falante para ouvir de novo</T>
@@ -238,7 +238,7 @@ export default function Onboarding() {
         ) : <View style={{ width: 24 }} />}
         <ProgressBar value={(step + 1) / total} style={{ flex: 1 }} height={6} />
         {/* 6.4: contador como na primeira aula. */}
-        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.text2 }, tnum]}>{step + 1} de {total}</Text>
+        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.meta, color: t.text2 }, tnum]}>{step + 1} de {total}</Text>
       </View>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 140 }} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginBottom: 24 }}>
@@ -277,7 +277,7 @@ export default function Onboarding() {
               importantForAutofill="no"
               textContentType="none"
               accessibilityLabel="Seu nome"
-              style={{ fontFamily: fonts.bodyBold, fontSize: 20, color: t.text, backgroundColor: t.surface, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, paddingHorizontal: 16, minHeight: 56 }}
+              style={{ fontFamily: fonts.bodyBold, fontSize: fs.lg, color: t.text, backgroundColor: t.surface, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, paddingHorizontal: 16, minHeight: 56 }}
             />
             {state.auth && name && name === (state.auth.name || '').split(' ')[0] ? <T v="caption" color={t.text2}>Nome da sua conta Google · pode editar</T> : null}
           </View>
@@ -313,7 +313,7 @@ export default function Onboarding() {
                   const on = time.label === tm.label;
                   return (
                     <Tap key={tm.label} onPress={() => setTime(tm)} accessibilityState={{ selected: on }} style={{ flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderWidth: on ? 1.5 : 1, borderColor: on ? t.text : t.border, backgroundColor: on ? t.surface2 : t.surface }}>
-                      <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 16, color: on ? t.text : t.text2 }, tnum]}>{tm.label}</Text>
+                      <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: on ? t.text : t.text2 }, tnum]}>{tm.label}</Text>
                     </Tap>
                   );
                 })}

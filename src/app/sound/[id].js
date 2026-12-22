@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius } from '../../theme';
+import { useTheme, fonts, radius, fs } from '../../theme';
 import { Screen, T, Button, Card } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { AudioButton, Appear } from '../../components/extras';
@@ -56,7 +56,7 @@ function PairGame({ sound, onScore }) {
           const st = picked ? (w === r.answer ? 'ok' : w === picked ? 'bad' : null) : null;
           return (
             <Pressable key={w} onPress={() => choose(w)} style={{ flex: 1, alignItems: 'center', padding: 18, borderRadius: radius.lg, borderWidth: 1, borderColor: st === 'ok' ? t.success : st === 'bad' ? t.error : t.border, backgroundColor: st === 'ok' ? t.successSoft : st === 'bad' ? t.errorSoft : t.surface }}>
-              <Text style={{ fontFamily: fonts.displayItalic, fontSize: 22, color: t.text }}>{w}</Text>
+              <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.opt, color: t.text }}>{w}</Text>
             </Pressable>
           );
         })}
@@ -81,14 +81,14 @@ export default function SoundScreen() {
       <Appear delay={80}>
         <View style={{ marginTop: 32, gap: 8 }}>
           <T v="label">A regra</T>
-          <Text style={{ fontFamily: fonts.display, color: t.text, fontSize: 20, lineHeight: 28 }}>{s.rule}</Text>
+          <Text style={{ fontFamily: fonts.display, color: t.text, fontSize: fs.lg, lineHeight: 28 }}>{s.rule}</Text>
         </View>
       </Appear>
       <T v="h3" style={{ marginTop: 32, marginBottom: 12 }}>Como fazer</T>
       <View style={{ gap: 8 }}>
         {s.how.map((h, i) => (
           <View key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-            <Text style={{ width: 20, color: t.text3, fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 24, fontVariant: ['tabular-nums'] }}>{i + 1}</Text>
+            <Text style={{ width: 20, color: t.text3, fontFamily: fonts.bodyBold, fontSize: fs.btn, lineHeight: 24, fontVariant: ['tabular-nums'] }}>{i + 1}</Text>
             <View style={{ flex: 1 }}><Rich text={h} /></View>
           </View>
         ))}
@@ -106,8 +106,8 @@ export default function SoundScreen() {
           <Pressable key={e.w} onPress={() => speak(e.w)} style={{ width: '47%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 1, borderColor: t.border, padding: 12 }}>
             <Icon name="volume" size={18} color={s.color} />
             <View>
-              <Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, color: t.text }}>{e.w}</Text>
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: s.color }}>[{e.r}]</Text>
+              <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.read, color: t.text }}>{e.w}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.meta, color: s.color }}>[{e.r}]</Text>
             </View>
           </Pressable>
         ))}
@@ -120,7 +120,7 @@ export default function SoundScreen() {
           <View key={p.join()} style={{ flexDirection: 'row', gap: 8 }}>
             {p.map((w) => (
               <Pressable key={w} onPress={() => speak(w)} style={{ flex: 1, alignItems: 'center', padding: 12, borderRadius: radius.md, backgroundColor: t.surface2 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="volume" size={16} color={t.text3} /><Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, lineHeight: 24, color: t.text }}>{w}</Text></View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="volume" size={16} color={t.text3} /><Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.read, lineHeight: 24, color: t.text }}>{w}</Text></View>
               </Pressable>
             ))}
           </View>

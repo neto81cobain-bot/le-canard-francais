@@ -4,7 +4,7 @@ import { View, Text, TextInput, Pressable } from 'react-native';
 import { Alert } from '../services/dialog';
 import { useOnline } from '../services/net';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, tnum } from '../theme';
+import { useTheme, fonts, radius, tnum, fs } from '../theme';
 import Icon from '../components/Icon';
 import { T, Screen, Button, Chip } from '../components/ui';
 import Duck from '../components/Duck';
@@ -117,10 +117,10 @@ export default function Diary() {
       <View style={{ marginTop: 32, gap: 8 }}>
         <T v="label">Tema de hoje</T>
         <T v="h3">{prompt.pt}</T>
-        <Text style={{ fontFamily: fonts.displayItalic, fontSize: 16, color: t.text2 }}>{prompt.fr}</Text>
+        <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.md, color: t.text2 }}>{prompt.fr}</Text>
         {!res ? (
           <Pressable onPress={() => reset(true)} hitSlop={8} style={{ marginTop: 4 }}>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text, textDecorationLine: 'underline' }}>Outro tema</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.text, textDecorationLine: 'underline' }}>Outro tema</Text>
           </Pressable>
         ) : null}
       </View>
@@ -136,7 +136,7 @@ export default function Diary() {
             multiline
             {...FRENCH_INPUT}
             autoCapitalize="sentences"
-            style={{ marginTop: 14, minHeight: 170, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 18, lineHeight: 26, color: t.text, backgroundColor: t.surface, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, padding: 16 }}
+            style={{ marginTop: 14, minHeight: 170, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: fs.read, lineHeight: 26, color: t.text, backgroundColor: t.surface, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, padding: 16 }}
           />
           <AccentBar onInsert={insert} />
           <T v="caption" style={{ marginTop: 6 }}>{words} palavra{words === 1 ? '' : 's'} · meta: {level === 'A1' ? 15 : level === 'A2' ? 25 : 40}+</T>
@@ -148,7 +148,7 @@ export default function Diary() {
           ) : null}
           <Button title={busy ? 'Corrigindo…' : ai && !online ? 'Guardar e corrigir depois' : ai ? 'Corrigir meu texto' : 'Terminei, comparar'} icon="check" loading={busy} disabled={busy} style={{ marginTop: 14 }} onPress={submit} />
           <Pressable onPress={() => setShowModel((x) => !x)} style={{ alignSelf: 'center', marginTop: 12 }}>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2, textDecorationLine: 'underline' }}>{showModel ? 'Esconder exemplo' : 'Travou? Ver um exemplo'}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.text2, textDecorationLine: 'underline' }}>{showModel ? 'Esconder exemplo' : 'Travou? Ver um exemplo'}</Text>
           </Pressable>
           {showModel ? <ModelCard prompt={prompt} /> : null}
         </>
@@ -178,7 +178,7 @@ export default function Diary() {
           ) : (
             <>
               <View style={{ gap: 4, marginTop: 24, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border }}>
-                <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 40, lineHeight: 46, color: res.score < 50 ? t.error : t.text }, tnum]}>{res.score}</Text>
+                <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.big, lineHeight: 46, color: res.score < 50 ? t.error : t.text }, tnum]}>{res.score}</Text>
                 <T v="caption">nota para o nível {level}</T>
                 {res.praise ? <T v="body" style={{ marginTop: 8 }}>{res.praise}</T> : null}
               </View>
@@ -187,14 +187,14 @@ export default function Diary() {
                   <T v="label" style={{ flex: 1 }}>Versão corrigida</T>
                   <AudioButton text={res.corrected} size={36} />
                 </View>
-                <Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, lineHeight: 26, color: t.text }}>{res.corrected}</Text>
+                <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.read, lineHeight: 26, color: t.text }}>{res.corrected}</Text>
               </View>
               {res.errors.length ? (
                 <View style={{ gap: 12, marginTop: 24, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border }}>
                   <T v="label" style={tnum}>O que corrigir ({res.errors.length})</T>
                   {res.errors.map((e, i) => (
                     <View key={i} style={{ gap: 2 }}>
-                      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15 }}>
+                      <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn }}>
                         <Text style={{ color: t.error, textDecorationLine: 'line-through' }}>{e.wrong}</Text>
                         <Text style={{ color: t.text3 }}>  →  </Text>
                         <Text style={{ color: t.success }}>{e.right}</Text>
@@ -258,7 +258,7 @@ function ModelCard({ prompt }) {
         <T v="label" style={{ flex: 1 }}>Exemplo do Canard</T>
         <AudioButton text={prompt.model} size={34} />
       </View>
-      <Text style={{ fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 25, color: t.text }}>{prompt.model}</Text>
+      <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.fr, lineHeight: 25, color: t.text }}>{prompt.model}</Text>
     </View>
   );
 }

@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, Pressable, Animated } from 'react-native';
 import { Tabs, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, fonts, minTouch, motion } from '../../theme';
+import { useTheme, fonts, minTouch, motion, fs } from '../../theme';
 import { a11y } from '../../services/a11y';
 import Icon from '../../components/Icon';
 import { fx } from '../../services/feedback';
@@ -43,7 +43,7 @@ function TabItem({ cfg, focused, onPress }) {
           <Icon name={focused ? cfg.icon + '_on' : cfg.icon} size={22} color={color} fill={focused ? color : 'none'} stroke={2.2} />
         </View>
       </View>
-      <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: focused ? fonts.bodyBold : fonts.bodySemi, fontSize: 12, lineHeight: 16, letterSpacing: 0.1, color: focused ? t.text : t.text3 }}>{cfg.label}</Text>
+      <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: focused ? fonts.bodyBold : fonts.bodySemi, fontSize: fs.xs, lineHeight: 16, letterSpacing: 0.1, color: focused ? t.text : t.text3 }}>{cfg.label}</Text>
     </Pressable>
   );
 }

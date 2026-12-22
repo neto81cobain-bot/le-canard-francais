@@ -5,7 +5,7 @@ import { Alert, toast } from '../services/dialog';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
-import { useTheme, fonts, tnum, radius, elevation } from '../theme';
+import { useTheme, fonts, tnum, radius, elevation, fs } from '../theme';
 import { T, Button, ProgressBar, Chip, Sheet } from './ui';
 import { SegmentedProgress } from './Paris';
 import Icon from './Icon';
@@ -352,13 +352,13 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
           {stats.current.retried.has(idx) && ex.type !== 'speak' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
               <Icon name="refresh" size={14} color={t.text2} />
-              <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: 14, lineHeight: 20 }}>Segunda chance nesta questão</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: fs.sm, lineHeight: 20 }}>Segunda chance nesta questão</Text>
             </View>
           ) : null}
           {ex.item?.key && !state.srs?.[ex.item.key] && !stats.current.retried.has(idx) && ['image', 'mcq', 'translate', 'build', 'listen', 'write'].includes(ex.type) ? (
             <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10, paddingHorizontal: 10, height: 26, borderRadius: radius.pill, backgroundColor: t.btn.accent.bg }}>
               <Icon name="sparkles" size={13} color={t.btn.accent.fg} />
-              <Text style={{ fontFamily: fonts.bodyBold, color: t.btn.accent.fg, fontSize: 13, lineHeight: 18 }}>Novo para você</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, color: t.btn.accent.fg, fontSize: fs.meta, lineHeight: 18 }}>Novo para você</Text>
             </View>
           ) : null}
           <Appear key={'ap' + idx} from={10} style={{ flexGrow: 1 }}>
@@ -391,11 +391,11 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
               <Icon name={result.ok ? 'check' : 'close'} size={16} color={result.ok ? t.btn.success.fg : t.btn.error.fg} stroke={2.8} />
             </View>
             {result.ok ? (
-              <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: fbColor }}>{result.praise}</Text>
+              <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: fs.opt, lineHeight: 28, color: fbColor }}>{result.praise}</Text>
             ) : (
               <View style={{ flex: 1 }}>
                 <T v="label" color={t.text2}>Resposta certa</T>
-                <Text style={{ fontFamily: fonts.displaySemi, fontSize: 22, lineHeight: 28, color: t.text, marginTop: 2 }}>{correctText(ex)}</Text>
+                <Text style={{ fontFamily: fonts.displaySemi, fontSize: fs.opt, lineHeight: 28, color: t.text, marginTop: 2 }}>{correctText(ex)}</Text>
               </View>
             )}
             <View pointerEvents="none">
@@ -409,7 +409,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
               {result.words?.length ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
                   {result.words.map((w, i) => (
-                    <Text key={i} style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: w.status === 'good' ? t.success : w.status === 'close' ? t.text2 : t.error, textDecorationLine: w.status === 'good' ? 'none' : 'underline' }}>{w.display}</Text>
+                    <Text key={i} style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: w.status === 'good' ? t.success : w.status === 'close' ? t.text2 : t.error, textDecorationLine: w.status === 'good' ? 'none' : 'underline' }}>{w.display}</Text>
                   ))}
                 </View>
               ) : null}
@@ -423,7 +423,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
           ) : null}
           {!result.ok && grammarId && GRAMMAR_BY_ID[grammarId] && RULE_TYPES.includes(ex.type) ? (
             <Pressable onPress={() => router.push({ pathname: '/grammar', params: { open: grammarId } })} hitSlop={6} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}>
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text, textDecorationLine: 'underline' }}>Revisar a regra: {GRAMMAR_BY_ID[grammarId].title}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.text, textDecorationLine: 'underline' }}>Revisar a regra: {GRAMMAR_BY_ID[grammarId].title}</Text>
             </Pressable>
           ) : null}
           {/* Ouvir e Reportar como botões secundários ROTULADOS (cap. 3), não ícones soltos. */}
@@ -432,13 +432,13 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
               <Pressable onPress={() => speak(audio)} accessibilityRole="button" accessibilityLabel="Ouvir a resposta"
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: t.hairline }}>
                 <Icon name="volume" size={18} color={t.text} />
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text }}>Ouvir</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn, color: t.text }}>Ouvir</Text>
               </Pressable>
             ) : null}
             <Pressable onPress={() => setReportOpen(true)} accessibilityRole="button" accessibilityLabel="Reportar problema nesta questão"
               style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: t.hairline }}>
               <Icon name="flag" size={18} color={t.text} />
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text }}>Reportar</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn, color: t.text }}>Reportar</Text>
             </Pressable>
           </View>
           <Button testID="kb-primary" title={result.ok ? 'Continuar' : 'Entendi'} variant={result.ok ? 'success' : 'primary'} onPress={advance} style={{ marginTop: 4 }} />
@@ -450,7 +450,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
         <Appear from={8} style={{ position: 'absolute', alignSelf: 'center', top: '40%' }}>
           <View pointerEvents="none" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: result.ok ? t.btn.success.bg : t.btn.error.bg, borderRadius: radius.pill, paddingHorizontal: 20, paddingVertical: 12, ...elevation(t, 2), borderWidth: 0 }}>
             <Icon name={result.ok ? 'check' : 'close'} size={20} color={result.ok ? t.btn.success.fg : t.btn.error.fg} stroke={2.6} />
-            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: result.ok ? t.btn.success.fg : t.btn.error.fg }, tnum]}>{result.ok ? '+1' : correctText(ex)}</Text>
+            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.fr, lineHeight: 22, color: result.ok ? t.btn.success.fg : t.btn.error.fg }, tnum]}>{result.ok ? '+1' : correctText(ex)}</Text>
           </View>
         </Appear>
       ) : null}

@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, unitColors, tnum, radius } from '../../theme';
+import { useTheme, fonts, unitColors, tnum, radius, fs } from '../../theme';
 import { T, Button, Bubble, Tricolore, Hero, Eyebrow } from '../../components/ui';
 import { TactileActionButton, FullEndScreen } from '../../components/kit';
 import { SceneIllustration, DuckIllustration } from '../../components/art/illustration';
@@ -63,7 +63,7 @@ export default function LessonScreen() {
               <Tricolore />
               <Eyebrow>Unidade {unit.number} · {lesson.story ? 'História' : `Lição ${lesson.index + 1}`}</Eyebrow>
             </View>
-            <Text accessibilityRole="header" accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: 36, lineHeight: 42, letterSpacing: -0.6, color: t.text, marginTop: 10 }}>{lesson.title}</Text>
+            <Text accessibilityRole="header" accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: fs.hero, lineHeight: 42, letterSpacing: -0.6, color: t.text, marginTop: 10 }}>{lesson.title}</Text>
             {/* 5.1: o objetivo comunicativo em 1 linha, antes das palavras. */}
             <T v="body" color={t.text2} style={{ marginTop: 4 }}>Ao final, você vai: {String(lesson.goal || '').replace(/^./, (c) => c.toLowerCase())}</T>
           </Appear>
@@ -80,19 +80,19 @@ export default function LessonScreen() {
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
                   {lesson.vocab.slice(0, showAllWords ? 99 : 6).map((v) => (
                     <Pressable key={v.fr} onPress={() => speak(v.fr)} accessibilityRole="button" accessibilityLabel={`Ouvir ${v.fr}, ${v.pt}`} style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.md, backgroundColor: pressed ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.13)' })}>
-                      <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: 16, lineHeight: 22, color: t.heroText }}>{v.fr}</Text>
+                      <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: fs.md, lineHeight: 22, color: t.heroText }}>{v.fr}</Text>
                     </Pressable>
                   ))}
                   {lesson.vocab.length > 6 && !showAllWords ? (
                     // "+N" é tocável e expande a lista (5.1).
                     <Pressable onPress={() => setShowAllWords(true)} accessibilityRole="button" accessibilityLabel={`Mostrar mais ${lesson.vocab.length - 6} palavras`} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: t.heroLine }}>
-                      <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 22, color: t.heroText2 }, tnum]}>+{lesson.vocab.length - 6}</Text>
+                      <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.btn, lineHeight: 22, color: t.heroText2 }, tnum]}>+{lesson.vocab.length - 6}</Text>
                     </Pressable>
                   ) : null}
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 }}>
                   <Icon name="volume" size={16} color={t.heroText2} />
-                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.heroText2 }}>Toque numa palavra para ouvir</Text>
+                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.heroText2 }}>Toque numa palavra para ouvir</Text>
                 </View>
               </Hero>
             </Appear>
@@ -105,8 +105,8 @@ export default function LessonScreen() {
                 <View style={{ marginTop: 24, flexDirection: 'row', gap: 14, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
                   <SceneIllustration name="historia" width={64} height={64} decorative />
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 16, letterSpacing: 0.8, textTransform: 'uppercase', color: t.accentText }}>Note culturelle</Text>
-                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: t.text, marginTop: 2 }}>{c.title}</Text>
+                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.xs, lineHeight: 16, letterSpacing: 0.8, textTransform: 'uppercase', color: t.accentText }}>Note culturelle</Text>
+                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, lineHeight: 22, color: t.text, marginTop: 2 }}>{c.title}</Text>
                     <Rich text={c.text} />
                   </View>
                 </View>
@@ -119,7 +119,7 @@ export default function LessonScreen() {
         </ScrollView>
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 20, paddingTop: 12, paddingBottom: 20 + insets.bottom, gap: 8, backgroundColor: t.bg, borderTopWidth: 1, borderTopColor: t.hairline }}>
           {/* 5.1 P0: metadados em linha própria ACIMA do rodapé, nunca atrás do botão. */}
-          <Text style={[{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: t.text3, textAlign: 'center' }, tnum]}>
+          <Text style={[{ fontFamily: fonts.body, fontSize: fs.meta, lineHeight: 18, color: t.text3, textAlign: 'center' }, tnum]}>
             {lesson.story ? '1 diálogo' : pl(lesson.teach.length, 'explicação', 'explicações')} · {pl(lesson.vocab.length, 'palavra', 'palavras')} · uns 5 minutos
           </Text>
           <TactileActionButton testID="kb-primary" title={lesson.story ? 'Ler a história' : 'Começar a aula'} onPress={() => setPhase(lesson.story ? 'story' : 'teach')} />
@@ -151,9 +151,9 @@ export default function LessonScreen() {
                   {lesson.vocab.map((v, i) => (
                     <Pressable key={v.fr} onPress={() => speak(v.fr)} accessibilityRole="button" accessibilityLabel={`Ouvir ${v.fr}, ${v.pt}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.border }}>
                       {/* O emoji é a ilustração da palavra (o mesmo desenho do exercício de imagem), não um ícone de botão: mora num quadro tonal. */}
-                      {v.emoji ? <View style={{ width: 36, height: 36, borderRadius: radius.sm, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 20, lineHeight: 26 }}>{v.emoji}</Text></View> : null}
-                      <Text accessibilityLanguage="fr-FR" style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: 17, color: t.text }}>{v.fr}</Text>
-                      <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: 14, color: t.text2 }}>{v.pt}</Text>
+                      {v.emoji ? <View style={{ width: 36, height: 36, borderRadius: radius.sm, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: fs.lg, lineHeight: 26 }}>{v.emoji}</Text></View> : null}
+                      <Text accessibilityLanguage="fr-FR" style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: fs.fr, color: t.text }}>{v.fr}</Text>
+                      <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: fs.sm, color: t.text2 }}>{v.pt}</Text>
                       <View style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}><Icon name="volume" size={18} color={t.text2} /></View>
                     </Pressable>
                   ))}
@@ -168,8 +168,8 @@ export default function LessonScreen() {
                         <Pressable key={x.fr} onPress={() => speak(x.fr)} accessibilityRole="button" accessibilityLabel={`Ouvir: ${x.fr}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, marginTop: i ? 8 : 0, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
                           <AudioButton text={x.fr} size={48} />
                           <View style={{ flex: 1 }}>
-                            <SpeakableText text={x.fr} style={{ fontSize: 20, lineHeight: 28 }} />
-                            <Text style={{ fontFamily: fonts.body, fontSize: 14, color: t.text2 }}>{x.pt}</Text>
+                            <SpeakableText text={x.fr} style={{ fontSize: fs.lg, lineHeight: 28 }} />
+                            <Text style={{ fontFamily: fonts.body, fontSize: fs.sm, color: t.text2 }}>{x.pt}</Text>
                           </View>
                         </Pressable>
                       ))}
@@ -206,7 +206,7 @@ export default function LessonScreen() {
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair da lição"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
           <T v="h3" style={{ flex: 1 }} numberOfLines={2}>{lesson.title}</T>
           <Pressable onPress={() => setShowPt(!showPt)} accessibilityRole="switch" accessibilityState={{ checked: showPt }} accessibilityLabel="Mostrar tradução em português" style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.sm, borderWidth: 1, borderColor: showPt ? t.text : t.border, backgroundColor: showPt ? t.surface2 : 'transparent' }}>
-            <Text style={{ fontFamily: fonts.bodyBold, color: showPt ? t.text : t.text2, fontSize: 13 }}>PT</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, color: showPt ? t.text : t.text2, fontSize: fs.meta }}>PT</Text>
           </Pressable>
         </View>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 160, gap: 12 }}>
@@ -216,11 +216,11 @@ export default function LessonScreen() {
             return (
               <Appear key={i} delay={Math.min(i, 8) * 50}>
                 <View style={{ flexDirection: right ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 8 }}>
-                  {right ? <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text2 }}>{String(d.who).charAt(0)}</Text></View> : <Duck size={44} head noBadge />}
+                  {right ? <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text2 }}>{String(d.who).charAt(0)}</Text></View> : <Duck size={44} head noBadge />}
                   <View style={{ maxWidth: '78%', backgroundColor: right ? t.surface2 : t.surface, borderRadius: radius.lg, borderBottomLeftRadius: right ? 16 : 4, borderBottomRightRadius: right ? 4 : 16, padding: 12 }}>
-                    <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.text2 }}>{d.who}</Text>
-                    <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 24, color: t.text }}>{d.fr}</Text>
-                    {showPt ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text2, marginTop: 4 }}>{d.pt}</Text> : null}
+                    <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.xs, color: t.text2 }}>{d.who}</Text>
+                    <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: fs.fr, lineHeight: 24, color: t.text }}>{d.fr}</Text>
+                    {showPt ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.text2, marginTop: 4 }}>{d.pt}</Text> : null}
                   </View>
                   <AudioButton text={d.fr} size={34} />
                 </View>

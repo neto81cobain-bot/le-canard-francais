@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts, type, radius, space } from '../theme';
+import { useTheme, fonts, type, radius, space, fs } from '../theme';
 import { SceneIllustration } from '../components/art/illustration';
 import { TactileActionButton } from '../components/kit';
 import { weekKey } from '../store/dates';
@@ -58,7 +58,7 @@ export default function Library({ asTab }) {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" style={{ flexGrow: 0, borderBottomWidth: 1, borderBottomColor: t.border }} contentContainerStyle={{ gap: 20 }}>
         {TABS.map(([id, l]) => (
           <Tap key={id} onPress={() => setTab(id)} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} style={{ minHeight: 44, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: tab === id ? t.primary : 'transparent', marginBottom: -1 }}>
-            <Text style={{ fontFamily: tab === id ? fonts.bodyBold : fonts.bodySemi, fontSize: 15, color: tab === id ? t.text : t.text3 }}>{l} <Text style={{ color: t.text3 }}>{counts[id]}</Text></Text>
+            <Text style={{ fontFamily: tab === id ? fonts.bodyBold : fonts.bodySemi, fontSize: fs.btn, color: tab === id ? t.text : t.text3 }}>{l} <Text style={{ color: t.text3 }}>{counts[id]}</Text></Text>
           </Tap>
         ))}
       </ScrollView>

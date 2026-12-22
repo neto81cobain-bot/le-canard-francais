@@ -1,7 +1,7 @@
 // Catches render errors so a single broken screen never leaves the app blank.
 import { isEarlyOtaCrash } from '../services/diagnostics';
 import React from 'react';
-import { palettes, radius } from '../theme';
+import { palettes, radius, fs } from '../theme';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 
 // Fora do tema (pode rodar antes dele): usa a paleta clara crua, sem hex próprio.
@@ -20,11 +20,11 @@ export class ExerciseBoundary extends React.Component {
     if (!this.state.error) return this.props.children;
     return (
       <View style={{ alignItems: 'center', gap: 12, paddingVertical: 30 }}>
-        <Text style={{ fontSize: 46 }}>🦆💦</Text>
-        <Text style={{ fontSize: 18, fontWeight: '800', color: this.props.color || C.navy, textAlign: 'center' }}>Ops, este exercício tropeçou</Text>
-        <Text style={{ fontSize: 13, color: C.soft, textAlign: 'center' }}>{String(this.state.error?.message || this.state.error).slice(0, 160)}</Text>
+        <Text style={{ fontSize: fs.huge }}>🦆💦</Text>
+        <Text style={{ fontSize: fs.read, fontWeight: '800', color: this.props.color || C.navy, textAlign: 'center' }}>Ops, este exercício tropeçou</Text>
+        <Text style={{ fontSize: fs.meta, color: C.soft, textAlign: 'center' }}>{String(this.state.error?.message || this.state.error).slice(0, 160)}</Text>
         <Pressable onPress={this.props.onSkip} style={{ backgroundColor: C.navy, paddingHorizontal: 22, paddingVertical: 12, borderRadius: radius.md, marginTop: 6 }}>
-          <Text style={{ color: C.on, fontWeight: '800', fontSize: 15 }}>Pular para o próximo</Text>
+          <Text style={{ color: C.on, fontWeight: '800', fontSize: fs.btn }}>Pular para o próximo</Text>
         </Pressable>
       </View>
     );
@@ -42,12 +42,12 @@ export function RootErrorScreen({ error, retry }) {
   if (early) return null;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 14 }}>
-      <Text style={{ fontSize: 60 }}>🦆</Text>
-      <Text style={{ fontSize: 22, fontWeight: '800', color: C.navy, textAlign: 'center' }}>Oups ! Algo deu errado</Text>
-      <Text style={{ fontSize: 15, color: C.text, textAlign: 'center' }}>Seu progresso está salvo. Toque abaixo para voltar.</Text>
-      <Text selectable style={{ fontSize: 12, color: C.soft, textAlign: 'center' }}>{String(error?.message || error).slice(0, 300)}</Text>
+      <Text style={{ fontSize: fs.max }}>🦆</Text>
+      <Text style={{ fontSize: fs.opt, fontWeight: '800', color: C.navy, textAlign: 'center' }}>Oups ! Algo deu errado</Text>
+      <Text style={{ fontSize: fs.btn, color: C.text, textAlign: 'center' }}>Seu progresso está salvo. Toque abaixo para voltar.</Text>
+      <Text selectable style={{ fontSize: fs.xs, color: C.soft, textAlign: 'center' }}>{String(error?.message || error).slice(0, 300)}</Text>
       <Pressable onPress={retry} style={{ backgroundColor: C.red, paddingHorizontal: 26, paddingVertical: 14, borderRadius: radius.lg, marginTop: 8 }}>
-        <Text style={{ color: C.on, fontWeight: '800', fontSize: 16 }}>Tentar de novo</Text>
+        <Text style={{ color: C.on, fontWeight: '800', fontSize: fs.md }}>Tentar de novo</Text>
       </Pressable>
     </ScrollView>
   );

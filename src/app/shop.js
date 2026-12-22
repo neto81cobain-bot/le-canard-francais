@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { Alert, toast } from '../services/dialog';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation, fs } from '../theme';
 import { Screen, T, Button, Chip } from '../components/ui';
 import Duck, { DuckAvatar } from '../components/Duck';
 import { SHOP, SLOT_NAMES, SLOT_ORDER, wornOf, isOwned } from '../store/logic';
@@ -78,7 +78,7 @@ export default function Shop() {
                 </Pressable>
               ))}
               <Pressable onPress={() => actions.undressAll()} hitSlop={6}>
-                <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.text3, marginLeft: 4 }}>Tirar tudo</Text>
+                <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.xs, color: t.text3, marginLeft: 4 }}>Tirar tudo</Text>
               </Pressable>
             </View>
           ) : (
@@ -93,7 +93,7 @@ export default function Shop() {
           <Pressable key={k} onPress={() => setCat(k)} accessibilityRole="button" accessibilityState={{ selected: cat === k }}
             style={{ minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: cat === k ? t.primarySoft : t.surface, borderWidth: cat === k ? 2 : 1, borderColor: cat === k ? t.primary : t.border }}>
             {cat === k ? <Icon name="check" size={14} color={t.primary} stroke={2.6} /> : null}
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: cat === k ? t.primary : t.text2 }}>{l}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: cat === k ? t.primary : t.text2 }}>{l}</Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -113,7 +113,7 @@ export default function Shop() {
                   <DuckAvatar size={56} outfit={{ [item.slot]: item.id }} />
                 ) : (
                   <View style={{ width: 56, height: 56, alignItems: 'center', justifyContent: 'center' }}>
-                    <Text style={{ fontSize: 30 }}>{item.emoji}</Text>
+                    <Text style={{ fontSize: fs.num }}>{item.emoji}</Text>
                   </View>
                 )}
                 {wearing ? <Chip label="Usando" /> : has ? <Chip label="Seu" /> : item.unlock ? <Chip label="Exclusivo" /> : null}

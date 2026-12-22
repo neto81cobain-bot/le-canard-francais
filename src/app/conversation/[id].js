@@ -7,7 +7,7 @@ import { OfflineCard } from '../../components/Offline';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, elevation } from '../../theme';
+import { useTheme, fonts, elevation, fs } from '../../theme';
 import { Header, T } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
@@ -134,14 +134,14 @@ export default function Conversation() {
             <View key={i} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
               <Duck head size={38} noBadge />
               <View style={{ ...elevation(t, 1), maxWidth: '80%', backgroundColor: t.surface, borderRadius: 18, borderBottomLeftRadius: 4, padding: 12, borderWidth: 1, borderColor: t.border, gap: 6 }}>
-                <Text style={{ fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 24, color: t.text }}>{m.text}</Text>
-                {showPt[i] && m.pt ? <Text style={{ fontFamily: fonts.bodySemi, color: t.text2, fontSize: 14 }}>{m.pt}</Text> : null}
+                <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.fr, lineHeight: 24, color: t.text }}>{m.text}</Text>
+                {showPt[i] && m.pt ? <Text style={{ fontFamily: fonts.bodySemi, color: t.text2, fontSize: fs.sm }}>{m.pt}</Text> : null}
                 <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
                   <Pressable onPress={() => speak(m.text)} hitSlop={13} accessibilityRole="button" accessibilityLabel="Ouvir"><Icon name="volume" size={18} color={t.text2} /></Pressable>
                   <Pressable onPress={() => speak(m.text, { slow: true })} hitSlop={13} accessibilityRole="button" accessibilityLabel="Ouvir devagar"><Icon name="turtle" size={18} color={t.text3} /></Pressable>
                   {m.pt ? (
                     <Pressable onPress={() => setShowPt({ ...showPt, [i]: !showPt[i] })} hitSlop={12} accessibilityRole="button" accessibilityState={{ expanded: !!showPt[i] }}>
-                      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.link }}>{showPt[i] ? 'Ocultar' : 'Traduzir'}</Text>
+                      <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.link }}>{showPt[i] ? 'Ocultar' : 'Traduzir'}</Text>
                     </Pressable>
                   ) : null}
                 </View>
@@ -150,12 +150,12 @@ export default function Conversation() {
           ) : (
             <View key={i} style={{ alignSelf: 'flex-end', maxWidth: '82%', gap: 4 }}>
               <View style={{ backgroundColor: t.hero, borderRadius: 18, borderBottomRightRadius: 4, padding: 12 }}>
-                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: t.heroText }}>{m.text}</Text>
+                <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.md, color: t.heroText }}>{m.text}</Text>
               </View>
               {m.correction ? (
                 <View style={{ borderLeftWidth: 2, borderLeftColor: t.text, paddingLeft: 12, paddingVertical: 2, flexDirection: 'row', gap: 6 }}>
                   <Text>✏️</Text>
-                  <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 13, color: t.text }}>{m.correction}</Text>
+                  <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.text }}>{m.correction}</Text>
                 </View>
               ) : null}
             </View>
@@ -180,7 +180,7 @@ export default function Conversation() {
             placeholder="Responda em francês…"
             placeholderTextColor={t.text3}
             onSubmitEditing={() => send(text)}
-            style={{ flex: 1, backgroundColor: t.bg, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}
+            style={{ flex: 1, backgroundColor: t.bg, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, fontFamily: fonts.bodySemi, fontSize: fs.md, color: t.text }}
           />
           {text.trim() ? (
             <Pressable onPress={() => send(text)} accessibilityRole="button" accessibilityLabel="Enviar" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }}>
@@ -199,7 +199,7 @@ export default function Conversation() {
               <Pressable key={s.wrong} onPress={() => { setText(replaceWord(text, s.wrong, s.right)); setHeardFix(heardFix.filter((x) => x !== s)); }} accessibilityRole="button" accessibilityLabel={`Ouvi ${s.wrong}. Trocar por ${s.right}`}
                 style={{ alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 22, backgroundColor: t.primarySoft }}>
                 <Icon name="edit" size={14} color={t.link} />
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.link }}>Ouvi “{s.wrong}”. É “{s.right}”?</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.link }}>Ouvi “{s.wrong}”. É “{s.right}”?</Text>
               </Pressable>
             ))}
           </View>
