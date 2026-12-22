@@ -93,6 +93,7 @@ const light = {
   // Botão desabilitado: visível (3:1 contra o fundo) e com texto legível, só sem a cor da ação.
   disabledBg: '#8E897F',
   disabledFg: '#0A1415',
+  progressTrack: '#B8AE9A', // trilho da barra de progresso: visível contra o fundo, sem competir com o preenchimento
   tabBar: '#FFFDF8',
   tabActive: '#0D5E64',
   tabPill: '#DCEBE8',
@@ -165,6 +166,7 @@ const dark = {
   // Botão desabilitado: visível (3:1 contra o fundo) e com texto legível, só sem a cor da ação.
   disabledBg: '#647070',
   disabledFg: '#EEF1EC',
+  progressTrack: '#3F5152', // trilho da barra de progresso: visível contra o fundo, sem competir com o preenchimento
   tabBar: '#111A1B',
   tabActive: '#8EDCD8',
   tabPill: '#173638',

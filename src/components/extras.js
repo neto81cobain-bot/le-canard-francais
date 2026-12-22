@@ -94,11 +94,11 @@ export function AudioButton({ text, size = 52, slow, autoPlay, color, style }) {
 
 // Card de áudio: botão principal grande + tartaruga COM rótulo "lento" (não é ícone solto).
 export function AudioPair({ text, size = 72, autoPlay }) {
-  const s = Math.max(size, 72);
+  const s = Math.max(size, 80);
   return (
     <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center', paddingVertical: 4 }}>
       <AudioButton text={text} size={s} autoPlay={autoPlay} />
-      <AudioButton text={text} size={Math.round(s * 0.72)} slow />
+      <AudioButton text={text} size={56} slow />
     </View>
   );
 }

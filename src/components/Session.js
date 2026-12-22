@@ -324,10 +324,10 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
         {!timed && ['listen', 'pairs', 'speak', 'image', 'build', 'dialogue'].includes(ex.type) ? <SpeedChip /> : null}
       </View>
 
-      <ScrollView ref={sv} onScroll={(e) => { svOffset.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={32} contentContainerStyle={{ flexGrow: 1, padding: 20, paddingBottom: (result && !result.flash ? sheetH + 16 : 20 + insets.bottom) + kb }} keyboardShouldPersistTaps="handled">
-        {/* Conteúdo + Verificar são UM bloco ancorado embaixo, a 24 um do outro. O espaço que sobra vai para
-            cima do enunciado, nunca para o meio. Com o painel de resposta aberto, o bloco sobe junto. */}
-        <Animated.View key={idx} style={[{ flexGrow: 1, justifyContent: 'flex-end' }, shakeStyle]}>
+      <ScrollView ref={sv} onScroll={(e) => { svOffset.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={32} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20, paddingTop: 24, paddingBottom: 8 }} keyboardShouldPersistTaps="handled">
+        {/* O exercício começa 24 abaixo do progresso e ocupa a altura toda: quem cresce é a área de resposta
+            (opções, campo), não o vazio. Até o Verificar ficam 8 aqui + 16 do rodapé = 24. */}
+        <Animated.View key={idx} style={[{ flexGrow: 1 }, shakeStyle]}>
           {stats.current.retried.has(idx) && ex.type !== 'speak' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
               <Icon name="refresh" size={14} color={t.text2} />
@@ -340,14 +340,23 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
               <Text style={{ fontFamily: fonts.bodyBold, color: t.btn.accent.fg, fontSize: 13, lineHeight: 18 }}>Novo para você</Text>
             </View>
           ) : null}
-          <Appear key={'ap' + idx} from={10}>
+          <Appear key={'ap' + idx} from={10} style={{ flexGrow: 1 }}>
             <ExerciseBoundary key={'eb' + idx} color={color} onSkip={() => advance()}>{body}</ExerciseBoundary>
           </Appear>
-          {!selfGraded && !timed && !result ? (
-            <Button testID="kb-primary" title="Verificar" disabled={!hasValue(ex, value)} onPress={check} style={{ marginTop: 24 }} />
-          ) : null}
         </Animated.View>
       </ScrollView>
+
+      {/* Rodapé fixo: Verificar de 60 com 16 de respiro. Com o painel de resposta aberto, vira um espaço da altura
+          do painel, para o exercício encolher acima dele em vez de ficar escondido. */}
+      {result && !result.flash ? (
+        <View style={{ height: Math.max(0, sheetH - kb) }} />
+      ) : !selfGraded && !timed ? (
+        <View style={{ padding: 16, paddingBottom: kb ? 12 : 16 + insets.bottom, marginBottom: kb }}>
+          <Button testID="kb-primary" title="Verificar" disabled={!hasValue(ex, value)} onPress={check} style={{ minHeight: 60, borderRadius: radius.btn }} />
+        </View>
+      ) : (
+        <View style={{ height: insets.bottom + kb }} />
+      )}
 
       {/* BOTTOM: check button or feedback */}
 

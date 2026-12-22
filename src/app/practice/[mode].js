@@ -3,8 +3,8 @@ import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, tnum } from '../../theme';
-import { T, Button, Bubble, Empty, Screen } from '../../components/ui';
+import { useTheme, fonts, tnum, radius } from '../../theme';
+import { T, Button, Empty, Screen } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { Appear } from '../../components/extras';
@@ -27,6 +27,9 @@ import { STORY_LIST } from '../../content/stories';
 import { TENSES, VERBS, VERB_LEVELS, getVerb } from '../../content/verbs';
 import { dueItems, weakestItems } from '../../store/logic';
 import { pl } from '../../services/plural';
+
+// Ícone da família do app para cada metadado da intro (emoji não é ícone).
+const META_ICON = { '📝': 'edit', '🐢': 'turtle', '🔍': 'search', '⏱️': 'clock', '🔥': 'flame', '🏅': 'medal', '🧠': 'refresh', '👂': 'headphones', '✍️': 'edit', '🎲': 'swap', '🏃': 'flag', '💬': 'chat', '🔊': 'volume', '⚡': 'bolt', '🗓️': 'calendar', '💶': 'euro', '🎧': 'headphones', '💡': 'info', '🧩': 'layers', '🔤': 'list', '🎤': 'mic', '📊': 'chart', '🎯': 'target', '✅': 'check', '📅': 'calendar', '🔓': 'lock', '⌨️': 'keyboard' };
 
 const MODES = {
   review: { title: 'Revisão inteligente', emoji: '🧠', mood: 'think', intro: 'Vou te mostrar o que você está quase esquecendo. Revisar na hora certa é o segredo para lembrar para sempre!' },
@@ -159,17 +162,22 @@ export default function Practice() {
         <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
         </View>
-        {/* Intro: texto + Começar num bloco só, ancorado embaixo; o vazio fica acima do título. */}
-        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20 + insets.bottom }}>
+        {/* Intro: pato de 96 ao lado do título (34), card de texto 20 com 24 de respiro, metadados logo abaixo.
+            Tudo de cima para baixo; o Começar fica fixo no rodapé. */}
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24 }}>
           <Appear>
-            <T v="label">Treino</T>
-            <T v="h1" style={{ marginTop: 8 }}>{title}</T>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Duck mood={cfg.mood} size={96} />
+              <View style={{ flex: 1 }}>
+                <T v="label">Treino</T>
+                <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 34, lineHeight: 40, color: t.text, marginTop: 4 }}>{title}</Text>
+              </View>
+            </View>
             {unit ? <T v="body" color={t.text2} style={{ marginTop: 8 }}>{unit.title} · {unit.pt}</T> : null}
           </Appear>
-          <Appear delay={200} style={{ alignSelf: 'stretch' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, marginTop: 28 }}>
-              <Duck mood={cfg.mood} size={110} />
-              <Bubble style={{ flex: 1, marginBottom: 24 }}><T v="bodyBold">{mode === 'song' && SONGS.find((x) => x.id === key) ? `${SONGS.find((x) => x.id === key).focus} ${cfg.intro}` : cfg.intro}</T></Bubble>
+          <Appear delay={150} style={{ alignSelf: 'stretch' }}>
+            <View style={{ marginTop: 24, padding: 24, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+              <Text style={{ fontFamily: fonts.body, fontSize: 20, lineHeight: 28, color: t.text }}>{mode === 'song' && SONGS.find((x) => x.id === key) ? `${SONGS.find((x) => x.id === key).focus} ${cfg.intro}` : cfg.intro}</Text>
             </View>
           </Appear>
           {mode === 'verbs' ? (
@@ -199,7 +207,8 @@ export default function Practice() {
             </View>
           ) : null}
           <Appear delay={300} style={{ alignSelf: 'stretch' }}>
-            <T v="small" style={[{ marginTop: 32, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border }, tnum]}>
+            {/* Metadados como lista com ícone, logo abaixo do card: dizem o que esperar e preenchem a tela com informação. */}
+            <View style={{ marginTop: 16, gap: 12 }}>
               {(mode === 'verbs'
                 ? [{ e: '📝', l: '15 formas' }, { e: '⌨️', l: 'Digitar + escolher' }, { e: '🧠', l: 'Entra na revisão' }]
                 : mode === 'timed'
@@ -227,11 +236,20 @@ export default function Practice() {
                 : mode === 'daily'
                   ? [{ e: '🎯', l: '15 questões' }, { e: '⚡', l: 'XP em dobro' }, { e: state.daily.challengeDone ? '✅' : '📅', l: state.daily.challengeDone ? 'Feito hoje' : '1x por dia' }]
                   : [{ e: '📝', l: `${pl(exercises.length, 'questão', 'questões')}` }, { e: '🎯', l: 'Meta: 80%' }, { e: '🔓', l: 'Libera a próxima' }]
-              ).map((x) => x.l).join('  ·  ')}
-            </T>
+              ).map((x) => (
+                <View key={x.l} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 16, borderRadius: radius.md, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+                  <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+                    <Icon name={META_ICON[x.e] || 'check'} size={18} color={t.primary} />
+                  </View>
+                  <Text style={[{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 17, lineHeight: 22, color: t.text }, tnum]}>{x.l}</Text>
+                </View>
+              ))}
+            </View>
           </Appear>
-          <Button testID="kb-primary" title="Começar" onPress={() => setPhase('practice')} style={{ marginTop: 24 }} />
         </ScrollView>
+        <View style={{ padding: 16, paddingBottom: 16 + insets.bottom }}>
+          <Button testID="kb-primary" title="Começar" onPress={() => setPhase('practice')} style={{ minHeight: 60 }} />
+        </View>
       </View>
     );
   }

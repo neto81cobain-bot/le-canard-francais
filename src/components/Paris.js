@@ -76,7 +76,7 @@ export function SegmentedProgress({ value = 0, count = 0, style }) {
     loop.start();
     return () => loop.stop();
   }, [filled]);
-  const track = t.mode === 'dark' ? t.surface3 : t.line;
+  const track = t.progressTrack;
   const a11yProps = { accessibilityRole: 'progressbar', accessibilityLabel: `Questão ${Math.min(n, filled + 1)} de ${n}`, accessibilityValue: { min: 0, max: n, now: filled } };
   if (n > 24) {
     return (
@@ -86,7 +86,7 @@ export function SegmentedProgress({ value = 0, count = 0, style }) {
     );
   }
   return (
-    <View {...a11yProps} style={[{ flexDirection: 'row', gap: 3, height: 8 }, style]}>
+    <View {...a11yProps} style={[{ flexDirection: 'row', gap: 4, height: 8 }, style]}>
       {Array.from({ length: n }, (_, i) => {
         const done = i < filled;
         const cur = i === filled && v < 1;
