@@ -13,7 +13,7 @@ import { useTheme, fonts, radius, tnum, elevation, type, space, fs, motion } fro
 import { a11y } from '../../services/a11y';
 import { fx } from '../../services/feedback';
 import { MotifIcon } from '../../components/art/illustration';
-import { useLargeText } from '../../components/kit';
+import { useLargeText, TactileActionButton } from '../../components/kit';
 import { T, Button, Sheet, Empty, ProgressBar, IconTile, TabTitle } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Awning from '../../components/Awning';
@@ -313,6 +313,8 @@ export default function League() {
             ? tier === LEAGUES.length - 1 ? 'Meta batida. Você está na divisão máxima: +30 euros no fim da semana.' : `Meta batida. Você sobe para ${LEAGUES[tier + 1].name} na segunda-feira.`
             : weekXP >= target * 0.3 ? `Faltam ${target - weekXP} XP para subir de divisão.` : `Faltam ${target - weekXP} XP para subir. Cada lição conta, e ${Math.round(target * 0.3)} XP já seguram a divisão.`)}
         </T>
+        {/* O ponto rouge do Clube: a ação da semana, uma só. */}
+        <TactileActionButton title="Ganhar XP agora" icon="bolt" onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} style={{ marginTop: 12 }} />
         </View>
 
         {/* Todas as metas e recompensas moram no Clube (como a aba Missões do Duolingo): missões do dia com o baú,

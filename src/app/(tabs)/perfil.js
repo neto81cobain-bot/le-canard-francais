@@ -11,6 +11,7 @@ import RuleStats from '../../components/RuleStats';
 import Certificates from '../../components/Certificates';
 import { avatarOf } from '../../services/photo';
 import Icon from '../../components/Icon';
+import { TactileActionButton } from '../../components/kit';
 import { MilestoneCard, SundayCard } from '../../components/Home';
 import { WeeklySummaryCard, WeeklyPlanCard } from '../../components/Weekly';
 import Duck, { DuckAvatar, autoMood } from '../../components/Duck';
@@ -110,6 +111,8 @@ export default function Profile() {
         {!fresh ? (
         <>
         {/* A jornada mora no Perfil: o próximo marco, o plano e o resumo da semana (vieram da aba Aprender). */}
+        {/* O ponto rouge do Perfil: a ação principal da tela (continuar a jornada), uma só. */}
+        <TactileActionButton title="Continuar de onde parei" icon="play" onPress={() => router.push('/(tabs)')} style={{ marginTop: 20 }} />
         <MilestoneCard style={{ marginTop: 24 }} />
         <SundayCard style={{ marginTop: 16 }} />
         <WeeklyPlanCard style={{ marginTop: 24 }} />
