@@ -240,6 +240,8 @@ export default function Onboarding() {
           <Pressable onPress={() => setStep(step - 1)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Voltar"><Icon name="back" size={24} color={t.text2} stroke={2} /></Pressable>
         ) : <View style={{ width: 24 }} />}
         <ProgressBar value={(step + 1) / total} style={{ flex: 1 }} height={6} />
+        {/* 6.4: contador como na primeira aula. */}
+        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.text2 }, tnum]}>{step + 1} de {total}</Text>
       </View>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 140 }} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginBottom: 24 }}>
@@ -250,22 +252,37 @@ export default function Onboarding() {
         </View>
 
         {step === 0 && (
+          // 6.4/8.4: caminho principal definido — quem entra com Google não digita nome (vem da conta, com a
+          // origem escrita); quem prefere digitar usa o campo. O campo não aceita preenchimento automático do sistema.
           <View style={{ gap: 14 }}>
+            {state.auth ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: radius.md, backgroundColor: t.successSoft }}>
+                <Icon name="check" size={18} color={t.successText} stroke={2.6} />
+                <T v="bodyBold" style={{ flex: 1 }}>Conectado com Google · progresso salvo na nuvem</T>
+              </View>
+            ) : (
+              <>
+                <Button title="Entrar com Google" icon="cloud" onPress={login} loading={loggingIn} />
+                <T v="small" center>Seu progresso fica salvo na nuvem e você entra no ranking.</T>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 }}>
+                  <View style={{ flex: 1, height: 1, backgroundColor: t.border }} />
+                  <T v="caption">ou digite só o seu nome</T>
+                  <View style={{ flex: 1, height: 1, backgroundColor: t.border }} />
+                </View>
+              </>
+            )}
             <TextInput
               value={name}
               onChangeText={setName}
               placeholder="Seu nome"
               placeholderTextColor={t.text3}
-              autoFocus
-              style={{ fontFamily: fonts.bodyBold, fontSize: 20, color: t.text, backgroundColor: t.surface, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 14 }}
+              autoComplete="off"
+              importantForAutofill="no"
+              textContentType="none"
+              accessibilityLabel="Seu nome"
+              style={{ fontFamily: fonts.bodyBold, fontSize: 20, color: t.text, backgroundColor: t.surface, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, paddingHorizontal: 16, minHeight: 56 }}
             />
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 }}>
-              <View style={{ flex: 1, height: 1, backgroundColor: t.border }} />
-              <T v="caption">ou</T>
-              <View style={{ flex: 1, height: 1, backgroundColor: t.border }} />
-            </View>
-            <Button title={state.auth ? 'Conectado: ' + (state.auth.name || '') : 'Entrar com Google'} variant="secondary" icon="cloud" onPress={login} loading={loggingIn} disabled={!!state.auth} />
-            <T v="small" center>Com a conta Google seu progresso fica salvo na nuvem e você entra no ranking.</T>
+            {state.auth && name && name === (state.auth.name || '').split(' ')[0] ? <T v="caption" color={t.text2}>Nome da sua conta Google · pode editar</T> : null}
           </View>
         )}
 
@@ -286,7 +303,13 @@ export default function Onboarding() {
 
         {step === 2 && (
           <View style={{ gap: 14, marginTop: 24 }}>
-            <Option selected={remind} onPress={() => setRemind(!remind)} label="Sim, me lembre" sub="Um lembrete por dia, no horário que você escolher" />
+            {/* 6.4: lembrete é OUTRA decisão, separada do ritmo. O pedido de notificação vem só depois da
+                primeira lição, com este horário guardado ("Te lembro às 19:00, como você pediu"). */}
+            <T v="label" color={t.text2}>Lembrete diário (opcional)</T>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Option selected={remind} onPress={() => setRemind(true)} label="Quero" style={{ flex: 1 }} />
+              <Option selected={!remind} onPress={() => setRemind(false)} label="Agora não" style={{ flex: 1 }} />
+            </View>
             {remind ? (
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 {TIMES.map((tm) => {
