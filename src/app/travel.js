@@ -22,12 +22,12 @@ export default function Travel() {
     <Screen title="Modo viagem">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 }}>
         <Duck size={72} mood="wave" />
-        <T v="bodyBold" style={{ flex: 1 }}>Frases de sobrevivência, offline. Toque para ouvir; use 🔍 para mostrar a frase em letra grande.</T>
+        <T v="bodyBold" style={{ flex: 1 }}>Frases de sobrevivência, offline. Toque para ouvir; use a lupa para mostrar a frase em letra grande.</T>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
         {TRAVEL.map((x) => (
           <Pressable key={x.id} onPress={() => setSit(x.id)}>
-            <Chip label={`${x.emoji} ${x.title}`} big bg={sit === x.id ? t.primary : t.surface2} color={sit === x.id ? t.onPrimary : t.text2} />
+            <Chip label={x.title} big bg={sit === x.id ? t.primary : t.surface2} color={sit === x.id ? t.onPrimary : t.text2} />
           </Pressable>
         ))}
       </View>
@@ -44,7 +44,7 @@ export default function Travel() {
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text }}>{fr}</Text>
                 <T v="small">{pt}</T>
               </View>
-              <Pressable onPress={() => setShow({ fr, pt })} hitSlop={8}><Text style={{ fontSize: fs.lg }}>🔍</Text></Pressable>
+              <Pressable onPress={() => setShow({ fr, pt })} hitSlop={8} accessibilityRole="button" accessibilityLabel="Mostrar em letra grande"><Icon name="search" size={22} color={t.text2} /></Pressable>
               <Pressable onPress={() => actions.toggleSaved({ fr, pt })} hitSlop={12} accessibilityRole="button" accessibilityLabel={saved ? 'Remover dos salvos' : 'Salvar frase'}>
                 <Icon name="bookmark" size={20} color={t.text} fill={saved ? t.text : 'none'} />
               </Pressable>

@@ -22,6 +22,7 @@ import { shuffle } from '../engine/exercises';
 import { strength } from '../store/logic';
 import { router } from 'expo-router';
 import { fx } from '../services/feedback';
+import { WordArt } from '../components/art/emotions';
 
 export default function Flashcards() {
   const { state, actions } = useStore();
@@ -56,13 +57,12 @@ export default function Flashcards() {
   };
 
   const filters = (
-    <View style={{ flexDirection: 'row', gap: 8, marginBottom: 18 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
       {[['weak', 'Mais fracos'], ['all', 'Todos'], ['saved', 'Salvos']].map(([k, l]) => (
         <Pressable key={k} onPress={() => { setFilter(k); setI(0); setKnown(0); flip.setValue(0); setFlipped(false); }}>
           <Chip label={l} big bg={filter === k ? t.primarySoft : t.surface2} color={filter === k ? t.text : t.text2} />
         </Pressable>
       ))}
-      <View style={{ flex: 1 }} />
       <Pressable onPress={() => { setAudioOnly((x) => !x); flip.setValue(0); setFlipped(false); }}>
         <Chip icon={audioOnly ? 'headphones' : 'eye'} label={audioOnly ? 'Só áudio' : 'Com texto'} big bg={audioOnly ? t.primarySoft : t.surface2} color={audioOnly ? t.text : t.text2} />
       </Pressable>
@@ -73,7 +73,7 @@ export default function Flashcards() {
     return (
       <Screen title="Flashcards">
         {filters}
-        <Empty emoji="🦆" title="Baralho ainda na gaveta" text={filter === 'saved' ? 'Salve frases no marcador da frase do dia ou do tradutor.' : 'Complete lições para ganhar cartões com as palavras novas.'} action="Ir para as lições" onAction={() => router.replace('/(tabs)')} />
+        <Empty fill={100} emoji="🦆" title="Baralho ainda na gaveta" text={filter === 'saved' ? 'Salve frases no marcador da frase do dia ou do tradutor.' : 'Complete lições para ganhar cartões com as palavras novas.'} action="Ir para as lições" onAction={() => router.replace('/(tabs)')} />
       </Screen>
     );
   }
@@ -81,7 +81,7 @@ export default function Flashcards() {
   if (i >= deck.length) {
     return (
       <Screen title="Flashcards">
-        <Empty emoji="🎉" title="Baralho concluído!" text={`Você sabia ${known} de ${deck.length} cartões.`} action="Embaralhar de novo" onAction={() => { setI(0); setKnown(0); }} />
+        <Empty fill={100} emoji="🎉" title="Baralho concluído!" text={`Você sabia ${known} de ${deck.length} cartões.`} action="Embaralhar de novo" onAction={() => { setI(0); setKnown(0); }} />
       </Screen>
     );
   }
@@ -111,8 +111,8 @@ export default function Flashcards() {
             </>
           ) : (
             <>
-                            {c.emoji ? <Text style={{ fontSize: fs.giant }}>{c.emoji}</Text> : null}
-              <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.num, color: genderColor(c.fr, t.text), textAlign: 'center' }}>{c.fr}</Text>
+                            <WordArt word={c} size={56} />
+              <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.num, color: genderColor(c.fr, t.text, t), textAlign: 'center' }}>{c.fr}</Text>
               <AudioButton text={c.fr} size={50} autoPlay={state.settings.autoAudio} />
               <T v="caption">Toque para virar</T>
             </>

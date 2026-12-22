@@ -1,5 +1,6 @@
 // Trilha completa (Le Canard 3.0, Fase 3): saiu da aba Aprender para uma tela própria.
 // Aprender mostra só a próxima lição e as 3 seguintes; aqui fica o mapa do metrô inteiro, aberto já na unidade atual.
+import { ChipScroll } from '../components/kit';
 import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { View, ScrollView, Text, Pressable } from 'react-native';
 import { toast } from '../services/dialog';
@@ -105,7 +106,7 @@ export default function Trilha() {
         <Text accessibilityRole="header" style={[type.sectionTitle, { color: t.text, flex: 1 }]}>Sua trilha</Text>
       </View>
       {/* 5.5: salto rápido por nível. Toque leva à primeira unidade do nível. */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 8, gap: 8 }}>
+      <ChipScroll pad={20} style={{ paddingBottom: 8 }}>
         {[...new Set(UNITS.map((u) => u.level))].map((lv) => {
           const first = UNITS.find((u) => u.level === lv);
           const here = UNITS[Math.min(UNITS.length, state.unlockedUnit || 1) - 1]?.level === lv;
@@ -117,7 +118,7 @@ export default function Trilha() {
             </Pressable>
           );
         })}
-      </ScrollView>
+      </ChipScroll>
       <View style={{ flex: 1 }}>
       <ScrollView
         ref={scrollRef}

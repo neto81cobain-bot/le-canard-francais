@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, Pressable } from 'react-native';
+import { ChipScroll } from '../../components/kit';
+import { View, Text, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme, fonts, radius, fs } from '../../theme';
 import { Screen, T, Button, Chip } from '../../components/ui';
@@ -37,13 +38,13 @@ export default function VerbScreen() {
         </View>
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 16 }} contentContainerStyle={{ gap: 8 }}>
+      <ChipScroll style={{ marginTop: 16 }} bleed={20} pad={20}>
         {TENSES.map((x) => (
           <Pressable key={x.id} onPress={() => setTense(x.id)}>
             <Chip label={x.name} big bg={tense === x.id ? t.primary : t.surface2} color={tense === x.id ? t.onPrimary : t.text2} />
           </Pressable>
         ))}
-      </ScrollView>
+      </ChipScroll>
 
       <View style={{ marginTop: 14, gap: 4 }}>
         <T v="h3">{info.name} <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.sm, color: t.text3 }}>· {info.pt} · {info.level}</Text></T>

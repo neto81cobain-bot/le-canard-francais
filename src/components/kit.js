@@ -437,6 +437,49 @@ export function BootSkeleton() {
 }
 
 // Grade de ladrilhos: 2 por linha; com fonte grande, 1 por linha.
+// ─── ChipScroll ───────────────────────────────────────────
+// Fileira de chips: ou todos cabem na largura, ou a fileira rola com o próximo chip aparecendo entre 25% e 60%
+// cortado na borda (nunca rente, parecendo erro). O espaço entre os chips (6 a 20) é ajustado pela medida real
+// para o corte cair perto de 45%; uma sombra suave na borda reforça que dá para arrastar.
+// pad = recuo lateral do conteúdo (o padding da tela, quando a fileira encosta na borda com bleed).
+export function ChipScroll({ children, gap = 8, pad = 0, bleed = 0, fade, style }) {
+  const t = useTheme();
+  const items = React.Children.toArray(children);
+  const [W, setW] = useState(0);
+  const [widths, setWidths] = useState({});
+  const ready = W > 0 && items.every((_, i) => widths[i]);
+  let g = gap;
+  let fits = false;
+  if (ready) {
+    const ws = items.map((_, i) => widths[i]);
+    const total = pad * 2 + ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1);
+    fits = total <= W;
+    if (!fits) {
+      // procura o chip k que fica na borda com 40–75% à mostra (25–60% cortado); o espaço entre chips fica entre 6 e 24
+      let best = null;
+      for (let k = 1; k < ws.length; k++) {
+        const base = W - pad - ws.slice(0, k).reduce((a, b) => a + b, 0);
+        const gk = Math.min(24, Math.max(6, (base - 0.55 * ws[k]) / k));
+        const v = (base - k * gk) / ws[k];
+        const score = (v >= 0.4 && v <= 0.75 ? 0 : 10) + Math.abs(v - 0.55) + Math.abs(gk - gap) / 100;
+        if (!best || score < best.score) best = { g: gk, score };
+      }
+      best = best && best.g;
+      if (best != null) g = best;
+    }
+  }
+  return (
+    <View style={[{ marginHorizontal: -bleed }, style]} onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width))}>
+      <ScrollView horizontal scrollEnabled={!fits} showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: pad, gap: g, alignItems: 'center' }}>
+        {items.map((c, i) => (
+          <View key={i} onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (widths[i] !== w) setWidths((o) => ({ ...o, [i]: w })); }}>{c}</View>
+        ))}
+      </ScrollView>
+      {ready && !fits ? <LinearGradient pointerEvents="none" colors={[`${fade || t.bg}00`, fade || t.bg]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 12 }} /> : null}
+    </View>
+  );
+}
+
 export function TileGrid({ children, style }) {
   const large = useLargeText();
   const items = React.Children.toArray(children);

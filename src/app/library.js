@@ -6,7 +6,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '../store';
 import { useTheme, fonts, type, radius, space, fs, tnum } from '../theme';
 import { SceneIllustration } from '../components/art/illustration';
-import { TactileActionButton } from '../components/kit';
+import { TactileActionButton, ChipScroll } from '../components/kit';
 import { weekKey } from '../store/dates';
 import { T, Screen, Tap, TabTitle } from '../components/ui';
 import { storiesRead, STORY_LIST } from '../content/stories';
@@ -82,7 +82,7 @@ export default function Library({ asTab }) {
       ) : null}
 
       {levels.length > 1 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 20, marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: space(2) }}>
+        <ChipScroll style={{ marginTop: 20 }} bleed={20} pad={20}>
           {['all', ...levels].map((l) => (
             <Pressable key={l} onPress={() => setLevel(l)} accessibilityRole="button" accessibilityState={{ selected: level === l }} accessibilityLabel={l === 'all' ? 'Todos os níveis' : `Nível ${l}`}
               style={{ minHeight: 40, minWidth: 48, paddingHorizontal: space(4), borderRadius: radius.full, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: level === l ? t.accent : 'transparent', borderWidth: 1, borderColor: level === l ? t.accent : t.borderStrong }}>
@@ -90,7 +90,7 @@ export default function Library({ asTab }) {
               <Text style={[type.label, { color: level === l ? t.onAccent : t.text }]}>{l === 'all' ? 'Todos' : l}</Text>
             </Pressable>
           ))}
-        </ScrollView>
+        </ChipScroll>
       ) : null}
 
       {next.length && level === 'all' ? (

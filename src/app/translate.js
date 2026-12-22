@@ -252,7 +252,7 @@ export default function Translate() {
         <View style={{ padding: 14, paddingBottom: 14 + insets.bottom, borderTopWidth: 1, borderTopColor: t.border, backgroundColor: t.surface, gap: 10 }}>
           {!online ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: t.surface2 }}>
-              <Text>📡</Text>
+              <Icon name="cloudOff" size={16} color={t.text2} />
               <T v="caption">Offline · digite que eu traduzo quando a conexão voltar</T>
             </View>
           ) : null}

@@ -35,7 +35,7 @@ export default function Adventure() {
     }
   }, [cur?.node]);
 
-  if (!adv) return <Screen title="Aventura"><Empty emoji="🗺️" title="Aventura não encontrada" action="Voltar" onAction={() => router.back()} /></Screen>;
+  if (!adv) return <Screen title="Aventura"><Empty fill emoji="🗺️" title="Aventura não encontrada" action="Voltar" onAction={() => router.back()} /></Screen>;
 
   const choose = (c) => {
     fx.tap?.();

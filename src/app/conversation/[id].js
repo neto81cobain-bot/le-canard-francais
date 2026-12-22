@@ -154,7 +154,7 @@ export default function Conversation() {
               </View>
               {m.correction ? (
                 <View style={{ borderLeftWidth: 2, borderLeftColor: t.text, paddingLeft: 12, paddingVertical: 2, flexDirection: 'row', gap: 6 }}>
-                  <Text>✏️</Text>
+                  <Icon name="edit" size={16} color={t.text2} />
                   <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.text }}>{m.correction}</Text>
                 </View>
               ) : null}

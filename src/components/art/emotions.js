@@ -11,6 +11,7 @@ import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { wordMotif } from './motifs';
+import { MotifIcon } from './illustration';
 
 const O = '#2E2723';
 const ROUGE = '#C93B2E';
@@ -103,6 +104,14 @@ export function wordArt(item) {
   if (e) return { emotion: e };
   const m = wordMotif(item?.emoji);
   return m ? { motif: m } : null;
+}
+
+// Desenho de uma palavra (carinha ou objeto), ou nada.
+export function WordArt({ word, size = 48 }) {
+  const a = wordArt(word);
+  if (a?.emotion) return <EmotionIcon name={a.emotion} size={size} />;
+  if (a?.motif) return <MotifIcon name={a.motif} size={size} plate={false} />;
+  return null;
 }
 
 export function EmotionIcon({ name, size = 48, accessibilityLabel, style }) {

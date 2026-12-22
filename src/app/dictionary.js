@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { FRENCH_INPUT } from '../components/kit';
-import { View, Text, TextInput, FlatList, Pressable, ScrollView } from 'react-native';
+import { FRENCH_INPUT, ChipScroll } from '../components/kit';
+import { View, Text, TextInput, FlatList, Pressable } from 'react-native';
 import { pl } from '../services/plural';
 import { useStore } from '../store';
 import { useTheme, fonts, radius, fs } from '../theme';
@@ -54,7 +54,7 @@ export default function Dictionary() {
           <Icon name="search" size={20} color={t.text3} />
           <TextInput {...FRENCH_INPUT} accessibilityLanguage={undefined} value={q} onChangeText={setQ} placeholder="Buscar em francês ou português" placeholderTextColor={t.text3} style={{ flex: 1, minWidth: 0, paddingVertical: 12, fontFamily: fonts.bodySemi, fontSize: fs.md, color: t.text }} />
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 10 }}>
+        <ChipScroll style={{ paddingTop: 10 }}>
           {[['all', 'Todas'], ['nova', 'Novas'], ['fraca', 'Fracas'], ['forte', 'Fortes']].map(([k, l]) => (
             <Pressable key={k} onPress={() => setForce(k)} accessibilityRole="button" accessibilityState={{ selected: force === k }}
               style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: force === k ? t.primarySoft : t.surface, borderWidth: force === k ? 2 : 1, borderColor: force === k ? t.primary : t.border }}>
@@ -62,7 +62,7 @@ export default function Dictionary() {
               <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: force === k ? t.primary : t.text }}>{l}</Text>
             </Pressable>
           ))}
-        </ScrollView>
+        </ChipScroll>
         <T v="caption" style={{ marginTop: 8 }}>{pl(list.length, 'palavra', 'palavras')}{dueN ? ` · ${dueN} para revisar hoje (no topo)` : ''}</T>
       </View>
       {!list.length ? (
@@ -76,7 +76,7 @@ export default function Dictionary() {
           renderItem={({ item: w }) => (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 1, borderColor: t.inputBorder, paddingHorizontal: 14, paddingVertical: 10 }}>
               <View style={{ flex: 1, gap: 3 }}>
-                <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.fr, color: genderColor(w.fr, t.text) }}>{w.fr}</Text>
+                <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.fr, color: genderColor(w.fr, t.text, t) }}>{w.fr}</Text>
                 <T v="small">{w.pt}</T>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <View style={{ flex: 1 }}><ProgressBar value={Math.max(0.05, w.s)} height={5} color={w.level === 'forte' ? t.success : w.level === 'fraca' ? t.gold : t.text3} /></View>

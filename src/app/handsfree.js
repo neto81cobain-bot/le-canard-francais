@@ -60,7 +60,7 @@ export default function HandsFree() {
   };
 
   if (!items.length) {
-    return <Screen title="Revisão mãos-livres"><Empty mood="listening" title="Fone pronto, playlist vazia" text="Faça uma lição ou salve frases para revisar só ouvindo." action="Fazer uma lição" onAction={() => router.replace('/(tabs)')} /></Screen>;
+    return <Screen title="Revisão mãos-livres"><Empty fill mood="listening" title="Fone pronto, playlist vazia" text="Faça uma lição ou salve frases para revisar só ouvindo." action="Fazer uma lição" onAction={() => router.replace('/(tabs)')} /></Screen>;
   }
   const it = items[i];
   const running = phase === 'pt' || phase === 'think' || phase === 'fr';
