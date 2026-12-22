@@ -200,7 +200,7 @@ export default function Settings() {
         {state.auth ? (
           <>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 }}>
-              <Pressable onPress={() => setPhotoOpen(true)} accessibilityRole="button" accessibilityLabel="Trocar foto do perfil" hitSlop={4}><DuckAvatar size={48} photo={avatarOf(state)} /></Pressable>
+              <Pressable onPress={() => setPhotoOpen(true)} accessibilityRole="button" accessibilityLabel="Trocar foto do perfil" hitSlop={4}><DuckAvatar size={40} photo={avatarOf(state)} /></Pressable>
               <View style={{ flex: 1 }}>
                 <T v="bodyBold">{state.auth.name}</T>
                 {/* E-mail em até 2 linhas; o status diz quando sincronizou (5.11). */}
@@ -373,7 +373,7 @@ export default function Settings() {
       </View>
 
       <View style={{ alignItems: 'center', marginTop: 30, gap: 6 }}>
-        <Duck size={70} mood="happy" />
+        <Duck size={72} mood="happy" />
         <T v="caption">Le Canard · v{info.version}</T>
         <T v="caption">Feito com 🦆 por patoelho34</T>
       </View>

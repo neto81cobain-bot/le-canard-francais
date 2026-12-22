@@ -160,7 +160,7 @@ export default function Diary() {
           </View>
           {res.queued ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 24, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border }}>
-              <Duck mood="offline" size={64} />
+              <Duck head mood="think" size={40} />
               <View style={{ flex: 1, gap: 2 }}>
                 <T v="bodyBold">Texto guardado</T>
                 <T v="small" color={t.text}>Assim que a internet voltar, o Canard corrige e te avisa. A correção aparece em “Seus textos”, aqui embaixo.</T>

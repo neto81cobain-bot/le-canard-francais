@@ -48,7 +48,7 @@ export default function Celebration() {
       <View style={{ flex: 1, backgroundColor: t.overlay, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
         <Confetti run={visible} />
         <View style={{ width: '100%', maxWidth: 440, backgroundColor: t.raised, borderWidth: 1, borderColor: t.raisedBorder, borderRadius: 28, padding: 24, alignItems: 'center', gap: 10 }}>
-          <Duck mood="celebrate" size={130} />
+          <Duck mood="celebrate" size={160} />
           <Text style={{ fontSize: fs.huge }}>{emoji}</Text>
           <T v="h2" center>{title}</T>
           <T v="body" center color={t.text2}>{text}</T>

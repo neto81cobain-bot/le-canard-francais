@@ -216,7 +216,7 @@ export default function LessonScreen() {
             return (
               <Appear key={i} delay={Math.min(i, 8) * 50}>
                 <View style={{ flexDirection: right ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 8 }}>
-                  {right ? <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text2 }}>{String(d.who).charAt(0)}</Text></View> : <Duck size={44} head noBadge />}
+                  {right ? <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text2 }}>{String(d.who).charAt(0)}</Text></View> : <Duck size={40} head />}
                   <View style={{ maxWidth: '78%', backgroundColor: right ? t.surface2 : t.surface, borderRadius: radius.lg, borderBottomLeftRadius: right ? 16 : 4, borderBottomRightRadius: right ? 4 : 16, padding: 12 }}>
                     <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.xs, color: t.text2 }}>{d.who}</Text>
                     <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: fs.fr, lineHeight: 24, color: t.text }}>{d.fr}</Text>

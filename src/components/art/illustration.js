@@ -6,32 +6,76 @@
 //   <SceneIllustration name="aprender" size={200} />
 //   <MotifIcon name="suitcase" size={48} />
 //
-// Tema escuro: o fundo da cena escurece 18% (o contorno segue ≥ 8:1 sobre ele); pato ou objeto sem cena
-// ganha um <ScenePlate /> claro escurecido, para a silhueta não sumir no fundo escuro.
-import React, { useMemo } from 'react';
-import { View } from 'react-native';
+// Identidade "o pato tem um café": um pato só, o anfitrião. Óculos escuros + lenço rouge por padrão (duckArt.signatureWear),
+// tamanhos por contexto (DESIGN.md) e nenhum pato entre 41 e 71dp: ou é protagonista (72+) ou é selo (40−, só a cabeça).
+// Tema escuro: cena vira noite em Paris (marinho #14213D→#1B2A4A) com halo âmbar atrás do pato; nada de prato creme
+// flutuando, e o pato não apaga: quem apaga é o fundo.
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { View, Text, Animated } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { useTheme, radius, solidFor } from '../../theme';
-import { duckLayers, nodeStr, DUCK_TRANSFORM } from '../duckArt';
+import { useTheme, radius, motion } from '../../theme';
+import { a11y } from '../../services/a11y';
+import { duckLayers, nodeStr, DUCK_TRANSFORM, signatureWear, ANCHORS, SCENES as SHOP_SCENES } from '../duckArt';
+import { SHOP } from '../../store/logic';
 import { MOTIFS, MOTIF_THEME } from './motifs';
 
 const O = '#2E2723';
 const W = 3.4;
 const st = `stroke="${O}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round"`;
-const DARKEN = 0.18;
 
 // ─── O PATO ───────────────────────────────────────────────
-// Humores do documento → rostos que o pato já tem.
-export const MOODS = { happy: 'happy', proud: 'proud', encouraging: 'wave', listening: 'listen', speaking: 'speak', resting: 'sleep' };
-// Acessórios do documento → peças que o pato já veste (o fone é desenhado à parte, encaixado na cabeça).
-const ACCESSORY = { beret: { head: 'boina' }, scarf: { neck: 'scarf' }, sunglasses: { eyes: 'glasses' }, headphones: {} };
+// Humores → rosto que o pato já tem + pose. Nenhum humor é triste: o erro inclina a cabeça e torce junto.
+// semOculos/oculosNoTopo: os únicos motivos para os óculos saírem do lugar (escritos aqui, como pede o documento).
+export const MOODS = {
+  happy: { face: 'happy' },
+  proud: { face: 'proud' },
+  encouraging: { face: 'wave' },
+  speaking: { face: 'speak' },
+  thinking: { face: 'think' },
+  teaching: { face: 'teach' },
+  listening: { face: 'listenClosed', oculosNoTopo: 'ouvindo de olhos fechados' },
+  resting: { face: 'sleep', semOculos: 'dormindo' },
+  host: { face: 'happy', props: ['cupWing'] }, // recebe de manhã: de pé, xícara na asa
+  hostNight: { face: 'happy', oculosNoTopo: 'noite: óculos no topo da cabeça', props: ['chair'] }, // recebe à noite: sentado
+  cheer: { face: 'celebrate', wingUp: true }, // acertou: pulinho, asa para cima
+  tilt: { face: 'wave', tilt: true }, // errou: cabeça inclinada, torcendo
+  stamping: { face: 'proud', wingUp: true, props: ['stamp'] }, // fim de lição: carimbando o bilhete
+  toast: { face: 'celebrate', wingUp: true, props: ['cupRaised'] }, // meta do dia: brinde com a xícara
+  sleepingChair: { face: 'sleep', semOculos: 'dormindo na cadeira', props: ['chair', 'suitcase', 'zzz'] }, // sem revisão pendente
+  streak: { face: 'proud', wingUp: true, wind: true, props: ['chairStand'] }, // ofensiva nova: lenço ao vento, de pé na cadeira
+};
+// Humores antigos (Duck.js) → os do anfitrião. Triste, aflito e offline viram rosto amigo.
+export const LEGACY_MOOD = { wave: 'encouraging', teach: 'teaching', celebrate: 'cheer', think: 'thinking', comfort: 'tilt', listen: 'listening', speak: 'speaking', sleep: 'resting', offline: 'thinking', sad: 'encouraging', worried: 'encouraging' };
+const moodOf = (m) => MOODS[m] || MOODS[LEGACY_MOOD[m]] || MOODS.happy;
+// Acessórios extras (por cima da assinatura).
+const ACCESSORY = { beret: { head: 'boina' }, scarf: {}, sunglasses: {}, headphones: {} };
 
-function duckStr({ x = 0, y = 0, s = 1, mood = 'happy', accessory, flip = false }) {
-  const wear = ACCESSORY[accessory] || {};
-  const body = duckLayers({ mood: MOODS[mood] || mood, wear }).map(nodeStr).join('');
+// Peças de pose, na grade do pato (dentro de DUCK_TRANSFORM).
+const CHAIR_BACK = `<path d="M60 214 L52 252 M184 214 L192 252" stroke="#5A3A26" stroke-width="6" stroke-linecap="round"/><ellipse cx="122" cy="210" rx="70" ry="11" fill="#8A5A3C" ${'stroke="#2E2723" stroke-width="3.4"'}/><path d="M54 208 Q36 152 54 112 Q72 88 104 94" fill="none" stroke="#5A3A26" stroke-width="7" stroke-linecap="round"/>`;
+const CHAIR_STAND = `<ellipse cx="124" cy="226" rx="76" ry="10" fill="#8A5A3C" stroke="#2E2723" stroke-width="3.4"/><path d="M62 232 L56 262 M186 232 L192 262" stroke="#5A3A26" stroke-width="6" stroke-linecap="round"/>`;
+const STAMP = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="14" y="0" width="16" height="26" rx="7" fill="#8A5A3C" stroke="#2E2723" stroke-width="3.4"/><rect x="4" y="24" width="36" height="10" rx="3" fill="#5A3A26" stroke="#2E2723" stroke-width="3.4"/><rect x="2" y="34" width="40" height="8" rx="2" fill="#C93B2E" stroke="#2E2723" stroke-width="3.4"/></g>`;
+const ZZZ = `<path d="M196 40 H214 L196 60 H214 M220 16 H232 L220 30 H232" fill="none" stroke="#8A8478" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+function poseParts(m) {
+  const p = m.props || [];
+  const behind = (p.includes('chair') ? CHAIR_BACK : '') + (p.includes('chairStand') ? CHAIR_STAND : '');
+  let front = '';
+  if (p.includes('cupWing')) front += OBJ.cup.draw(98, 152, 0.46);
+  if (p.includes('cupRaised')) front += OBJ.cup.draw(14, 48, 0.46);
+  if (p.includes('stamp')) front += STAMP(16, 50, 0.9);
+  if (p.includes('suitcase')) front += OBJ.suitcase.draw(186, 176, 0.62);
+  if (p.includes('zzz')) front += ZZZ;
+  return { behind, front };
+}
+
+function duckStr({ x = 0, y = 0, s = 1, mood = 'happy', accessory, flip = false, wear: baseWear, semOculos }) {
+  const m = moodOf(mood);
+  const extra = ACCESSORY[accessory] || {};
+  const wear = signatureWear({ ...(baseWear || {}), ...extra, ...(m.wind ? { neck: 'scarfWind' } : null) }, { semOculos: semOculos || m.semOculos, oculosNoTopo: m.oculosNoTopo });
+  const { behind, front } = poseParts(m);
+  const body = duckLayers({ mood: m.face, wear, pose: { wingUp: m.wingUp, tilt: m.tilt } }).map(nodeStr).join('');
   const f = flip ? 'translate(240 0) scale(-1 1)' : '';
   const phones = accessory === 'headphones' ? phonesOn(0, 0, 1) : '';
-  return `<g transform="translate(${x} ${y}) scale(${s})"><g transform="${f}"><g transform="${DUCK_TRANSFORM}">${body}</g>${phones}</g></g>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})"><g transform="${f}"><g transform="${DUCK_TRANSFORM}">${behind}${body}${front}</g>${phones}</g></g>`;
 }
 // Fone na cabeça: centro da cabeça = (126,4; 94,6) na grade do pato já transformada, raio 40,5.
 function phonesOn(dx, dy, sc) {
@@ -48,17 +92,17 @@ const OBJ = {
   // Praticar
   bolt: { plate: '#F6EDD3', box: [64, 80], draw: (x, y, s = 1) => g(x, y, s, `<path d="M36 0 L6 46 H30 L22 80 L58 30 H34 Z" fill="#F2B84B" ${st}/><path d="M30 46 L26 66 L44 40 H36 Z" fill="#E09A2E"/><path d="M36 0 L6 46 H30 L22 80 L58 30 H34 Z" fill="none" ${st}/>`) },
   target: { plate: '#F7E7DA', box: [74, 74], draw: (x, y, s = 1) => g(x, y, s, `<circle cx="36" cy="38" r="34" fill="#fff" ${st}/><circle cx="36" cy="38" r="22" fill="#E0505A" ${st}/><circle cx="36" cy="38" r="10" fill="#fff" ${st}/><path d="M36 38 L68 8" ${st}/><path d="M62 4 L70 4 L70 12" fill="none" ${st}/>`) },
-  headphones: { plate: '#E2ECF4', box: [112, 70], draw: (x, y, s = 1) => g(x, y, s, `<path d="M6 44 Q6 0 50 0 Q94 0 94 44" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M6 44 Q6 0 50 0 Q94 0 94 44" fill="none" stroke="#F39A3D" stroke-width="3.4" stroke-linecap="round"/><rect x="-6" y="36" width="20" height="30" rx="9" fill="#F39A3D" ${st}/><rect x="86" y="36" width="20" height="30" rx="9" fill="#F39A3D" ${st}/>`), ox: 6 },
+  headphones: { plate: '#E2ECF4', box: [112, 70], draw: (x, y, s = 1) => g(x, y, s, `<path d="M6 44 Q6 0 50 0 Q94 0 94 44" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M6 44 Q6 0 50 0 Q94 0 94 44" fill="none" stroke="#C93B2E" stroke-width="3.4" stroke-linecap="round"/><rect x="-6" y="36" width="20" height="30" rx="9" fill="#C93B2E" ${st}/><rect x="86" y="36" width="20" height="30" rx="9" fill="#C93B2E" ${st}/>`), ox: 6 },
   mic: { plate: '#ECE5F3', box: [60, 84], draw: (x, y, s = 1) => g(x, y, s, `<rect x="14" y="0" width="32" height="52" rx="16" fill="#E0505A" ${st}/><rect x="18" y="30" width="24" height="18" rx="9" fill="#C43C46"/><rect x="14" y="0" width="32" height="52" rx="16" fill="none" ${st}/><path d="M2 34 Q2 66 30 66 Q58 66 58 34 M30 66 V80 M16 82 H44" fill="none" ${st}/>`) },
   // Temas
   suitcase: { plate: '#F7E7DA', box: [74, 86], oy: 20, draw: (x, y, s = 1) => g(x, y, s, `<path d="M22 0 V-12 Q22 -18 28 -18 H46 Q52 -18 52 -12 V0" fill="none" ${st}/><rect x="0" y="0" width="74" height="56" rx="10" fill="#E59C6C" ${st}/><rect x="3" y="34" width="68" height="20" rx="8" fill="#D2814F"/><rect x="0" y="0" width="74" height="56" rx="10" fill="none" ${st}/><path d="M18 2 V54 M56 2 V54" ${st}/><circle cx="14" cy="62" r="5" fill="#fff" ${st}/><circle cx="60" cy="62" r="5" fill="#fff" ${st}/>`) },
   croissant: { plate: '#F6EDD3', box: [72, 40], oy: 4, draw: (x, y, s = 1) => g(x, y, s, `<path d="M0 30 Q4 12 18 12 Q22 0 36 -2 Q50 0 54 12 Q68 12 72 30 Q62 38 54 30 Q48 22 36 22 Q24 22 18 30 Q10 38 0 30 Z" fill="#F2B84B" ${st}/><path d="M20 24 Q30 18 36 22 Q42 18 52 24 Q46 30 36 28 Q26 30 20 24 Z" fill="#E09A2E"/><path d="M18 13 Q22 22 18 30 M54 13 Q50 22 54 30 M30 2 Q34 12 30 22 M42 2 Q38 12 42 22" fill="none" ${st} stroke-width="2.6"/>`) },
   cup: { plate: '#F7E7DA', box: [84, 82], oy: 16, ox: 6, draw: (x, y, s = 1) => g(x, y, s, `<ellipse cx="34" cy="58" rx="40" ry="8" fill="#fff" ${st}/><path d="M58 22 Q76 22 76 34 Q76 46 58 46" fill="none" ${st}/><path d="M4 14 H62 V38 Q62 58 33 58 Q4 58 4 38 Z" fill="#fff" ${st}/><path d="M8 40 Q8 54 33 54 Q58 54 58 40 Z" fill="#EFE7DA"/><path d="M4 14 H62 V38 Q62 58 33 58 Q4 58 4 38 Z" fill="none" ${st}/><ellipse cx="33" cy="14" rx="29" ry="6" fill="#8A5A3C" ${st}/><path d="M22 4 Q18 -6 24 -14 M38 4 Q34 -6 40 -14" fill="none" stroke="#B8AFA4" stroke-width="3" stroke-linecap="round"/>`) },
   book: { plate: '#DEEFEA', box: [80, 66], draw: (x, y, s = 1) => g(x, y, s, `<path d="M40 10 Q22 0 2 6 V62 Q22 56 40 66 Q58 56 78 62 V6 Q58 0 40 10 Z" fill="#fff" ${st}/><path d="M40 10 V66" ${st}/><path d="M12 22 H30 M12 32 H30 M50 22 H68 M50 32 H64" stroke="#B8AFA4" stroke-width="3" stroke-linecap="round"/><path d="M58 0 V20 L63 15 L68 20 V0" fill="#E0505A" ${st}/>`) },
-  phone: { plate: '#DEEFEA', box: [40, 64], draw: (x, y, s = 1) => g(x, y, s, `<rect x="3" y="2" width="34" height="60" rx="8" fill="#1F2A2B" ${st}/><rect x="8" y="10" width="24" height="40" rx="3" fill="#74CFCB"/><rect x="12" y="16" width="14" height="6" rx="3" fill="#fff"/><rect x="14" y="26" width="14" height="6" rx="3" fill="#F39A3D"/><rect x="12" y="36" width="12" height="6" rx="3" fill="#fff"/>`) },
+  phone: { plate: '#DEEFEA', box: [40, 64], draw: (x, y, s = 1) => g(x, y, s, `<rect x="3" y="2" width="34" height="60" rx="8" fill="#1F2A2B" ${st}/><rect x="8" y="10" width="24" height="40" rx="3" fill="#7FD1D8"/><rect x="12" y="16" width="14" height="6" rx="3" fill="#fff"/><rect x="14" y="26" width="14" height="6" rx="3" fill="#C93B2E"/><rect x="12" y="36" width="12" height="6" rx="3" fill="#fff"/>`) },
   eiffel: { plate: '#DDEBF4', box: [64, 90], draw: (x, y, s = 1) => g(x, y, s, `<path d="M32 0 L36 18 L40 40 L46 58 L62 90 H44 Q38 72 32 72 Q26 72 20 90 H2 L18 58 L24 40 L28 18 Z" fill="#B9845A" ${st}/><path d="M32 22 L36 40 L42 58 L50 76 H46 Q40 66 32 66 Z" fill="#9C6B45"/><path d="M32 0 L36 18 L40 40 L46 58 L62 90 H44 Q38 72 32 72 Q26 72 20 90 H2 L18 58 L24 40 L28 18 Z" fill="none" ${st}/><path d="M22 40 H42 M16 58 H48 M27 20 H37" ${st}/>`) },
-  house: { plate: '#DEEFEA', box: [80, 76], draw: (x, y, s = 1) => g(x, y, s, `<rect x="10" y="32" width="60" height="42" rx="4" fill="#F7E7DA" ${st}/><path d="M14 54 H66 V70 H14 Z" fill="#EFD2BA"/><rect x="10" y="32" width="60" height="42" rx="4" fill="none" ${st}/><path d="M2 36 L40 4 L78 36 Z" fill="#E0505A" ${st}/><rect x="32" y="48" width="16" height="26" rx="3" fill="#0D5E64" ${st}/><rect x="52" y="42" width="12" height="12" rx="2" fill="#DDEBF4" ${st}/><rect x="16" y="42" width="12" height="12" rx="2" fill="#DDEBF4" ${st}/>`) },
-  medal: { plate: '#F6EDD3', box: [80, 92], oy: 4, draw: (x, y, s = 1) => g(x, y, s, `<path d="M10 -2 L30 -2 L40 26 L22 34 Z" fill="#0D5E64" ${st}/><path d="M70 -2 L50 -2 L40 26 L58 34 Z" fill="#E0505A" ${st}/><circle cx="40" cy="58" r="30" fill="#F2B84B" ${st}/><circle cx="40" cy="58" r="20" fill="#F7CE6E"/><circle cx="40" cy="58" r="20" fill="none" stroke="#D89A2A" stroke-width="3"/><path d="M40 46 L43.5 53 L51 54 L45.5 59 L47 66.5 L40 63 L33 66.5 L34.5 59 L29 54 L36.5 53 Z" fill="#fff" ${st} stroke-width="2.4"/>`) },
+  house: { plate: '#DEEFEA', box: [80, 76], draw: (x, y, s = 1) => g(x, y, s, `<rect x="10" y="32" width="60" height="42" rx="4" fill="#F7E7DA" ${st}/><path d="M14 54 H66 V70 H14 Z" fill="#EFD2BA"/><rect x="10" y="32" width="60" height="42" rx="4" fill="none" ${st}/><path d="M2 36 L40 4 L78 36 Z" fill="#E0505A" ${st}/><rect x="32" y="48" width="16" height="26" rx="3" fill="#0F4C5C" ${st}/><rect x="52" y="42" width="12" height="12" rx="2" fill="#DDEBF4" ${st}/><rect x="16" y="42" width="12" height="12" rx="2" fill="#DDEBF4" ${st}/>`) },
+  medal: { plate: '#F6EDD3', box: [80, 92], oy: 4, draw: (x, y, s = 1) => g(x, y, s, `<path d="M10 -2 L30 -2 L40 26 L22 34 Z" fill="#0F4C5C" ${st}/><path d="M70 -2 L50 -2 L40 26 L58 34 Z" fill="#E0505A" ${st}/><circle cx="40" cy="58" r="30" fill="#F2B84B" ${st}/><circle cx="40" cy="58" r="20" fill="#F7CE6E"/><circle cx="40" cy="58" r="20" fill="none" stroke="#D89A2A" stroke-width="3"/><path d="M40 46 L43.5 53 L51 54 L45.5 59 L47 66.5 L40 63 L33 66.5 L34.5 59 L29 54 L36.5 53 Z" fill="#fff" ${st} stroke-width="2.4"/>`) },
   tree: { plate: '#E4F0DC', box: [76, 88], draw: (x, y, s = 1) => g(x, y, s, `<path d="M32 50 H44 V88 H32 Z" fill="#9C6B45" ${st}/><path d="M38 2 Q60 2 64 22 Q76 28 72 44 Q70 58 52 58 H24 Q6 58 4 44 Q0 28 12 22 Q16 2 38 2 Z" fill="#7CBF6A" ${st}/><path d="M12 44 Q20 54 34 52 Q50 56 62 46 Q66 52 56 56 H22 Q12 54 12 44 Z" fill="#5FA351"/><path d="M38 2 Q60 2 64 22 Q76 28 72 44 Q70 58 52 58 H24 Q6 58 4 44 Q0 28 12 22 Q16 2 38 2 Z" fill="none" ${st}/>`) },
 };
 export const MOTIF_NAMES = Object.keys(OBJ);
@@ -70,8 +114,8 @@ export const MOTIF_NAMES = Object.keys(OBJ);
 const ALIAS = { coffee: 'cup', mobile: 'phone', books: 'book' };
 // Cores chapadas por tema, as mesmas famílias da Onda 1 (acento + segundo acento).
 const THEME_INK = {
-  viagem: ['#6FA3D0', '#F39A3D'], casa: ['#E59C6C', '#5FA39A'], comida: ['#F2B84B', '#E0505A'],
-  escola: ['#62B39E', '#F2B84B'], cidade: ['#A088CB', '#F39A3D'], natureza: ['#7CBF6A', '#F2B84B'],
+  viagem: ['#6FA3D0', '#C93B2E'], casa: ['#E59C6C', '#5FA39A'], comida: ['#F2B84B', '#E0505A'],
+  escola: ['#62B39E', '#F2B84B'], cidade: ['#A088CB', '#C93B2E'], natureza: ['#7CBF6A', '#F2B84B'],
 };
 const THEME_PLATE = { viagem: '#E2ECF4', casa: '#F7E7DA', comida: '#F6EDD3', escola: '#DEEFEA', cidade: '#ECE5F3', natureza: '#E4F0DC' };
 const shadeOf = (hex, k = 0.18) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, '0')).join('');
@@ -119,20 +163,23 @@ const SCENES = {
   // Falar: pato falando no microfone, de lenço.
   falar: { bg: 'studio', w: 240, h: 240, alt: 'Pato falando ao microfone', draw: () => duckStr({ x: 30, y: 34, s: 0.84, mood: 'speaking', accessory: 'scarf', flip: true }) + OBJ.mic.draw(8, 128, 0.92) },
   // Sequência noturna: a bandeira no topo do morro, o pato de cachecol comemorando.
-  noite: { bg: 'night', w: 240, h: 300, alt: 'Pato de cachecol sob o céu da noite, com uma bandeira no alto do morro', draw: (w, h) => `<g transform="translate(${w * 0.5 + 4} ${h * 0.34 - 2})"><path d="M0 0 V-46" ${st}/><path d="M0 -46 L30 -38 L0 -30 Z" fill="#F39A3D" ${st}/></g>` + duckStr({ x: w * 0.5 - 86, y: h * 0.48, s: 0.66, mood: 'proud', accessory: 'scarf' }) },
+  noite: { bg: 'night', w: 240, h: 300, alt: 'Pato de cachecol sob o céu da noite, com uma bandeira no alto do morro', draw: (w, h) => `<g transform="translate(${w * 0.5 + 4} ${h * 0.34 - 2})"><path d="M0 0 V-46" ${st}/><path d="M0 -46 L30 -38 L0 -30 Z" fill="#C93B2E" ${st}/></g>` + duckStr({ x: w * 0.5 - 86, y: h * 0.48, s: 0.66, mood: 'proud', accessory: 'scarf' }) },
   // Estado vazio: o pato descansando ao lado da mala fechada.
   vazio: { bg: 'rest', w: 240, h: 240, alt: 'Pato cochilando ao lado de uma mala', draw: () => duckStr({ x: -4, y: 40, s: 0.82, mood: 'resting' }) + OBJ.suitcase.draw(152, 166, 0.8) + `<path d="M176 60 H194 L176 80 H194 M200 40 H212 L200 54 H212" fill="none" stroke="#8A8478" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>` },
 };
 export const SCENE_NAMES = Object.keys(SCENES);
 
-const shade = (w, h, dark) => (dark ? `<rect width="${w}" height="${h}" fill="#0D1415" opacity="${DARKEN}"/>` : '');
+// Escuro: a cena vira noite em Paris (marinho #14213D→#1B2A4A, algumas luzes) com halo âmbar atrás do pato.
+const NAVY = (w, h) => `<defs><linearGradient id="lcNavy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14213D"/><stop offset="1" stop-color="#1B2A4A"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#lcNavy)"/>${[[0.12, 0.14], [0.34, 0.08], [0.62, 0.16], [0.86, 0.1]].map(([a, b]) => `<circle cx="${w * a}" cy="${h * b}" r="1.8" fill="#FFF3D6" opacity="0.7"/>`).join('')}<rect x="0" y="${h * 0.82}" width="${w}" height="${h * 0.18}" fill="#22325A"/>`;
+export const HALO = (cx, cy, r) => `<defs><radialGradient id="lcHalo"><stop offset="0" stop-color="#FFC24D" stop-opacity="0.42"/><stop offset="0.6" stop-color="#FFC24D" stop-opacity="0.14"/><stop offset="1" stop-color="#FFC24D" stop-opacity="0"/></radialGradient></defs><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#lcHalo)"/>`;
+const sceneBgStr = (bg, w, h, dark) => (dark && bg !== 'night' ? NAVY(w, h) : BG[bg](w, h));
 const svgWrap = (w, h, inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${inner}</svg>`;
 
 // ─── COMPONENTES ──────────────────────────────────────────
-// Prato atrás do desenho isolado. Claro: o próprio tom. Escuro: o tom escurecido 18% (contorno ≥ 8:1 sobre ele).
+// Prato atrás do objeto isolado. Claro: o próprio tom de papel. Escuro: marinho de cena (nunca prato creme).
 export function ScenePlate({ size = 64, tint = '#F3EEE4', shape = 'rounded', style, children }) {
   const t = useTheme();
-  const bg = solidFor(t, tint, DARKEN);
+  const bg = t.mode === 'dark' ? t.sceneBg : tint;
   return (
     <View style={[{ width: size, height: size, borderRadius: shape === 'circle' ? size / 2 : Math.max(radius.sm, Math.round(size * 0.22)), backgroundColor: bg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }, style]}>
       {children}
@@ -140,31 +187,77 @@ export function ScenePlate({ size = 64, tint = '#F3EEE4', shape = 'rounded', sty
   );
 }
 
-// Pato com humor, acessório e cena opcional. Sem cena no tema escuro: entra num prato redondo.
-export function DuckIllustration({ mood = 'happy', accessory, sceneTheme, size = 120, accessibilityLabel, style }) {
-  const t = useTheme();
-  const dark = t.mode === 'dark';
-  const xml = useMemo(() => {
-    const bg = sceneTheme && BG[sceneTheme] ? BG[sceneTheme](240, 240) + shade(240, 240, dark) : '';
-    return svgWrap(240, 240, bg + duckStr({ mood, accessory }));
-  }, [mood, accessory, sceneTheme, dark]);
-  const a11y = accessibilityLabel ? { accessible: true, accessibilityRole: 'image', accessibilityLabel } : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' };
-  const art = <SvgXml xml={xml} width={size} height={size} />;
-  if (dark && !sceneTheme) return <ScenePlate size={size} tint="#F3EEE4" shape="circle" style={style}><View {...a11y}>{art}</View></ScenePlate>;
-  return <View {...a11y} style={[{ width: size, height: size, borderRadius: sceneTheme ? Math.round(size * 0.2) : 0, overflow: 'hidden' }, style]}>{art}</View>;
+// Tamanho permitido: nenhum pato entre 41 e 71dp. Abaixo de 56 vira selo (40); de 56 a 71 sobe para 72.
+export const mascotSize = (n) => (n > 40 && n < 72 ? (n < 56 ? 40 : 72) : n);
+const HEAD_VB = '58 2 136 136';
+
+function ItemEmoji({ slot, id, size }) {
+  const item = id && SHOP.find((x) => x.id === id);
+  const a = ANCHORS[slot];
+  if (!item || !a) return null;
+  const px = (12 + 0.88 * a.x) / 240, py = (26 + 0.88 * a.y) / 240;
+  const f = ((a.s * 0.88) / 240) * size, box = f * 1.3;
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: px * size - box / 2, top: py * size - box / 2, width: box, height: box, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: `${a.r}deg` }] }}>
+      <Text style={{ fontSize: f, lineHeight: f * 1.18, textAlign: 'center', includeFontPadding: false }}>{item.emoji}</Text>
+    </View>
+  );
 }
 
-// Uma das 6 cenas-herói. `width`/`height` livres: a cena preenche cortando as bordas (slice), sem distorcer.
+// O pato (o único). Óculos + lenço por padrão; `outfit` = roupa da loja (item no mesmo lugar substitui);
+// `semOculos` = motivo escrito para tirar os óculos. Pisca a cada 3–6 s; `hop` dá um pulinho de 8dp (360 ms, sem quique).
+// No escuro: halo âmbar atrás (a partir de 96dp, ou sempre com cena). ≤ 40dp: só a cabeça, de óculos (selo).
+export function DuckIllustration({ mood = 'happy', accessory, sceneTheme, shopScene, size: asked = 120, outfit, semOculos, hop, halo, accessibilityLabel, style }) {
+  const t = useTheme();
+  const dark = t.mode === 'dark';
+  const size = mascotSize(asked);
+  const head = size <= 40;
+  const m = moodOf(mood);
+  const [blink, setBlink] = useState(false);
+  useEffect(() => {
+    if (a11y.reduceMotion || head || m.face === 'sleep' || m.face === 'listenClosed') return undefined;
+    let t1, t2;
+    const next = () => { t1 = setTimeout(() => { setBlink(true); t2 = setTimeout(() => { setBlink(false); next(); }, 130); }, 3000 + Math.random() * 3000); };
+    next();
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [head, m.face]);
+  const y = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!hop || a11y.reduceMotion) return;
+    Animated.sequence([
+      Animated.timing(y, { toValue: 1, duration: 160, easing: motion.enter, useNativeDriver: true }),
+      Animated.timing(y, { toValue: 0, duration: 200, easing: motion.standard, useNativeDriver: true }),
+    ]).start();
+  }, [hop]);
+  const withHalo = dark && (halo != null ? halo : !!sceneTheme || size >= 96);
+  const xml = useMemo(() => {
+    const bg = sceneTheme && BG[sceneTheme] ? sceneBgStr(sceneTheme, 240, 240, dark) : shopScene && SHOP_SCENES[shopScene] ? SHOP_SCENES[shopScene].map(nodeStr).join('') : '';
+    const glow = withHalo ? HALO(122, 128, 116) : '';
+    let duck = duckStr({ mood, accessory, wear: outfit, semOculos });
+    if (blink) duck = duck.replace(/<ellipse cx="117" cy="72"[^>]*><\/ellipse><circle[^>]*><\/circle><ellipse cx="148" cy="70"[^>]*><\/ellipse><circle[^>]*><\/circle>/, '<path d="M110 72 Q117 78 124 72" fill="none" stroke="#2E2723" stroke-width="3.2" stroke-linecap="round"></path><path d="M141 70 Q148 76 155 70" fill="none" stroke="#2E2723" stroke-width="3.2" stroke-linecap="round"></path>');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${head ? HEAD_VB : '0 0 240 240'}">${bg}${glow}${duck}</svg>`;
+  }, [mood, accessory, sceneTheme, shopScene, dark, blink, head, withHalo, JSON.stringify(outfit || null), semOculos]);
+  const a11yProps = accessibilityLabel ? { accessible: true, accessibilityRole: 'image', accessibilityLabel } : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' };
+  return (
+    <Animated.View {...a11yProps} style={[{ width: size, height: size, borderRadius: sceneTheme ? Math.round(size * 0.2) : 0, overflow: sceneTheme ? 'hidden' : 'visible', transform: [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [0, -8] }) }] }, style]}>
+      <SvgXml xml={xml} width={size} height={size} />
+      {!head && outfit ? <><ItemEmoji slot="held" id={outfit.held} size={size} /><ItemEmoji slot="ground" id={outfit.ground} size={size} /></> : null}
+    </Animated.View>
+  );
+}
+
+// Uma das cenas. `width`/`height` livres: a cena preenche cortando as bordas (slice), sem distorcer.
 // fit="contain": a cena inteira cabe na altura e o resto da faixa fica na cor do fundo da cena (para faixas largas).
+// Escuro: fundo marinho com halo âmbar atrás do pato.
 export function SceneIllustration({ name, width = 200, height, rounded = true, decorative = false, fit = 'cover', style }) {
   const t = useTheme();
   const dark = t.mode === 'dark';
   const sc = SCENES[name] || SCENES.aprender;
   const h = height || Math.round((width * sc.h) / sc.w);
-  const xml = useMemo(() => svgWrap(sc.w, sc.h, BG[sc.bg](sc.w, sc.h) + (sc.bg === 'night' ? '' : shade(sc.w, sc.h, dark)) + sc.draw(sc.w, sc.h)), [name, dark]);
-  const a11y = decorative ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' } : { accessible: true, accessibilityRole: 'image', accessibilityLabel: sc.alt };
+  const xml = useMemo(() => svgWrap(sc.w, sc.h, sceneBgStr(sc.bg, sc.w, sc.h, dark) + (dark ? HALO(sc.w * 0.42, sc.h * 0.55, sc.w * 0.46) : '') + sc.draw(sc.w, sc.h)), [name, dark]);
+  const a11yProps = decorative ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' } : { accessible: true, accessibilityRole: 'image', accessibilityLabel: sc.alt };
   return (
-    <View {...a11y} style={[{ width, height: h, borderRadius: rounded ? radius.lg : 0, overflow: 'hidden', backgroundColor: solidFor(t, BG_PLATE[sc.bg], DARKEN) }, style]}>
+    <View {...a11yProps} style={[{ width, height: h, borderRadius: rounded ? radius.lg : 0, overflow: 'hidden', backgroundColor: dark ? t.sceneBg : BG_PLATE[sc.bg] }, style]}>
       {fit === 'contain' ? <View style={{ alignItems: 'center' }}><SvgXml xml={xml} width={h * (sc.w / sc.h)} height={h} /></View> : <SvgXml xml={xml} width={width} height={h} preserveAspectRatio="xMidYMid slice" />}
     </View>
   );

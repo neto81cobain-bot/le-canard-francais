@@ -521,7 +521,7 @@ export default function League() {
       <Sheet visible={!!settle} onClose={closeSettle} title="Fim da semana no Clube">
         {settle ? (
           <View style={{ alignItems: 'center', gap: 10 }}>
-            <Duck mood={settle.result === 'up' || settle.top ? 'celebrate' : settle.result === 'down' ? 'comfort' : 'happy'} size={100} />
+            <Duck mood={settle.result === 'up' || settle.top ? 'celebrate' : settle.result === 'down' ? 'comfort' : 'happy'} size={160} />
             <T v="h2" center>{settle.result === 'up' ? 'Você subiu de divisão!' : settle.top ? 'Meta batida no topo!' : settle.result === 'down' ? 'Você desceu de divisão' : 'Semana encerrada'}</T>
             <T v="body" center color={t.text2}>
               {`Você fez ${settle.xp} de ${settle.target} XP. `}

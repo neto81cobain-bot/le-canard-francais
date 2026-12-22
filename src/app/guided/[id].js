@@ -140,7 +140,7 @@ export default function GuidedConversation() {
         )}
         {done ? (
           <View style={{ alignItems: 'center', gap: 8, marginTop: 10 }}>
-            <Duck mood="celebrate" size={90} />
+            <Duck mood="celebrate" size={160} />
             <T v="h2" center>Conversa concluída!</T>
             <T v="body" center>{Math.round(score)}/{g.turns.length} respostas certas de primeira</T>
           </View>

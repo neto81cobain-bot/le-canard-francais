@@ -142,7 +142,7 @@ export default function Placement() {
     return (
       <Screen title="Seu resultado">
         <View style={{ gap: 8 }}>
-          <Duck mood={reached ? 'celebrate' : 'happy'} size={96} />
+          <Duck mood={reached ? 'celebrate' : 'happy'} size={160} />
           <Text style={{ fontFamily: fonts.display, fontSize: fs.stat, lineHeight: 54, color: t.text }}>{reached || 'A1'}</Text>
           <T v="bodyBold">{reached ? `${LEVEL_NAME[reached]}: você domina o ${reached}` : 'Iniciante: vamos construir a base juntos'}</T>
           {!r.passedAll ? <T v="small">Agora você está trabalhando o nível <T v="small" style={{ fontFamily: fonts.bodyHeavy }}>{r.working}</T>.</T> : <T v="small">Você passou em todos os blocos. Impressionante!</T>}

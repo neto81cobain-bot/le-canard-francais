@@ -7,7 +7,7 @@ import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum, elevation, motion, type, space, fs } from '../../theme';
 import { T, TabTitle } from '../../components/ui';
 import { QuickPracticeTile, IllustrationListRow, TactileActionButton, TileGrid, useLargeText } from '../../components/kit';
-import { SceneIllustration, MotifIcon } from '../../components/art/illustration';
+import { SceneIllustration, MotifIcon, DuckIllustration } from '../../components/art/illustration';
 import Icon from '../../components/Icon';
 import { Appear } from '../../components/extras';
 import { a11y } from '../../services/a11y';
@@ -120,7 +120,7 @@ export default function Practice() {
                 <Text style={[type.eyebrow, { color: t.text3 }]}>Revisão do dia</Text>
                 <Text style={[type.sectionTitle, tnum, { color: t.text, marginTop: 2 }]}>{pl(due, 'item', 'itens')} · ~{Math.max(1, Math.round(due / 3))} min</Text>
               </View>
-              {!large ? <SceneIllustration name="praticar" width={88} height={88} decorative /> : null}
+              {!large ? <SceneIllustration name="praticar" width={96} height={96} decorative /> : null}
             </View>
             <TactileActionButton title="Revisar agora" onPress={() => go('review')} />
           </View>
@@ -133,13 +133,12 @@ export default function Practice() {
           <IllustrationListRow art={<MotifIcon name="frame" size={48} />} title="Cartões" subtitle={`${pl(words + state.saved.length, 'cartão', 'cartões')} para virar e lembrar`} onPress={() => router.push('/flashcards')} />
         </View>
       ) : (
-        <View style={{ marginTop: space(3), alignItems: 'center', gap: space(2), padding: space(5), borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
-          <SceneIllustration name="vazio" width={120} height={120} decorative />
-          <Text style={[type.cardTitle, { color: t.text, textAlign: 'center' }]}>Nada para revisar ainda</Text>
-          <Text style={[type.small, { color: t.text2, textAlign: 'center', maxWidth: 300 }]}>As palavras de cada lição entram em Minhas palavras sozinhas, prontas para revisar.</Text>
-          <Pressable onPress={() => router.push('/(tabs)')} accessibilityRole="button" style={{ minHeight: 48, justifyContent: 'center' }}>
-            <Text style={[type.label, { color: t.link }]}>Fazer a próxima lição</Text>
-          </Pressable>
+        // Vazio convida: o pato dormindo na cadeira fora de cartão (112–144dp), título serifado, um porquê e o botão rouge.
+        <View style={{ marginTop: space(4), alignItems: 'center', gap: space(3) }}>
+          <DuckIllustration mood="sleepingChair" size={128} accessibilityLabel="O Canard cochilando na cadeira do café" />
+          <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: fs.xl, lineHeight: 30, color: t.text, textAlign: 'center' }}>A mesa está livre</Text>
+          <Text style={[type.body, { color: t.text2, textAlign: 'center', maxWidth: 300 }]}>Suas palavras entram aqui depois da lição.</Text>
+          <TactileActionButton title="Fazer a próxima lição" onPress={() => router.push('/(tabs)')} style={{ alignSelf: 'stretch' }} />
         </View>
       )}
 

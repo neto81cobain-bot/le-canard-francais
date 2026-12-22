@@ -50,7 +50,7 @@ export default function Profile() {
         {/* Perfil minimalista: foto, nome e nível numa linha; a barra até o próximo nível logo abaixo. */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <Pressable onPress={() => setPhotoOpen(true)} accessibilityRole="button" accessibilityLabel="Trocar foto">
-            <DuckAvatar size={64} photo={avatarOf(state)} mood={autoMood('happy', state)} />
+            <DuckAvatar size={40} photo={avatarOf(state)} mood={autoMood('happy', state)} />
           </Pressable>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text accessibilityRole="header" numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: fs.opt, lineHeight: 28, letterSpacing: -0.3, color: t.text }}>{state.profile.name || 'Aluno'}</Text>
@@ -68,7 +68,7 @@ export default function Profile() {
         {fresh ? (
           // 6.5: perfil zerado não é relatório de zeros — mascote, convite e uma ação. Números aparecem depois da 1ª lição.
           <View style={{ marginTop: 24, alignItems: 'center', gap: 12, padding: 24, borderRadius: radius.xl, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
-            <Duck mood="happy" size={96} />
+            <Duck mood="happy" size={112} />
             <Text style={{ fontFamily: fonts.display, fontSize: fs.opt, lineHeight: 28, color: t.text, textAlign: 'center' }}>Sua primeira lição te espera</Text>
             <T v="small" center>Seus dias seguidos, palavras e conquistas aparecem aqui assim que você terminar a primeira lição.</T>
             <Button title="Começar a primeira lição" onPress={() => router.push('/(tabs)')} style={{ alignSelf: 'stretch' }} />
@@ -184,7 +184,7 @@ export default function Profile() {
           ))
         ) : (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-            <Duck mood="think" size={56} />
+            <Duck head mood="think" size={40} />
             <T v="small" style={{ flex: 1 }}>Complete sua primeira lição para ganhar a primeira conquista.</T>
           </View>
         )}

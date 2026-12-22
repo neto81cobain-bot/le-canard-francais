@@ -38,7 +38,7 @@ export default function Speak() {
 
       {ai && !online ? (
         <View style={{ marginTop: 24, flexDirection: 'row', gap: 16, alignItems: 'center' }}>
-          <Duck mood="offline" size={56} />
+          <Duck head mood="think" size={40} />
           <View style={{ flex: 1, gap: 2 }}>
             <T v="bodyBold">Você está offline</T>
             <T v="small">A pronúncia vira modo “comparar” (modelo × sua voz). Conversa e tradução por voz voltam com a internet; texto digitado eu traduzo depois.</T>

@@ -65,10 +65,10 @@ function Prompt({ title, children, mood = 'happy' }) {
     <>
       {title ? <Text accessibilityRole="header" style={{ fontFamily: fonts.bodySemi, fontSize: fs.prompt, lineHeight: 34, color: t.text }}>{title}</Text> : null}
       {title ? <Gap /> : null}
-      {/* Pato de 72 centrado no card (não espremido no canto de baixo). */}
+      {/* Pato de 80 (faixa do exercício 72–96), de óculos e lenço, alinhado pelo centro com o balão.
+          Na escuta, o fone é desenhado encostado na cabeça. */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        {/* Pato de 80 (teto da faixa 64–80), centrado no card. */}
-        <View style={{ width: 80, alignItems: 'center', justifyContent: 'center' }}><Duck size={80} mood={mood} noBadge={mood === 'happy'} /></View>
+        <View style={{ width: 80, alignItems: 'center', justifyContent: 'center' }}><Duck size={80} mood={mood === 'listen' ? 'happy' : mood} accessory={mood === 'listen' ? 'headphones' : undefined} /></View>
         <View style={{ flex: 1, paddingVertical: 16, paddingHorizontal: 16, borderRadius: radius.lg, borderBottomLeftRadius: radius.xs, backgroundColor: t.surface, ...elevation(t, 1) }}>{children}</View>
       </View>
     </>

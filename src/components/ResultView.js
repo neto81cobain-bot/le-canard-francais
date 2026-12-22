@@ -72,7 +72,7 @@ export default function ResultView({ title, subtitle, xp, correct, total, second
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + space(6), paddingHorizontal: space(5), paddingBottom: space(6), alignItems: 'center' }}>
         <Appear>
           <View style={{ width: large ? 140 : 188, height: large ? 140 : 188 }}>
-            <DuckIllustration mood={duckMood} accessory={passed ? 'beret' : 'scarf'} sceneTheme={passed ? 'paris' : 'rest'} size={large ? 140 : 188} />
+            <DuckIllustration mood={duckMood} accessory={passed ? 'beret' : 'scarf'} sceneTheme={passed ? 'paris' : 'rest'} size={large ? 160 : 188} />
             <Stamp passed={passed} />
           </View>
         </Appear>

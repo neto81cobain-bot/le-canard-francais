@@ -16,7 +16,7 @@ export default function AiSetup({ feature = 'Este recurso', alt, compact }) {
   return (
     <View style={{ gap: 12, padding: compact ? 0 : 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Duck mood="think" size={compact ? 56 : 72} />
+        {compact ? <Duck head mood="think" size={40} /> : <Duck mood="think" size={72} />}
         <View style={{ flex: 1 }}>
           <T v="h3">{feature} usa IA</T>
           <T v="small">Ative uma vez, em uns 2 minutos. É grátis.</T>

@@ -110,7 +110,7 @@ export default function Shop() {
             <Pressable key={item.id} onPress={() => tap(item)} style={{ ...elevation(t, 1), width: '48%', flexGrow: 1, borderRadius: radius.lg, padding: 12, gap: 6, backgroundColor: t.surface, borderWidth: wearing || isTry ? 1.5 : 0, borderColor: t.text }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 {drawn ? (
-                  <DuckAvatar size={56} outfit={{ [item.slot]: item.id }} />
+                  <DuckAvatar size={40} outfit={{ [item.slot]: item.id }} />
                 ) : (
                   <View style={{ width: 56, height: 56, alignItems: 'center', justifyContent: 'center' }}>
                     <Text style={{ fontSize: fs.num }}>{item.emoji}</Text>

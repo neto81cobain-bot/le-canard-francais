@@ -12,6 +12,7 @@ import Icon from '../../components/Icon';
 import { DuckAvatar, autoMood } from '../../components/Duck';
 import { Appear } from '../../components/extras';
 import { NightCard } from '../../components/Home';
+import { HostGreeting } from '../../components/Host';
 import { HeroLessonCard, DailyGoalRingCard, IllustrationListRow } from '../../components/kit';
 import UpdateBanner, { useUpdateState, UpdatePendingBadge } from '../../components/UpdateBanner';
 import NotificationPrimer from '../../components/NotificationPrimer';
@@ -107,16 +108,25 @@ export default function Learn() {
 
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         <UpdateBanner upd={upd} />
-        <View style={{ marginTop: 4, marginBottom: 16 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <Text style={[type.eyebrow, { color: t.text3 }]}>{todayLabel()}</Text>
-            <UpdatePendingBadge upd={upd} />
-          </View>
-          <Text accessibilityRole="header" style={[type.screenTitle, { color: t.text, marginTop: 2 }]}>
-            {duckMood === 'sad' ? 'Que bom te ver,' : duckMood === 'sleep' ? 'Bonne nuit,' : greet + ','}{' '}
-            {firstName}
-          </Text>
-        </View>
+        {/* SAUDAÇÃO + ANFITRIÃO: o pato fora de cartão ao lado do "Bonjour", e a fala que reconhece o progresso real
+            antes de pedir o próximo passo. */}
+        <HostGreeting
+          state={state}
+          goalXP={goal}
+          style={{ marginTop: 4, marginBottom: 20 }}
+          header={(
+            <>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <Text style={[type.eyebrow, { color: t.text3 }]}>{todayLabel()}</Text>
+                <UpdatePendingBadge upd={upd} />
+              </View>
+              <Text accessibilityRole="header" style={[type.screenTitle, { color: t.text, marginTop: 2 }]}>
+                {duckMood === 'sleep' ? 'Bonne nuit,' : greet + ','}{' '}
+                {firstName}
+              </Text>
+            </>
+          )}
+        />
 
         {/* CHEERS & DUEL INVITES */}
         {(state.cheers || []).length ? (() => {
@@ -150,7 +160,7 @@ export default function Learn() {
               progress={up.total ? up.done / up.total : 0}
               progressLabel={`${up.done} de ${up.total}`}
               segments={up.total || undefined}
-              art={<SceneIllustration name="aprender" width={96} height={96} decorative />}
+              art={<MotifIcon name={next.test ? 'medal' : lessonObject(next.lesson)} size={88} plate={false} />}
               cta={state.lastLessonId ? 'Continuar' : 'Começar'}
               onPress={startNext}
             />

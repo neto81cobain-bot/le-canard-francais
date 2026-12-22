@@ -164,7 +164,7 @@ export function NightCard({ style }) {
   const t = useTheme();
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 16 }, style]}>
-      <Duck size={64} mood="sleep" noBadge />
+      <Duck head size={40} mood="sleep" />
       <View style={{ flex: 1, gap: 4 }}>
         <T v="title">Revise antes de dormir</T>
         <T v="small">O cérebro fixa melhor o que você revisa à noite.</T>

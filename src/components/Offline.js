@@ -49,7 +49,7 @@ export function OfflineCard({ title = 'Sem internet por aqui', text, note, style
           ))}
         </View>
         <Animated.View style={{ transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) }] }}>
-          <Duck mood="offline" size={compact ? 84 : 112} />
+          <Duck mood="offline" size={112} />
         </Animated.View>
       </View>
       <View style={{ padding: 18, gap: 10 }}>

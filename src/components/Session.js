@@ -399,7 +399,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
               </View>
             )}
             <View pointerEvents="none">
-              <Duck size={56} noBadge hop={result.ok} mood={result.ok ? (combo >= 5 ? 'celebrate' : combo >= 3 ? 'proud' : 'happy') : 'comfort'} />
+              <Duck size={72} hop={result.ok} mood={result.ok ? (combo >= 5 ? 'celebrate' : combo >= 3 ? 'proud' : 'happy') : 'comfort'} />
             </View>
           </View>
           {/* Diff por palavra (5.3/7.6): certa em neutro/menta, diferente sublinhada em rosa — antes da resposta inteira. */}
@@ -468,7 +468,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
       </Sheet>
       <Sheet visible={noHearts} onClose={() => router.back()} title="Suas vidas acabaram">
         <View style={{ alignItems: 'center', gap: 10 }}>
-          <Duck mood="comfort" size={100} />
+          <Duck mood="comfort" size={112} />
           <T v="body" center color={t.text2}>Faça uma revisão rápida para recuperar as 5 vidas, ou espere: uma volta a cada 30 minutos.</T>
           <Button title="Revisar e recuperar" onPress={() => { setNoHearts(false); router.replace({ pathname: '/practice/[mode]', params: { mode: 'review' } }); }} style={{ alignSelf: 'stretch' }} />
           <Button title="Sair" variant="ghost" onPress={() => { setNoHearts(false); router.back(); }} style={{ alignSelf: 'stretch' }} />

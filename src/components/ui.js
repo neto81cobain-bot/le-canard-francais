@@ -516,7 +516,7 @@ const EMPTY_MOOD = { '🎉': 'proud', '📚': 'think', '📖': 'think', '🎧': 
 export function Empty({ emoji, mood, title, text, action, onAction }) {
   return (
     <View style={{ alignItems: 'center', paddingVertical: 32, paddingHorizontal: 8, gap: 6 }}>
-      <Duck size={96} mood={mood || EMPTY_MOOD[emoji] || 'think'} noBadge />
+      <Duck size={112} mood={mood || EMPTY_MOOD[emoji] || 'think'} />
       <T v="h3" center style={{ marginTop: 6 }}>{title}</T>
       {text ? <T v="small" center style={{ maxWidth: 290 }}>{text}</T> : null}
       {action ? <Button title={action} onPress={onAction} small style={{ marginTop: 12, minWidth: 200 }} /> : null}

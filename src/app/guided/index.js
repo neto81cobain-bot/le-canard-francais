@@ -19,7 +19,7 @@ export default function GuidedList() {
   return (
     <Screen title="Conversas guiadas">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-        <Duck mood="speak" size={70} />
+        <Duck mood="speak" size={72} />
         <T v="small" style={{ flex: 1 }}>O Canard fala, você responde <T v="small" style={{ fontFamily: fonts.bodyHeavy }}>em francês</T> a partir de uma dica. Funciona sem internet e sem IA: a correção compara com respostas-modelo.</T>
       </View>
       <TierTabs tiers={TIERS} value={tier} onChange={setTier} counts={Object.fromEntries(TIERS.map((x) => [x.id, GUIDED.filter((g) => tierOf(g.level).id === x.id).length]))} />

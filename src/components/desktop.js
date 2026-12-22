@@ -85,7 +85,7 @@ export function Sidebar() {
   return (
     <View style={{ width: SIDEBAR_W, flexShrink: 0, borderRightWidth: 1, borderRightColor: t.border, backgroundColor: t.bg, paddingHorizontal: 14, paddingTop: 22, paddingBottom: 16 }}>
       <Pressable onPress={() => go('/')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 8, marginBottom: 22, cursor: 'pointer' }}>
-        <Duck size={44} head noBadge />
+        <Duck size={40} head />
         <View>
           <Text style={{ fontFamily: fonts.display, fontSize: fs.opt, color: t.mode === 'dark' ? t.text : palette.navy, lineHeight: 24 }}>Le Canard</Text>
         </View>

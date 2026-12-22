@@ -32,6 +32,8 @@ const head = [
   ['path', { d: 'M121 34 Q117 22 127 19 Q122 26 129 31', fill: 'none', ...st, strokeWidth: 2.8 }],
   ['ellipse', { cx: 106, cy: 94, rx: 8, ry: 4.6, fill: '#F7B2B2', opacity: 0.75 }],
 ];
+// Asa para cima (acerto, brinde): a mesma asa, erguida do ombro.
+const wingUp = ['path', { d: 'M70 150 Q50 140 40 116 Q32 96 40 80 Q46 92 54 92 Q52 104 62 106 Q62 118 74 120 Q80 132 92 134 Q90 148 70 150 Z', fill: '#F8F3EB', ...st }];
 const wing = ['path', { d: 'M64 138 Q58 172 88 188 Q110 197 128 182 Q113 182 109 172 Q101 177 95 166 Q86 169 85 157 Q74 155 64 138 Z', fill: '#F8F3EB', ...st }];
 
 const EYES = {
@@ -96,7 +98,7 @@ const BEAKS = {
 export const MOOD_FACE = {
   happy: ['open', 'closed'], wave: ['happy', 'closed'], teach: ['open', 'open'], celebrate: ['happy', 'open'],
   think: ['up', 'closed'], comfort: ['happy', 'closed'], listen: ['open', 'closed'], speak: ['open', 'open'],
-  sleep: ['closed', 'closed'], proud: ['happy', 'closed'], offline: ['sad', 'closed'], sad: ['sad', 'closed'], worried: ['worried', 'closed'],
+  sleep: ['closed', 'closed'], listenClosed: ['closed', 'closed'], proud: ['happy', 'closed'], offline: ['sad', 'closed'], sad: ['sad', 'closed'], worried: ['worried', 'closed'],
 };
 
 // ─── WEARABLES (drawn) ────────────────────────────────────
@@ -151,6 +153,13 @@ export const WEARABLES = {
     ['rect', { x: 135, y: 59, width: 27, height: 20, rx: 9, fill: '#111827', ...st }],
     ['path', { d: 'M108 66 L116 64 M140 64 L147 62', stroke: '#9CA3AF', strokeWidth: 2.4, strokeLinecap: 'round' }],
   ],
+  // Óculos escuros no topo da cabeça (noite, ouvindo): continuam no pato, só sobem.
+  glassesUp: [
+    ['path', { d: 'M92 42 L104 40 M132 40 L136 39 M162 36 L170 38', stroke: O, strokeWidth: 3, strokeLinecap: 'round' }],
+    ['rect', { x: 103, y: 30, width: 30, height: 18, rx: 8, fill: '#111827', ...st, transform: 'rotate(-6 118 39)' }],
+    ['rect', { x: 135, y: 27, width: 27, height: 17, rx: 8, fill: '#111827', ...st, transform: 'rotate(-6 148 35)' }],
+    ['path', { d: 'M108 35 L116 33 M140 31 L147 29', stroke: '#9CA3AF', strokeWidth: 2.4, strokeLinecap: 'round' }],
+  ],
   specs: [
     ['circle', { cx: 117, cy: 72, r: 13, fill: '#BFDBFE', fillOpacity: 0.28, stroke: '#7C4A1E', strokeWidth: 3.4 }],
     ['circle', { cx: 148, cy: 70, r: 12, fill: '#BFDBFE', fillOpacity: 0.28, stroke: '#7C4A1E', strokeWidth: 3.4 }],
@@ -173,11 +182,19 @@ export const WEARABLES = {
     ['path', { d: 'M150 118 L150 150 L162 132 Z', fill: '#DC2626', ...st, strokeWidth: 2.6 }],
     ['circle', { cx: 152, cy: 118, r: 6, fill: '#FFFFFF', ...st, strokeWidth: 2.6 }],
   ],
+  // Lenço rouge: a peça que amarra o pato à cor-assinatura (sempre presente a partir de 72dp).
   scarf: [
-    ['path', { d: 'M88 108 Q127 132 168 104 L170 118 Q127 146 86 122 Z', fill: '#DC2626', ...st }],
-    ['path', { d: 'M100 117 L104 128 M116 122 L118 133 M134 123 L134 134 M150 119 L148 130', stroke: '#FFFFFF', strokeWidth: 3.2, strokeLinecap: 'round' }],
-    ['path', { d: 'M146 122 L160 124 L156 168 L140 164 Z', fill: '#DC2626', ...st }],
-    ['path', { d: 'M144 140 L158 142 M142 154 L157 156', stroke: '#FFFFFF', strokeWidth: 3.2, strokeLinecap: 'round' }],
+    ['path', { d: 'M88 108 Q127 132 168 104 L170 118 Q127 146 86 122 Z', fill: '#C93B2E', ...st }],
+    ['path', { d: 'M100 117 L104 128 M116 122 L118 133 M134 123 L134 134 M150 119 L148 130', stroke: '#FFF6E9', strokeWidth: 3.2, strokeLinecap: 'round' }],
+    ['path', { d: 'M146 122 L160 124 L156 168 L140 164 Z', fill: '#C93B2E', ...st }],
+    ['path', { d: 'M144 140 L158 142 M142 154 L157 156', stroke: '#FFF6E9', strokeWidth: 3.2, strokeLinecap: 'round' }],
+  ],
+  // Lenço ao vento (ofensiva nova): a ponta voa para trás.
+  scarfWind: [
+    ['path', { d: 'M88 108 Q127 132 168 104 L170 118 Q127 146 86 122 Z', fill: '#C93B2E', ...st }],
+    ['path', { d: 'M100 117 L104 128 M116 122 L118 133 M134 123 L134 134 M150 119 L148 130', stroke: '#FFF6E9', strokeWidth: 3.2, strokeLinecap: 'round' }],
+    ['path', { d: 'M92 116 Q66 104 40 116 Q52 122 46 132 Q66 124 94 128 Z', fill: '#C93B2E', ...st }],
+    ['path', { d: 'M58 116 Q66 118 72 116 M60 126 Q68 124 76 124', stroke: '#FFF6E9', strokeWidth: 3, strokeLinecap: 'round', fill: 'none' }],
   ],
   bowtie: [
     ['path', { d: 'M128 124 L108 112 L108 136 Z', fill: '#B91C1C', ...st }],
@@ -243,24 +260,39 @@ export const SCENES = {
   ],
 };
 
+// Assinatura do anfitrião (PDF de identidade): óculos escuros + lenço rouge são o PADRÃO do pato.
+// Item da loja no mesmo lugar substitui (o provador mostra na hora). Tirar os óculos exige motivo escrito
+// (`semOculos`): só dormindo e ouvindo de olhos fechados. Ouvindo e à noite eles sobem para o topo da cabeça.
+export const SIGNATURE = { eyes: 'glasses', neck: 'scarf' };
+export function signatureWear(wear = {}, { semOculos, oculosNoTopo } = {}) {
+  const w = { ...wear };
+  if (!w.neck) w.neck = SIGNATURE.neck;
+  if (semOculos) { if (w.eyes === 'glasses') delete w.eyes; }
+  else if (oculosNoTopo) { if (!w.eyes || w.eyes === 'glasses') w.eyes = 'glassesUp'; }
+  else if (!w.eyes) w.eyes = SIGNATURE.eyes;
+  return w;
+}
+
 // Layer order. Scenes are behind; "held"/"ground" are emoji drawn by the component.
-export function duckLayers({ mood = 'happy', wear = {}, blink = false }) {
+// pose: { wingUp } ergue a asa; { tilt } inclina a cabeça e o corpo (erro: torce junto, nunca triste).
+export function duckLayers({ mood = 'happy', wear = {}, blink = false, pose = {} }) {
   const [openEyes, beak] = MOOD_FACE[mood] || MOOD_FACE.happy;
   const eyes = blink && openEyes === 'open' ? 'closed' : openEyes; // piscada: só olhos abertos piscam
   const w = (slot) => (wear[slot] && WEARABLES[wear[slot]]) || [];
-  return [
+  const nodes = [
     ...feet,
     tail,
     ...body,
     ...head,
     ...w('neck'),
-    wing,
+    pose.wingUp ? wingUp : wing,
     ...EYES[eyes],
     ...BEAKS[beak],
     ...w('face'),
     ...w('eyes'),
     ...w('head'),
   ];
+  return pose.tilt ? [['g', { transform: 'rotate(-10 128 150)' }, nodes]] : nodes;
 }
 
 // SVG markup string (for the PDF certificate).
@@ -273,5 +305,5 @@ export function duckSvgString({ mood = 'proud', wear = {}, size = 180, emoji = {
     return e ? `<text x="${a.x}" y="${a.y}" font-size="${a.s}" text-anchor="middle" dominant-baseline="central" transform="rotate(${a.r} ${a.x} ${a.y})">${e}</text>` : '';
   };
   const scene = wear.scene && SCENES[wear.scene] ? SCENES[wear.scene].map(nodeStr).join('') : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 240 240">${scene}<g transform="${DUCK_TRANSFORM}">${duckLayers({ mood, wear }).map(nodeStr).join('')}${em('held')}${em('ground')}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 240 240">${scene}<g transform="${DUCK_TRANSFORM}">${duckLayers({ mood, wear: signatureWear(wear) }).map(nodeStr).join('')}${em('held')}${em('ground')}</g></svg>`;
 }
