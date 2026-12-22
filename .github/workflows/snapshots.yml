@@ -1,0 +1,32 @@
+# Snapshots visuais (roadmap 2.9): a cada PR, fotografa as telas principais em claro/escuro a 1,0× e 1,3×.
+# Baixe em "Artifacts" e compare antes/depois. Não publica nada nem mexe na main.
+name: Snapshots visuais
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  snapshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Dependências só para o build web (não entram no app)
+        run: |
+          V=$(node -p "require('expo/bundledNativeModules.json')['react-native-web']")
+          M=$(node -p "require('expo/bundledNativeModules.json')['@expo/metro-runtime']")
+          npm i --no-save react-native-web@$V @expo/metro-runtime@$M playwright
+          npx playwright install --with-deps chromium
+      - run: EXPO_OFFLINE=1 CI=1 npx expo export --platform web --output-dir dist-web
+      - run: node scripts/snapshots.mjs dist-web snapshots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snapshots
+          path: snapshots
+          retention-days: 14

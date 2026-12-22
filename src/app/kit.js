@@ -1,5 +1,9 @@
 // Painel de conferência do kit Le Canard 3.0 (Fase 1). Não aparece em nenhum menu: abre por /kit.
 // Serve para revisar os componentes nos dois temas e com fonte grande antes de as telas passarem a usá-los.
+import { Button } from '../components/ui';
+import { OptionCard } from '../components/Exercises';
+import { SegmentedProgress } from '../components/Paris';
+import { PronunciationResult } from '../components/Pronunciation';
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TextInput } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
@@ -158,6 +162,38 @@ export default function Kit() {
           <TactileActionButton title="Verificar" variant="primary" onPress={() => {}} />
           <TactileActionButton title="Pular" variant="secondary" onPress={() => {}} />
           <TactileActionButton title="Verificar" disabled />
+        </Section>
+
+        {/* Roadmap 2.2: catálogo com TODOS os estados dos componentes do sistema. */}
+        <Section title="Button · estados">
+          <Button title="Primário" onPress={() => {}} />
+          <Button title="Secundário" variant="secondary" onPress={() => {}} />
+          <Button title="Carregando" loading onPress={() => {}} />
+          <Button title="Desabilitado (visível, 3:1)" disabled />
+          <Button title="Destaque (só gravação/destaque)" variant="accent" onPress={() => {}} />
+        </Section>
+
+        <Section title="OptionCard · estados">
+          <OptionCard label="Normal" onPress={() => {}} />
+          <OptionCard label="Selecionado (borda menta + check)" selected onPress={() => {}} />
+          <OptionCard label="Certa" status="ok" />
+          <OptionCard label="Errada" status="bad" />
+          <OptionCard label="bonjour (francês, serifada)" lang="fr-FR" onPress={() => {}} />
+        </Section>
+
+        <Section title="Progresso segmentado">
+          <SegmentedProgress value={0} count={6} />
+          <SegmentedProgress value={0.5} count={6} />
+          <SegmentedProgress value={1} count={6} />
+          <SegmentedProgress value={0.4} count={40} />
+        </Section>
+
+        <Section title="PronunciationResult · faixas">
+          {[95, 84, 70, 33].map((n) => (
+            <PronunciationResult key={n} res={{ score: n, words: [{ display: 'bonjour', status: n >= 80 ? 'good' : 'close' }, { display: 'madame', status: n >= 60 ? 'good' : 'bad' }], tip: 'Junte as palavras sem pausa.' }} fr="Bonjour madame" onRetry={() => {}} onNext={() => {}} />
+          ))}
+          <PronunciationResult res={{ selfCheck: true }} fr="Bonjour" onRetry={() => {}} onNext={() => {}} />
+          <PronunciationResult res={{ error: 'sem rede' }} fr="Bonjour" onRetry={() => {}} onNext={() => {}} />
         </Section>
 
         <TactileActionButton title="Voltar" variant="secondary" icon="back" onPress={() => router.back()} />
