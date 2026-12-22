@@ -59,6 +59,48 @@ export function DepartureBoard({ line, unit, title, goal, done, total, cta, onPr
 // Progresso da aula como trecho de linha de metrô: cada questão é uma estação. As já feitas ficam na cor da
 // linha, a atual é a bolinha laranja do bico ("vous êtes ici"). Com muitas questões, as estações somem e fica
 // só a linha, para não virar uma fileira de pontinhos.
+// Progresso do exercício (cap. 3): barra de 8, segmentos = nº de questões com 3 de vão, preenchimento na
+// cor da ação. A questão atual pulsa de leve. Sem bolinhas. Com mais de 24 questões vira barra contínua.
+export function SegmentedProgress({ value = 0, count = 0, style }) {
+  const t = useTheme();
+  const v = Math.max(0, Math.min(1, value));
+  const n = Math.max(1, count);
+  const filled = Math.round(v * n);
+  const pulse = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (a11y.reduceMotion) { pulse.setValue(1); return undefined; }
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(pulse, { toValue: 0.45, duration: 700, easing: motion.standard, useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 1, duration: 700, easing: motion.standard, useNativeDriver: true }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [filled]);
+  const track = t.mode === 'dark' ? t.surface3 : t.line;
+  const a11yProps = { accessibilityRole: 'progressbar', accessibilityLabel: `Questão ${Math.min(n, filled + 1)} de ${n}`, accessibilityValue: { min: 0, max: n, now: filled } };
+  if (n > 24) {
+    return (
+      <View {...a11yProps} style={[{ height: 8, borderRadius: 4, backgroundColor: track, overflow: 'hidden' }, style]}>
+        <View style={{ width: `${v * 100}%`, height: 8, backgroundColor: t.primary }} />
+      </View>
+    );
+  }
+  return (
+    <View {...a11yProps} style={[{ flexDirection: 'row', gap: 3, height: 8 }, style]}>
+      {Array.from({ length: n }, (_, i) => {
+        const done = i < filled;
+        const cur = i === filled && v < 1;
+        return (
+          <View key={i} style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: track, overflow: 'hidden' }}>
+            {done ? <View style={{ flex: 1, backgroundColor: t.primary }} /> : null}
+            {cur ? <Animated.View style={{ flex: 1, backgroundColor: t.primary, opacity: pulse.interpolate({ inputRange: [0.45, 1], outputRange: [0.18, 0.4] }) }} /> : null}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 export function MetroProgress({ value = 0, count = 0, line, style }) {
   const t = useTheme();
   const c = line || t.ink;

@@ -162,7 +162,7 @@ export default function Learn() {
 
         {/* META DO DIA: anel de 56 + ofensiva. Toque abre as missões (Clube). */}
         <Appear i={1}>
-          <DailyGoalRingCard xp={Math.min(state.daily.xp, goal)} goal={goal} streak={state.streak.count} streakToday={state.streak.lastDay === dayKey()} onPress={() => router.push('/(tabs)/liga')} style={{ marginTop: 16 }} />
+          <DailyGoalRingCard xp={Math.min(state.daily.xp, goal)} goal={goal} streak={state.streak.count} streakToday={state.streak.lastDay === dayKey()} onPress={() => router.push('/(tabs)/praticar')} style={{ marginTop: 16 }} />
         </Appear>
 
         {duckMood === 'worried' ? (

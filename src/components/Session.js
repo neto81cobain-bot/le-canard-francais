@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
 import { useTheme, fonts, tnum, radius, elevation } from '../theme';
 import { T, Button, ProgressBar, Chip, Sheet } from './ui';
-import { MetroProgress } from './Paris';
+import { SegmentedProgress } from './Paris';
 import Icon from './Icon';
 import Duck from './Duck';
 import { useShake, SpeedChip, Appear } from './extras';
@@ -26,6 +26,8 @@ import { pl } from '../services/plural';
 
 const PRAISE = ['Magnifique !', 'Très bien !', 'Parfait !', 'Bravo !', 'Excellent !', 'Super !', 'Génial !', 'Bien joué !'];
 const COMFORT = ['Pas de panique !', 'Presque !', 'Courage !', 'On continue !', 'Quase lá!'];
+// Exercícios de digitar ficam no topo (o teclado sobe); os outros centralizam.
+const TYPING = ['write', 'listen', 'dictation', 'listenfill', 'conjugate', 'fixerror'];
 const rand = (a) => a[Math.floor(Math.random() * a.length)];
 // Elogio sem repetir na mesma sessão (5.4): baralho embaralhado, refeito só quando acaba.
 function makeDeck(list) {
@@ -307,14 +309,15 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
   return (
     <View ref={wrap} style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
       {/* TOP BAR */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
-        <Pressable onPress={quit} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair da lição"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
+      {/* ExerciseScaffold (cap. 3): topo fixo de 56, X com alvo de 48, progresso no centro, vidas e velocidade à direita. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 56, paddingLeft: 4, paddingRight: 16 }}>
+        <Pressable onPress={quit} accessibilityRole="button" accessibilityLabel="Sair da lição" style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
         {timed ? (
           <View style={{ flex: 1 }}>
             <ProgressBar value={timeLeft / 90} color={timeLeft > 15 ? undefined : t.error} height={10} />
           </View>
         ) : (
-          <MetroProgress value={progress} count={queue.length} style={{ flex: 1 }} />
+          <SegmentedProgress value={progress} count={queue.length} style={{ flex: 1 }} />
         )}
         {timed ? <Chip icon="clock" label={`${Math.max(0, timeLeft)}s`} big color={timeLeft > 15 ? t.text : t.error} a11yLabel={`${Math.max(0, timeLeft)} segundos restantes`} /> : null}
         {heartsOn ? <Chip icon="heart" label={String(state.hearts.count)} big a11yLabel={`${state.hearts.count} vidas`} /> : null}
@@ -322,8 +325,9 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
         {!timed && ['listen', 'pairs', 'speak', 'image', 'build', 'dialogue'].includes(ex.type) ? <SpeedChip /> : null}
       </View>
 
-      <ScrollView ref={sv} onScroll={(e) => { svOffset.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={32} contentContainerStyle={{ padding: 20, paddingBottom: 200 + kb }} keyboardShouldPersistTaps="handled">
-        <Animated.View key={idx} style={shakeStyle}>
+      <ScrollView ref={sv} onScroll={(e) => { svOffset.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={32} contentContainerStyle={{ flexGrow: 1, padding: 20, paddingBottom: (result ? 300 : 112) + insets.bottom + kb }} keyboardShouldPersistTaps="handled">
+        {/* Conteúdo centralizado no espaço livre (fim da "metade vazia"); com teclado aberto fica no topo. */}
+        <Animated.View key={idx} style={[{ flexGrow: 1, justifyContent: kb || TYPING.includes(ex.type) ? 'flex-start' : 'center' }, shakeStyle]}>
           {stats.current.retried.has(idx) && ex.type !== 'speak' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
               <Icon name="refresh" size={14} color={t.text2} />
@@ -331,9 +335,9 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
             </View>
           ) : null}
           {ex.item?.key && !state.srs?.[ex.item.key] && !stats.current.retried.has(idx) && ['image', 'mcq', 'translate', 'build', 'listen', 'write'].includes(ex.type) ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-              <Icon name="sparkles" size={14} color={t.link} />
-              <Text style={{ fontFamily: fonts.bodyBold, color: t.link, fontSize: 14, lineHeight: 20 }}>Novo para você</Text>
+            <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10, paddingHorizontal: 10, height: 26, borderRadius: radius.pill, backgroundColor: t.btn.accent.bg }}>
+              <Icon name="sparkles" size={13} color={t.btn.accent.fg} />
+              <Text style={{ fontFamily: fonts.bodyBold, color: t.btn.accent.fg, fontSize: 13, lineHeight: 18 }}>Novo para você</Text>
             </View>
           ) : null}
           <Appear key={'ap' + idx} from={10}>

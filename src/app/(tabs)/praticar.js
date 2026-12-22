@@ -162,9 +162,8 @@ export default function Practice() {
       {/* Itinerário do dia: veio da aba Aprender. Aqui é sugestão para quem quer mais, não cobrança na tela de estudar. */}
       <DailyPlanCard style={{ marginTop: 32 }} />
 
-      {/* Desafios: os dois treinos com regra própria (XP em dobro, contra o tempo). */}
+      {/* Contra o tempo. O desafio diário mora no plano da meta, acima (7.9). */}
       <Group style={{ marginTop: 16 }}>
-        <Tile emoji="🔥" title="Desafio diário" sub={state.daily.challengeDone ? 'Feito hoje · volta amanhã' : '15 questões difíceis · ~5 min · XP em dobro'} done={!!state.daily.challengeDone} onPress={() => go('daily')} />
         <Tile emoji="⏱️" title="Contra o relógio" sub={`90 segundos · 2 XP por acerto${state.stats.timedBest ? ` · recorde ${state.stats.timedBest}` : ''}`} onPress={() => go('timed')} />
       </Group>
 

@@ -9,7 +9,7 @@ import { T, Tap, ProgressBar, Eyebrow, IconTile } from './ui';
 import Icon from './Icon';
 import Duck from './Duck';
 import { dayKey } from '../store/dates';
-import { dueItems } from '../store/logic';
+import { dueItems, goalXP } from '../store/logic';
 import { nextLesson, UNITS } from '../content';
 import { PRACTICE_FOCUS, PRACTICE_ROUNDS } from '../engine/exercises';
 import { pl } from '../services/plural';
@@ -87,9 +87,11 @@ export function dailyPlan(state) {
   const items = [];
   if (next) items.push({ id: 'lesson', icon: next.test ? 'trophy' : 'play', emoji: next.test ? '🏆' : next.lesson.emoji, label: next.test ? 'Teste da unidade' : `Lição: ${next.lesson.title}`, kind: 'lesson', go: () => router.push(next.test ? { pathname: '/practice/[mode]', params: { mode: 'test', unit: next.unit.id } } : { pathname: '/lesson/[id]', params: { id: next.lesson.id } }) });
   items.push(due ? { id: 'review', icon: 'refresh', emoji: '🧠', label: `Revisar ${pl(Math.min(due, 99), 'item', 'itens')}`, kind: 'review', go: ACTIVITIES.review.go } : { id: 'unit', icon: 'target', emoji: '🎯', label: `Treino da unidade ${unit.number}`, kind: 'unit', go: P('unit', { unit: unit.id, focus: 'mix', round: '1' }) });
-  const rot = seededPick(['listening', 'speaking', 'writing', 'dictation', 'library', 'adventure', 'vocab', 'wordquiz', 'marathon', 'handsfree', 'news', 'verbs'], 3, dayKey());
+  // 7.9: o desafio diário não é um terceiro objetivo do dia, é um item do plano com XP em dobro.
+  items.push({ id: 'daily', icon: 'flame', emoji: '🔥', label: 'Desafio diário · XP em dobro hoje', kind: 'daily', go: ACTIVITIES.daily.go });
+  const rot = seededPick(['listening', 'speaking', 'writing', 'dictation', 'library', 'adventure', 'vocab', 'wordquiz', 'marathon', 'handsfree', 'news', 'verbs'], 2, dayKey());
   rot.forEach((id) => items.push({ id, icon: ACTIVITIES[id].icon, emoji: ACTIVITIES[id].emoji, label: ACTIVITIES[id].label, kind: ACTIVITIES[id].kind, go: ACTIVITIES[id].go }));
-  return items.map((i) => ({ ...i, done: i.kind === 'lesson' ? (state.daily.lessons || 0) > 0 : (state.daily.kinds || []).includes(i.kind) }));
+  return items.map((i) => ({ ...i, done: i.kind === 'lesson' ? (state.daily.lessons || 0) > 0 : i.kind === 'daily' ? !!state.daily.challengeDone : (state.daily.kinds || []).includes(i.kind) }));
 }
 
 export function DailyPlanCard({ style }) {
@@ -97,14 +99,17 @@ export function DailyPlanCard({ style }) {
   const t = useTheme();
   // A lição já está no destaque lá em cima: o plano mostra só o resto do dia.
   const plan = dailyPlan(state).filter((p) => p.kind !== 'lesson');
-  const done = plan.filter((p) => p.done).length;
+  const goal = goalXP(state.profile.dailyMinutes);
+  const xp = Math.min(state.daily.xp || 0, goal);
   return (
     <View style={style}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginBottom: 8 }}>
+        {/* 7.7: um objetivo do dia só. A home mostra o resumo (XP da meta); aqui está o que leva até ela. */}
         <View style={{ flex: 1 }}>
-          <T v="h3">Plano de hoje</T>
+          <T v="h3">Meta do dia</T>
+          <T v="caption" color={t.text3}>Cada item soma XP para a meta</T>
         </View>
-        <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: done === plan.length ? t.successText : t.text3 }, tnum]}>{done === plan.length ? 'Tudo feito' : `${done} de ${plan.length}`}</Text>
+        <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: xp >= goal ? t.successText : t.text3 }, tnum]}>{xp >= goal ? 'Meta batida' : `${xp} de ${goal} XP`}</Text>
       </View>
       {/* O plano do dia é um itinerário: as atividades são paradas numa linha. Sem caixa em volta; o espaço separa. */}
       <Itinerary items={plan.map((p) => ({ id: p.id, label: p.label, done: p.done, icon: p.icon, onPress: p.go }))} />
