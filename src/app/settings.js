@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, Switch, Pressable, TextInput, Share, ActivityIndicator, Linking } from 'react-native';
+import { View, Text, Switch, Pressable, TextInput, Share, ActivityIndicator, Linking, ScrollView } from 'react-native';
 import { Alert, toast } from '../services/dialog';
 import { router } from 'expo-router';
 import { exportBackupFile, buildBackup, pickBackupFile, parseBackup, summaryText, summarize } from '../services/backup';
@@ -7,7 +7,7 @@ import { TactileActionButton } from '../components/kit';
 import AiSettingsPanel from '../components/AiSettings';
 import { useStore, getStateSnapshotForCloud } from '../store';
 import { useTheme, fonts, radius, ART } from '../theme';
-import { Screen, T, Card, Button, Row, Sheet, Chip } from '../components/ui';
+import { Screen, T, Card, Button, Row, Sheet } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck, { DuckAvatar } from '../components/Duck';
 import { signInWithGoogle, desktopLogin, desktopLoginReady } from '../services/auth';
@@ -68,17 +68,37 @@ function Toggle({ icon, title, subtitle, value, onChange, last }) {
   );
 }
 
+// Segmentado único (5.11/6.8): meta, velocidade, tema e tamanho de fonte usam o MESMO componente.
+// Colunas de largura igual, sem órfão: até 3 opções numa linha; 4 ou 5 viram linha rolável de células iguais
+// (a 1,3× de fonte nada quebra para uma segunda linha sozinho). Selecionado = menta + check.
+function syncWhen(ts) {
+  const d = new Date(ts);
+  const hm = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const today = new Date().toDateString() === d.toDateString();
+  return today ? `hoje ${hm}` : `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} ${hm}`;
+}
+
 function Choice({ options, value, onChange }) {
   const t = useTheme();
-  return (
-    <View style={{ flexDirection: 'row', gap: 8, padding: 14, paddingTop: 0, flexWrap: 'wrap' }}>
-      {options.map(([v, l]) => (
-        <Pressable key={String(v)} onPress={() => onChange(v)} accessibilityRole="radio" accessibilityState={{ checked: value === v }} style={{ flexGrow: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: 8, borderWidth: value === v ? 1.5 : 1, borderColor: value === v ? t.text : t.border, backgroundColor: value === v ? t.surface2 : 'transparent' }}>
-          <Text style={{ fontFamily: fonts.bodyBold, color: value === v ? t.text : t.text2, fontSize: 14 }}>{l}</Text>
-        </Pressable>
-      ))}
-    </View>
-  );
+  const scroll = options.length > 3;
+  const cell = (v, l) => {
+    const on = value === v;
+    return (
+      <Pressable key={String(v)} onPress={() => onChange(v)} accessibilityRole="radio" accessibilityState={{ checked: on }}
+        style={{ flex: scroll ? undefined : 1, minWidth: scroll ? 76 : undefined, minHeight: 48, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: on ? 2 : 1, borderColor: on ? t.primary : t.border, backgroundColor: on ? t.primarySoft : 'transparent' }}>
+        {on ? <Icon name="check" size={14} color={t.primary} stroke={2.6} /> : null}
+        <Text style={{ fontFamily: fonts.bodyBold, color: on ? t.primary : t.text2, fontSize: 14 }}>{l}</Text>
+      </Pressable>
+    );
+  };
+  if (scroll) {
+    return (
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 14, paddingBottom: 14 }}>
+        {options.map(([v, l]) => cell(v, l))}
+      </ScrollView>
+    );
+  }
+  return <View style={{ flexDirection: 'row', gap: 8, padding: 14, paddingTop: 0 }}>{options.map(([v, l]) => cell(v, l))}</View>;
 }
 
 export default function Settings() {
@@ -183,9 +203,10 @@ export default function Settings() {
               <Pressable onPress={() => setPhotoOpen(true)} accessibilityRole="button" accessibilityLabel="Trocar foto do perfil" hitSlop={4}><DuckAvatar size={48} photo={avatarOf(state)} /></Pressable>
               <View style={{ flex: 1 }}>
                 <T v="bodyBold">{state.auth.name}</T>
+                {/* E-mail em até 2 linhas; o status diz quando sincronizou (5.11). */}
                 <T v="small" numberOfLines={2}>{state.auth.email}</T>
+                <T v="caption" color={state.lastSyncError ? t.error : t.successText}>{state.lastSyncError ? 'Não sincronizou · toque em Sincronizar agora' : state.lastSyncAt ? `Sincronizado · ${syncWhen(state.lastSyncAt)}` : 'Ainda não sincronizado'}</T>
               </View>
-              <Chip label="Online" />
             </View>
             <Row icon="cloud" title="Sincronizar agora" subtitle={state.lastSyncError ? (/trancada/.test(state.lastSyncError) ? 'Nuvem trancada: publique as regras do Firebase' : /internet/.test(state.lastSyncError) ? 'Sem internet na última tentativa. Toque para tentar de novo' : 'Não deu para sincronizar. Toque para tentar de novo') : state.lastSyncAt ? `Última vez: ${new Date(state.lastSyncAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : 'Salva todo o progresso na nuvem'} onPress={syncNow} right={busy === 'sync' ? <ActivityIndicator color={t.link} /> : undefined} />
             <Row icon="logout" iconColor={t.error} title="Sair da conta" onPress={() => Alert.alert('Sair?', 'Seu progresso continua salvo neste aparelho.', [{ text: 'Cancelar' }, { text: 'Sair', style: 'destructive', onPress: () => actions.setAuth(null) }])} last />

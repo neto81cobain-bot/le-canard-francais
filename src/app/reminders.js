@@ -8,6 +8,7 @@ import Duck from '../components/Duck';
 import { REMINDER_KINDS, defaultReminders, testReminder, ensurePermission, notifPermission } from '../services/notifications';
 import { usualHour, dueItems } from '../store/logic';
 import { Alert, toast } from '../services/dialog';
+import Icon from '../components/Icon';
 
 const DAYS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const DAY_NAMES = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -77,11 +78,11 @@ export default function Reminders() {
           return (
             <Pressable key={r.id} onPress={() => setEdit({ ...r })} style={{ ...elevation(t, 1), flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, opacity: r.enabled ? 1 : 0.6 }}>
               <View style={{ alignItems: 'center', width: 70 }}>
-                <Text style={{ fontFamily: fonts.display, fontSize: 24, color: t.text }}>{r.auto ? '🧠' : `${pad(r.hour)}:${pad(r.minute)}`}</Text>
+                {r.auto ? <Icon name="sparkles" size={24} color={t.primary} /> : <Text style={{ fontFamily: fonts.display, fontSize: 24, color: t.text }}>{`${pad(r.hour)}:${pad(r.minute)}`}</Text>}
                 {r.auto ? <T v="caption">{usual != null ? `~${usual}h` : 'auto'}</T> : null}
               </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <T v="bodyBold" numberOfLines={2}>{kind.emoji} {r.label || kind.label}</T>
+                <T v="bodyBold">{r.label || kind.label}</T>
                 <T v="small" numberOfLines={2}>{daysLabel(r.days)}{r.kind === 'custom' && r.text ? ` · “${r.text}”` : ''}</T>
               </View>
               <Switch value={!!r.enabled} onValueChange={(v) => save(list.map((x) => (x.id === r.id ? { ...x, enabled: v } : x)))} trackColor={{ true: t.primary }} />
@@ -94,7 +95,7 @@ export default function Reminders() {
         <Duck size={54} mood="sleep" noBadge />
         <View style={{ flex: 1 }}>
           <T v="bodyBold">Último lembrete · 23h</T>
-          <T v="small">Se o dia estiver acabando sem prática, o Canard te lembra com calma.</T>
+          <T v="small">Às 23h, se você ainda não estudou hoje, chega um aviso calmo para salvar a ofensiva.</T>
         </View>
         <Switch value={state.settings.worriedPing !== false} onValueChange={(v) => actions.setSettings({ worriedPing: v })} trackColor={{ true: t.ink }} />
       </View>

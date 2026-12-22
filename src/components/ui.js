@@ -387,7 +387,7 @@ export function Row({ icon, iconBg, iconColor, title, subtitle, right, onPress, 
   const t = useTheme();
   const inner = (
     // Linha de lista: ícone no azulejo de 36, texto em dois níveis, separador que começa depois do ícone (padrão iOS).
-    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingVertical: 12, paddingHorizontal: 16, gap: 14 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingVertical: 12, paddingHorizontal: 16, gap: 14 }}>
       {icon || emoji ? (
         emoji ? <View style={{ width: 36, alignItems: 'center' }}><Text style={{ fontSize: 20 }}>{emoji}</Text></View> : <IconTile icon={icon} size={36} tone={iconColor ? { fg: iconColor, bg: iconBg || t.surface2 } : 'brand'} />
       ) : null}
