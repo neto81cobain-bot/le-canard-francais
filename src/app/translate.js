@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, Pressable, TextInput, ActivityIndicator, FlatList } from 'react-native';
 import { KeyboardAwareView } from '../components/keyboard';
 import { Alert, toast } from '../services/dialog';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
 import { useTheme, fonts, radius, elevation } from '../theme';
-import { Header, T, Empty } from '../components/ui';
+import { Header, T, Empty, Button } from '../components/ui';
 import Icon from '../components/Icon';
 import { AccentBar, AudioButton } from '../components/extras';
 import { Waveform } from '../components/Exercises';
@@ -26,6 +26,14 @@ export default function Translate() {
   const [text, setText] = useState('');
   const cur_ins = useCursorInsert(text, setText); // acento entra onde está o cursor
   const [busy, setBusy] = useState(false);
+  const [inflight, setInflight] = useState(null);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    setSlow(false);
+    if (!inflight || inflight.error) return undefined;
+    const id = setTimeout(() => setSlow(true), 4000);
+    return () => clearTimeout(id);
+  }, [inflight?.id]);
   const ai = aiAvailable();
   const online = useOnline();
   const pending = (state.outbox || []).filter((o) => o.kind === 'translate');
@@ -88,21 +96,25 @@ export default function Translate() {
   const queue = (s) => {
     actions.set((st) => ({ outbox: [...(st.outbox || []), { id: Date.now(), kind: 'translate', text: s, dir, at: Date.now() }] }));
     setText('');
-    toast('⏳ Guardei! Traduzo assim que a internet voltar.');
+    toast('Guardei! Traduzo assim que a internet voltar.');
   };
 
-  const sendText = async () => {
-    const s = text.trim();
+  // 7.3: o balão do usuário entra na hora; a tradução entra como esqueleto "Traduzindo..." (passou de ~4 s,
+  // texto de espera); erro vira card com "Tentar de novo", nunca silêncio nem alerta solto.
+  const sendText = async (again) => {
+    const s = (again || text).trim();
     if (!s) return;
     if (!online) return queue(s);
     setBusy(true);
+    setText('');
+    setInflight({ id: Date.now(), text: s, since: Date.now() });
     try {
       const r = await translateText(s, dir);
       add(s, r);
-      setText('');
+      setInflight(null);
     } catch (e) {
-      if (e?.offline) queue(s);
-      else Alert.alert('Erro', e.message);
+      if (e?.offline) { setInflight(null); queue(s); }
+      else setInflight({ id: Date.now(), text: s, error: e.message || 'Erro desconhecido' });
     } finally {
       setBusy(false);
     }
@@ -137,11 +149,33 @@ export default function Translate() {
         </View>
       ) : (
         <FlatList
-          data={[...pending.slice().reverse().map((p) => ({ ...p, pending: true })), ...history]}
+          data={[...(inflight ? [{ ...inflight, inflight: true }] : []), ...pending.slice().reverse().map((p) => ({ ...p, pending: true })), ...history]}
           inverted
-          keyExtractor={(x) => (x.pending ? 'p' : '') + String(x.id)}
+          keyExtractor={(x) => (x.inflight ? 'i' : x.pending ? 'p' : '') + String(x.id)}
           contentContainerStyle={{ padding: 20, gap: 14 }}
           renderItem={({ item }) => {
+            if (item.inflight) {
+              return (
+                <View style={{ gap: 6 }}>
+                  <View style={{ alignSelf: 'flex-end', maxWidth: '85%', backgroundColor: t.surface2, borderRadius: 18, borderBottomRightRadius: 4, padding: 12 }}>
+                    <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}>{item.text}</Text>
+                  </View>
+                  {item.error ? (
+                    <View accessibilityLiveRegion="polite" style={{ gap: 8, padding: 14, borderRadius: 16, backgroundColor: t.errorSoft }}>
+                      <T v="bodyBold">Não consegui traduzir agora.</T>
+                      <T v="small" color={t.text2}>{item.error}</T>
+                      <Button title="Tentar de novo" icon="refresh" small onPress={() => sendText(item.text)} />
+                    </View>
+                  ) : (
+                    <View accessibilityLiveRegion="polite" style={{ gap: 8, padding: 14, borderRadius: 16, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+                      <View style={{ height: 14, width: '70%', borderRadius: 7, backgroundColor: t.surface2 }} />
+                      <View style={{ height: 14, width: '45%', borderRadius: 7, backgroundColor: t.surface2 }} />
+                      <T v="small" color={t.text2}>{slow ? 'Ainda traduzindo… a rede está lenta.' : 'Traduzindo…'}</T>
+                    </View>
+                  )}
+                </View>
+              );
+            }
             if (item.pending) {
               return (
                 <View style={{ gap: 6 }}>
@@ -149,7 +183,7 @@ export default function Translate() {
                     <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}>{item.text}</Text>
                   </View>
                   <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.surface, borderWidth: 1, borderStyle: 'dashed', borderColor: t.border, borderRadius: 18, borderBottomLeftRadius: 4, paddingHorizontal: 14, paddingVertical: 10 }}>
-                    <Text>⏳</Text>
+                    <Icon name="clock" size={16} color={t.text2} />
                     <T v="small">{online ? 'Traduzindo…' : 'Traduzo quando a internet voltar'}</T>
                     <Pressable hitSlop={15} accessibilityRole="button" accessibilityLabel="Remover da fila" onPress={() => actions.set((st) => ({ outbox: (st.outbox || []).filter((o) => o.id !== item.id) }))}><Icon name="close" size={14} color={t.text3} /></Pressable>
                   </View>
@@ -190,16 +224,20 @@ export default function Translate() {
                 <View style={{ alignSelf: 'flex-start', maxWidth: '90%', backgroundColor: t.hero, borderRadius: 18, borderBottomLeftRadius: 4, padding: 14, gap: 8 }}>
                   <Text style={{ fontFamily: item.dir === 'pt-fr' ? fonts.displayItalic : fonts.bodyBold, fontSize: 20, color: t.heroText }}>{item.translation}</Text>
                   {item.note ? (
-                    <View style={{ flexDirection: 'row', gap: 6 }}>
-                      <Icon name="info" size={16} color={t.heroText} />
-                      <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 13, color: t.heroText, opacity: 0.9 }}>{item.note}</Text>
+                    // 7.3: componente "Uso" — título curto, 1–2 linhas, ícone do sistema em accent (sem lâmpada).
+                    <View style={{ flexDirection: 'row', gap: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: t.heroLine }}>
+                      <Icon name="info" size={16} color={t.accent} />
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.6, color: t.heroText2 }}>USO</Text>
+                        <Text numberOfLines={3} style={{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.heroText }}>{item.note}</Text>
+                      </View>
                     </View>
                   ) : null}
                   <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
                     <AudioButton text={item.fr} size={36} color="rgba(255,255,255,0.25)" />
                     <AudioButton text={item.fr} size={30} slow />
                     <View style={{ flex: 1 }} />
-                    <Pressable onPress={() => { actions.toggleSaved({ fr: item.fr, pt: item.pt }); toast(saved ? 'Tirei de Minhas palavras' : 'Salvo em Minhas palavras'); }} hitSlop={12} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="button" accessibilityLabel={saved ? 'Tirar de Minhas palavras' : 'Salvar em Minhas palavras'}>
+                    <Pressable onPress={() => { actions.toggleSaved({ fr: item.fr, pt: item.pt }); toast(saved ? 'Tirei de Minhas palavras' : 'Salvo em Minhas palavras', 'success', { label: 'Desfazer', onPress: () => actions.toggleSaved({ fr: item.fr, pt: item.pt }) }); }} accessibilityRole="button" accessibilityLabel={saved ? 'Tirar de Minhas palavras' : 'Salvar em Minhas palavras'} hitSlop={12} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="button" accessibilityLabel={saved ? 'Tirar de Minhas palavras' : 'Salvar em Minhas palavras'}>
                       <Icon name="bookmark" size={22} color={t.heroText} fill={saved ? t.heroText : 'none'} />
                     </Pressable>
                   </View>
@@ -230,13 +268,13 @@ export default function Translate() {
               {...(dir === 'fr-pt' ? FRENCH_INPUT : null)}
               onSelectionChange={cur_ins.onSelectionChange}
               placeholderTextColor={t.text3}
-              onSubmitEditing={sendText}
+              onSubmitEditing={() => sendText()}
               style={{ flex: 1, backgroundColor: t.bg, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}
             />
             {busy ? (
               <ActivityIndicator color={t.link} style={{ width: 52 }} />
             ) : text.trim() ? (
-              <Pressable onPress={sendText} accessibilityRole="button" accessibilityLabel="Traduzir" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }}>
+              <Pressable onPress={() => sendText()} accessibilityRole="button" accessibilityLabel="Traduzir" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="send" size={22} color={t.heroText} />
               </Pressable>
             ) : (

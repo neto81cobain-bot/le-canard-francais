@@ -27,7 +27,6 @@ export default function Sounds() {
       </View>
       <View style={{ gap: 12 }}>
         {groups.map((g, i) => {
-          const ex = g.pairs[0];
           // Uma cor só (7.5): a cor por card não codificava nada e quebrava a paridade dos temas.
           const c = t.mode === 'dark' ? t.link : t.primary;
           return (
