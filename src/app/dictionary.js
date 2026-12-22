@@ -52,7 +52,7 @@ export default function Dictionary() {
       <View style={{ paddingHorizontal: 20, paddingBottom: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 1, borderColor: t.border, paddingHorizontal: 14 }}>
           <Icon name="search" size={20} color={t.text3} />
-          <TextInput {...FRENCH_INPUT} accessibilityLanguage={undefined} value={q} onChangeText={setQ} placeholder="Buscar em francês ou português" placeholderTextColor={t.text3} style={{ flex: 1, paddingVertical: 12, fontFamily: fonts.bodySemi, fontSize: fs.md, color: t.text }} />
+          <TextInput {...FRENCH_INPUT} accessibilityLanguage={undefined} value={q} onChangeText={setQ} placeholder="Buscar em francês ou português" placeholderTextColor={t.text3} style={{ flex: 1, minWidth: 0, paddingVertical: 12, fontFamily: fonts.bodySemi, fontSize: fs.md, color: t.text }} />
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 10 }}>
           {[['all', 'Todas'], ['nova', 'Novas'], ['fraca', 'Fracas'], ['forte', 'Fortes']].map(([k, l]) => (

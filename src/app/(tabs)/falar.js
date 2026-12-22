@@ -96,7 +96,7 @@ export default function Speak() {
       })()}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, marginBottom: 12, borderRadius: radius.md, borderWidth: 1, borderColor: t.border, backgroundColor: t.surface }}>
         <Icon name="search" size={18} color={t.text3} />
-        <TextInput value={soundQ} onChangeText={setSoundQ} placeholder="Buscar um som (ex.: nasais)" placeholderTextColor={t.text3} accessibilityLabel="Buscar um som" style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: fs.md, color: t.text, paddingVertical: 10 }} />
+        <TextInput value={soundQ} onChangeText={setSoundQ} placeholder="Buscar um som (ex.: nasais)" placeholderTextColor={t.text3} accessibilityLabel="Buscar um som" style={{ flex: 1, minWidth: 0, fontFamily: fonts.bodySemi, fontSize: fs.md, color: t.text, paddingVertical: 10 }} />
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {SOUNDS.filter((x) => !soundQ || x.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(soundQ.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))).map((x) => {

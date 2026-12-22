@@ -230,7 +230,7 @@ export default function Settings() {
         <View style={{ padding: 16, gap: 10 }}>
           <T v="caption">Seu nome</T>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <TextInput value={name} onChangeText={setName} accessibilityLabel="Seu nome" autoCapitalize="words" style={{ flex: 1, minHeight: 48, backgroundColor: t.bg, borderRadius: radius.md, paddingHorizontal: 14, fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text, borderWidth: 1, borderColor: t.inputBorder }} />
+            <TextInput value={name} onChangeText={setName} accessibilityLabel="Seu nome" autoCapitalize="words" style={{ flex: 1, minWidth: 0, minHeight: 48, backgroundColor: t.bg, borderRadius: radius.md, paddingHorizontal: 14, fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text, borderWidth: 1, borderColor: t.inputBorder }} />
             <Button title="Salvar" small onPress={() => { actions.setProfile({ name: name.trim() }); Alert.alert('Salvo!'); }} disabled={!name.trim() || name === p.name} />
           </View>
         </View>

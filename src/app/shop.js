@@ -119,7 +119,7 @@ export default function Shop() {
                 {wearing ? <Chip label="Usando" /> : has ? <Chip label="Seu" /> : item.unlock ? <Chip label="Exclusivo" /> : null}
               </View>
               <T v="bodyBold">{item.title}</T>
-              <T v="caption" numberOfLines={2}>{item.kind === 'freeze' ? `${item.desc} · você tem ${state.streak.freezes || 0}` : item.desc}</T>
+              <T v="caption">{item.kind === 'freeze' ? `${item.desc} · você tem ${state.streak.freezes || 0}` : item.desc}</T>
               {item.kind === 'freeze' ? (
                 <Button title={`${item.price} euros`} small variant="secondary" disabled={state.coins < item.price} onPress={() => buy(item)} />
               ) : has ? (

@@ -459,7 +459,7 @@ export default function League() {
         <View style={{ gap: 8 }}>
           <T v="label">Adicionar amigo</T>
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <TextInput value={code} onChangeText={(x) => setCode(x.toUpperCase())} placeholder="CÓDIGO" placeholderTextColor={t.text3} autoCapitalize="characters" maxLength={8} accessibilityLabel="Código do amigo" style={{ flex: 1, minHeight: 44, backgroundColor: t.surface2, borderRadius: radius.md, borderWidth: 1, borderColor: t.inputBorder, paddingHorizontal: 16, fontFamily: fonts.bodyBold, fontSize: fs.read, letterSpacing: 2, color: t.text }} />
+            <TextInput value={code} onChangeText={(x) => setCode(x.toUpperCase())} placeholder="CÓDIGO" placeholderTextColor={t.text3} autoCapitalize="characters" maxLength={8} accessibilityLabel="Código do amigo" style={{ flex: 1, minWidth: 0, minHeight: 44, backgroundColor: t.surface2, borderRadius: radius.md, borderWidth: 1, borderColor: t.inputBorder, paddingHorizontal: 16, fontFamily: fonts.bodyBold, fontSize: fs.read, letterSpacing: 2, color: t.text }} />
             <Button title="Adicionar" small variant="secondary" onPress={addFriend} loading={adding} disabled={code.length < 6} />
           </View>
         </View>
