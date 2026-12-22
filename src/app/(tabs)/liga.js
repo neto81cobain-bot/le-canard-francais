@@ -453,7 +453,7 @@ export default function League() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text selectable style={[{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 28, letterSpacing: 3, color: t.text }, tnum]}>{myCode}</Text>
             <Pressable onPress={() => { Clipboard.setStringAsync(myCode); Alert.alert('Copiado!'); }} hitSlop={4} accessibilityRole="button" accessibilityLabel="Copiar código" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="copy" size={22} color={t.text2} /></Pressable>
-            <Pressable onPress={() => Share.share({ message: `Bora aprender francês juntos no Le Canard Français? 🦆🇫🇷 Me adiciona no Clube com o código: ${myCode}` })} hitSlop={4} accessibilityRole="button" accessibilityLabel="Compartilhar código" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="send" size={22} color={t.text2} /></Pressable>
+            <Pressable onPress={() => Share.share({ message: `Bora aprender francês juntos no Le Canard? 🦆🇫🇷 Me adiciona no Clube com o código: ${myCode}` })} hitSlop={4} accessibilityRole="button" accessibilityLabel="Compartilhar código" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="send" size={22} color={t.text2} /></Pressable>
           </View>
         </View>
         <View style={{ gap: 8 }}>

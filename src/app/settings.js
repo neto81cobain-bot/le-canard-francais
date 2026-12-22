@@ -374,7 +374,7 @@ export default function Settings() {
 
       <View style={{ alignItems: 'center', marginTop: 30, gap: 6 }}>
         <Duck size={70} mood="happy" />
-        <T v="caption">Le canard français · v{info.version}</T>
+        <T v="caption">Le Canard · v{info.version}</T>
         <T v="caption">Feito com 🦆 por patoelho34</T>
       </View>
 

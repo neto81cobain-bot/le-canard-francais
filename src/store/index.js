@@ -160,7 +160,7 @@ export function StoreProvider({ children, fallback = null }) {
         const raw = await AsyncStorage.getItem(KEY);
         if (raw) saved = JSON.parse(raw);
       } catch {}
-      setState(rollover({ ...deepMerge(initialState, saved || {}), inLesson: false }));
+      setState(rollover({ ...deepMerge(initialState, saved || {}), inLesson: false, holdCelebrations: false }));
     })();
   }, []);
 

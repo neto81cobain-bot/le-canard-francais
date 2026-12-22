@@ -120,7 +120,7 @@ const dark = {
   inputBorder: '#6E8382',
   text: '#EEF1EC',
   text2: '#B5C2C0',
-  text3: '#8C9B99',
+  text3: '#9FB3AB',
   link: '#8EDCD8',
   icon: '#74CFCB',
   successText: '#5FD69A',

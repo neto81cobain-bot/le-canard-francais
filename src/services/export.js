@@ -60,7 +60,7 @@ export async function shareCertificate(state, level) {
   .sign .s { font-family: Georgia, serif; font-style: italic; font-size: 22px; color: #0B4A50; border-bottom: 1px solid #9A9284; padding-bottom: 2px; margin-bottom: 4px; }
   </style></head><body><div class="page"><div class="frame"></div><div class="frame2"></div>
   <div class="flag"><div style="background:#2D5BD7"></div><div style="background:#fff"></div><div style="background:#B5442F"></div></div>
-  <div class="content"><div class="sub">Le canard français · Certificat</div><h1>Certificado de conclusão</h1>
+  <div class="content"><div class="sub">Le Canard · Certificat</div><h1>Certificado de conclusão</h1>
   <p>Certificamos que</p><div class="name">${name}</div>
   <p>concluiu todas as unidades do nível</p><div class="lvl">${level.level} · ${esc(level.name)}</div>
   <div class="stats"><div><b>${state.xp || 0}</b><span>XP total</span></div><div><b>${Object.keys(state.words || {}).length}</b><span>palavras</span></div><div><b>${state.stats?.lessons || 0}</b><span>lições</span></div><div><b>${state.streak?.best || 0}</b><span>maior streak</span></div></div>

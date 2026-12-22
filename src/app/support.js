@@ -29,7 +29,7 @@ export default function Support() {
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
         <Duck size={120} mood="happy" outfit={null} />
         <Bubble style={{ flex: 1, marginBottom: 28 }}>
-          <T v="bodyBold">Merci beaucoup ! 🥐 O Le Canard Français é feito com carinho e é gratuito. Um PIX de qualquer valor ajuda a manter o app e a IA funcionando.</T>
+          <T v="bodyBold">Merci beaucoup ! 🥐 O Le Canard é feito com carinho e é gratuito. Um PIX de qualquer valor ajuda a manter o app e a IA funcionando.</T>
         </Bubble>
       </View>
       <Card style={{ alignItems: 'center', gap: 14, marginTop: 10 }}>

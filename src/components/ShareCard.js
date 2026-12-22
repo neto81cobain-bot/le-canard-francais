@@ -131,7 +131,7 @@ export function ShareArt({ data, wear, size, svgRef }) {
       <Rect x={W / 3} y="0" width={W / 3} height="22" fill="#FFFFFF" />
       <Rect x={(2 * W) / 3} y="0" width={W / 3} height="22" fill={RED} />
 
-      <SvgText x={W / 2} y="128" textAnchor="middle" fill="#FFFFFF" opacity={0.75} fontFamily={HEAVY} fontSize="34" letterSpacing="8">LE CANARD FRANÇAIS</SvgText>
+      <SvgText x={W / 2} y="128" textAnchor="middle" fill="#FFFFFF" opacity={0.75} fontFamily={HEAVY} fontSize="34" letterSpacing="8">LE CANARD</SvgText>
       <SvgText x={W / 2} y="228" textAnchor="middle" fill="#FFFFFF" fontFamily={DISPLAY} fontSize="76">{data.title}</SvgText>
       <SvgText x={W / 2} y="290" textAnchor="middle" fill="#BFE3DF" fontFamily={BOLD} fontSize="36">{(data.name ? data.name + ' · ' : '') + data.sub}</SvgText>
 
@@ -296,7 +296,7 @@ export function PlacementShareArt({ r, name, wear, size, svgRef }) {
       <Rect x="0" y="0" width={W / 3} height="22" fill="#2453C9" />
       <Rect x={W / 3} y="0" width={W / 3} height="22" fill="#FFFFFF" />
       <Rect x={(2 * W) / 3} y="0" width={W / 3} height="22" fill={RED} />
-      <SvgText x={W / 2} y="128" textAnchor="middle" fill="#FFFFFF" opacity={0.75} fontFamily={HEAVY} fontSize="34" letterSpacing="8">LE CANARD FRANÇAIS</SvgText>
+      <SvgText x={W / 2} y="128" textAnchor="middle" fill="#FFFFFF" opacity={0.75} fontFamily={HEAVY} fontSize="34" letterSpacing="8">LE CANARD</SvgText>
       {name ? <SvgText x={W / 2} y="196" textAnchor="middle" fill="#BFE3DF" fontFamily={BOLD} fontSize="46">{`${name.split(' ')[0].slice(0, 18)}, este é o meu`}</SvgText> : null}
       <SvgText x={W / 2} y={name ? '262' : '230'} textAnchor="middle" fill="#FFFFFF" fontFamily={DISPLAY} fontSize="64">nível de francês</SvgText>
 
@@ -356,7 +356,7 @@ export function PlacementShareSheet({ visible, onClose }) {
   const size = { w: Math.min((ph * W) / H, width - 80), h: ph };
   size.h = (size.w * H) / W;
   const data = { title: 'Meu nível de francês' };
-  const text = `🦆 Fiz o teste de nível (estilo TCF) no Le canard français: ${r.level || 'A1'}! ${Object.entries(r.levels || {}).map(([l, s]) => `${l} ${s}/9`).join(' · ')}\nE você, qual é o seu nível?`;
+  const text = `🦆 Fiz o teste de nível (estilo TCF) no Le Canard: ${r.level || 'A1'}! ${Object.entries(r.levels || {}).map(([l, s]) => `${l} ${s}/9`).join(' · ')}\nE você, qual é o seu nível?`;
   const go = async () => {
     setBusy(true);
     try {

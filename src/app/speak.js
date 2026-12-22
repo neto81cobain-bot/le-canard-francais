@@ -14,6 +14,7 @@ import { SPEAK_CATEGORIES } from '../content/speakbank';
 import { useRecorder } from '../services/recorder';
 import MicGate from '../components/MicGate';
 import AiOffBanner from '../components/AiOffBanner';
+import { useHoldCelebrations } from '../components/Celebration';
 import { evaluatePronunciation, aiAvailable } from '../services/ai';
 import { isOnline } from '../services/net';
 import { fx } from '../services/feedback';
@@ -38,6 +39,7 @@ export default function SpeakScreen() {
   const [myUri, setMyUri] = useState(null);
   const player = useRef(null);
   const ai = aiAvailable();
+  useHoldCelebrations();
 
   const rec = useRecorder({
     onDone: async ({ uri }) => {

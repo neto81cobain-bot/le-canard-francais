@@ -9,17 +9,27 @@ import { Confetti } from './extras';
 import { fx } from '../services/feedback';
 import { pl } from '../services/plural';
 
+// Telas de resultado seguram a fila enquanto estão abertas; ao sair, a celebração aparece.
+export function useHoldCelebrations() {
+  const { actions } = useStore();
+  useEffect(() => {
+    actions.set({ holdCelebrations: true });
+    return () => actions.set({ holdCelebrations: false });
+  }, []);
+}
+
 export default function Celebration() {
   const { state, actions } = useStore();
   const t = useTheme();
   const item = (state.pendingCelebrations || [])[0];
-  const visible = !!item && !state.inLesson;
+  // 8.7: celebração entra em FILA — nunca sobre lição, resultado ou avaliação de fala (holdCelebrations).
+  const visible = !!item && !state.inLesson && !state.holdCelebrations;
 
   useEffect(() => {
     if (visible) fx.levelup();
   }, [visible, item?.id, item?.count]);
 
-  if (!item) return null;
+  if (!item || !visible) return null;
   let emoji = '🎉', title = '', text = '';
   if (item.type === 'achievement') {
     const a = ACHIEVEMENTS.find((x) => x.id === item.id);

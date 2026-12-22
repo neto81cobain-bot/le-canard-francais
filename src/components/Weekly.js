@@ -63,7 +63,7 @@ export function WeeklySummaryCard({ week, title = 'Resumo da semana passada', st
   const isNow = week.key === state.week?.key;
   const share = () => {
     if (isNow) return setOpen(true);
-    const text = `🦆 Minha semana no Le canard français (${week.key}):\n` + rows.filter((r) => r[2]).map((r) => `${r[0]} ${r[1]}: ${r[2]}`).join('\n') + (medal ? `\n🏅 Medalha: ${ch.title}` : '') + `\n🔥 Streak: ${pl(state.streak.count, 'dia', 'dias')}\nBora aprender francês junto?`;
+    const text = `🦆 Minha semana no Le Canard (${week.key}):\n` + rows.filter((r) => r[2]).map((r) => `${r[0]} ${r[1]}: ${r[2]}`).join('\n') + (medal ? `\n🏅 Medalha: ${ch.title}` : '') + `\n🔥 Streak: ${pl(state.streak.count, 'dia', 'dias')}\nBora aprender francês junto?`;
     Share.share({ message: text }).catch(() => {});
   };
   return (

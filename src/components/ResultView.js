@@ -9,6 +9,7 @@ import { a11y } from '../services/a11y';
 import { Confetti, CountUp, Appear } from './extras';
 import { fx } from '../services/feedback';
 import Icon from './Icon';
+import { useHoldCelebrations } from './Celebration';
 import { DuckIllustration } from './art/illustration';
 import { TactileActionButton, useLargeText } from './kit';
 import { pl } from '../services/plural';
@@ -55,6 +56,7 @@ export default function ResultView({ title, subtitle, xp, correct, total, second
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const large = useLargeText();
+  useHoldCelebrations();
   const pct = Math.round((correct / Math.max(1, total)) * 100);
   useEffect(() => {
     if (passed) fx.complete(); // não passar não ganha som de erro: o fim da sessão é o pico-fim
