@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 // Calls go to the Cloudflare Worker proxy (see /worker) which holds the Groq key.
 // For testing, a personal Groq key can be set in Configurações → Avançado.
 import { CONFIG } from './config';
+import { getAiKey } from './secrets';
 import { compareWords } from '../engine/exercises';
 import { markOffline, markOnline, isNetworkError } from './net';
 
@@ -15,6 +16,12 @@ const CHAT_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
 let override = { apiUrl: '', key: '' };
 export function setAiOverride({ apiUrl, key }) {
   override = { apiUrl: apiUrl || '', key: key || '' };
+}
+// A chave vem do cofre do aparelho (services/secrets), nunca do progresso.
+export async function loadAiKey(apiUrl) {
+  const key = await getAiKey();
+  setAiOverride({ apiUrl, key });
+  return key;
 }
 
 function endpoint() {

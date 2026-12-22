@@ -28,7 +28,8 @@ import { installGlobalHandler } from '../services/diagnostics';
 import { setFeedbackPrefs } from '../services/feedback';
 import { setSpeechRate, stopSpeaking } from '../services/speech';
 import { setA11y } from '../services/a11y';
-import { setAiOverride } from '../services/ai';
+import { loadAiKey } from '../services/ai';
+import { setAiKey, getAiKey, maskKey } from '../services/secrets';
 import { scheduleReminders, defaultReminders } from '../services/notifications';
 import { OfflineBanner } from '../components/Offline';
 import { useOnline, isNetworkError, markOffline } from '../services/net';
@@ -75,8 +76,23 @@ function Effects() {
     setFeedbackPrefs({ sounds: state.settings.sounds, haptics: state.settings.haptics, pack: state.settings.soundPack || 'canard', tapSound: state.settings.tapSound !== false });
     setSpeechRate(state.settings.speechRate);
     setA11y({ textScale: state.settings.textScale, reduceMotion: state.settings.reduceMotion });
-    setAiOverride({ apiUrl: state.settings.apiUrl, key: state.settings.ownGroqKey });
   }, [state.settings]);
+
+  // Chave de IA (7.10): mora no cofre do Android, não no progresso. Versões antigas guardavam junto com o
+  // progresso (e ela ia para o backup): na primeira abertura ela muda para o cofre e sai do progresso.
+  useEffect(() => {
+    (async () => {
+      const old = state.settings.ownGroqKey;
+      if (old) {
+        const ok = await setAiKey(old);
+        if (ok) actions.setSettings({ ownGroqKey: '', aiKeyHint: maskKey(old) });
+      }
+      const k = old || (await getAiKey());
+      await loadAiKey(state.settings.apiUrl);
+      const hint = maskKey(k);
+      if ((state.settings.aiKeyHint || '') !== hint) actions.setSettings({ aiKeyHint: hint });
+    })();
+  }, [state.settings.apiUrl, state.settings.ownGroqKey, state.settings.aiKeyHint]);
 
   // Atualização baixada em segundo plano: nada de modal (interrompia o onboarding). Quem avisa é o
   // UpdateBanner na aba Aprender, que só existe depois do onboarding e fora da lição.
