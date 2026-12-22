@@ -27,158 +27,165 @@ export const palette = {
   cream: '#F6F2EA',
 };
 
-// Repaginada "Bleu canard" (dez. 2026).
-// Assinatura: o azul-petróleo que os franceses chamam de "bleu canard" (a cor da cabeça do pato) como cor dominante,
-// papel creme como fundo, a Fraunces (serifa com personalidade) em todos os títulos e uma textura de ondas nos destaques.
-// Papéis fixos: canard = ação e progresso; bico laranja = onde você está agora (lição atual); chama = ofensiva;
-// ouro = XP; verde = acerto; tijolo = erro. Nada de cor "porque sim".
+// Identidade "O pato tem um café" (dez. 2026, PDF "Identidade visual do Le Canard").
+// Cor-assinatura: o rouge bistrot do toldo e do lenço (`accent`, e o botão primário). O bleu canard desce para tinta
+// (`primary`/`link`/`icon`/`ink`: link, ícone, placa, progresso secundário). Âmbar é recompensa (XP, ofensiva, marco).
+// Verde só em acerto e em cena desenhada. Escuro = noite em Paris: marinho com luz de café, nunca verde
+// (em todo fundo escuro o canal azul é maior que o verde).
+// Os NOMES dos tokens não mudam: nenhuma tela precisa ser reescrita por causa de cor.
 const light = {
   mode: 'light',
-  bg: '#F3EFE6',
-  surface: '#FFFDF8',
-  surface2: '#E9E3D6',
-  surface3: '#DDD5C5',
-  border: '#E3DCCD',
-  borderStrong: '#C9BFAC',
-  inputBorder: '#857C6B', // contorno de campo: 3.4:1 no papel, 3.8:1 no branco (WCAG 1.4.11)
-  text: '#10292C', // 13:1 no papel
-  text2: '#3F5457', // 7:1
-  text3: '#566768', // 4.9:1 no papel, 4.6:1 no campo
-  link: '#0D5E64',
-  icon: '#0D5E64',
+  bg: '#FBF3E4', // papel creme quente
+  surface: '#FFFDF7', // cartão
+  surface2: '#F1E4CC', // campo, trilho, prato de cena
+  surface3: '#E6D5B5',
+  border: '#ECDFC6',
+  borderStrong: '#CDBB98',
+  inputBorder: '#857865', // contorno de campo: ≥ 3:1 no papel e no cartão (WCAG 1.4.11)
+  text: '#1D1A16', // tinta quente, 15,7:1 no papel
+  text2: '#5A5148', // 7,0:1
+  text3: '#756A5C', // 4,6:1 (metadado)
+  link: '#0F4C5C', // bleu canard como tinta
+  icon: '#0F4C5C',
   successText: '#1F7A4D',
   goldText: '#8A5A00',
-  // Chama e XP como TEXTO (número da ofensiva, "+20 XP"): ≥ 4.5:1 no papel e no branco. streak/xp seguem para ícones (3:1).
-  streakText: '#A9440B', // 5.2:1 no papel
-  xpText: '#8A5A00',
-  warnSoft: '#FBEBD6',
-  primary: '#0D5E64', // bleu canard: botão principal, 7.4:1 com o texto creme
-  primaryDark: '#0B4A50',
-  primarySoft: '#DCEBE8',
-  onPrimary: '#FFFDF8',
-  accent: '#F39A3D', // bico do Canard: só a lição atual e o "você está aqui"
-  onAccent: '#1E1206',
-  // Verde e vermelho também viram texto ("Resposta certa", palavras da pronúncia): ≥ 4.5:1 no branco, no papel e no fundo suave.
-  success: '#1F7A4D',
+  // Chama e XP como TEXTO (número da ofensiva, "+20 XP"): ≥ 4.5:1 no papel e no branco. streak/xp seguem para ícones.
+  streakText: '#A9440B',
+  xpText: '#8A5A00', // âmbar escuro: 5,4:1
+  warnSoft: '#FBEFD3', // âmbar suave (palavra tocada na leitura)
+  primary: '#0F4C5C', // bleu canard: link, ícone, placa, progresso secundário (8,6:1 no papel)
+  primaryDark: '#0B3A47',
+  primarySoft: '#DDE8EA',
+  onPrimary: '#FFFDF7',
+  accent: '#C93B2E', // rouge bistrot: botão primário, "você está aqui", toldo, lenço, carimbo
+  onAccent: '#FFF6E9', // 4,7:1 sobre o rouge
+  accentSoft: '#F9E3DC', // botão secundário tonal rouge
+  // Verde e vermelho também viram texto ("Resposta certa", palavras da pronúncia): ≥ 4.5:1 no branco e no papel.
+  success: '#1F7A4D', // 4,8:1
   successSoft: '#E0F1E6',
-  error: '#B42A38',
+  error: '#B42A38', // 5,7:1 (erro tem o vermelho dele, mais fechado que o rouge)
   errorSoft: '#F8E3E3',
-  gold: '#E0A000',
+  gold: '#FFB03A', // âmbar de recompensa (forma); texto usa xpText/goldText
   goldSoft: '#FBEFD3',
-  sky: '#0D5E64',
-  skySoft: '#DCEBE8',
-  streak: '#C4511A', // chama: 4:1 no papel (ícone que informa pede 3:1)
-  xp: '#9C6B00', // 4.6:1 no branco
+  sky: '#0F4C5C',
+  skySoft: '#DDE8EA',
+  streak: '#C4511A', // chama
+  xp: '#FFB03A', // âmbar de recompensa
   heart: '#D8434B',
-  hero: '#0B4A50',
-  heroText: '#F6F1E6', // 8.8:1 no canard
-  heroText2: 'rgba(246,241,230,0.78)',
-  heroTrack: 'rgba(246,241,230,0.2)',
-  heroLine: 'rgba(246,241,230,0.10)',
-  ink: '#0D5E64',
-  inkRgb: '13,94,100',
-  onInk: '#FFFDF8',
-  line: '#E3DCCD',
-  hairline: 'rgba(16, 41, 44, 0.09)', // contorno de cartão: some no papel, desenha a borda no branco
-  pressed: 'rgba(16, 41, 44, 0.05)', // véu de toque sobre superfícies
-  shadowRgb: '16, 41, 44',
-  shadow: 'rgba(16, 41, 44, 0.08)',
-  accentText: '#A4500C', // laranja escurecido para texto pequeno (5:1 no papel)
-  overlay: 'rgba(8, 24, 26, 0.5)',
-  // Superfície de gaveta, diálogo e comemoração (acima de tudo). No claro a sombra separa; no escuro, não há
-  // sombra visível, então a elevação vem de um tom mais claro + borda (Material 3: mais alto = mais claro).
-  raised: '#FFFDF8',
+  hero: '#14213D', // tinta azul-marinho: lição do dia, abertura e fim da aula (nos dois temas)
+  heroText: '#FFF6E9', // 13,9:1 no marinho
+  heroText2: 'rgba(255,246,233,0.80)',
+  heroTrack: 'rgba(255,246,233,0.22)',
+  heroLine: 'rgba(255,246,233,0.10)',
+  ink: '#0F4C5C',
+  inkRgb: '15,76,92',
+  onInk: '#FFFDF7',
+  line: '#ECDFC6',
+  hairline: 'rgba(29, 26, 22, 0.09)', // contorno de cartão
+  pressed: 'rgba(29, 26, 22, 0.05)', // véu de toque sobre superfícies
+  shadowRgb: '29, 26, 22',
+  shadow: 'rgba(29, 26, 22, 0.08)',
+  accentText: '#B02E22', // rouge como texto pequeno: 5,8:1 no papel
+  overlay: 'rgba(20, 16, 12, 0.5)',
+  // Superfície de gaveta, diálogo e comemoração (acima de tudo).
+  raised: '#FFFDF7',
   raisedBorder: 'transparent',
-  scrim: 'rgba(0,0,0,0.6)', // fundo de modal: preto 60% desde o primeiro frame (cap. 3)
-  // Botão desabilitado: visível (3:1 contra o fundo) e com texto legível, só sem a cor da ação.
-  disabledBg: '#6E6A62', // 4,7:1 contra o fundo
-  disabledFg: '#FFFFFF', // 5,4:1
-  progressTrack: '#B8AE9A', // trilho da barra de progresso: visível contra o fundo, sem competir com o preenchimento
-  tabBar: '#FFFDF8',
-  tabActive: '#0D5E64',
-  tabPill: '#DCEBE8',
+  scrim: 'rgba(0,0,0,0.6)', // fundo de modal: preto 60% desde o primeiro frame
+  // Botão desabilitado: visível (3:1 contra o fundo) e com texto legível (≥ 4,5:1), só sem a cor da ação.
+  disabledBg: '#6E6A62',
+  disabledFg: '#FFFFFF',
+  progressTrack: '#BBA882', // trilho da barra de progresso
+  sceneBg: '#F1E4CC', // fundo de cena sem cenário (prato de papel no claro)
+  halo: 'rgba(255,176,58,0.0)', // halo âmbar atrás do pato: só no escuro
+  tabBar: '#FFFDF7',
+  tabActive: '#B02E22', // aba ativa em rouge ("você está aqui")
+  tabPill: '#F9E3DC',
   statusBar: 'dark',
   btn: {
-    primary: { bg: '#0D5E64', ledge: '#0B4A50', fg: '#FFFDF8' },
-    inverse: { bg: '#F6F1E6', ledge: '#E3DCCD', fg: '#0B4A50' },
-    accent: { bg: '#F39A3D', ledge: '#D9802A', fg: '#1E1206' },
+    primary: { bg: '#C93B2E', ledge: '#9E2A20', fg: '#FFF6E9' }, // rouge, borda inferior 3dp
+    secondary: { bg: '#F9E3DC', ledge: '#EBC9BE', fg: '#B02E22' }, // tonal rouge suave
+    inverse: { bg: '#FFF6E9', ledge: '#E6D5B5', fg: '#14213D' },
+    accent: { bg: '#C93B2E', ledge: '#9E2A20', fg: '#FFF6E9' },
     success: { bg: '#1F7A4D', ledge: '#17603C', fg: '#FFFFFF' },
     danger: { bg: '#B42A38', ledge: '#8F212C', fg: '#FFFFFF' },
-    gold: { bg: '#0D5E64', ledge: '#0B4A50', fg: '#FFFDF8' },
+    gold: { bg: '#C93B2E', ledge: '#9E2A20', fg: '#FFF6E9' },
     error: { bg: '#B42A38', ledge: '#8F212C', fg: '#FFFFFF' },
   },
 };
 
 const dark = {
   mode: 'dark',
-  bg: '#0D1415',
-  surface: '#152022',
-  surface2: '#1C2B2D',
-  surface3: '#273739',
-  border: '#22302F',
-  borderStrong: '#354546',
-  inputBorder: '#6E8382',
-  text: '#EEF1EC',
-  text2: '#B5C2C0',
-  text3: '#9FB3AB',
-  link: '#8EDCD8',
-  icon: '#74CFCB',
+  bg: '#0E1526', // tinta azul-marinho profunda
+  surface: '#182238', // cartão
+  surface2: '#222F4A', // campo e trilho
+  surface3: '#2B3A5A',
+  border: '#26324D',
+  borderStrong: '#3A4A6E',
+  inputBorder: '#7180A3',
+  text: '#F4EFE6', // creme: 15,9:1 no fundo
+  text2: '#B9C2D6', // 10,2:1
+  text3: '#8B96B0', // 6,1:1
+  link: '#7FD1D8', // bleu canard claro, só link e ícone
+  icon: '#7FD1D8',
   successText: '#5FD69A',
-  goldText: '#FFC94D',
+  goldText: '#FFC24D',
   streakText: '#FF9B5E',
-  xpText: '#FFC94D',
-  warnSoft: '#2A2216',
-  primary: '#74CFCB', // canard clareado: no escuro a cor saturada "vibra"
-  primaryDark: '#5BB8B4',
-  primarySoft: '#173638',
-  onPrimary: '#062224',
-  accent: '#FFA24C',
-  onAccent: '#1E1206',
-  success: '#3DCB82',
-  successSoft: '#13261D',
-  error: '#FF6B76',
-  errorSoft: '#33191D',
-  gold: '#FFC23D',
-  goldSoft: '#2A2416',
-  sky: '#74CFCB',
-  skySoft: '#173638',
+  xpText: '#FFC24D',
+  warnSoft: '#33282E', // âmbar apagado com o azul por cima do verde
+  primary: '#7FD1D8', // 10,4:1; nunca fundo no escuro
+  primaryDark: '#5FB8C2',
+  primarySoft: '#1D3150', // fundo suave de marca: marinho, nunca verde
+  onPrimary: '#0E1526',
+  accent: '#FF7A59', // o mesmo rouge clareado para a noite
+  onAccent: '#1D1206', // 7,1:1 nos dois sentidos
+  accentSoft: '#3A2129',
+  success: '#3DCB82', // 8,7:1
+  successSoft: '#13261D', // único fundo verde: acerto
+  error: '#FF6B76', // 6,6:1
+  errorSoft: '#3A1E28',
+  gold: '#FFC24D', // âmbar aceso, luz de café: 11,3:1
+  goldSoft: '#33282E',
+  sky: '#7FD1D8',
+  skySoft: '#1D3150',
   streak: '#FF7A2F',
-  xp: '#FFC23D',
+  xp: '#FFC24D',
   heart: '#FF5A65',
-  hero: '#11393D',
-  heroText: '#F1EEE4',
-  heroText2: 'rgba(241,238,228,0.78)',
-  heroTrack: 'rgba(241,238,228,0.2)',
-  heroLine: 'rgba(241,238,228,0.08)',
-  ink: '#74CFCB',
-  inkRgb: '116,207,203',
-  onInk: '#062224',
-  line: '#22302F',
-  hairline: 'rgba(238, 241, 236, 0.08)', // no escuro a borda clara faz o papel da sombra
-  pressed: 'rgba(238, 241, 236, 0.06)',
+  hero: '#14213D', // marinho da lição (um tom acima do fundo, com borda)
+  heroText: '#F4EFE6',
+  heroText2: 'rgba(244,239,230,0.80)',
+  heroTrack: 'rgba(244,239,230,0.22)',
+  heroLine: 'rgba(244,239,230,0.08)',
+  ink: '#7FD1D8',
+  inkRgb: '127,209,216',
+  onInk: '#0E1526',
+  line: '#26324D',
+  hairline: 'rgba(244, 239, 230, 0.09)', // no escuro a borda clara faz o papel da sombra
+  pressed: 'rgba(244, 239, 230, 0.06)',
   shadowRgb: '0, 0, 0',
   shadow: 'rgba(0,0,0,0.4)',
-  accentText: '#FFA24C',
+  accentText: '#FF7A59',
   overlay: 'rgba(0, 0, 0, 0.65)',
-  raised: '#1F2E30',
-  raisedBorder: '#33464A',
-  scrim: 'rgba(0,0,0,0.6)', // fundo de modal: preto 60% desde o primeiro frame (cap. 3)
-  // Botão desabilitado: visível (3:1 contra o fundo) e com texto legível, só sem a cor da ação.
-  disabledBg: '#9AA6A4', // 7,4:1 contra o fundo
-  disabledFg: '#0D1415', // 7,4:1
-  progressTrack: '#3F5152', // trilho da barra de progresso: visível contra o fundo, sem competir com o preenchimento
-  tabBar: '#111A1B',
-  tabActive: '#8EDCD8',
-  tabPill: '#173638',
+  raised: '#263453', // gaveta, diálogo, celebração
+  raisedBorder: '#34466B',
+  scrim: 'rgba(0,0,0,0.6)',
+  disabledBg: '#9AA3B8', // 7:1 contra o fundo, sem verde
+  disabledFg: '#0E1526',
+  progressTrack: '#3A4766',
+  sceneBg: '#1B2A4A', // fundo de cena no escuro: marinho #14213D→#1B2A4A, nunca prato creme
+  halo: 'rgba(255,194,77,0.22)', // halo âmbar atrás do pato
+  tabBar: '#0B1120',
+  tabActive: '#FF7A59', // aba ativa em rouge, nunca verde-água
+  tabPill: '#2A1E22', // pílula quente
   statusBar: 'light',
   btn: {
-    primary: { bg: '#74CFCB', ledge: '#5BB8B4', fg: '#062224' },
-    inverse: { bg: '#F1EEE4', ledge: '#D5D1C6', fg: '#0B3A3E' },
-    accent: { bg: '#FFA24C', ledge: '#E58A35', fg: '#1E1206' },
-    success: { bg: '#3DCB82', ledge: '#2EA56A', fg: '#0D1415' },
-    danger: { bg: '#FF6B76', ledge: '#D9505B', fg: '#0D1415' },
-    gold: { bg: '#74CFCB', ledge: '#5BB8B4', fg: '#062224' },
-    error: { bg: '#FF6B76', ledge: '#D9505B', fg: '#0D1415' },
+    primary: { bg: '#FF7A59', ledge: '#D85E3F', fg: '#1D1206' },
+    secondary: { bg: '#3A2129', ledge: '#2A171E', fg: '#FF9B82' },
+    inverse: { bg: '#F4EFE6', ledge: '#D9D0C0', fg: '#14213D' },
+    accent: { bg: '#FF7A59', ledge: '#D85E3F', fg: '#1D1206' },
+    success: { bg: '#3DCB82', ledge: '#2EA56A', fg: '#0E1526' },
+    danger: { bg: '#FF6B76', ledge: '#D9505B', fg: '#0E1526' },
+    gold: { bg: '#FF7A59', ledge: '#D85E3F', fg: '#1D1206' },
+    error: { bg: '#FF6B76', ledge: '#D9505B', fg: '#0E1526' },
   },
 };
 
@@ -230,7 +237,7 @@ export function onLine(hex) {
 // Placa de rua de Paris: esmalte azul, filete branco por dentro, moldura verde.
 // Letreiro de plataforma: fundo grafite, texto branco, minutos em âmbar. Fixo nos dois temas.
 export const BOARD = { bg: '#12171E', band: '#1B222C', edge: '#2A3340', text: '#F5F3EE', dim: '#A9B1BC', amber: '#FFB81C', track: '#3A4452' };
-export const PLAQUE = { bg: '#1F3A5F', frame: '#2F5D46', line: 'rgba(255,255,255,0.92)', text: '#FFFFFF', text2: 'rgba(255,255,255,0.86)' };
+export const PLAQUE = { bg: '#1F3A5F', frame: '#14213D', line: 'rgba(255,255,255,0.92)', text: '#FFFFFF', text2: 'rgba(255,255,255,0.86)' };
 
 // Botões e campos usam `btn` (14): retângulo macio, não pílula. Destaques usam `xl` (28).
 // Escala única 8 · 12 · 16 · 24 · pílula (Le Canard 3.0). Chaves antigas mantidas como apelidos.
@@ -302,7 +309,7 @@ export const textScale = () => textScaleNow;
 // Seis tons de tinta que se repetem pela trilha: variam sem virar arco-íris.
 // Todas passam 4.5:1 com texto branco (o cartão da unidade e o “Continuar” usam branco por cima).
 // A trilha não muda de cor por unidade: tudo é tinta, e a cor de ação marca só onde você está.
-const unitInk = { main: '#0B4A50', soft: '#DCEBE8', dark: '#083A3F' };
+const unitInk = { main: '#0F4C5C', soft: '#DDE8EA', dark: '#0B3A47' };
 export const unitColors = [unitInk, unitInk, unitInk, unitInk, unitInk, unitInk];
 
 // ─── TOKENS PRÓPRIOS (Le Canard 3, 3 e 6.2) ────────────────
@@ -311,16 +318,18 @@ export const unitColors = [unitInk, unitInk, unitInk, unitInk, unitInk, unitInk]
 // para nenhuma tela declarar hex. Interface (fundo, texto, ação, feedback) continua nas paletas light/dark.
 export const ART = {
   // Fundo escuro fixo de selo/ícone cheio com ícone branco por cima (canhoto de bilhete).
-  solid: { brand: '#0B4A50', success: '#2F7A45', xp: '#94620F', streak: '#B5442F', error: '#B3261E', neutral: '#5B6470' },
+  solid: { brand: '#0F4C5C', success: '#2F7A45', xp: '#94620F', streak: '#B5442F', error: '#B3261E', neutral: '#5B6470' },
   onSolid: '#FFFFFF',
   // Categorias de treino da unidade, habilidades do gráfico e divisões do Clube.
-  practice: { vocab: '#8A5A14', listen: '#22606B', write: '#2F6F5A', grammar: '#0B4A50', speak: '#B5442F', dialog: '#6B3F63', mix: '#9E3D5B' },
-  skill: { xp: '#8A5A14', listen: '#22606B', written: '#3D7A4E', spoken: '#B5442F', lessons: '#0B4A50', stories: '#6B3F63' },
+  practice: { vocab: '#8A5A14', listen: '#22606B', write: '#2F6F5A', grammar: '#0F4C5C', speak: '#B5442F', dialog: '#6B3F63', mix: '#9E3D5B' },
+  skill: { xp: '#8A5A14', listen: '#22606B', written: '#3D7A4E', spoken: '#B5442F', lessons: '#0F4C5C', stories: '#6B3F63' },
   league: { bronze: '#B87333', prata: '#9A9284', ouro: '#8A5A14', safira: '#26407A', rubi: '#E11D48', eiffel: '#26407A' },
   // Pares (escuro, claro) dos atalhos coloridos da home: o escuro no tema claro, o claro no escuro.
-  tones: { blue: ['#0D5E64', '#74CFCB'], teal: ['#17736B', '#6FD3C6'], green: ['#2F7A45', '#86D69B'], coral: ['#C2462E', '#FF9A85'], ocre: ['#94620F', '#F2C36B'], plum: ['#7A3F8C', '#D49BE6'] },
-  // Carimbo VALIDÉ (tinta roxa de validador de metrô).
-  stamp: { light: '#5B3E9E', dark: '#B9A3F0' },
+  tones: { blue: ['#0F4C5C', '#7FD1D8'], teal: ['#17736B', '#6FD3C6'], green: ['#2F7A45', '#86D69B'], coral: ['#C2462E', '#FF9A85'], ocre: ['#94620F', '#F2C36B'], plum: ['#7A3F8C', '#D49BE6'] },
+  // Carimbo VALIDÉ e selo de marco: tinta rouge (cor-assinatura).
+  stamp: { light: '#C93B2E', dark: '#FF7A59' },
+  // Toldo do café (Awning): faixas rouge e creme; no escuro, mais baixas para não acender demais.
+  awning: { light: ['#C93B2E', '#FFF6E9'], dark: ['#B23A2C', '#E8DCC4'], ink: '#2E2723' },
   // Cartão "mostrar a frase para alguém": sempre claro, como papel, nos dois temas.
   poster: { bg: '#FFFDF8', text: '#14130F', muted: '#6B655C' },
   // Marcas de terceiros (cor oficial do serviço), prato do avatar do pato, QR do PIX e bandeira.
@@ -329,7 +338,7 @@ export const ART = {
   qrBg: '#FFFFFF',
   qrFg: '#111111',
   flagWhite: '#FFFFFF',
-  confetti: ['#0D5E64', '#F39A3D', '#E0A000', '#2F7A57', '#C2553F', '#F6F1E6', '#74CFCB'],
+  confetti: ['#C93B2E', '#FFF6E9', '#FFB03A', '#FF7A59', '#FFC24D'], // só faixas rouge, creme e âmbar
 };
 
 // Paletas cruas, para o que roda antes do tema (o esqueleto de abertura).

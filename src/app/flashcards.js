@@ -118,10 +118,10 @@ export default function Flashcards() {
             </>
           )}
         </Animated.View>
-        <Animated.View style={[face, { backgroundColor: t.ink, transform: [{ perspective: 1000 }, { rotateY: back }] }]}>
-          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.meta, color: t.onInk, opacity: 0.8 }}>Significa</Text>
-          <Text style={{ fontFamily: fonts.display, fontSize: fs.prompt, color: t.onInk, textAlign: 'center' }}>{c.pt}</Text>
-          <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.read, color: t.onInk, opacity: 0.8, textAlign: 'center' }}>{c.fr}</Text>
+        <Animated.View style={[face, { backgroundColor: t.hero, transform: [{ perspective: 1000 }, { rotateY: back }] }]}>
+          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.meta, color: t.heroText, opacity: 0.8 }}>Significa</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: fs.prompt, color: t.heroText, textAlign: 'center' }}>{c.pt}</Text>
+          <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.read, color: t.heroText, opacity: 0.8, textAlign: 'center' }}>{c.fr}</Text>
         </Animated.View>
       </Pressable>
       <View style={{ flexDirection: 'row', gap: 12, marginTop: 28 }}>

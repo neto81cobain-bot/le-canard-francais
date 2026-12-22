@@ -30,13 +30,12 @@ export function useLargeText() {
 
 // ─── TactileActionButton ──────────────────────────────────
 // 52 de altura, degrau de 3 embaixo (o "ledge"). Ao apertar o botão desce 3 e o degrau some: retorno em < 100 ms
-// sem depender de animação (Doherty). accent = laranja com tinta escura (8.3:1); primary = canard.
-// Regra de ação (roadmap 2.6): menta é o padrão; laranja (accent) só para gravação e destaque explícito.
+// sem depender de animação (Doherty). primary = rouge do toldo (a ação da tela, uma por tela); secondary = tonal rouge.
 export function TactileActionButton({ title, onPress, variant = 'primary', icon, disabled, loading, style, accessibilityHint, testID }) {
   const t = useTheme();
-  const v = { accent: t.btn.accent, primary: t.btn.primary, secondary: { bg: t.surface, ledge: t.borderStrong, fg: t.text, border: t.borderStrong }, success: t.btn.success, danger: t.btn.danger }[variant] || t.btn.accent;
+  const v = { accent: t.btn.accent, primary: t.btn.primary, secondary: t.btn.secondary, success: t.btn.success, danger: t.btn.danger }[variant] || t.btn.accent;
   const off = disabled || loading;
-  const c = off ? { bg: t.surface2, ledge: t.surface3, fg: t.text3 } : v;
+  const c = off ? { bg: t.disabledBg, ledge: t.disabledBg, fg: t.disabledFg } : v; // desabilitado: ≥ 4,5:1 nos dois temas
   const LEDGE = 3;
   const large = useLargeText(); // fonte grande: o botão cresce e o rótulo quebra em 2 linhas em vez de cortar
   return (
@@ -138,12 +137,12 @@ export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel,
   const t = useTheme();
   const large = useLargeText();
   return (
-    <View style={[{ borderRadius: radius.xl, backgroundColor: t.primarySoft, padding: space(5), gap: space(4), overflow: 'hidden' }, style]}>
+    <View style={[{ borderRadius: radius.xl, backgroundColor: t.hero, borderWidth: t.mode === 'dark' ? 1 : 0, borderColor: t.raisedBorder, padding: space(5), gap: space(4), overflow: 'hidden' }, style]}>
       <View style={{ flexDirection: 'row', gap: space(4), alignItems: 'center' }}>
         <View style={{ flex: 1, minWidth: 0, gap: space(1) }}>
-          {unit ? <Text numberOfLines={2} style={[type.eyebrow, { color: t.mode === 'dark' ? t.link : t.primary }]}>{unit}</Text> : null}
-          <Text accessibilityRole="header" numberOfLines={3} style={[type.sectionTitle, { color: t.text }]}>{title}</Text>
-          {meta ? <Text numberOfLines={large ? undefined : 2} style={[type.small, { color: t.text2 }]}>{meta}</Text> : null}
+          {unit ? <Text numberOfLines={2} style={[type.eyebrow, { color: t.heroText2 }]}>{unit}</Text> : null}
+          <Text accessibilityRole="header" numberOfLines={3} style={[type.sectionTitle, { color: t.heroText }]}>{title}</Text>
+          {meta ? <Text numberOfLines={large ? undefined : 2} style={[type.small, { color: t.heroText2 }]}>{meta}</Text> : null}
         </View>
         {art && !large ? <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: 96, height: 96 }}>{art}</View> : null}
       </View>
@@ -152,13 +151,13 @@ export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel,
         <View accessibilityRole="progressbar" accessibilityLabel={`Progresso da unidade: ${progressLabel}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
           <View style={{ flex: 1, flexDirection: 'row', gap: 4 }}>
             {Array.from({ length: segments }, (_, i) => (
-              <View key={i} style={{ flexGrow: 1, flexBasis: 0, height: 6, borderRadius: 3, backgroundColor: i < Math.round(progress * segments) ? t.primary : t.progressTrack }} />
+              <View key={i} style={{ flexGrow: 1, flexBasis: 0, height: 6, borderRadius: 3, backgroundColor: i < Math.round(progress * segments) ? t.heroText : t.heroTrack }} />
             ))}
           </View>
-          <Text style={[type.small, tnum, { color: t.text2 }]}>{progressLabel}</Text>
+          <Text style={[type.small, tnum, { color: t.heroText2 }]}>{progressLabel}</Text>
         </View>
       ) : (
-        <PillProgressBar value={progress} label={progressLabel} track={t.mode === 'dark' ? t.surface3 : t.surface} accessibilityLabel={`Progresso da unidade${progressLabel ? `: ${progressLabel}` : ''}`} />
+        <PillProgressBar value={progress} label={progressLabel} track={t.heroTrack} accessibilityLabel={`Progresso da unidade${progressLabel ? `: ${progressLabel}` : ''}`} />
       )}
       <TactileActionButton title={cta} icon="play" onPress={onPress} accessibilityHint={title} />
     </View>
@@ -364,9 +363,9 @@ export function BootSplash() {
     return () => clearTimeout(id);
   }, []);
   return (
-    <View accessibilityLabel="Abrindo o Le Canard" style={{ flex: 1, backgroundColor: scheme === 'dark' ? '#0D1415' : '#FBF7F0', alignItems: 'center', justifyContent: 'center' }}>
+    <View accessibilityLabel="Abrindo o Le Canard" style={{ flex: 1, backgroundColor: scheme === 'dark' ? p.bg : p.bg, alignItems: 'center', justifyContent: 'center' }}>
       <Image source={SPLASH_IMG} style={{ width: 220, height: 220 }} resizeMode="contain" />
-      <ActivityIndicator color={p.primary} style={{ marginTop: 24, opacity: slow ? 1 : 0 }} />
+      <ActivityIndicator color={p.accent} style={{ marginTop: 24, opacity: slow ? 1 : 0 }} />
     </View>
   );
 }

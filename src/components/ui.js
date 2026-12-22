@@ -69,7 +69,7 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
   const t = useTheme();
   const variants = {
     ...t.btn,
-    secondary: { bg: t.primarySoft, ledge: t.surface3, fg: t.mode === 'dark' ? t.link : t.primaryDark },
+    secondary: t.btn.secondary,
     outline: { bg: 'transparent', ledge: t.pressed, fg: t.text, border: t.borderStrong },
     ghost: { bg: 'transparent', ledge: t.pressed, fg: t.link },
   };

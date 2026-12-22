@@ -91,13 +91,13 @@ export const MOTIFS = {
 
 // Seis temas: cada um tem sua cor de acento e seu desenho de reserva (quando o assunto não tem desenho próprio).
 export const THEMES = {
-  // bg = cartão · mid = forma de fundo e sombra · acc = cor principal do desenho · acc2 = detalhe (contraste quente/frio)
-  viagem: { name: 'Viagem e transporte', motif: 'train', light: { bg: '#E2ECF4', mid: '#C9DCEB', acc: '#7BA8CE', acc2: '#F0A458' }, dark: { bg: '#1B2933', mid: '#243848', acc: '#5F8DB0', acc2: '#C98543' } },
-  casa: { name: 'Casa e família', motif: 'house', light: { bg: '#F7E7DA', mid: '#EFD2BA', acc: '#E59C6C', acc2: '#5FA39A' }, dark: { bg: '#31251C', mid: '#433124', acc: '#B67950', acc2: '#4E8C84' } },
-  comida: { name: 'Comida e compras', motif: 'croissant', light: { bg: '#F6EDD3', mid: '#EDDCA9', acc: '#E3B947', acc2: '#D9694F' }, dark: { bg: '#2E2818', mid: '#3E3521', acc: '#B8923A', acc2: '#B35A45' } },
-  escola: { name: 'Estudo e trabalho', motif: 'books', light: { bg: '#DEEFEA', mid: '#C2E1D7', acc: '#62B39E', acc2: '#F2B84B' }, dark: { bg: '#182D28', mid: '#22403A', acc: '#4C9783', acc2: '#C2943E' } },
+  // Escuro: fundos na família marinho (azul > verde), nunca verde. bg = cartão · mid = forma de fundo e sombra · acc = cor principal do desenho · acc2 = detalhe (contraste quente/frio)
+  viagem: { name: 'Viagem e transporte', motif: 'train', light: { bg: '#E2ECF4', mid: '#C9DCEB', acc: '#7BA8CE', acc2: '#F0A458' }, dark: { bg: '#18243A', mid: '#22324E', acc: '#5F8DB0', acc2: '#C98543' } },
+  casa: { name: 'Casa e família', motif: 'house', light: { bg: '#F7E7DA', mid: '#EFD2BA', acc: '#E59C6C', acc2: '#5FA39A' }, dark: { bg: '#2A2234', mid: '#382C44', acc: '#B67950', acc2: '#4E8C84' } },
+  comida: { name: 'Comida e compras', motif: 'croissant', light: { bg: '#F6EDD3', mid: '#EDDCA9', acc: '#E3B947', acc2: '#D9694F' }, dark: { bg: '#2A2634', mid: '#383246', acc: '#B8923A', acc2: '#B35A45' } },
+  escola: { name: 'Estudo e trabalho', motif: 'books', light: { bg: '#DEEFEA', mid: '#C2E1D7', acc: '#62B39E', acc2: '#F2B84B' }, dark: { bg: '#1A2A3C', mid: '#243A52', acc: '#4C9783', acc2: '#C2943E' } },
   cidade: { name: 'Cidade e cultura', motif: 'museum', light: { bg: '#ECE5F3', mid: '#D9CCEA', acc: '#A088CB', acc2: '#F0A27A' }, dark: { bg: '#282331', mid: '#372F45', acc: '#7F68A6', acc2: '#C0815F' } },
-  natureza: { name: 'Natureza e saúde', motif: 'tree', light: { bg: '#E3EFDA', mid: '#CBE2BA', acc: '#82B764', acc2: '#F2C14E' }, dark: { bg: '#1D2A19', mid: '#2A3B23', acc: '#66944F', acc2: '#C29E42' } },
+  natureza: { name: 'Natureza e saúde', motif: 'tree', light: { bg: '#E3EFDA', mid: '#CBE2BA', acc: '#82B764', acc2: '#F2C14E' }, dark: { bg: '#1C283A', mid: '#26364E', acc: '#66944F', acc2: '#C29E42' } },
 };
 
 // Tema de cada desenho.
