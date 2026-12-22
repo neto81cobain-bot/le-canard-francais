@@ -217,6 +217,38 @@ export function BuildEx({ ex, value: rawValue, onChange, locked, autoAudio }) {
 }
 
 // ─── TYPE WHAT YOU HEAR / FILL THE GAP ────────────────────
+function InlineBlank({ subject, value, onChange, locked }) {
+  const t = useTheme();
+  const [sel, setSel] = useState({ start: (value || '').length, end: (value || '').length });
+  const insert = (c) => {
+    const v = value || '';
+    onChange(v.slice(0, sel.start) + c + v.slice(sel.end));
+    const p = sel.start + c.length;
+    setSel({ start: p, end: p });
+  };
+  return (
+    <View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: 24, color: t.text }}>{subject}</Text>
+        <TextInput
+          value={value || ''}
+          onChangeText={onChange}
+          onSelectionChange={(e) => setSel(e.nativeEvent.selection)}
+          editable={!locked}
+          autoFocus
+          placeholder="…"
+          accessibilityLabel={`Verbo conjugado para ${subject}`}
+          placeholderTextColor={t.text3}
+          autoCapitalize="none"
+          {...FRENCH_INPUT}
+          style={{ flex: 1, minHeight: 56, fontFamily: fonts.displayItalic, fontSize: 24, color: t.text, borderBottomWidth: 2, borderColor: t.primary, paddingVertical: 8 }}
+        />
+      </View>
+      {!locked ? <AccentBar onInsert={insert} /> : null}
+    </View>
+  );
+}
+
 function TypeBox({ value, onChange, locked, placeholder }) {
   const t = useTheme();
   const ref = useRef(null);
@@ -511,20 +543,19 @@ export function ConjugateEx({ ex, value, onChange, locked }) {
         </View>
       </Prompt>
       <Gap />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-        <Text style={{ fontFamily: fonts.displayItalic, fontSize: 24, color: t.text }}>{ex.subject}</Text>
-        <View style={{ flex: 1, borderBottomWidth: 1.5, borderColor: t.text, paddingBottom: 4 }}>
-          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 24, color: value ? t.text : t.text3 }}>{ex.choice ? value || '…' : value || '…'}</Text>
-        </View>
-      </View>
       {ex.choice ? (
-        <View style={{ gap: 10 }}>
-          {ex.options.map((o) => (
-            <OptionCard key={o} label={o} selected={value === o} disabled={locked} onPress={() => { onChange(o); fx.select(); }} />
-          ))}
-        </View>
+        <>
+          {/* Escolha: a linha da frase só espelha a opção (leitura, sem sublinhado de edição). */}
+          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 24, color: t.text, marginBottom: 14 }}>{ex.subject} <Text style={{ color: value ? t.text : t.text3 }}>{value || '…'}</Text></Text>
+          <View style={{ gap: 10 }}>
+            {ex.options.map((o) => (
+              <OptionCard key={o} lang="fr-FR" label={o} selected={value === o} disabled={locked} onPress={() => { onChange(o); fx.select(); }} />
+            ))}
+          </View>
+        </>
       ) : (
-        <TypeBox value={value} onChange={onChange} locked={locked} placeholder="Digite só o verbo conjugado…" />
+        // 7.9: UM campo só — a lacuna na frase é o campo (com cursor nela) e a barra de acentos fica logo abaixo.
+        <InlineBlank subject={ex.subject} value={value} onChange={onChange} locked={locked} />
       )}
     </ExRoot>
   );
