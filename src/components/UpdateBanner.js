@@ -30,7 +30,11 @@ export function useUpdateState() {
     AsyncStorage.setItem(SNOOZE_KEY, JSON.stringify({ id, at })).catch(() => {});
   };
   const snoozed = !!snoozedAt && Date.now() - snoozedAt < DAY;
-  return { pending: !!isUpdatePending, snoozed, snooze };
+  // 8.2: changelog curto, quando o pacote traz um (metadados da atualização). Fora do app.json de propósito:
+  // mudar o app.json muda o fingerprint e cortaria a OTA de quem já instalou.
+  const m = downloadedUpdate?.manifest || {};
+  const changelog = m.extra?.expoClient?.extra?.changelog || m.metadata?.message || '';
+  return { pending: !!isUpdatePending, snoozed, snooze, changelog };
 }
 
 // Selo pequeno para o cabeçalho: quem adiou sabe que está na interface anterior.
@@ -72,7 +76,8 @@ export default function UpdateBanner({ upd }) {
       <Icon name="download" size={20} color={t.link} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={[type.cardTitle, { color: t.text }]}>Interface nova pronta</Text>
-        <Text style={[type.small, { color: t.text2 }]}>Reinicia em segundos. Seu progresso fica salvo.</Text>
+        {upd.changelog ? <Text style={[type.small, { color: t.text }]}>{upd.changelog}</Text> : null}
+        <Text style={[type.small, { color: t.text2 }]}>Já baixou no Wi‑Fi. Reinicia em segundos e seu progresso fica salvo.</Text>
       </View>
       <View style={{ alignItems: 'flex-end' }}>
         <Pressable onPress={restart} accessibilityRole="button" style={{ minHeight: 40, paddingHorizontal: space(3), borderRadius: radius.full, backgroundColor: t.btn.primary.bg, justifyContent: 'center' }}>
