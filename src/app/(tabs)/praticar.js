@@ -145,7 +145,7 @@ export default function Practice() {
       {words || state.saved.length ? (
         <View style={{ marginTop: space(2) }}>
           <IllustrationListRow art={<MotifIcon name="book" size={48} />} title="Minhas palavras" subtitle={`${words + state.saved.length} no caderno${due ? ` · ${due} para revisar hoje` : ' · revisão em dia'}`} onPress={() => router.push('/flashcards')} />
-          <IllustrationListRow art={<MotifIcon name="target" size={48} />} title="Caderno de erros" subtitle={state.mistakes.length ? `${state.mistakes.length} para refazer` : 'Vazio por enquanto: ótimo sinal'} onPress={() => router.push('/mistakes')} />
+          <IllustrationListRow art={<MotifIcon name="target" size={48} />} title="Meus erros" subtitle={state.mistakes.length ? `${state.mistakes.length} para refazer` : 'Vazio por enquanto: ótimo sinal'} onPress={() => router.push('/mistakes')} />
           <IllustrationListRow art={<MotifIcon name="phone" size={48} />} title="Dicionário" subtitle={`${pl(words, 'palavra', 'palavras')} com áudio`} onPress={() => router.push('/dictionary')} />
         </View>
       ) : (

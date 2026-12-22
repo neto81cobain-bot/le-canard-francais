@@ -30,7 +30,8 @@ export const Alert = {
   },
 };
 
-export function toast(text, kind = 'info') {
-  if (host) host.toast(text, kind);
+// action opcional: { label: 'Desfazer', onPress } — vira botão no toast (alvo 48) e o toast dura 5 s.
+export function toast(text, kind = 'info', action) {
+  if (host) host.toast(text, kind, action);
   else RNAlert.alert(text);
 }

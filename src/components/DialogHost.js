@@ -39,14 +39,14 @@ export default function DialogHost() {
         return d;
       });
     },
-    toast: (text, kind) => {
+    toast: (text, kind, action) => {
       clearTimeout(toastTimer.current);
-      setToastMsg({ text, kind, id: Date.now() });
+      setToastMsg({ text, kind, action, id: Date.now() });
       toastY.setValue(80);
       Animated.spring(toastY, { toValue: 0, useNativeDriver: true, friction: 7 }).start();
       toastTimer.current = setTimeout(() => {
         Animated.timing(toastY, { toValue: 120, duration: 220, useNativeDriver: true }).start(() => setToastMsg(null));
-      }, Math.min(6000, Math.max(2200, String(text).length * 55))); // tempo de leitura: ~55 ms por letra
+      }, action ? 5000 : Math.min(6000, Math.max(2200, String(text).length * 55))); // tempo de leitura: ~55 ms por letra; com Desfazer, 5 s
     },
   }), []);
 
@@ -122,12 +122,17 @@ export default function DialogHost() {
     <>
       {content}
       {toastMsg ? (
-        <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 20, right: 20, bottom: insets.bottom + 96, alignItems: 'center', transform: [{ translateY: toastY }] }]}>
+        <Animated.View pointerEvents={toastMsg.action ? 'box-none' : 'none'} style={[{ position: 'absolute', left: 20, right: 20, bottom: insets.bottom + 96, alignItems: 'center', transform: [{ translateY: toastY }] }]}>
           <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.hero, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 18 }, shadow(t, 3)]}>
             <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: kindColor, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={toastMsg.kind === 'error' ? 'close' : toastMsg.kind === 'success' ? 'check' : 'info'} size={15} color={ART.onSolid} stroke={3} />
             </View>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.heroText }}>{toastMsg.text}</Text>
+            <Text style={{ flexShrink: 1, fontFamily: fonts.bodyBold, fontSize: 15, color: t.heroText }}>{toastMsg.text}</Text>
+            {toastMsg.action ? (
+              <Pressable accessibilityRole="button" onPress={() => { const a = toastMsg.action; clearTimeout(toastTimer.current); setToastMsg(null); try { a.onPress?.(); } catch {} }} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 8 }}>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.heroText, textDecorationLine: 'underline' }}>{toastMsg.action.label}</Text>
+              </Pressable>
+            ) : null}
           </View>
         </Animated.View>
       ) : null}

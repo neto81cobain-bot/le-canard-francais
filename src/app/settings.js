@@ -401,7 +401,14 @@ export default function Settings() {
           </View>
           {exported ? <T v="small" color={t.successText}>Backup exportado. Guarde o arquivo antes de apagar.</T> : null}
           <TactileActionButton title={exported ? 'Exportar de novo' : 'Exportar backup antes'} icon="upload" variant={exported ? 'secondary' : 'primary'} onPress={async () => { try { await exportBackupFile(state); setExported(true); } catch (e) { Alert.alert('Não deu para exportar', e.message); } }} />
-          <HoldToConfirm label="Segure para apagar tudo" onConfirm={() => { setWipeOpen(false); actions.resetProgress(); router.replace('/(tabs)'); toast('Progresso apagado. Recomeçando do zero.'); }} />
+          <HoldToConfirm label="Segure para apagar tudo" onConfirm={() => {
+            // Desfazer por 5 s (7.10): guarda o estado de antes só em memória e oferece voltar no toast.
+            const before = state;
+            setWipeOpen(false);
+            actions.resetProgress();
+            router.replace('/(tabs)');
+            toast('Progresso apagado.', 'info', { label: 'Desfazer', onPress: () => { actions.importState(before); toast('Progresso de volta.', 'success'); } });
+          }} />
           <T v="caption" center>Isso não pode ser desfeito sem um backup.</T>
         </View>
       </Sheet>
