@@ -104,6 +104,20 @@ export default function Trilha() {
         </Pressable>
         <Text accessibilityRole="header" style={[type.sectionTitle, { color: t.text, flex: 1 }]}>Sua trilha</Text>
       </View>
+      {/* 5.5: salto rápido por nível. Toque leva à primeira unidade do nível. */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 8, gap: 8 }}>
+        {[...new Set(UNITS.map((u) => u.level))].map((lv) => {
+          const first = UNITS.find((u) => u.level === lv);
+          const here = UNITS[Math.min(UNITS.length, state.unlockedUnit || 1) - 1]?.level === lv;
+          return (
+            <Pressable key={lv} accessibilityRole="button" accessibilityLabel={`Ir para o nível ${lv}`} accessibilityState={{ selected: here }}
+              onPress={() => { const y = unitY.current[first.id]; if (y != null) scrollRef.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }); }}
+              style={{ minHeight: 40, minWidth: 52, paddingHorizontal: 14, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: here ? t.primarySoft : t.surface, borderWidth: here ? 2 : 1, borderColor: here ? t.primary : t.border }}>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: here ? t.primary : t.text2 }}>{lv}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
       <View style={{ flex: 1 }}>
       <ScrollView
         ref={scrollRef}
