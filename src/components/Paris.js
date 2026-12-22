@@ -80,20 +80,21 @@ export function SegmentedProgress({ value = 0, count = 0, style }) {
   const a11yProps = { accessibilityRole: 'progressbar', accessibilityLabel: `Questão ${Math.min(n, filled + 1)} de ${n}`, accessibilityValue: { min: 0, max: n, now: filled } };
   if (n > 24) {
     return (
-      <View {...a11yProps} style={[{ height: 8, borderRadius: 4, backgroundColor: track, overflow: 'hidden' }, style]}>
-        <View style={{ width: `${v * 100}%`, height: 8, backgroundColor: t.primary }} />
+      <View {...a11yProps} style={[{ height: 6, borderRadius: 3, backgroundColor: track, overflow: 'hidden' }, style]}>
+        <View style={{ width: `${v * 100}%`, height: 6, backgroundColor: t.primary }} />
       </View>
     );
   }
   return (
-    <View {...a11yProps} style={[{ flexDirection: 'row', gap: 4, height: 8 }, style]}>
+    <View {...a11yProps} style={[{ flexDirection: 'row', gap: 4, height: 6, alignItems: 'center' }, style]}>
       {Array.from({ length: n }, (_, i) => {
         const done = i < filled;
         const cur = i === filled && v < 1;
         return (
-          <View key={i} style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: track, overflow: 'hidden' }}>
-            {done ? <View style={{ flex: 1, backgroundColor: t.primary }} /> : null}
-            {cur ? <Animated.View style={{ flex: 1, backgroundColor: t.primary, opacity: pulse.interpolate({ inputRange: [0.45, 1], outputRange: [0.18, 0.4] }) }} /> : null}
+          // Todos iguais: base 0 + cresce 1 (nenhum segmento herda largura do conteúdo).
+          <View key={i} style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, height: 6, borderRadius: 3, backgroundColor: track, overflow: 'hidden' }}>
+            {done ? <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: t.primary }} /> : null}
+            {cur ? <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: t.primary, opacity: pulse.interpolate({ inputRange: [0.45, 1], outputRange: [0.18, 0.4] }) }} /> : null}
           </View>
         );
       })}

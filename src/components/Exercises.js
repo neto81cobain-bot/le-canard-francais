@@ -63,7 +63,8 @@ function Prompt({ title, children, mood = 'happy' }) {
       {title ? <Gap /> : null}
       {/* Pato de 72 centrado no card (não espremido no canto de baixo). */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View style={{ width: 112, alignItems: 'center' }}><Duck size={112} mood={mood} noBadge={mood === 'happy'} /></View>
+        {/* Pato de 80 (teto da faixa 64–80), centrado no card. */}
+        <View style={{ width: 80, alignItems: 'center', justifyContent: 'center' }}><Duck size={80} mood={mood} noBadge={mood === 'happy'} /></View>
         <View style={{ flex: 1, paddingVertical: 16, paddingHorizontal: 16, borderRadius: radius.lg, borderBottomLeftRadius: radius.xs, backgroundColor: t.surface, ...elevation(t, 1) }}>{children}</View>
       </View>
     </>
@@ -611,6 +612,7 @@ export function WriteEx({ ex, value, onChange, locked }) {
 // ─── MINIMAL PAIRS (which one did you hear?) ──────────────
 export function PairsEx({ ex, value, onChange, locked, autoAudio }) {
   const t = useTheme();
+  const [help, setHelp] = useState(false);
   return (
     <ExRoot>
       <Prompt title="Qual palavra você ouviu?" mood="listen">
@@ -632,23 +634,30 @@ export function PairsEx({ ex, value, onChange, locked, autoAudio }) {
               status={locked ? (o.fr === ex.answer ? 'ok' : value === o.fr ? 'bad' : null) : null}
               disabled={locked}
               onPress={() => { onChange(o.fr); fx.select(); }}
-              style={{ alignItems: 'center', minHeight: 112, maxHeight: 128, height: 128 }}
+              style={{ alignItems: 'center', minHeight: 96, maxHeight: 120, height: 112 }}
             />
             {locked ? <View style={{ alignItems: 'center' }}><AudioButton text={o.fr} size={40} /></View> : null}
           </View>
         ))}
       </View>
-      {/* Dica de boca antes de responder: ajuda a ouvir a diferença sem entregar qual foi dita. */}
+      {/* Dica de boca recolhida: só abre se a pessoa pedir; depois do erro ela aparece no painel de feedback. */}
       {ex.tip && !locked ? (
         <>
           <Gap />
-          <View style={{ flexDirection: 'row', gap: 12, padding: 20, borderRadius: radius.md, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
-            <Icon name="info" size={20} color={t.primary} />
-            <View style={{ flex: 1 }}>
-              <T v="label" color={t.text2}>Dica de boca</T>
-              <T v="small" color={t.text} style={{ marginTop: 2 }}>{ex.tip}</T>
+          {help ? (
+            <View style={{ flexDirection: 'row', gap: 12, padding: 16, borderRadius: radius.md, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+              <Icon name="info" size={20} color={t.primary} />
+              <View style={{ flex: 1 }}>
+                <T v="label" color={t.text2}>Dica de boca</T>
+                <T v="small" color={t.text} style={{ marginTop: 2 }}>{ex.tip}</T>
+              </View>
             </View>
-          </View>
+          ) : (
+            <Pressable onPress={() => setHelp(true)} accessibilityRole="button" style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 16 }}>
+              <Icon name="info" size={18} color={t.link} />
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.link }}>Preciso de ajuda</Text>
+            </Pressable>
+          )}
         </>
       ) : null}
     </ExRoot>

@@ -175,7 +175,7 @@ export default function Duck({ size = 120, mood = 'happy', head = false, style, 
         </View>
       </Animated.View>
       {m.badge && !noBadge ? (
-        <View style={{ position: 'absolute', right: -2, top: size * 0.02, width: badgeSize, height: badgeSize, borderRadius: badgeSize / 2, backgroundColor: ART.qrBg, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: ART.duckPlate }}>
+        <View style={{ position: 'absolute', right: size * 0.1, top: size * 0.06, width: badgeSize, height: badgeSize, borderRadius: badgeSize / 2, backgroundColor: ART.qrBg, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: ART.duckPlate }}>
           <Text style={{ fontSize: badgeSize * 0.55 }}>{m.badge}</Text>
         </View>
       ) : null}

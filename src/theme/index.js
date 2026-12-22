@@ -164,8 +164,8 @@ const dark = {
   raisedBorder: '#33464A',
   scrim: 'rgba(0,0,0,0.6)', // fundo de modal: preto 60% desde o primeiro frame (cap. 3)
   // Botão desabilitado: visível (3:1 contra o fundo) e com texto legível, só sem a cor da ação.
-  disabledBg: '#7E8B8A', // 5,3:1 contra o fundo
-  disabledFg: '#0D1415', // 5,3:1
+  disabledBg: '#9AA6A4', // 7,4:1 contra o fundo
+  disabledFg: '#0D1415', // 7,4:1
   progressTrack: '#3F5152', // trilho da barra de progresso: visível contra o fundo, sem competir com o preenchimento
   tabBar: '#111A1B',
   tabActive: '#8EDCD8',
