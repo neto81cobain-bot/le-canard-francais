@@ -1,6 +1,6 @@
 // Sound map: every tricky French sound contrast, with a mouth tip and its own training.
 import React, { useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme, fonts, radius, elevation } from '../theme';
 import { T, Screen, Tap, Chip } from '../components/ui';
@@ -17,6 +17,7 @@ import { pl } from '../services/plural';
 export default function Sounds() {
   const t = useTheme();
   const [mouth, setMouth] = useState(null);
+  const [more, setMore] = useState({});
   const groups = Object.entries(SOUND_GROUPS).map(([id, g]) => ({ id, ...g, pairs: MINIMAL_PAIRS.filter((p) => p.group === id) })).filter((g) => g.pairs.length);
   return (
     <Screen title="Mapa de sons">
@@ -38,22 +39,29 @@ export default function Sounds() {
                 <View style={{ flex: 1 }} />
                 <Chip label={`${pl(g.pairs.length, 'par', 'pares')}`} />
               </View>
-              <T v="small" color={t.text}>{g.tip}</T>
+              {/* 7.5: explicação recolhida em 2 linhas com "mais" (o card estava denso demais). */}
+              <T v="small" color={t.text} numberOfLines={more[g.id] ? undefined : 2}>{g.tip}</T>
+              {!more[g.id] && String(g.tip || '').length > 90 ? (
+                <Pressable onPress={() => setMore((m) => ({ ...m, [g.id]: true }))} accessibilityRole="button" accessibilityLabel={`Ler mais sobre ${g.title}`} style={{ minHeight: 40, justifyContent: 'center', alignSelf: 'flex-start' }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: c }}>mais</Text>
+                </Pressable>
+              ) : null}
               <Pressable onPress={() => setMouth(mouth === g.id ? null : g.id)} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
                 <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: c }}>{mouth === g.id ? 'Esconder a boca' : 'Ver a posição da boca'}</Text>
               </Pressable>
               {mouth === g.id ? <Mouth shape={MOUTH[g.id] || 'neutral'} color={c} /> : null}
-              <View style={{ flexDirection: 'row', gap: 10 }}>
-                {[[ex.a, ex.pa], [ex.b, ex.pb]].map(([w, pt]) => (
-                  <View key={w} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, padding: 8, borderRadius: 12, backgroundColor: t.bg }}>
-                    <AudioButton text={w} size={34} />
-                    <View style={{ flex: 1 }}>
-                      <T v="bodyBold">{w}</T>
+              {/* Pares em linha única rolável: todos os pares do som, não só um. */}
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -14 }} contentContainerStyle={{ paddingHorizontal: 14, gap: 10 }}>
+                {g.pairs.flatMap((p) => [[p.a, p.pa], [p.b, p.pb]]).map(([w, pt], k) => (
+                  <View key={w + k} style={{ minWidth: 132, flexDirection: 'row', alignItems: 'center', gap: 8, padding: 8, borderRadius: 12, backgroundColor: t.bg }}>
+                    <AudioButton text={w} size={40} />
+                    <View>
+                      <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: 17, color: t.text }}>{w}</Text>
                       <T v="caption">{pt}</T>
                     </View>
                   </View>
                 ))}
-              </View>
+              </ScrollView>
               <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'pairs', group: g.id } })} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 10, borderRadius: 12, backgroundColor: c + '22' }}>
                 <Icon name="headphones" size={18} color={c} />
                 <Text style={{ fontFamily: fonts.bodyHeavy, color: c, fontSize: 14 }}>Treinar este som</Text>
