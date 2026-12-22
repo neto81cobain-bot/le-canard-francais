@@ -164,8 +164,8 @@ export default function Practice() {
 
       {/* Desafios: os dois treinos com regra própria (XP em dobro, contra o tempo). */}
       <Group style={{ marginTop: 16 }}>
-        <Tile emoji="🔥" title="Desafio diário" sub={state.daily.challengeDone ? 'Feito hoje' : 'XP em dobro'} done={!!state.daily.challengeDone} onPress={() => go('daily')} />
-        <Tile emoji="⏱️" title="Contra o relógio" sub={state.stats.timedBest ? `Recorde: ${state.stats.timedBest}` : '90 segundos, sem recorde ainda'} onPress={() => go('timed')} />
+        <Tile emoji="🔥" title="Desafio diário" sub={state.daily.challengeDone ? 'Feito hoje · volta amanhã' : '15 questões difíceis · ~5 min · XP em dobro'} done={!!state.daily.challengeDone} onPress={() => go('daily')} />
+        <Tile emoji="⏱️" title="Contra o relógio" sub={`90 segundos · 2 XP por acerto${state.stats.timedBest ? ` · recorde ${state.stats.timedBest}` : ''}`} onPress={() => go('timed')} />
       </Group>
 
       {/* Treinos da unidade atual: uma linha que abre a página da unidade (lá estão as 6 famílias de treino). */}

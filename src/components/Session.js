@@ -1,7 +1,7 @@
 // Runs a sequence of exercises: progress, checking, feedback, retries, hearts, combo, timer.
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView, Animated, BackHandler, Keyboard, AccessibilityInfo } from 'react-native';
-import { Alert } from '../services/dialog';
+import { Alert, toast } from '../services/dialog';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
@@ -10,7 +10,7 @@ import { T, Button, ProgressBar, Chip, Sheet } from './ui';
 import { MetroProgress } from './Paris';
 import Icon from './Icon';
 import Duck from './Duck';
-import { AudioButton, useShake, SpeedChip, Appear } from './extras';
+import { useShake, SpeedChip, Appear } from './extras';
 import { ImageEx, McqEx, TranslateEx, BuildEx, ListenEx, FillEx, MatchEx, DialogueEx, SpeakEx, ConjugateEx, WriteEx, PairsEx, TrueFalseEx } from './Exercises';
 import { checkTyped, checkSentence, normalize, snapshot } from '../engine/exercises';
 import { fx } from '../services/feedback';
@@ -27,6 +27,14 @@ import { pl } from '../services/plural';
 const PRAISE = ['Magnifique !', 'Très bien !', 'Parfait !', 'Bravo !', 'Excellent !', 'Super !', 'Génial !', 'Bien joué !'];
 const COMFORT = ['Pas de panique !', 'Presque !', 'Courage !', 'On continue !', 'Quase lá!'];
 const rand = (a) => a[Math.floor(Math.random() * a.length)];
+// Elogio sem repetir na mesma sessão (5.4): baralho embaralhado, refeito só quando acaba.
+function makeDeck(list) {
+  let deck = [];
+  return () => {
+    if (!deck.length) deck = list.slice().sort(() => Math.random() - 0.5);
+    return deck.pop();
+  };
+}
 
 function grade(ex, value) {
   switch (ex.type) {
@@ -112,6 +120,8 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
   const [idx, setIdx] = useState(0);
   // O modal de sair é registrado uma vez (BackHandler): lê o progresso atual por ref.
   const idxRef = useRef(0);
+  const nextPraise = useRef(makeDeck(PRAISE));
+  const [reportOpen, setReportOpen] = useState(false);
   const totalRef = useRef(initial.length);
   idxRef.current = idx;
   totalRef.current = queue.length;
@@ -225,7 +235,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
       setResult({ ok, note, flash: true });
       setTimeout(advance, ok ? 350 : 900);
     } else {
-      setResult({ ok, note, praise: ok ? rand(PRAISE) : rand(COMFORT), ...extra });
+      setResult({ ok, note, praise: ok ? nextPraise.current() : rand(COMFORT), ...extra });
     }
   };
 
@@ -342,26 +352,26 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
       {result && !result.flash ? (
         <Appear from={48} style={{ position: 'absolute', left: 0, right: 0, bottom: kb }}>
         <View accessibilityLiveRegion="polite" style={{ padding: 20, paddingTop: 24, paddingBottom: kb ? 12 : 20 + insets.bottom, backgroundColor: fbBg, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, gap: 8 }}>
-          {/* o pato reage: comemora sequências e consola no erro. Nunca fica triste com vida perdida (DESIGN.md: sem culpa) */}
-          <View pointerEvents="none" style={{ position: 'absolute', right: 14, top: -58 }}>
-            <Duck size={66} noBadge hop={result.ok} mood={result.ok ? (combo >= 5 ? 'celebrate' : combo >= 3 ? 'proud' : 'happy') : 'comfort'} />
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: result.ok ? t.btn.success.bg : t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={result.ok ? 'check' : 'close'} size={18} color={result.ok ? t.btn.success.fg : t.btn.error.fg} stroke={2.8} />
+          {/* FeedbackSheet (cap. 3): pato INTEIRO de 56 ao lado do título, nunca cortado pela borda.
+              No erro, o título é a resposta certa; o consolo vira linha pequena acima (5.4). */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: result.ok ? t.btn.success.bg : t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={result.ok ? 'check' : 'close'} size={16} color={result.ok ? t.btn.success.fg : t.btn.error.fg} stroke={2.8} />
             </View>
-            {/* O erro não pinta o título de vermelho (DESIGN.md: sem culpa): a cor fica no selo e no fundo. */}
-            <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 24, lineHeight: 30, color: result.ok ? fbColor : t.text }}>{result.praise}</Text>
-            {audio ? <AudioButton text={audio} size={40} color={fbColor} /> : null}
-            <Pressable onPress={() => { actions.set((s) => ({ reports: [...(s.reports || []), { ex: snapshot(ex), at: Date.now() }].slice(-50) })); Alert.alert('Obrigado!', 'Esta questão foi marcada para revisão.'); }} hitSlop={12} accessibilityRole="button" accessibilityLabel="Marcar questão com problema">
-              <Icon name="flag" size={20} color={t.text2} />
-            </Pressable>
+            {result.ok ? (
+              <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: fbColor }}>{result.praise}</Text>
+            ) : (
+              <View style={{ flex: 1 }}>
+                <T v="label" color={t.text2}>Resposta certa</T>
+                <Text style={{ fontFamily: fonts.displaySemi, fontSize: 22, lineHeight: 28, color: t.text, marginTop: 2 }}>{correctText(ex)}</Text>
+              </View>
+            )}
+            <View pointerEvents="none">
+              <Duck size={56} noBadge hop={result.ok} mood={result.ok ? (combo >= 5 ? 'celebrate' : combo >= 3 ? 'proud' : 'happy') : 'comfort'} />
+            </View>
           </View>
           {!result.ok ? (
             <View>
-              {/* A resposta certa é o que a pessoa precisa levar: vira o maior texto do painel. */}
-              <T v="label" color={t.text2}>Resposta certa</T>
-              <Text style={{ fontFamily: fonts.displaySemi, fontSize: 20, lineHeight: 27, color: t.text, marginTop: 2 }}>{correctText(ex)}</Text>
               {result.words?.length ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
                   {result.words.map((w, i) => (
@@ -373,7 +383,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
           ) : null}
           {result.note ? <T v="small" color={t.text}>{result.note}</T> : null}
           {explanation(ex) && (!result.ok || ex.type === 'mcq' || ex.type === 'pairs' || ex.type === 'truefalse') ? (
-            <View style={{ paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: fbColor }}>
+            <View style={{ paddingLeft: 12, borderLeftWidth: 3, borderLeftColor: fbColor }}>
               <T v="small" color={t.text}>{explanation(ex).replace(/\*/g, '')}</T>
             </View>
           ) : null}
@@ -382,6 +392,21 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
               <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text, textDecorationLine: 'underline' }}>Revisar a regra: {GRAMMAR_BY_ID[grammarId].title}</Text>
             </Pressable>
           ) : null}
+          {/* Ouvir e Reportar como botões secundários ROTULADOS (cap. 3), não ícones soltos. */}
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 2 }}>
+            {audio ? (
+              <Pressable onPress={() => speak(audio)} accessibilityRole="button" accessibilityLabel="Ouvir a resposta"
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: t.hairline }}>
+                <Icon name="volume" size={18} color={t.text} />
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text }}>Ouvir</Text>
+              </Pressable>
+            ) : null}
+            <Pressable onPress={() => setReportOpen(true)} accessibilityRole="button" accessibilityLabel="Reportar problema nesta questão"
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: t.hairline }}>
+              <Icon name="flag" size={18} color={t.text} />
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text }}>Reportar</Text>
+            </Pressable>
+          </View>
           <Button testID="kb-primary" title={result.ok ? 'Continuar' : 'Entendi'} variant={result.ok ? 'success' : 'primary'} onPress={advance} style={{ marginTop: 4 }} />
         </View>
         </Appear>
@@ -396,6 +421,17 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
         </Appear>
       ) : null}
 
+      <Sheet visible={reportOpen} onClose={() => setReportOpen(false)} title="O que tem de errado?">
+        <View style={{ gap: 8 }}>
+          {[['answer', 'A resposta certa está errada'], ['audio', 'O áudio está ruim'], ['other', 'Outro problema']].map(([why, label]) => (
+            <Button key={why} variant="secondary" title={label} onPress={() => {
+              actions.set((s) => ({ reports: [...(s.reports || []), { ex: snapshot(ex), why, at: Date.now() }].slice(-50) }));
+              setReportOpen(false);
+              toast('Obrigado! Marcada para revisão.', 'success');
+            }} />
+          ))}
+        </View>
+      </Sheet>
       <Sheet visible={noHearts} onClose={() => router.back()} title="Suas vidas acabaram">
         <View style={{ alignItems: 'center', gap: 10 }}>
           <Duck mood="comfort" size={100} />

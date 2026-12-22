@@ -27,7 +27,7 @@ const uniq = (arr, key = (x) => x) => {
 export function normalize(s, { accents = true } = {}) {
   let t = String(s || '')
     .toLowerCase()
-    .replace(/[’`´]/g, "'")
+    .replace(/[’‘ʼ`´]/g, "'")
     .replace(/œ/g, 'oe')
     .replace(/[.,!?;:«»"“”()…\-]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -571,13 +571,13 @@ export function mkFixError(f, wrongPool = []) {
 
 // ─── Unit practice: 7 focuses × 5 rounds + a big bank ─────
 export const PRACTICE_FOCUS = [
-  { id: 'vocab', title: 'Vocabulário', emoji: '🔤', color: ART.practice.vocab },
-  { id: 'listen', title: 'Escuta', emoji: '👂', color: ART.practice.listen },
-  { id: 'write', title: 'Escrita', emoji: '✍️', color: ART.practice.write },
-  { id: 'grammar', title: 'Gramática', emoji: '📐', color: ART.practice.grammar },
-  { id: 'speak', title: 'Fala', emoji: '🗣️', color: ART.practice.speak },
-  { id: 'dialog', title: 'Conversa', emoji: '💬', color: ART.practice.dialog },
-  { id: 'mix', title: 'Mistão', emoji: '🎲', color: ART.practice.mix },
+  { id: 'vocab', title: 'Vocabulário', desc: 'Reconhecer e lembrar as palavras', emoji: '🔤', color: ART.practice.vocab },
+  { id: 'listen', title: 'Escuta', desc: 'Ouvir e escolher ou escrever', emoji: '👂', color: ART.practice.listen },
+  { id: 'write', title: 'Escrita', desc: 'Montar e escrever frases', emoji: '✍️', color: ART.practice.write },
+  { id: 'grammar', title: 'Gramática', desc: 'Completar com a forma certa', emoji: '📐', color: ART.practice.grammar },
+  { id: 'speak', title: 'Fala', desc: 'Repetir em voz alta', emoji: '🗣️', color: ART.practice.speak },
+  { id: 'dialog', title: 'Conversa', desc: 'Responder como numa conversa', emoji: '💬', color: ART.practice.dialog },
+  { id: 'mix', title: 'Revisão mista', desc: 'Um pouco de cada foco, embaralhado', emoji: '🎲', color: ART.practice.mix },
 ];
 export const PRACTICE_ROUNDS = 5;
 

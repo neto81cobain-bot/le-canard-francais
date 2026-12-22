@@ -12,7 +12,7 @@ import { pl } from '../../services/plural';
 
 export default function UnitGuide() {
   const { id } = useLocalSearchParams();
-  const { state } = useStore();
+  const { state, actions } = useStore();
   const t = useTheme();
   const unit = getUnit(id);
   const [open, setOpen] = useState(null);
@@ -76,50 +76,93 @@ export default function UnitGuide() {
         </View>
       ) : (
         <View>
-          {PRACTICE_FOCUS.map((f, fi) => (
-            <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 10, borderTopWidth: fi ? 1 : 0, borderTopColor: t.border }}>
-              <T v="bodyBold" style={{ flex: 1 }} numberOfLines={2}>{f.title}</T>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
+          {PRACTICE_FOCUS.map((f, fi) => {
+            const key = (i) => `${unit.id}:${f.id}:${i + 1}`;
+            const doneN = Array.from({ length: PRACTICE_ROUNDS }).filter((_, i) => state.unitPractice?.[key(i)] != null).length;
+            const current = doneN < PRACTICE_ROUNDS ? Array.from({ length: PRACTICE_ROUNDS }).findIndex((_, i) => state.unitPractice?.[key(i)] == null) : -1;
+            return (
+            <View key={f.id} style={{ paddingVertical: 12, borderTopWidth: fi ? 1 : 0, borderTopColor: t.border, gap: 10 }}>
+              <View>
+                <T v="bodyBold">{f.title}</T>
+                <T v="caption" color={t.text3}>{f.desc} · {doneN} de {PRACTICE_ROUNDS} rodadas</T>
+              </View>
+              {/* Estado por forma + cor + ícone (7.8): feita = check cheio; atual = anel maior com play; próximas = número apagado. */}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 {Array.from({ length: PRACTICE_ROUNDS }).map((_, i) => {
-                  const score = state.unitPractice?.[`${unit.id}:${f.id}:${i + 1}`];
+                  const score = state.unitPractice?.[key(i)];
                   const done = score != null;
-                  const good = done && score >= 0.8;
+                  const isCur = i === current;
+                  const size = isCur ? 44 : 36;
                   return (
                     <Pressable
                       key={i}
                       onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'unit', unit: unit.id, focus: f.id, round: String(i + 1) } })}
-                      hitSlop={4}
-                      accessibilityLabel={`${f.title}, rodada ${i + 1}${done ? `, ${Math.round(score * 100)}%` : ''}`}
-                      style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: good ? t.ink : 'transparent', borderWidth: 1, borderColor: done ? t.text : t.border }}
+                      hitSlop={isCur ? 2 : 6}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${f.title}, rodada ${i + 1}: ${done ? `feita, ${Math.round(score * 100)}%` : isCur ? 'próxima' : 'ainda não feita'}`}
+                      style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center',
+                        backgroundColor: done ? t.ink : 'transparent',
+                        borderWidth: isCur ? 2 : 1, borderColor: done ? t.ink : isCur ? t.primary : t.border }}
                     >
-                      {good ? (
-                        <Icon name="check" size={16} color={t.onInk} stroke={2.4} />
+                      {done ? (
+                        <Icon name="check" size={16} color={t.onInk} stroke={2.6} />
+                      ) : isCur ? (
+                        <Icon name="play" size={16} color={t.primary} fill={t.primary} />
                       ) : (
-                        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 13, color: done ? t.text : t.text2 }, tnum]}>{i + 1}</Text>
+                        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.text3 }, tnum]}>{i + 1}</Text>
                       )}
                     </Pressable>
                   );
                 })}
               </View>
             </View>
-          ))}
-          <Button title={`Banco da unidade · 20 de ${pl(bankSize, 'questão', 'questões')}`} icon="refresh" variant="secondary" style={{ marginTop: 16 }} onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'unitbank', unit: unit.id } })} />
+            );
+          })}
+          {/* Rótulo curto no botão; o contador vai numa linha própria e nunca é cortado (7.8). */}
+          <Button title="Banco da unidade" icon="refresh" variant="secondary" style={{ marginTop: 16 }} onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'unitbank', unit: unit.id } })} />
+          <T v="caption" color={t.text3} style={{ textAlign: 'center', marginTop: 6 }}>Sorteia 20 das {pl(bankSize, 'questão', 'questões')} que você já liberou</T>
         </View>
       )}
 
-      <T v="h3" style={{ marginTop: 32, marginBottom: 4 }}>Resumo da gramática</T>
-      <T v="small" style={{ marginBottom: 8 }}>Toque num tópico para abrir a explicação.</T>
-      <View>
-        {unit.lessons.filter((l) => !l.story).flatMap((l) => l.teach.map((c, ci) => ({ c, key: l.id + ci, lesson: l }))).map(({ c, key, lesson }, i) => (
-          <View key={key} style={{ borderTopWidth: i ? 1 : 0, borderTopColor: t.border }}>
-            <Pressable onPress={() => setOpen(open === key ? null : key)} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 52, paddingVertical: 12, gap: 12 }}>
-              <T v="bodyBold" style={{ flex: 1 }}>{c.title || lesson.title}</T>
-              <Icon name={open === key ? 'down' : 'chevron'} size={18} color={t.text3} />
-            </Pressable>
-            {open === key ? <View style={{ paddingBottom: 16 }}><TeachCard card={{ ...c, title: null }} color={color} /></View> : null}
-          </View>
-        ))}
-      </View>
+      {(() => {
+        // 7.8: cada tópico marca "lido" ao abrir, diz de qual lição vem e o resumo mostra o progresso.
+        const studied = unit.lessons.filter((l) => !l.story);
+        const topics = studied.flatMap((l, li) => l.teach.map((c, ci) => ({ c, key: l.id + ci, lesson: l, n: li + 1 })));
+        const read = state.grammarRead || {};
+        const readN = topics.filter((x) => read[x.key]).length;
+        const toggle = (key) => {
+          setOpen(open === key ? null : key);
+          if (!read[key]) actions.set((s) => ({ grammarRead: { ...(s.grammarRead || {}), [key]: 1 } }));
+        };
+        return (
+          <>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 32, marginBottom: 4 }}>
+              <T v="h3" style={{ flex: 1 }}>Resumo da gramática</T>
+              <T v="caption" color={t.text3}>{readN} de {pl(topics.length, 'lido', 'lidos')}</T>
+            </View>
+            <T v="small" style={{ marginBottom: 8 }}>Toque num tópico para abrir a explicação.</T>
+            <View>
+              {topics.map(({ c, key, lesson, n }, i) => (
+                <View key={key} style={{ borderTopWidth: i ? 1 : 0, borderTopColor: t.border }}>
+                  <Pressable onPress={() => toggle(key)} accessibilityRole="button" accessibilityState={{ expanded: open === key }}
+                    accessibilityLabel={`${c.title || lesson.title}, da lição ${n}${read[key] ? ', lido' : ''}`}
+                    style={{ flexDirection: 'row', alignItems: 'center', minHeight: 52, paddingVertical: 12, gap: 12 }}>
+                    <View style={{ width: 22, alignItems: 'center' }}>
+                      {read[key] ? <Icon name="check" size={18} color={t.success} stroke={2.4} /> : <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.border }} />}
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <T v="bodyBold">{c.title || lesson.title}</T>
+                      <T v="caption" color={t.text3}>Lição {n} · {lesson.title}</T>
+                    </View>
+                    <Icon name={open === key ? 'down' : 'chevron'} size={18} color={t.text3} />
+                  </Pressable>
+                  {open === key ? <View style={{ paddingBottom: 16 }}><TeachCard card={{ ...c, title: null }} color={color} /></View> : null}
+                </View>
+              ))}
+            </View>
+          </>
+        );
+      })()}
 
       <Button title={prog.tested ? 'Refazer o teste da unidade' : 'Fazer o teste da unidade'} icon="target" style={{ marginTop: 32 }} onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'test', unit: unit.id } })} />
     </Screen>

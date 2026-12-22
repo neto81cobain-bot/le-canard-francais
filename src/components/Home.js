@@ -3,7 +3,7 @@ import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, tnum, elevation, METRO, onLine, ART } from '../theme';
+import { useTheme, fonts, radius, tnum, elevation, ART } from '../theme';
 import { Itinerary } from './Paris';
 import { T, Tap, ProgressBar, Eyebrow, IconTile } from './ui';
 import Icon from './Icon';
@@ -191,15 +191,13 @@ export function UnitDrillsRow({ style }) {
   const unit = UNITS[Math.min(UNITS.length, state.unlockedUnit || 1) - 1];
   const total = PRACTICE_FOCUS.length * PRACTICE_ROUNDS;
   const done = PRACTICE_FOCUS.reduce((n, f) => n + Array.from({ length: PRACTICE_ROUNDS }, (_, i) => state.unitPractice?.[`${unit.id}:${f.id}:${i + 1}`] != null).filter(Boolean).length, 0);
-  const line = METRO[(unit.number - 1) % METRO.length];
   return (
     <Pressable onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })} accessibilityRole="button" accessibilityLabel={`Treinos da unidade ${unit.number}, ${unit.title}: ${done} de ${pl(total, 'rodada', 'rodadas')}. Abrir`} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline, opacity: pressed ? 0.7 : 1 }, style]}>
-      <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: line, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: onLine(line) }, tnum]}>{unit.number}</Text>
-      </View>
+      {/* Selo com rótulo (7.8): "UNIDADE 1" em vez de um "1" solto. */}
       <View style={{ flex: 1 }}>
+        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.8, color: t.text3 }}>UNIDADE {unit.number}</Text>
         <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: t.text }}>Treinos da unidade · {unit.title}</Text>
-        <Text style={[{ fontFamily: fonts.body, fontSize: 13, color: t.text3 }, tnum]}>{done} de {total} rodadas</Text>
+        <Text style={[{ fontFamily: fonts.body, fontSize: 13, color: t.text3 }, tnum]}>{done} de {pl(total, 'rodada', 'rodadas')}</Text>
       </View>
       <Icon name="chevron" size={14} color={t.text3} />
     </Pressable>
