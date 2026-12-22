@@ -1,4 +1,5 @@
 // Catches render errors so a single broken screen never leaves the app blank.
+import { isEarlyOtaCrash } from '../services/diagnostics';
 import React from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 
@@ -29,6 +30,13 @@ export class ExerciseBoundary extends React.Component {
 
 // Used by expo-router as the root error screen.
 export function RootErrorScreen({ error, retry }) {
+  // Interface baixada que quebrou logo ao abrir: em vez desta tela, o erro volta ao sistema para o
+  // expo-updates descartar o pacote e reabrir o anterior (rollback). Nada é desenhado antes disso.
+  const early = React.useRef(isEarlyOtaCrash()).current;
+  React.useEffect(() => {
+    if (early) setTimeout(() => { throw error instanceof Error ? error : new Error(String(error)); }, 0);
+  }, []);
+  if (early) return null;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 14 }}>
       <Text style={{ fontSize: 60 }}>🦆</Text>

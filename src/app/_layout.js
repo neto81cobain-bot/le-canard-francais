@@ -18,8 +18,7 @@ import { ThemeProvider, useTheme } from '../theme';
 import { BootSkeleton } from '../components/kit';
 import Celebration from '../components/Celebration';
 import DialogHost from '../components/DialogHost';
-import * as Updates from 'expo-updates';
-import { Alert, toast } from '../services/dialog';
+import { toast } from '../services/dialog';
 import { isWeb, installWebShims } from '../services/webfile';
 import { useDesktop, useFocusMode, useKeyboardShortcuts, Sidebar, RightRail } from '../components/desktop';
 
@@ -79,17 +78,8 @@ function Effects() {
     setAiOverride({ apiUrl: state.settings.apiUrl, key: state.settings.ownGroqKey });
   }, [state.settings]);
 
-  // An update downloaded in the background (at launch) → offer to restart now
-  const { isUpdatePending } = Updates.useUpdates();
-  const asked = useRef(false);
-  useEffect(() => {
-    if (!isUpdatePending || asked.current) return;
-    asked.current = true;
-    Alert.alert('Atualização pronta', 'Uma versão nova do app foi baixada. Reiniciar agora para usar?', [
-      { text: 'Depois', style: 'cancel' },
-      { text: 'Reiniciar', onPress: () => Updates.reloadAsync().catch(() => {}) },
-    ]);
-  }, [isUpdatePending]);
+  // Atualização baixada em segundo plano: nada de modal (interrompia o onboarding). Quem avisa é o
+  // UpdateBanner na aba Aprender, que só existe depois do onboarding e fora da lição.
 
   // Reminders follow the streak state
   useEffect(() => {

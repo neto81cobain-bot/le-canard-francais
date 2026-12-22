@@ -13,6 +13,7 @@ import { DuckAvatar, autoMood } from '../../components/Duck';
 import { Appear } from '../../components/extras';
 import { NightCard } from '../../components/Home';
 import { HeroLessonCard, DailyGoalRingCard, IllustrationListRow, useLargeText } from '../../components/kit';
+import UpdateBanner, { useUpdateState, UpdatePendingBadge } from '../../components/UpdateBanner';
 import { SceneIllustration, DuckIllustration, MotifIcon } from '../../components/art/illustration';
 import { artFor } from '../../components/art/motifs';
 import { avatarOf } from '../../services/photo';
@@ -54,6 +55,7 @@ export default function Learn() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const large = useLargeText();
+  const upd = useUpdateState();
   const next = useMemo(() => nextLesson(state), [state.lessons, state.unitTests, state.unlockedUnit]);
   const ahead = useMemo(() => upcoming(state, next), [state.lessons, state.unlockedUnit, next]);
   const goal = goalXP(state.profile.dailyMinutes);
@@ -100,8 +102,12 @@ export default function Learn() {
       </View>
 
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+        <UpdateBanner upd={upd} />
         <View style={{ marginTop: 4, marginBottom: 16 }}>
-          <Text style={[type.eyebrow, { color: t.text3 }]}>{todayLabel()}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <Text style={[type.eyebrow, { color: t.text3 }]}>{todayLabel()}</Text>
+            <UpdatePendingBadge upd={upd} />
+          </View>
           <Text accessibilityRole="header" style={[type.screenTitle, { color: t.text, marginTop: 2 }]}>
             {duckMood === 'sad' ? 'Que bom te ver,' : duckMood === 'sleep' ? 'Bonne nuit,' : greet + ','}{' '}
             {firstName}

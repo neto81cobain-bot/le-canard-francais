@@ -5,8 +5,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert } from './dialog';
 import * as Updates from 'expo-updates';
 import * as Application from 'expo-application';
+import { INTERFACE_VERSION } from '../version';
 
 const KEY = 'lcf_error_log';
+// Início do JS desta abertura. Um erro fatal nos primeiros 10 s de uma interface baixada (OTA) volta para o
+// sistema: assim o expo-updates marca o pacote como quebrado e reabre no anterior (rollback automático).
+const BOOT = Date.now();
+export function isEarlyOtaCrash() {
+  return !Updates.isEmbeddedLaunch && Date.now() - BOOT < 10000;
+}
 let lastAlert = 0;
 
 export async function logError(error, where = '', fatal = false) {
@@ -39,6 +46,8 @@ export function installGlobalHandler() {
   EU.setGlobalHandler((error, isFatal) => {
     logError(error, 'global', !!isFatal);
     if (!isFatal) return previous && previous(error, isFatal);
+    // Pacote novo quebrando na abertura: deixa o app cair para o expo-updates fazer o rollback.
+    if (isEarlyOtaCrash()) return previous && previous(error, isFatal);
     // Keep the app alive instead of closing it.
     if (Date.now() - lastAlert > 5000) {
       lastAlert = Date.now();
@@ -63,9 +72,9 @@ export async function diagnosticsReport() {
     updLogs = entries.filter((e) => e.level === 'error' || e.level === 'fatal' || e.level === 'warn').slice(-8);
   } catch {}
   const head = [
-    `Versão ${Application.nativeApplicationVersion} (${Application.nativeBuildVersion})`,
+    `App ${Application.nativeApplicationVersion} (${Application.nativeBuildVersion}) · Interface ${INTERFACE_VERSION}`,
     `Canal: ${Updates.channel || '-'} · runtime: ${Updates.runtimeVersion || '-'}`,
-    `Atualização: ${Updates.isEmbeddedLaunch ? 'APK (embutida)' : (Updates.updateId || '').slice(0, 8)}${Updates.isEmergencyLaunch ? ' · ⚠️ lançamento de emergência' : ''}`,
+    `Atualização: ${Updates.isEmbeddedLaunch ? 'APK (embutida)' : (Updates.updateId || '').slice(0, 8)}${Updates.isEmergencyLaunch ? ` · voltou para a versão anterior (${Updates.emergencyLaunchReason || 'motivo desconhecido'})` : ''}`,
   ];
   const errs = errors.map((e) => `• ${new Date(e.at).toLocaleString('pt-BR')} [${e.where}${e.fatal ? ' FATAL' : ''}] ${e.message}`);
   const upd = updLogs.map((e) => `• ${new Date(e.timestamp).toLocaleString('pt-BR')} [updates ${e.level}] ${String(e.message).slice(0, 200)}`);

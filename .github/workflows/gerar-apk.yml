@@ -4,7 +4,15 @@
 name: Gerar APK (GitHub)
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: 'Publicar como Release (o app avisa em "Verificar agora")'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
 
 jobs:
   apk:
@@ -37,3 +45,14 @@ jobs:
           name: le-canard-francais-apk
           path: le-canard-francais.apk
           retention-days: 14
+
+      # O APK sai sempre da main: já traz a interface mais recente embutida. Assim, quem instala ou limpa os
+      # dados abre direto na interface nova, sem baixar pacote nem ver a tela antiga (Le Canard 3, cap. 8.2).
+      - name: Publicar Release com o APK
+        if: ${{ inputs.publicar }}
+        run: |
+          V=$(node -p "require('./app.json').expo.version")
+          gh release create "v$V" le-canard-francais.apk --title "Le Canard $V" --notes "APK $V com a interface mais recente embutida. Instale por cima: o progresso é mantido." --latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+

@@ -11,6 +11,8 @@ import Duck, { DuckAvatar } from '../components/Duck';
 import { signInWithGoogle, desktopLogin, desktopLoginReady } from '../services/auth';
 import { pushProgress, fetchBackup, fetchLegacy } from '../services/cloud';
 import { checkForUpdates, applyOta, openApk, updateInfo } from '../services/updates';
+import { INTERFACE_VERSION } from '../version';
+import * as Updates from 'expo-updates';
 import { CONFIG } from '../services/config';
 import { defaultReminders } from '../services/notifications';
 import { fx } from '../services/feedback';
@@ -113,14 +115,23 @@ export default function Settings() {
     }
   };
 
+  const [lastCheck, setLastCheck] = useState(null);
+  const { isUpdatePending, lastCheckForUpdateTimeSinceRestart } = Updates.useUpdates();
   const doCheck = async () => {
     setBusy('update');
     try {
       const r = await checkForUpdates();
       setUpdate(r);
+      setLastCheck(new Date());
     } finally {
       setBusy(null);
     }
+  };
+  const checkedAt = lastCheck || lastCheckForUpdateTimeSinceRestart;
+  const fmtWhen = (d) => {
+    const x = new Date(d);
+    const today = x.toDateString() === new Date().toDateString();
+    return `${today ? 'hoje' : x.toLocaleDateString('pt-BR')} ${String(x.getHours()).padStart(2, '0')}:${String(x.getMinutes()).padStart(2, '0')}`;
   };
 
   const [voice, setVoice] = useState(null);
@@ -242,14 +253,25 @@ export default function Settings() {
       {/* UPDATES */}
       <Group title="Atualizações">
         <View style={{ padding: 16, gap: 12 }}>
+          {/* Duas versões, com nome humano (cap. 8.2): o APP (loja/APK) e a INTERFACE (pacote que chega pelo ar). */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Icon name="layers" size={22} color={t.text2} />
+            <View style={{ flex: 1 }}>
+              <T v="bodyBold">App {info.version}</T>
+              <T v="caption">Versão da loja (o APK instalado)</T>
+            </View>
+          </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Icon name="download" size={22} color={t.text2} />
             <View style={{ flex: 1 }}>
-              <T v="bodyBold">Versão {info.version}</T>
-              <T v="caption">{info.updateId && !info.embedded ? `Atualização ${String(info.updateId).slice(0, 8)} · ${info.createdAt ? new Date(info.createdAt).toLocaleDateString('pt-BR') : ''}` : 'Versão instalada original'}</T>
+              <T v="bodyBold">Interface {INTERFACE_VERSION}</T>
+              <T v="caption">{info.updateId && !info.embedded ? `Atualizada em ${info.createdAt ? new Date(info.createdAt).toLocaleDateString('pt-BR') : '?'} · pacote ${String(info.updateId).slice(0, 8)}` : 'Já veio no app (nenhum pacote baixado)'}</T>
+              {Updates.isEmergencyLaunch ? <T v="caption" color={t.text}>A última interface baixada não abriu; o app voltou sozinho para a anterior.</T> : null}
             </View>
           </View>
-          <Button title="Buscar atualizações" icon="refresh" onPress={doCheck} loading={busy === 'update'} />
+          <T v="caption">{checkedAt ? `Última verificação: ${fmtWhen(checkedAt)}` : 'Ainda não verificou nesta abertura'}{' · baixa sozinho só no Wi\u2011Fi'}</T>
+          {isUpdatePending ? <Button title="Reiniciar e usar a interface nova" icon="refresh" onPress={() => Updates.reloadAsync().catch(() => {})} /> : null}
+          <Button title={busy === 'update' ? 'Verificando…' : 'Verificar agora'} variant={isUpdatePending ? 'secondary' : undefined} icon="refresh" onPress={doCheck} loading={busy === 'update'} />
           {update ? (
             <View style={{ borderLeftWidth: 2, borderLeftColor: update.kind === 'error' ? t.error : t.text, paddingLeft: 12, gap: 8 }}>
               {update.kind === 'none' ? <T v="bodyBold">Você já está na versão mais recente.</T> : null}
