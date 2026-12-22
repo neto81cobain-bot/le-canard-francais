@@ -78,7 +78,7 @@ export default function UnitGuide() {
         <View>
           {PRACTICE_FOCUS.map((f, fi) => (
             <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 10, borderTopWidth: fi ? 1 : 0, borderTopColor: t.border }}>
-              <T v="bodyBold" style={{ flex: 1 }} numberOfLines={1}>{f.title}</T>
+              <T v="bodyBold" style={{ flex: 1 }} numberOfLines={2}>{f.title}</T>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 {Array.from({ length: PRACTICE_ROUNDS }).map((_, i) => {
                   const score = state.unitPractice?.[`${unit.id}:${f.id}:${i + 1}`];

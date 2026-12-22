@@ -58,7 +58,7 @@ export default function Verbs() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, color: t.text }}>{v.inf}{v.top ? ' ⭐' : ''}</Text>
-              <T v="small" numberOfLines={1}>{v.pt} · {MODEL_LABEL[v.m]}</T>
+              <T v="small" numberOfLines={2}>{v.pt} · {MODEL_LABEL[v.m]}</T>
             </View>
             <Icon name="chevron" size={20} color={t.text3} />
           </Pressable>

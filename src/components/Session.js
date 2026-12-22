@@ -22,6 +22,7 @@ const GRAMMAR_BY_ID = Object.fromEntries(GRAMMAR.map((g) => [g.id, g]));
 const RULE_TYPES = ['fill', 'build', 'translate', 'write', 'fixerror', 'listenfill', 'conjugate'];
 import { ExerciseBoundary } from './ErrorBoundary';
 import { useKeyboardOverlap, scrollFocusedIntoView } from './keyboard';
+import { pl } from '../services/plural';
 
 const PRAISE = ['Magnifique !', 'Très bien !', 'Parfait !', 'Bravo !', 'Excellent !', 'Super !', 'Génial !', 'Bien joué !'];
 const COMFORT = ['Pas de panique !', 'Presque !', 'Courage !', 'On continue !', 'Quase lá!'];
@@ -109,6 +110,11 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
   const insets = useSafeAreaInsets();
   const [queue, setQueue] = useState(initial);
   const [idx, setIdx] = useState(0);
+  // O modal de sair é registrado uma vez (BackHandler): lê o progresso atual por ref.
+  const idxRef = useRef(0);
+  const totalRef = useRef(initial.length);
+  idxRef.current = idx;
+  totalRef.current = queue.length;
   const [value, setValue] = useState(null);
   const [result, setResult] = useState(null); // { ok, note }
   const [combo, setCombo] = useState(0);
@@ -133,7 +139,9 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
   }, []);
 
   const quit = () => {
-    Alert.alert('Sair da lição?', 'Você vai perder o progresso desta sessão.', [
+    // Custo real, com números (5.4). Primário = continuar; "Sair" vira texto vermelho (DialogHost).
+    const done = Math.min(idxRef.current, totalRef.current);
+    Alert.alert('Sair da lição?', `Você perde o progresso desta lição (${done} de ${pl(totalRef.current, 'questão', 'questões')}).`, [
       { text: 'Continuar estudando', style: 'cancel' },
       { text: 'Sair', style: 'destructive', onPress: () => router.back() },
     ]);

@@ -89,6 +89,7 @@ const light = {
   // sombra visível, então a elevação vem de um tom mais claro + borda (Material 3: mais alto = mais claro).
   raised: '#FFFDF8',
   raisedBorder: 'transparent',
+  scrim: 'rgba(0,0,0,0.6)', // fundo de modal: preto 60% desde o primeiro frame (cap. 3)
   tabBar: '#FFFDF8',
   tabActive: '#0D5E64',
   tabPill: '#DCEBE8',
@@ -157,6 +158,7 @@ const dark = {
   overlay: 'rgba(0, 0, 0, 0.65)',
   raised: '#1F2E30',
   raisedBorder: '#33464A',
+  scrim: 'rgba(0,0,0,0.6)', // fundo de modal: preto 60% desde o primeiro frame (cap. 3)
   tabBar: '#111A1B',
   tabActive: '#8EDCD8',
   tabPill: '#173638',

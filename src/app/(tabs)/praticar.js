@@ -34,8 +34,8 @@ function Tile({ emoji, title, sub, onPress, badge, done }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={[title, sub, done ? 'feito hoje' : null, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingVertical: 8, borderTopWidth: 1, borderTopColor: t.hairline || t.border, opacity: pressed ? 0.6 : 1 })}>
       <View style={{ flex: 1 }}>
-        <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 21, color: t.text }}>{title}</Text>
-        {sub ? <Text numberOfLines={1} style={[{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: t.text3 }, tnum]}>{sub}</Text> : null}
+        <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 21, color: t.text }}>{title}</Text>
+        {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: t.text3 }, tnum]}>{sub}</Text> : null}
       </View>
       {done ? <Icon name="check" size={18} color={t.successText} stroke={3} /> : badge ? (
         <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>

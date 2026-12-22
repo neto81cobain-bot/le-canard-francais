@@ -183,7 +183,7 @@ export default function Settings() {
               <Pressable onPress={() => setPhotoOpen(true)} accessibilityRole="button" accessibilityLabel="Trocar foto do perfil" hitSlop={4}><DuckAvatar size={48} photo={avatarOf(state)} /></Pressable>
               <View style={{ flex: 1 }}>
                 <T v="bodyBold">{state.auth.name}</T>
-                <T v="small" numberOfLines={1}>{state.auth.email}</T>
+                <T v="small" numberOfLines={2}>{state.auth.email}</T>
               </View>
               <Chip label="Online" />
             </View>

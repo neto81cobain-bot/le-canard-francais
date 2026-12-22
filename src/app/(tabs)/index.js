@@ -7,12 +7,12 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum, type, space } from '../../theme';
-import { T, Tap, IconTile } from '../../components/ui';
+import { T, Tap, IconTile, Sheet } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { DuckAvatar, autoMood } from '../../components/Duck';
 import { Appear } from '../../components/extras';
 import { NightCard } from '../../components/Home';
-import { HeroLessonCard, DailyGoalRingCard, IllustrationListRow, useLargeText } from '../../components/kit';
+import { HeroLessonCard, DailyGoalRingCard, IllustrationListRow } from '../../components/kit';
 import UpdateBanner, { useUpdateState, UpdatePendingBadge } from '../../components/UpdateBanner';
 import NotificationPrimer from '../../components/NotificationPrimer';
 import Shortcuts from '../../components/Shortcuts';
@@ -58,8 +58,8 @@ export default function Learn() {
   const { state, actions } = useStore();
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const large = useLargeText();
   const upd = useUpdateState();
+  const [explain, setExplain] = React.useState(null);
   const compact = !!state.settings.compactHome;
   const next = useMemo(() => nextLesson(state), [state.lessons, state.unitTests, state.unlockedUnit]);
   const ahead = useMemo(() => upcoming(state, next), [state.lessons, state.unlockedUnit, next]);
@@ -78,33 +78,30 @@ export default function Learn() {
   const up = next ? unitProgress(state, next.unit) : null;
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      {/* HEADER */}
-      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: 8, backgroundColor: t.bg, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Pressable onPress={() => router.push('/(tabs)/perfil')} hitSlop={4} accessibilityRole="button" accessibilityLabel="Abrir perfil">
+      {/* HEADER (5.5): sem o nome do app (você já está nele) e sem corações (moram no exercício).
+          Contadores COM rótulo ("6 dias", "1.340 XP"); toque explica o sistema em 2 linhas. Avatar à direita → Perfil. */}
+      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: 8, backgroundColor: t.bg, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {[
+            { id: 'streak', icon: 'flame', label: pl(state.streak.count, 'dia', 'dias'), c: state.streak.lastDay === dayKey() ? t.streak : t.text3, a11y: `Ofensiva: ${pl(state.streak.count, 'dia seguido', 'dias seguidos')}` },
+            { id: 'xp', icon: 'bolt', label: `${state.xp.toLocaleString('pt-BR')} XP`, c: t.xp, a11y: `${state.xp} XP` },
+          ].map((p) => (
+            <Pressable key={p.id} onPress={() => setExplain(p.id)} accessibilityRole="button" accessibilityLabel={`${p.a11y}. Toque para entender`}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+              <Icon name={p.icon} size={16} color={p.c} fill={p.c} stroke={2} />
+              <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: t.text }, tnum]}>{p.label}</Text>
+            </Pressable>
+          ))}
+        </View>
+        <Pressable onPress={() => router.push('/(tabs)/perfil')} accessibilityRole="button" accessibilityLabel="Abrir perfil" style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
           <DuckAvatar size={40} photo={avatarOf(state)} mood={duckMood} />
         </Pressable>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          {!large ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 18, lineHeight: 24, color: t.text }}>Le Canard</Text> : null}
-        </View>
-        {/* Contadores juntos numa pílula compacta: sobra espaço para o nome */}
-        <Pressable
-          onPress={() => router.push('/(tabs)/perfil')}
-          hitSlop={6}
-          accessibilityRole="button"
-          accessibilityLabel={`Ofensiva de ${pl(state.streak.count, 'dia', 'dias')}, ${state.xp} XP${state.settings.hearts ? `, ${state.hearts.count} vidas` : ''}. Abrir perfil`}
-          style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 6 }}>
-          {[
-            ['flame', String(state.streak.count), state.streak.lastDay === dayKey() ? t.streak : t.text3, state.streak.lastDay === dayKey() ? t.streak : t.text3],
-            ...(large ? [] : [['bolt', String(state.xp), t.xp, t.xp]]),
-            ...(state.settings.hearts ? [['heart', String(state.hearts.count), t.heart, t.heart]] : []),
-          ].map(([ic, v, c, fill]) => (
-            <View key={ic} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
-              <Icon name={ic} size={16} color={c} fill={fill} stroke={2} />
-              <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: t.text }, tnum]}>{v}</Text>
-            </View>
-          ))}
-        </Pressable>
       </View>
+      <Sheet visible={!!explain} onClose={() => setExplain(null)} title={explain === 'xp' ? 'XP' : 'Ofensiva'}>
+        <T v="body">{explain === 'xp'
+          ? 'Seus pontos de progresso. Só sobem, nunca são gastos: cada lição e treino rende XP, que move a meta do dia, o seu nível e a divisão no Clube.'
+          : `Dias seguidos com pelo menos uma lição. Hoje: ${state.streak.lastDay === dayKey() ? 'feito' : 'ainda falta'}. Recorde: ${pl(state.streak.best || 0, 'dia', 'dias')}. Um croissant da loja protege um dia sem estudo.`}</T>
+      </Sheet>
 
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         <UpdateBanner upd={upd} />

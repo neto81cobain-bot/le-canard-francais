@@ -197,7 +197,7 @@ export default function LessonScreen() {
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair da lição"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
-          <T v="h3" style={{ flex: 1 }} numberOfLines={1}>{lesson.title}</T>
+          <T v="h3" style={{ flex: 1 }} numberOfLines={2}>{lesson.title}</T>
           <Pressable onPress={() => setShowPt(!showPt)} accessibilityRole="switch" accessibilityState={{ checked: showPt }} accessibilityLabel="Mostrar tradução em português" style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: showPt ? t.text : t.border, backgroundColor: showPt ? t.surface2 : 'transparent' }}>
             <Text style={{ fontFamily: fonts.bodyBold, color: showPt ? t.text : t.text2, fontSize: 13 }}>PT</Text>
           </Pressable>

@@ -188,8 +188,8 @@ export function TabTitle({ title, fr, right, style }) {
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }, style]}>
       <View style={{ flex: 1, minWidth: 0 }}>
-        {fr ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 13, lineHeight: 18, color: t.text3 }}>{fr}</Text> : null}
-        <Text accessibilityRole="header" numberOfLines={1} style={{ ...type.screenTitle, color: t.text }}>{title}</Text>
+        {fr ? <Text numberOfLines={2} style={{ fontFamily: fonts.displayItalic, fontSize: 13, lineHeight: 18, color: t.text3 }}>{fr}</Text> : null}
+        <Text accessibilityRole="header" numberOfLines={2} style={{ ...type.screenTitle, color: t.text }}>{title}</Text>
       </View>
       {right}
     </View>
@@ -359,7 +359,7 @@ export function Header({ title, back = true, right, onBack }) {
           <Icon name="back" size={22} color={t.text} stroke={2.6} />
         </Tap>
       ) : null}
-      <T v="h3" style={{ flex: 1 }} numberOfLines={1}>{title}</T>
+      <T v="h3" style={{ flex: 1 }} numberOfLines={2}>{title}</T>
       {right}
     </View>
   );
@@ -472,7 +472,7 @@ export function Sheet({ visible, onClose, title, children }) {
           <View {...handlePan.panHandlers} style={{ paddingTop: 8, paddingBottom: head ? 4 : 0 }}>
             <View style={{ width: 36, height: 5, borderRadius: 3, backgroundColor: t.borderStrong, alignSelf: 'center' }} />
             <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingLeft: 24, paddingRight: 8 }}>
-              <Text accessibilityRole="header" numberOfLines={1} style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 18, color: t.text }}>{head || ''}</Text>
+              <Text accessibilityRole="header" numberOfLines={2} style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 18, color: t.text }}>{head || ''}</Text>
               <Pressable onPress={onClose} hitSlop={6} accessibilityRole="button" accessibilityLabel="Fechar" style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? t.surface3 : t.surface2 })}>
                 <Icon name="close" size={18} color={t.text2} stroke={2.4} />
               </Pressable>

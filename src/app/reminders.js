@@ -81,8 +81,8 @@ export default function Reminders() {
                 {r.auto ? <T v="caption">{usual != null ? `~${usual}h` : 'auto'}</T> : null}
               </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <T v="bodyBold" numberOfLines={1}>{kind.emoji} {r.label || kind.label}</T>
-                <T v="small" numberOfLines={1}>{daysLabel(r.days)}{r.kind === 'custom' && r.text ? ` · “${r.text}”` : ''}</T>
+                <T v="bodyBold" numberOfLines={2}>{kind.emoji} {r.label || kind.label}</T>
+                <T v="small" numberOfLines={2}>{daysLabel(r.days)}{r.kind === 'custom' && r.text ? ` · “${r.text}”` : ''}</T>
               </View>
               <Switch value={!!r.enabled} onValueChange={(v) => save(list.map((x) => (x.id === r.id ? { ...x, enabled: v } : x)))} trackColor={{ true: t.primary }} />
             </Pressable>

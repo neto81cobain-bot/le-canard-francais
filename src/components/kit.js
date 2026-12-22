@@ -132,7 +132,7 @@ export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel,
     <View style={[{ borderRadius: radius.xl, backgroundColor: t.primarySoft, padding: space(5), gap: space(4), overflow: 'hidden' }, style]}>
       <View style={{ flexDirection: 'row', gap: space(4), alignItems: 'center' }}>
         <View style={{ flex: 1, minWidth: 0, gap: space(1) }}>
-          {unit ? <Text numberOfLines={1} style={[type.eyebrow, { color: t.mode === 'dark' ? t.link : t.primary }]}>{unit}</Text> : null}
+          {unit ? <Text numberOfLines={2} style={[type.eyebrow, { color: t.mode === 'dark' ? t.link : t.primary }]}>{unit}</Text> : null}
           <Text accessibilityRole="header" numberOfLines={3} style={[type.sectionTitle, { color: t.text }]}>{title}</Text>
           {meta ? <Text numberOfLines={large ? undefined : 2} style={[type.small, { color: t.text2 }]}>{meta}</Text> : null}
         </View>
@@ -227,7 +227,7 @@ export function StoryCoverCard({ art, title, level, minutes, read, onPress, widt
         ) : null}
       </View>
       <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 16, lineHeight: 21, color: t.text, marginTop: space(2) }}>{title}</Text>
-      {meta ? <Text numberOfLines={1} style={[type.caption, tnum, { color: t.text2, marginTop: 2 }]}>{meta}</Text> : null}
+      {meta ? <Text numberOfLines={2} style={[type.caption, tnum, { color: t.text2, marginTop: 2 }]}>{meta}</Text> : null}
     </Pressable>
   );
 }

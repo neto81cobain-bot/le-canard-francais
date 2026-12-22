@@ -18,7 +18,7 @@ export function Plaque({ unit, line, locked, prog, children }) {
         </View>
         <View style={{ flex: 1 }}>
           <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 16, color: t.text3 }, tnum]}>{unit.level} · Unidade {unit.number} · {prog.done} de {prog.total}</Text>
-          <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: locked ? t.text2 : t.text }}>{unit.title}</Text>
+          <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: locked ? t.text2 : t.text }}>{unit.title}</Text>
         </View>
       </View>
       {children}
@@ -36,7 +36,7 @@ export function DepartureBoard({ line, unit, title, goal, done, total, cta, onPr
         <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: line, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 11, color: onLine(line) }, tnum]}>{unit.number}</Text>
         </View>
-        <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 13, color: t.text2 }}>{unit.title}</Text>
+        <Text numberOfLines={2} style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 13, color: t.text2 }}>{unit.title}</Text>
         <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }, tnum]}>{Math.min(done + 1, total)} de {total}</Text>
       </View>
       <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, color: t.text, marginTop: 10 }}>{title}</Text>
@@ -109,7 +109,7 @@ export function Itinerary({ items, line }) {
               </View>
             </View>
             <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 10 }}>
-              <Text numberOfLines={1} style={{ flex: 1, fontFamily: here ? fonts.bodyBold : fonts.bodySemi, fontSize: 15, lineHeight: 20, color: it.done ? t.text3 : t.text, textDecorationLine: it.done ? 'line-through' : 'none' }}>{it.label}</Text>
+              <Text numberOfLines={2} style={{ flex: 1, fontFamily: here ? fonts.bodyBold : fonts.bodySemi, fontSize: 15, lineHeight: 20, color: it.done ? t.text3 : t.text, textDecorationLine: it.done ? 'line-through' : 'none' }}>{it.label}</Text>
               {!it.done ? <Icon name="chevron" size={14} color={t.text3} /> : null}
             </View>
           </Tap>
