@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum, elevation } from '../../theme';
-import { T, Tap, Section, Row, Sheet, Eyebrow, TabTitle } from '../../components/ui';
+import { T, Tap, Section, Row, Eyebrow, TabTitle } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { MotifIcon } from '../../components/art/illustration';
@@ -15,7 +15,7 @@ import { useOnline } from '../../services/net';
 import TierTabs from '../../components/TierTabs';
 import { GUIDED } from '../../content/guided';
 import { TIERS, CEFR, tierOf, userLevel, levelOpen, unlockAt } from '../../content/levels';
-import AiSetup from '../../components/AiSetup';
+import AiOffBanner from '../../components/AiOffBanner';
 import { toast } from '../../services/dialog';
 
 const SC_TIERS = TIERS.map((x) => ({ ...x, level: x.levels[0] }));
@@ -27,12 +27,12 @@ export default function Speak() {
   const ai = aiAvailable();
   const online = useOnline();
   const [scTier, setScTier] = useState(() => tierOf(userLevel(state)).id);
-  const [aiOpen, setAiOpen] = useState(false);
   const scList = SCENARIOS.filter((s) => tierOf(s.level).id === scTier).sort((a, b) => CEFR.indexOf(a.level) - CEFR.indexOf(b.level));
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: 50 }}>
       <TabTitle title="Falar" fr="Parler" />
+      <AiOffBanner what="A nota de pronúncia, o tradutor e a conversa" style={{ marginTop: 16 }} />
 
       {ai && !online ? (
         <View style={{ marginTop: 24, flexDirection: 'row', gap: 16, alignItems: 'center' }}>
@@ -109,16 +109,6 @@ export default function Speak() {
         );
       })}
       </ScrollView>
-      {!ai ? (
-        // Convite discreto no fim: o passo a passo técnico (chave da Groq) fica numa folha.
-        <Tap onPress={() => setAiOpen(true)} scaleTo={0.99} accessibilityLabel="Ativar a IA grátis" style={{ marginTop: 28, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 }}>
-          <Icon name="sparkles" size={18} color={t.text2} />
-          <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 14, color: t.text2 }}>Nota de pronúncia e conversa com IA. <Text style={{ fontFamily: fonts.bodyBold, color: t.link }}>Ativar grátis</Text></Text>
-        </Tap>
-      ) : null}
-      <Sheet visible={aiOpen} onClose={() => setAiOpen(false)} title="Nota de pronúncia e conversa">
-        <AiSetup compact feature="A nota de pronúncia, a conversa e o tradutor" />
-      </Sheet>
     </ScrollView>
   );
 }

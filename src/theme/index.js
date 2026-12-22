@@ -269,6 +269,21 @@ export const type = {
   eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 16, letterSpacing: 0.8, textTransform: 'uppercase' },
 };
 
+// Tamanho do texto do app (A / A+ / A++, Configurações → Aparência). Vale para TODO texto que usa os tokens
+// `type.*` (kit, telas novas), não só o componente <T>: os tamanhos-base ficam guardados e são multiplicados.
+const TYPE_BASE = JSON.parse(JSON.stringify(type));
+let textScaleNow = 1;
+export function applyTextScale(k = 1) {
+  if (k === textScaleNow) return;
+  textScaleNow = k;
+  Object.keys(TYPE_BASE).forEach((key) => {
+    const b = TYPE_BASE[key];
+    type[key].fontSize = Math.round(b.fontSize * k);
+    if (b.lineHeight) type[key].lineHeight = Math.round(b.lineHeight * k);
+  });
+}
+export const textScale = () => textScaleNow;
+
 // Seis tons de tinta que se repetem pela trilha: variam sem virar arco-íris.
 // Todas passam 4.5:1 com texto branco (o cartão da unidade e o “Continuar” usam branco por cima).
 // A trilha não muda de cor por unidade: tudo é tinta, e a cor de ação marca só onde você está.

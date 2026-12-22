@@ -15,8 +15,7 @@ import Duck from './Duck';
 export function T({ v = 'body', color, style, children, center, ...rest }) {
   const t = useTheme();
   const base = { ...(type[v] || type.body), color: v === 'small' ? t.text2 : v === 'caption' || v === 'label' ? t.text3 : t.text };
-  const k = a11y.textScale;
-  const scaled = k !== 1 ? { fontSize: base.fontSize * k, lineHeight: base.lineHeight * k } : null;
+  const scaled = null; // o tamanho do app já vem aplicado nos tokens (applyTextScale)
   // Títulos viram cabeçalhos para o leitor de tela: dá para pular de seção em seção.
   const heading = v === 'h1' || v === 'h2' || v === 'h3' ? { accessibilityRole: 'header' } : null;
   // Texto em francês lido com a voz francesa do leitor de tela (TalkBack/VoiceOver), não com a portuguesa.

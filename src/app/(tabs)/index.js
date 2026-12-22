@@ -15,6 +15,8 @@ import { NightCard } from '../../components/Home';
 import { HeroLessonCard, DailyGoalRingCard, IllustrationListRow, useLargeText } from '../../components/kit';
 import UpdateBanner, { useUpdateState, UpdatePendingBadge } from '../../components/UpdateBanner';
 import NotificationPrimer from '../../components/NotificationPrimer';
+import Shortcuts from '../../components/Shortcuts';
+import { PhraseCard } from '../../components/Phrase';
 import { SceneIllustration, DuckIllustration, MotifIcon } from '../../components/art/illustration';
 import { artFor } from '../../components/art/motifs';
 import { avatarOf } from '../../services/photo';
@@ -57,6 +59,7 @@ export default function Learn() {
   const insets = useSafeAreaInsets();
   const large = useLargeText();
   const upd = useUpdateState();
+  const compact = !!state.settings.compactHome;
   const next = useMemo(() => nextLesson(state), [state.lessons, state.unitTests, state.unlockedUnit]);
   const ahead = useMemo(() => upcoming(state, next), [state.lessons, state.unlockedUnit, next]);
   const goal = goalXP(state.profile.dailyMinutes);
@@ -179,8 +182,13 @@ export default function Learn() {
 
         {duckMood !== 'worried' && new Date().getHours() >= 21 && state.streak.lastDay === dayKey() ? <NightCard style={{ marginTop: 24 }} /> : null}
 
+        {/* ATALHOS EDITÁVEIS e FRASE DO DIA (8.5): o que a home antiga tinha de bom, abaixo da lição e da meta.
+            "Tela inicial compacta" esconde frase do dia e "Depois desta". */}
+        <Shortcuts style={{ marginTop: 32 }} />
+        {!compact ? <PhraseCard style={{ marginTop: 32 }} /> : null}
+
         {/* PRÓXIMAS LIÇÕES: só 3, com o desenho do assunto. A trilha inteira fica a um toque. */}
-        {ahead.length ? (
+        {ahead.length && !compact ? (
           <View style={{ marginTop: 32 }}>
             <Text accessibilityRole="header" style={[type.sectionTitle, { color: t.text, marginBottom: space(2) }]}>Depois desta</Text>
             {ahead.map(({ unit, lesson, st }) => (

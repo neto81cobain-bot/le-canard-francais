@@ -10,8 +10,8 @@ export default function AiSetup({ feature = 'Este recurso', alt, compact }) {
   const t = useTheme();
   const steps = [
     ['1', 'Crie uma chave grátis na Groq', 'console.groq.com → API Keys → Create'],
-    ['2', 'Cole no app', 'Perfil → Configurações → Avançado → “sua chave Groq”'],
-    ['3', 'Toque em Testar', 'Se aparecer “bonjour”, está pronto!'],
+    ['2', 'Cole no app', 'Toque em Ativar aqui embaixo e cole a chave'],
+    ['3', 'Toque em Salvar e testar', 'Se responder, está pronto. A chave fica no cofre do celular.'],
   ];
   return (
     <View style={{ gap: 12, padding: compact ? 0 : 20 }}>
@@ -37,7 +37,7 @@ export default function AiSetup({ feature = 'Este recurso', alt, compact }) {
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Button title="Pegar chave" icon="link" small variant="secondary" style={{ flex: 1 }} onPress={() => Linking.openURL('https://console.groq.com/keys')} />
-        <Button title="Configurar" icon="gear" small style={{ flex: 1 }} onPress={() => router.push('/settings')} />
+        <Button title="Ativar" icon="sparkles" small style={{ flex: 1 }} onPress={() => router.push('/ia')} />
       </View>
       {alt ? (
         <Button title={alt.title} variant="ghost" small onPress={alt.onPress} />

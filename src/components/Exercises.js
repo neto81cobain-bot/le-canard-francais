@@ -13,6 +13,7 @@ import { isOnline } from '../services/net';
 import { createAudioPlayer } from 'expo-audio';
 import { shuffle } from '../engine/exercises';
 import { useLargeText, FRENCH_INPUT } from './kit';
+import { router } from 'expo-router';
 import MicGate from './MicGate';
 
 // Shared option card
@@ -450,6 +451,13 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
               <T v="bodyBold" center color={t.error}>{result.error}</T>
             ) : result.selfCheck ? (
               <View style={{ alignSelf: 'stretch', gap: 10 }}>
+                {!result.offline ? (
+                  // Selo do modo (5.12): sem IA, quem avalia é você. Tocável: leva à ativação.
+                  <Pressable onPress={() => router.push('/ia')} accessibilityRole="button" accessibilityLabel="Autoavaliação: sem IA, você avalia. Toque para ativar a IA" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', minHeight: 36, paddingHorizontal: 12, borderRadius: 99, backgroundColor: t.surface2 }}>
+                    <Icon name="sparkles" size={14} color={t.text2} />
+                    <T v="caption">Sem IA · você avalia</T>
+                  </Pressable>
+                ) : null}
                 {result.offline ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: t.surface2 }}>
                     <Icon name="cloudOff" size={16} color={t.text2} />

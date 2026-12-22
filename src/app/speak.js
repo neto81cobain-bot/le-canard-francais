@@ -13,6 +13,7 @@ import { SPEAK_PHRASES, SOUNDS } from '../content/extras';
 import { SPEAK_CATEGORIES } from '../content/speakbank';
 import { useRecorder } from '../services/recorder';
 import MicGate from '../components/MicGate';
+import AiOffBanner from '../components/AiOffBanner';
 import { evaluatePronunciation, aiAvailable } from '../services/ai';
 import { speak } from '../services/speech';
 import { isOnline } from '../services/net';
@@ -96,6 +97,7 @@ export default function SpeakScreen() {
         </View>
       ) : null}
 
+      <AiOffBanner what="A nota da sua pronúncia" style={{ marginBottom: 16 }} />
       <Card style={{ gap: 10, padding: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <AudioButton text={phrase.fr} size={52} />

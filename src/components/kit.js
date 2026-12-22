@@ -17,7 +17,7 @@ import Icon from './Icon';
 // `globalThis.__lcFontScale` deixa simular no navegador (o web não tem fontScale).
 export function useLargeText() {
   const { fontScale } = useWindowDimensions();
-  const f = globalThis.__lcFontScale || fontScale || 1;
+  const f = (globalThis.__lcFontScale || fontScale || 1) * (a11y.textScale || 1);
   return f > 1.3;
 }
 
