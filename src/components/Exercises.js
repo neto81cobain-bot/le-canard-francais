@@ -12,7 +12,7 @@ import { aiAvailable, evaluatePronunciation } from '../services/ai';
 import { isOnline } from '../services/net';
 import { createAudioPlayer } from 'expo-audio';
 import { shuffle } from '../engine/exercises';
-import { useLargeText } from './kit';
+import { useLargeText, FRENCH_INPUT } from './kit';
 import MicGate from './MicGate';
 
 // Shared option card
@@ -212,8 +212,7 @@ function TypeBox({ value, onChange, locked, placeholder }) {
         accessibilityLabel={placeholder ? placeholder.replace('…', '') : 'Sua resposta'}
         placeholderTextColor={t.text3}
         autoCapitalize="none"
-        autoCorrect={false}
-        spellCheck={false}
+        {...FRENCH_INPUT}
         multiline
         style={{ minHeight: 110, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 20, color: t.text, backgroundColor: t.surface2, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, padding: 16 }}
       />

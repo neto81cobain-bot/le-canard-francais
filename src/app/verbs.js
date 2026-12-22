@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { FRENCH_INPUT } from '../components/kit';
 import { View, Text, TextInput, FlatList, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme, fonts, radius } from '../theme';
@@ -23,7 +24,7 @@ export default function Verbs() {
       <View style={{ paddingHorizontal: 20, gap: 10, paddingBottom: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 1, borderColor: t.border, paddingHorizontal: 14 }}>
           <Icon name="search" size={20} color={t.text3} />
-          <TextInput value={q} onChangeText={setQ} placeholder={`Buscar entre ${VERBS.length} verbos`} placeholderTextColor={t.text3} style={{ flex: 1, paddingVertical: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }} />
+          <TextInput {...FRENCH_INPUT} accessibilityLanguage={undefined} value={q} onChangeText={setQ} placeholder={`Buscar entre ${VERBS.length} verbos`} placeholderTextColor={t.text3} style={{ flex: 1, paddingVertical: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }} />
         </View>
         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
           {VERB_LEVELS.map((l) => (

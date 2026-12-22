@@ -53,6 +53,24 @@ export function TactileActionButton({ title, onPress, variant = 'accent', icon, 
   );
 }
 
+// ─── Campo de francês ─────────────────────────────────────
+// Todo campo onde o aluno escreve francês usa estas props (Le Canard 3, 7.9): o teclado em português não corrige,
+// não sugere ("mapa, maps" no lugar de "m'appelle") e não preenche sozinho. Campo em português segue normal.
+export const FRENCH_INPUT = { autoCorrect: false, spellCheck: false, autoComplete: 'off', importantForAutofill: 'no', textContentType: 'none', accessibilityLanguage: 'fr-FR' };
+
+// Inserir acento na posição do cursor (não no fim do texto).
+export function useCursorInsert(value, setValue) {
+  const sel = useRef({ start: (value || '').length, end: (value || '').length });
+  const onSelectionChange = (e) => { sel.current = e.nativeEvent.selection; };
+  const insert = (c) => {
+    const v = value || '';
+    const { start, end } = sel.current.start <= v.length ? sel.current : { start: v.length, end: v.length };
+    setValue(v.slice(0, start) + c + v.slice(end));
+    sel.current = { start: start + c.length, end: start + c.length };
+  };
+  return { onSelectionChange, insert };
+}
+
 // ─── FrenchDiacriticBar ───────────────────────────────────
 // Barra fixa de acentos acima do teclado. Toques de 44×44, rolagem lateral, Maiúscula liga e desliga (é → É).
 // Sem ela, quem não tem teclado francês erra por falta de tecla, não por falta de saber (Tesler).
@@ -69,7 +87,7 @@ export function FrenchDiacriticBar({ onInsert, style }) {
   return (
     <View style={[{ backgroundColor: t.surface2, borderTopWidth: 1, borderTopColor: t.border, paddingVertical: space(2) }, style]}>
       <ScrollView horizontal keyboardShouldPersistTaps="always" showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space(3), gap: space(2) }}>
-        {key(upper ? 'ABC' : 'abc', () => setUpper(!upper), upper ? 'Maiúsculas ligadas' : 'Maiúsculas desligadas', upper)}
+        {key('Maiúsculas', () => setUpper(!upper), upper ? 'Acentos em maiúscula, ligado' : 'Acentos em maiúscula, desligado', upper)}
         {DIACRITICS.map((c) => {
           const ch = upper ? c.toUpperCase() : c;
           return key(ch, () => onInsert && onInsert(ch), `Inserir ${ch}`);

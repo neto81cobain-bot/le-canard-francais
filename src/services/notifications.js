@@ -9,7 +9,13 @@ Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
 });
 
-export async function ensurePermission() {
+// `ask: false` só confere: o pedido do sistema só aparece depois da explicação do app (priming, 8.4),
+// nunca sozinho ao cair na home.
+export async function notifPermission() {
+  try { const p = await Notifications.getPermissionsAsync(); return { granted: !!p.granted, canAskAgain: p.canAskAgain !== false }; } catch { return { granted: false, canAskAgain: false }; }
+}
+
+export async function ensurePermission({ ask = true } = {}) {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'Lembretes',
@@ -18,6 +24,7 @@ export async function ensurePermission() {
   }
   const cur = await Notifications.getPermissionsAsync();
   if (cur.granted) return true;
+  if (!ask) return false;
   const req = await Notifications.requestPermissionsAsync();
   return req.granted;
 }
@@ -85,7 +92,7 @@ export async function scheduleReminders({ reminders = [], practicedToday, streak
     // the worried duck at 23h (only on days you haven't practised — it is re-planned whenever you study)
     if (worried) on.push({ id: 'worried', hour: 23, minute: 0, days: [0, 1, 2, 3, 4, 5, 6], kind: 'worried' });
     if (!on.length) return;
-    const ok = await ensurePermission();
+    const ok = await ensurePermission({ ask: false });
     if (!ok) return;
     let count = 0;
     for (let n = 0; n < 7; n++) {

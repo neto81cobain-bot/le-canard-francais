@@ -7,6 +7,9 @@ import { compareWords } from '../engine/exercises';
 import { markOffline, markOnline, isNetworkError } from './net';
 
 const STT_MODEL = 'whisper-large-v3-turbo';
+
+// Regra dura (Le Canard 3, 7.4): a IA não troca nome, número nem endereço do aluno.
+const PROTECT = 'REGRA OBRIGATÓRIA: nunca corrija, troque, traduza ou "melhore" nomes próprios (pessoas, cidades, lugares, marcas), números, datas ou endereços. Mantenha-os exatamente como o aluno escreveu, mesmo que pareçam errados.';
 const CHAT_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
 
 let override = { apiUrl: '', key: '' };
@@ -131,24 +134,28 @@ export async function evaluatePronunciation(uri, phrase) {
 }
 
 // ─── VOICE / TEXT TRANSLATION ─────────────────────────────
-export async function translateAudio(uri, direction = 'pt-fr') {
+// `names`: nomes que o reconhecimento de voz deve conhecer (o do aluno), para não virar "Ramon".
+export async function translateAudio(uri, direction = 'pt-fr', names = []) {
   const from = direction === 'pt-fr' ? 'pt' : 'fr';
-  const heard = await transcribe(uri, from);
+  const hint = names.length ? (from === 'pt' ? `Meu nome é ${names.join(' ')}.` : `Je m'appelle ${names.join(' ')}.`) : undefined;
+  const heard = await transcribe(uri, from, hint);
   if (!heard) return { heard: '', translation: '' };
   const tr = await translateText(heard, direction);
-  return { heard, translation: tr.translation || '', note: tr.note || '' };
+  return { heard, ...tr };
 }
 
 export async function translateText(text, direction = 'pt-fr') {
   const target = direction === 'pt-fr' ? 'francês da França' : 'português do Brasil';
   const res = await chat(
     [
-      { role: 'system', content: `Traduza para ${target}, de forma natural. Responda em JSON: {"translation": "...", "note": "observação curta em português sobre gramática ou uso (opcional)"}` },
+      { role: 'system', content: `Traduza para ${target}, de forma natural. ${PROTECT}
+Se o texto original tiver erro de digitação ou gramática, NÃO o esconda: devolva em "fixed" o texto original com só esses erros corrigidos (mesmo idioma, mesmo número de palavras sempre que possível) e explique a troca em "note". Se não houver erro, "fixed" é igual ao original.
+Responda em JSON: {"translation": "...", "fixed": "...", "note": "observação curta em português sobre gramática, uso ou registro (opcional)"}` },
       { role: 'user', content: text },
     ],
     { json: true, maxTokens: 400 }
   );
-  return res?.translation ? { translation: res.translation, note: res.note || '' } : { translation: '', note: '' };
+  return res?.translation ? { translation: res.translation, note: res.note || '', fixed: typeof res.fixed === 'string' ? res.fixed : text } : { translation: '', note: '', fixed: text };
 }
 
 // ─── CONVERSATION WITH LE CANARD ──────────────────────────
@@ -160,6 +167,7 @@ Regras:
 - Uma ou duas frases por vez, e faça uma pergunta para manter a conversa.
 - Se o aluno errar, corrija com gentileza no campo "correction" (em português), mostrando a forma certa.
 - Quando o objetivo for cumprido, despeça-se e marque "done": true.
+- ${PROTECT}
 Responda SEMPRE em JSON: {"reply": "...", "translation": "tradução da sua fala em português", "correction": "" , "done": false}`;
   const msgs = [{ role: 'system', content: system }, ...history.map((m) => ({ role: m.from === 'user' ? 'user' : 'assistant', content: m.from === 'user' ? m.text : JSON.stringify({ reply: m.text }) }))];
   const res = await chat(msgs, { json: true, maxTokens: 500 });
@@ -167,8 +175,8 @@ Responda SEMPRE em JSON: {"reply": "...", "translation": "tradução da sua fala
   return { reply: res.reply, translation: res.translation || '', correction: res.correction || '', done: !!res.done };
 }
 
-export async function transcribeFrench(uri) {
-  return transcribe(uri, 'fr');
+export async function transcribeFrench(uri, names = []) {
+  return transcribe(uri, 'fr', names.length ? `Je m'appelle ${names.join(' ')}.` : undefined);
 }
 
 // ─── WRITING CORRECTION (diary) ───────────────────────────
@@ -185,7 +193,7 @@ Responda SEMPRE em JSON:
  "errors": [{"wrong": "trecho errado", "right": "forma certa", "why": "explicação curta em português"}],
  "praise": "um elogio específico e curto em português",
  "tip": "uma dica prática em português para o próximo texto"}
-No máximo 6 erros, os mais importantes. Se o texto estiver em português, traduza-o em "corrected" e dê score baixo explicando que é para escrever em francês.`,
+No máximo 6 erros, os mais importantes. ${PROTECT} Se o texto estiver em português, traduza-o em "corrected" e dê score baixo explicando que é para escrever em francês.`,
       },
       { role: 'user', content: text },
     ],

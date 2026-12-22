@@ -1,11 +1,11 @@
 // Custom reminders: as many as you want, each with its own time, days and type of message.
 import React, { useState } from 'react';
-import { View, Text, Pressable, Switch, TextInput } from 'react-native';
+import { View, Text, Pressable, Switch, TextInput, Linking } from 'react-native';
 import { useStore } from '../store';
 import { useTheme, fonts, radius, elevation } from '../theme';
 import { T, Screen, Button, Sheet, Chip } from '../components/ui';
 import Duck from '../components/Duck';
-import { REMINDER_KINDS, defaultReminders, testReminder } from '../services/notifications';
+import { REMINDER_KINDS, defaultReminders, testReminder, ensurePermission, notifPermission } from '../services/notifications';
 import { usualHour, dueItems } from '../store/logic';
 import { Alert, toast } from '../services/dialog';
 
@@ -41,7 +41,16 @@ export default function Reminders() {
   const t = useTheme();
   const list = state.settings.reminders || defaultReminders(state.profile.reminder, state.settings.nightly);
   const [edit, setEdit] = useState(null);
-  const save = (next) => actions.setSettings({ reminders: next });
+  // Pedido de permissão no contexto (a pessoa acabou de ligar um lembrete). Negado: diz onde reativar, sem quebrar nada.
+  const save = async (next) => {
+    actions.setSettings({ reminders: next });
+    if (!next.some((r) => r.enabled)) return;
+    const ok = await ensurePermission({ ask: true });
+    if (ok) return;
+    const p = await notifPermission();
+    toast(p.canAskAgain ? 'Sem permissão, o lembrete não aparece. Ligue quando quiser.' : 'As notificações estão bloqueadas. Abra as configurações do Android para ligar.');
+    if (!p.canAskAgain) setTimeout(() => Linking.openSettings().catch(() => {}), 1200);
+  };
   const usual = usualHour(state.studyHours);
 
   const openNew = () => setEdit({ id: 'r' + Date.now(), enabled: true, hour: 20, minute: 0, days: [0, 1, 2, 3, 4, 5, 6], kind: 'smart', label: '', text: '', isNew: true });

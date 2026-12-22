@@ -92,7 +92,7 @@ function Effects() {
       due: dueItems(state.srs, Date.now(), 999).length,
       worried: state.settings.worriedPing !== false,
     });
-  }, [state.onboarded, state.profile.reminder, state.settings.notifStreak, state.settings.nightly, state.settings.reminders, state.settings.worriedPing, state.studyHours, state.streak.lastDay, state.streak.count, state.daily?.date]);
+  }, [state.onboarded, state.profile.reminder, state.settings.notifStreak, state.settings.nightly, state.settings.reminders, state.settings.worriedPing, state.studyHours, state.streak.lastDay, state.streak.count, state.daily?.date, state.notifAskedAt]);
 
   // Cloud sync: on open, when progress changes (throttled) and on background
   const sync = async (force) => {

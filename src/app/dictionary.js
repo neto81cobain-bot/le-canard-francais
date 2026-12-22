@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { FRENCH_INPUT } from '../components/kit';
 import { View, Text, TextInput, FlatList, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { useTheme, fonts, radius } from '../theme';
@@ -35,7 +36,7 @@ export default function Dictionary() {
       <View style={{ paddingHorizontal: 20, paddingBottom: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 1, borderColor: t.border, paddingHorizontal: 14 }}>
           <Icon name="search" size={20} color={t.text3} />
-          <TextInput value={q} onChangeText={setQ} placeholder="Buscar em francês ou português" placeholderTextColor={t.text3} style={{ flex: 1, paddingVertical: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }} />
+          <TextInput {...FRENCH_INPUT} accessibilityLanguage={undefined} value={q} onChangeText={setQ} placeholder="Buscar em francês ou português" placeholderTextColor={t.text3} style={{ flex: 1, paddingVertical: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }} />
         </View>
         <T v="caption" style={{ marginTop: 8 }}>{list.length} palavras · a barra mostra a força da memória</T>
       </View>

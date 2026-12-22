@@ -12,6 +12,8 @@ import { Header, T } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { Confetti, AccentBar } from '../../components/extras';
+import { FRENCH_INPUT, useCursorInsert } from '../../components/kit';
+import { nameTokens, nameSuggestions, replaceWord } from '../../services/protect';
 import { Waveform } from '../../components/Exercises';
 import { SCENARIOS } from '../../content/extras';
 import { useRecorder } from '../../services/recorder';
@@ -29,10 +31,12 @@ export default function Conversation() {
   const insets = useSafeAreaInsets();
   const [msgs, setMsgs] = useState(() => (sc ? [{ from: 'bot', text: sc.opener, pt: '' }] : []));
   const [text, setText] = useState('');
+  const cur_ins = useCursorInsert(text, setText); // acento entra onde está o cursor
+  const names = nameTokens(state.profile.name, state.auth?.name);
+  const [heardFix, setHeardFix] = useState([]);
   const [busy, setBusy] = useState(false);
   const [showPt, setShowPt] = useState({});
   const [done, setDone] = useState(false);
-  const [kb, setKb] = useState(false);
   const scroll = useRef(null);
   const ai = aiAvailable();
   const online = useOnline();
@@ -76,10 +80,13 @@ export default function Conversation() {
     onDone: async ({ uri }) => {
       setBusy(true);
       try {
-        const heard = await transcribeFrench(uri);
+        const heard = await transcribeFrench(uri, names);
         setBusy(false);
-        if (heard) send(heard);
-        else Alert.alert('Não ouvi nada', 'Fale um pouco mais alto e perto do microfone.');
+        if (!heard) return Alert.alert('Não ouvi nada', 'Fale um pouco mais alto e perto do microfone.');
+        // Nome parecido com o seu mas diferente ("Ramon")? Não manda: mostra o que ouviu, com a troca a um toque.
+        const sug = nameSuggestions(heard, names);
+        if (sug.length) { setText(heard); setHeardFix(sug); }
+        else send(heard);
       } catch (e) {
         setBusy(false);
         if (e?.offline) toast('Sem internet. Para falar com o Canard é preciso conexão.');
@@ -168,8 +175,8 @@ export default function Conversation() {
           <TextInput
             value={text}
             onChangeText={setText}
-            onFocus={() => setKb(true)}
-            onBlur={() => setKb(false)}
+            {...FRENCH_INPUT}
+            onSelectionChange={cur_ins.onSelectionChange}
             placeholder="Responda em francês…"
             placeholderTextColor={t.text3}
             onSubmitEditing={() => send(text)}
@@ -185,7 +192,19 @@ export default function Conversation() {
             </Pressable>
           )}
         </View>
-        {kb ? <AccentBar onInsert={(c) => setText(text + c)} /> : null}
+        {heardFix.length ? (
+          <View style={{ gap: 6 }}>
+            <T v="caption">Você disse (o que o Canard ouviu). Confira antes de enviar:</T>
+            {heardFix.map((s) => (
+              <Pressable key={s.wrong} onPress={() => { setText(replaceWord(text, s.wrong, s.right)); setHeardFix(heardFix.filter((x) => x !== s)); }} accessibilityRole="button" accessibilityLabel={`Ouvi ${s.wrong}. Trocar por ${s.right}`}
+                style={{ alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 22, backgroundColor: t.primarySoft }}>
+                <Icon name="edit" size={14} color={t.link} />
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.link }}>Ouvi “{s.wrong}”. É “{s.right}”?</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+        <AccentBar onInsert={cur_ins.insert} />
         <MicGate rec={rec} />
       </View>
     </KeyboardAwareView>

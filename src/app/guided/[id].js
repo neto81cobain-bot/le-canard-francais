@@ -10,6 +10,7 @@ import { T, Button, Header } from '../../components/ui';
 import Duck from '../../components/Duck';
 import Icon from '../../components/Icon';
 import { AudioButton, AccentBar, SpeakableText } from '../../components/extras';
+import { FRENCH_INPUT, useCursorInsert } from '../../components/kit';
 import { KeyboardAwareView } from '../../components/keyboard';
 import { GUIDED } from '../../content/guided';
 import { checkSentence, compareWords } from '../../engine/exercises';
@@ -43,6 +44,7 @@ export default function GuidedConversation() {
   const [turn, setTurn] = useState(0);
   const [msgs, setMsgs] = useState(() => (g ? [{ from: 'bot', fr: g.turns[0].fr, pt: g.turns[0].pt }] : []));
   const [text, setText] = useState('');
+  const cur_ins = useCursorInsert(text, setText); // acento entra onde está o cursor
   const [res, setRes] = useState(null);
   const [tries, setTries] = useState(0);
   const [score, setScore] = useState(0);
@@ -182,12 +184,13 @@ export default function GuidedConversation() {
               placeholder="Responda em francês…"
               placeholderTextColor={t.text3}
               autoCapitalize="sentences"
-              autoCorrect={false}
+              {...FRENCH_INPUT}
+              onSelectionChange={cur_ins.onSelectionChange}
               onSubmitEditing={check}
               returnKeyType="send"
               style={{ backgroundColor: t.surface, borderRadius: 14, padding: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text, borderWidth: 1.5, borderColor: t.inputBorder }}
             />
-            <AccentBar onInsert={(c) => setText(text + c)} />
+            <AccentBar onInsert={cur_ins.insert} />
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <Button title="Não sei" variant="secondary" small style={{ flex: 1 }} onPress={reveal} />
               <Button title="Verificar" small style={{ flex: 2 }} disabled={!text.trim()} onPress={check} />

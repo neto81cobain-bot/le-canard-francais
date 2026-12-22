@@ -14,6 +14,7 @@ import { Appear } from '../../components/extras';
 import { NightCard } from '../../components/Home';
 import { HeroLessonCard, DailyGoalRingCard, IllustrationListRow, useLargeText } from '../../components/kit';
 import UpdateBanner, { useUpdateState, UpdatePendingBadge } from '../../components/UpdateBanner';
+import NotificationPrimer from '../../components/NotificationPrimer';
 import { SceneIllustration, DuckIllustration, MotifIcon } from '../../components/art/illustration';
 import { artFor } from '../../components/art/motifs';
 import { avatarOf } from '../../services/photo';
@@ -200,6 +201,7 @@ export default function Learn() {
           <Text style={[type.label, { color: t.link }]}>Ver a trilha completa</Text>
         </Pressable>
       </ScrollView>
+      <NotificationPrimer />
     </View>
   );
 }

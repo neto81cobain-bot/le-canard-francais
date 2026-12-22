@@ -10,6 +10,7 @@ import { Sheet } from './ui';
 import Icon from './Icon';
 import { TactileActionButton } from './kit';
 import { DuckIllustration } from './art/illustration';
+import { aiAvailable } from '../services/ai';
 
 export default function MicGate({ rec, fallback, fallbackLabel = 'Seguir sem falar' }) {
   const t = useTheme();
@@ -25,7 +26,10 @@ export default function MicGate({ rec, fallback, fallbackLabel = 'Seguir sem fal
         <View style={{ alignItems: 'center', gap: space(3) }}>
           <DuckIllustration mood="listening" accessory="headphones" size={120} />
           <Text style={[type.body, { color: t.text, textAlign: 'center' }]}>O Canard precisa ouvir você para comparar sua pronúncia com a frase em francês.</Text>
-          <Text style={[type.small, { color: t.text2, textAlign: 'center' }]}>A gravação só acontece enquanto o botão está ativo e não fica guardada.</Text>
+          {/* A verdade do fluxo atual (7.4): com IA, o áudio sai do celular para ser avaliado; sem IA, não sai. */}
+          <Text style={[type.small, { color: t.text2, textAlign: 'center' }]}>
+            {aiAvailable() ? 'Grava só enquanto o botão está ativo. Para dar a nota, o áudio vai para a IA configurada e não fica guardado no app.' : 'Grava só enquanto o botão está ativo. Sem IA configurada, o áudio fica no celular, só para você comparar com o modelo.'}
+          </Text>
           <TactileActionButton title="Permitir microfone" icon="mic" onPress={() => rec.allow()} style={{ alignSelf: 'stretch', marginTop: space(2) }} />
           {link('Agora não', () => { close(); fallback && fallback(); })}
         </View>
