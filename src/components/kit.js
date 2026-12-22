@@ -7,6 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { useRef, useEffect, useState } from 'react';
 import { View, Text, Animated, ScrollView, Pressable, useColorScheme, useWindowDimensions } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, fonts, radius, type, tnum, motion, space, palettes } from '../theme';
 import { a11y } from '../services/a11y';
@@ -27,7 +28,8 @@ export function useLargeText() {
 // ─── TactileActionButton ──────────────────────────────────
 // 52 de altura, degrau de 3 embaixo (o "ledge"). Ao apertar o botão desce 3 e o degrau some: retorno em < 100 ms
 // sem depender de animação (Doherty). accent = laranja com tinta escura (8.3:1); primary = canard.
-export function TactileActionButton({ title, onPress, variant = 'accent', icon, disabled, loading, style, accessibilityHint, testID }) {
+// Regra de ação (roadmap 2.6): menta é o padrão; laranja (accent) só para gravação e destaque explícito.
+export function TactileActionButton({ title, onPress, variant = 'primary', icon, disabled, loading, style, accessibilityHint, testID }) {
   const t = useTheme();
   const v = { accent: t.btn.accent, primary: t.btn.primary, secondary: { bg: t.surface, ledge: t.borderStrong, fg: t.text, border: t.borderStrong }, success: t.btn.success, danger: t.btn.danger }[variant] || t.btn.accent;
   const off = disabled || loading;
@@ -129,7 +131,7 @@ export function PillProgressBar({ value = 0, color, track, height = 8, label, ac
 // ─── HeroLessonCard ───────────────────────────────────────
 // O único destaque da tela Aprender: unidade, lição, progresso e o botão laranja. A ilustração entra pelo slot `art`
 // (cena no traço do pato, Fase 2). Fundo canard suave: o cartão se destaca por cor, não por sombra.
-export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel, art, cta = 'Continuar', onPress, style }) {
+export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel, segments, art, cta = 'Continuar', onPress, style }) {
   const t = useTheme();
   const large = useLargeText();
   return (
@@ -142,7 +144,19 @@ export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel,
         </View>
         {art && !large ? <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: 96, height: 96 }}>{art}</View> : null}
       </View>
-      <PillProgressBar value={progress} label={progressLabel} track={t.mode === 'dark' ? t.surface3 : t.surface} accessibilityLabel={`Progresso da unidade${progressLabel ? `: ${progressLabel}` : ''}`} />
+      {segments ? (
+        // Mesma barra segmentada do exercício (5.5): um segmento por lição, rótulo "1 de 6".
+        <View accessibilityRole="progressbar" accessibilityLabel={`Progresso da unidade: ${progressLabel}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
+          <View style={{ flex: 1, flexDirection: 'row', gap: 4 }}>
+            {Array.from({ length: segments }, (_, i) => (
+              <View key={i} style={{ flexGrow: 1, flexBasis: 0, height: 6, borderRadius: 3, backgroundColor: i < Math.round(progress * segments) ? t.primary : t.progressTrack }} />
+            ))}
+          </View>
+          <Text style={[type.small, tnum, { color: t.text2 }]}>{progressLabel}</Text>
+        </View>
+      ) : (
+        <PillProgressBar value={progress} label={progressLabel} track={t.mode === 'dark' ? t.surface3 : t.surface} accessibilityLabel={`Progresso da unidade${progressLabel ? `: ${progressLabel}` : ''}`} />
+      )}
       <TactileActionButton title={cta} icon="play" onPress={onPress} accessibilityHint={title} />
     </View>
   );
@@ -150,18 +164,24 @@ export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel,
 
 // ─── DailyGoalRingCard ────────────────────────────────────
 // Meta do dia num anel de 56 + ofensiva. Meta batida: anel verde + check + texto (não só cor).
-export function DailyGoalRingCard({ xp = 0, goal = 20, streak = 0, streakToday = false, onPress, style }) {
+export function DailyGoalRingCard({ xp = 0, goal = 20, streak = 0, streakToday = false, minutes, pace, onAdjust, onPress, style }) {
   const t = useTheme();
   const v = Math.max(0, Math.min(1, goal ? xp / goal : 0));
   const hit = v >= 1;
   const S = 56, SW = 6, R = (S - SW) / 2, C = 2 * Math.PI * R;
+  // O anel anima quando o XP entra (5.5 P0): 600 ms; com "Reduzir animações", pula direto.
+  const ringV = useRef(new Animated.Value(v)).current;
+  useEffect(() => {
+    if (a11y.reduceMotion) ringV.setValue(v);
+    else Animated.timing(ringV, { toValue: v, duration: 600, easing: motion.standard, useNativeDriver: false }).start();
+  }, [v]);
   const ringColor = hit ? t.success : t.xp;
   const large = useLargeText(); // fonte grande: o texto desce para a linha de baixo, o anel e a chama ficam em cima
   const ring = (
     <View style={{ width: S, height: S, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={S} height={S} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
         <Circle cx={S / 2} cy={S / 2} r={R} stroke={t.surface3} strokeWidth={SW} fill="none" />
-        <Circle cx={S / 2} cy={S / 2} r={R} stroke={ringColor} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${C * v} ${C}`} />
+        <AnimatedCircle cx={S / 2} cy={S / 2} r={R} stroke={ringColor} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${C} ${C}`} strokeDashoffset={ringV.interpolate({ inputRange: [0, 1], outputRange: [C, 0] })} />
       </Svg>
       {hit ? <Icon name="check" size={22} color={t.successText} stroke={3} /> : <Text maxFontSizeMultiplier={1.2} style={[type.label, tnum, { color: t.text }]}>{Math.round(v * 100)}%</Text>}
     </View>
@@ -169,7 +189,13 @@ export function DailyGoalRingCard({ xp = 0, goal = 20, streak = 0, streakToday =
   const text = (
     <View style={large ? null : { flex: 1, minWidth: 0 }}>
       <Text style={[type.cardTitle, { color: t.text }]}>{hit ? 'Meta do dia batida' : 'Meta do dia'}</Text>
-      <Text style={[type.small, tnum, { color: t.text2 }]}>{xp} de {goal} XP</Text>
+      <Text style={[type.small, tnum, { color: t.text2 }]}>{xp} de {goal} XP{!hit && minutes ? ` · ~${Math.max(1, Math.round(minutes * (1 - v)))} min` : ''}</Text>
+      {pace ? (
+        <Text style={[type.caption, { color: t.text3 }]}>
+          Seu ritmo: {pace}{onAdjust ? ' · ' : ''}
+          {onAdjust ? <Text onPress={onAdjust} accessibilityRole="link" style={{ color: t.link, fontFamily: fonts.bodyBold }}>Ajustar</Text> : null}
+        </Text>
+      ) : null}
     </View>
   );
   const flame = (

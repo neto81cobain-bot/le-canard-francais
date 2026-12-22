@@ -51,7 +51,7 @@ export function DepartureBoard({ line, unit, title, goal, done, total, cta, onPr
           ))}
         </View>
       </View>
-      <Button title={cta} variant="accent" onPress={onPress} style={{ marginTop: 16 }} />
+      <Button title={cta} variant="primary" onPress={onPress} style={{ marginTop: 16 }} />
     </View>
   );
 }

@@ -47,6 +47,11 @@ export const LEAGUES = [
 
 // ─── STREAK ────────────────────────────────────────────────
 // A day counts when the daily goal (in XP) is reached.
+// Nome do ritmo escolhido no onboarding: a meta diz de onde veio (7.7).
+export function paceLabel(minutes = 10) {
+  return { 5: 'tranquilo', 10: 'regular', 15: 'sério', 20: 'intenso' }[minutes] || 'regular';
+}
+
 export function goalXP(minutes = 10) {
   return { 5: 30, 10: 50, 15: 80, 20: 120 }[minutes] || 50;
 }

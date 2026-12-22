@@ -143,6 +143,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
 
   useEffect(() => {
     actions.set({ inLesson: true });
+    actions.startSession();
     return () => {
       stopSpeaking();
       actions.set({ inLesson: false });
@@ -228,7 +229,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
     } else if (ex.fromMistake) {
       actions.clearMistake(ex.fromMistake);
     }
-    if (ok) fx.correct();
+    if (ok) { fx.correct(); actions.prepayXP(1); }
     else { fx.wrong(); shake(); }
     const a = audioFor(ex);
     if (a && ok && state.settings.autoAudio && !timed) setTimeout(() => speak(a), 250);

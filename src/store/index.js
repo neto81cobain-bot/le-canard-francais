@@ -194,6 +194,10 @@ export function StoreProvider({ children, fallback = null }) {
       })),
 
     addXP: (amount) => update((s) => applyXP(s, amount)),
+    // 5.5 P0: estudar move a meta NA HORA. Cada acerto adianta 1 XP; o fim da sessão credita só o resto
+    // (xp − adiantado), então o total é o mesmo de antes. Sair no meio mantém o que já foi adiantado.
+    startSession: () => update((s) => (s.sessionPrepaid ? { ...s, sessionPrepaid: 0 } : s)),
+    prepayXP: (n = 1) => update((s) => ({ ...applyXP(s, n), sessionPrepaid: (s.sessionPrepaid || 0) + n })),
     markKind: (kind) => update((s) => ((s.daily.kinds || []).includes(kind) ? s : { ...s, daily: { ...s.daily, kinds: [...(s.daily.kinds || []), kind] } })),
 
     // Called after every answered exercise.
@@ -264,7 +268,8 @@ export function StoreProvider({ children, fallback = null }) {
 
     finishSession: ({ lessonId, unitTestId, correct, total, seconds, xp, perfect, kind, bankKey }) =>
       update((s) => {
-        let next = applyXP(s, xp);
+        let next = applyXP(s, Math.max(0, (xp || 0) - (s.sessionPrepaid || 0)));
+        next.sessionPrepaid = 0;
         const pct = total ? Math.round((correct / total) * 100) : 0;
         const stars = pct >= 95 ? 3 : pct >= 80 ? 2 : pct >= 50 ? 1 : 0;
         next.stats = {
