@@ -42,7 +42,7 @@ for (const theme of ['light', 'dark']) {
     await pg.evaluate((s) => localStorage.setItem('lcf2_state_v1', JSON.stringify(s)), { ...SEED, settings: { theme } });
     for (const r of ROUTES) {
       await pg.goto(`http://localhost:${port}${r}`, { waitUntil: 'networkidle' }).catch(() => {});
-      await pg.waitForTimeout(1200);
+      await pg.waitForTimeout(r === ROUTES[0] ? 3500 : 1200);
       const name = `${(r.replace(/[/?=&]+/g, '_').replace(/^_/, '') || 'hoje')}-${theme}-${scale}x.png`;
       await pg.screenshot({ path: path.join(out, name) });
     }

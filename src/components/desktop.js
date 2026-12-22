@@ -33,18 +33,18 @@ export function useFocusMode() {
 }
 
 const MAIN = [
-  { key: 'index', label: 'Aprender', icon: 'home', href: '/' },
+  { key: 'index', label: 'Hoje', icon: 'home', href: '/' },
   { key: 'praticar', label: 'Praticar', icon: 'dumbbell', href: '/praticar' },
   { key: 'falar', label: 'Falar', icon: 'mic', href: '/falar' },
-  { key: 'liga', label: 'Clube', icon: 'trophy', href: '/liga' },
+  { key: 'ler', label: 'Ler', icon: 'book', href: '/ler' },
   { key: 'perfil', label: 'Perfil', icon: 'user', href: '/perfil' },
 ];
 const MORE = [
-  { key: 'library', label: 'Biblioteca', emoji: '📚', href: '/library' },
+  { key: 'liga', label: 'Clube', emoji: '🏆', href: '/liga' },
   { key: 'stories', label: 'Histórias', emoji: '📖', href: '/stories' },
   { key: 'grammar', label: 'Gramática', emoji: '📐', href: '/grammar' },
   { key: 'verbs', label: 'Verbos', emoji: '🔤', href: '/verbs' },
-  { key: 'dictionary', label: 'Dicionário', emoji: '🔎', href: '/dictionary' },
+  { key: 'dictionary', label: 'Minhas palavras', emoji: '🔎', href: '/dictionary' },
   { key: 'mistakes', label: 'Meus erros', emoji: '🩹', href: '/mistakes' },
   { key: 'shop', label: 'Loja', emoji: '🛍️', href: '/shop' },
   { key: 'settings', label: 'Configurações', emoji: '⚙️', href: '/settings' },
@@ -87,8 +87,7 @@ export function Sidebar() {
       <Pressable onPress={() => go('/')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 8, marginBottom: 22, cursor: 'pointer' }}>
         <Duck size={44} head noBadge />
         <View>
-          <Text style={{ fontFamily: fonts.display, fontSize: fs.opt, color: t.mode === 'dark' ? t.text : palette.navy, lineHeight: 24 }}>Le canard</Text>
-          <Text style={{ fontFamily: fonts.display, fontSize: fs.opt, color: t.mode === 'dark' ? t.accent : palette.red, lineHeight: 24 }}>français</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: fs.opt, color: t.mode === 'dark' ? t.text : palette.navy, lineHeight: 24 }}>Le Canard</Text>
         </View>
       </Pressable>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 4 }} style={{ flex: 1 }}>
