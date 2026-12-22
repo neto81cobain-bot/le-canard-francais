@@ -124,7 +124,7 @@ export default function Translate() {
       <View style={{ ...elevation(t, 1), flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 20, marginBottom: 10, backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 10 }}>
         <Text style={{ flex: 1, textAlign: 'center', fontFamily: fonts.bodyHeavy, color: t.text }}>{from}</Text>
         <Pressable onPress={() => setDir(dir === 'pt-fr' ? 'fr-pt' : 'pt-fr')} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Inverter idiomas">
-          <Icon name="swap" size={20} color="#fff" />
+          <Icon name="swap" size={20} color={t.heroText} />
         </Pressable>
         <Text style={{ flex: 1, textAlign: 'center', fontFamily: fonts.bodyHeavy, color: t.text }}>{to}</Text>
       </View>
@@ -188,7 +188,7 @@ export default function Translate() {
                   </Pressable>
                 </View>
                 <View style={{ alignSelf: 'flex-start', maxWidth: '90%', backgroundColor: t.hero, borderRadius: 18, borderBottomLeftRadius: 4, padding: 14, gap: 8 }}>
-                  <Text style={{ fontFamily: item.dir === 'pt-fr' ? fonts.displayItalic : fonts.bodyBold, fontSize: 20, color: '#fff' }}>{item.translation}</Text>
+                  <Text style={{ fontFamily: item.dir === 'pt-fr' ? fonts.displayItalic : fonts.bodyBold, fontSize: 20, color: t.heroText }}>{item.translation}</Text>
                   {item.note ? (
                     <View style={{ flexDirection: 'row', gap: 6 }}>
                       <Icon name="info" size={16} color={t.heroText} />
@@ -200,7 +200,7 @@ export default function Translate() {
                     <AudioButton text={item.fr} size={30} slow />
                     <View style={{ flex: 1 }} />
                     <Pressable onPress={() => { actions.toggleSaved({ fr: item.fr, pt: item.pt }); toast(saved ? 'Tirei de Minhas palavras' : 'Salvo em Minhas palavras'); }} hitSlop={12} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="button" accessibilityLabel={saved ? 'Tirar de Minhas palavras' : 'Salvar em Minhas palavras'}>
-                      <Icon name="bookmark" size={22} color="#fff" fill={saved ? '#fff' : 'none'} />
+                      <Icon name="bookmark" size={22} color={t.heroText} fill={saved ? t.heroText : 'none'} />
                     </Pressable>
                   </View>
                 </View>
@@ -237,7 +237,7 @@ export default function Translate() {
               <ActivityIndicator color={t.link} style={{ width: 52 }} />
             ) : text.trim() ? (
               <Pressable onPress={sendText} accessibilityRole="button" accessibilityLabel="Traduzir" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="send" size={22} color="#fff" />
+                <Icon name="send" size={22} color={t.heroText} />
               </Pressable>
             ) : (
               <Pressable accessibilityRole="button" accessibilityLabel={rec.recording ? 'Parar gravação' : 'Falar a frase'} onPress={() => (!online && !rec.recording ? toast('A tradução por voz precisa de internet. Digite a frase que eu guardo para depois!') : rec.recording ? rec.stop() : rec.start())} style={{ width: 52, height: 52, borderRadius: 26, opacity: online ? 1 : 0.5, backgroundColor: rec.recording ? t.error : t.hero, alignItems: 'center', justifyContent: 'center' }}>

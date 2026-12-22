@@ -150,7 +150,7 @@ export default function Conversation() {
           ) : (
             <View key={i} style={{ alignSelf: 'flex-end', maxWidth: '82%', gap: 4 }}>
               <View style={{ backgroundColor: t.hero, borderRadius: 18, borderBottomRightRadius: 4, padding: 12 }}>
-                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: '#fff' }}>{m.text}</Text>
+                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: t.heroText }}>{m.text}</Text>
               </View>
               {m.correction ? (
                 <View style={{ borderLeftWidth: 2, borderLeftColor: t.text, paddingLeft: 12, paddingVertical: 2, flexDirection: 'row', gap: 6 }}>
@@ -184,7 +184,7 @@ export default function Conversation() {
           />
           {text.trim() ? (
             <Pressable onPress={() => send(text)} accessibilityRole="button" accessibilityLabel="Enviar" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="send" size={22} color="#fff" />
+              <Icon name="send" size={22} color={t.heroText} />
             </Pressable>
           ) : (
             <Pressable accessibilityRole="button" accessibilityLabel={rec.recording ? 'Parar gravação' : 'Falar a frase'} disabled={busy} onPress={() => (rec.recording ? rec.stop() : rec.start())} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: rec.recording ? t.error : t.hero, alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.5 : 1 }}>

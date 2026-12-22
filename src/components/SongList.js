@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, Pressable, Linking } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, radius, elevation } from '../theme';
+import { useTheme, radius, elevation, ART } from '../theme';
 import { T, Chip, Button, Sheet } from './ui';
 import Icon from './Icon';
 import { AudioButton } from './extras';
@@ -62,10 +62,10 @@ export function SongList({ tier }) {
                   
                   <T v="small" color={t.text} style={{ flex: 1 }}>{s.tip}</T>
                 </View>
-                <Button title="Treinar as palavras da música" icon="target" small color="#9E3D5B" onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'song', key: s.id } })} />
+                <Button title="Treinar as palavras da música" icon="target" small color={ART.practice.mix} onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'song', key: s.id } })} />
                 <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <Button title="YouTube" icon="play" small style={{ flex: 1 }} color="#B5442F" onPress={() => listen(s, 'yt')} />
-                  <Button title="Spotify" icon="play" small style={{ flex: 1 }} color="#1DB954" onPress={() => listen(s, 'spotify')} />
+                  <Button title="YouTube" icon="play" small style={{ flex: 1 }} color={ART.brands.youtube} onPress={() => listen(s, 'yt')} />
+                  <Button title="Spotify" icon="play" small style={{ flex: 1 }} color={ART.brands.spotify} onPress={() => listen(s, 'spotify')} />
                 </View>
               </View>
             ) : null}

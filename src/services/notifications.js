@@ -2,6 +2,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { DAILY_PHRASES } from '../content/extras';
+import { pl } from './plural';
 
 const dayIdx = (d) => Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
 
@@ -56,22 +57,22 @@ function contentFor(r, night, { practicedToday, streakCount, due }) {
     case 'worried': {
       if (today && practicedToday) return null;
       const [title, body] = WORRIED[dayIdx(d) % WORRIED.length];
-      return { title, body: streakCount > 0 ? `${body} Sua ofensiva de ${streakCount} dias continua com uma lição. 🔥` : body };
+      return { title, body: streakCount > 0 ? `${body} Sua ofensiva de ${pl(streakCount, 'dia', 'dias')} continua com uma lição. 🔥` : body };
     }
     case 'custom':
       return { title: r.label || 'Le canard français 🦆', body: r.text || 'Hora do francês!' };
     case 'phrase':
       return { title: `${ph.emoji || '💬'} Frase do dia`, body: `“${ph.fr}” — ${ph.meaning}` };
     case 'review':
-      return { title: '🔁 Hora de revisar', body: due ? `${due} palavras estão quase esquecidas. 2 minutinhos resolvem!` : 'Uma revisão rápida mantém tudo fresquinho na memória.' };
+      return { title: '🔁 Hora de revisar', body: due ? `${pl(due, 'palavra', 'palavras')} estão quase esquecidas. 2 minutinhos resolvem!` : 'Uma revisão rápida mantém tudo fresquinho na memória.' };
     case 'streak':
       if (today && practicedToday) return null;
-      return { title: streakCount > 0 ? `🔥 ${streakCount} dias seguidos. Hoje também?` : '🔥 Comece uma ofensiva hoje', body: 'Uma lição rápida já conta. Bora? 🦆' };
+      return { title: streakCount > 0 ? `🔥 ${pl(streakCount, 'dia', 'dias')} seguidos. Hoje também?` : '🔥 Comece uma ofensiva hoje', body: 'Uma lição rápida já conta. Bora? 🦆' };
     default: // smart
       if (today && !practicedToday) {
         return {
-          title: r.usual ? '⏰ Seu horário de francês!' : streakCount > 0 ? `🔥 ${streakCount} dias seguidos. Hoje também conta.` : '🌙 Ainda dá tempo de estudar hoje',
-          body: `${due ? `${due} palavras esperando revisão. ` : ''}5 minutinhos e pronto. 🦆`,
+          title: r.usual ? '⏰ Seu horário de francês!' : streakCount > 0 ? `🔥 ${pl(streakCount, 'dia', 'dias')} seguidos. Hoje também conta.` : '🌙 Ainda dá tempo de estudar hoje',
+          body: `${due ? `${pl(due, 'palavra', 'palavras')} esperando revisão. ` : ''}5 minutinhos e pronto. 🦆`,
         };
       }
       if (today) return { title: '🌙 Mandou bem hoje!', body: `Frase para dormir pensando: “${ph.fr}” — ${ph.meaning}` };

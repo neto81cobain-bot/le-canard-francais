@@ -16,6 +16,7 @@ import TierTabs from '../../components/TierTabs';
 import { GUIDED } from '../../content/guided';
 import { TIERS, CEFR, tierOf, userLevel, levelOpen, unlockAt } from '../../content/levels';
 import AiOffBanner from '../../components/AiOffBanner';
+import { FeatureSeal } from '../../components/kit';
 import { toast } from '../../services/dialog';
 
 const SC_TIERS = TIERS.map((x) => ({ ...x, level: x.levels[0] }));
@@ -48,6 +49,7 @@ export default function Speak() {
           (Fitts), com dois anéis suaves que dizem "toque aqui". A frase explica o que acontece depois do toque. */}
       <View style={{ ...elevation(t, 1), marginTop: 20, borderRadius: radius.xl, backgroundColor: t.surface, paddingVertical: 28, paddingHorizontal: 22, alignItems: 'center' }}>
         <Eyebrow color={t.link}>Avaliação de fala</Eyebrow>
+        <FeatureSeal needsAi style={{ alignSelf: 'center', marginTop: 8 }} />
         <Tap
           onPress={() => router.push('/speak')}
           scaleTo={0.95}
@@ -65,12 +67,14 @@ export default function Speak() {
       </View>
 
       <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, overflow: 'hidden' }}>
-        <Row icon="swap" title="Falar e traduzir" subtitle="PT ⇄ FR por voz" onPress={() => router.push('/translate')} />
-        <Row icon="wave" title="Mapa de sons" subtitle="U × OU, nasais, É × È… com dica de boca" onPress={() => router.push('/sounds')} />
-        <Row icon="chat" title="Conversas guiadas" subtitle={`${GUIDED.length} diálogos, sem IA, funciona offline`} onPress={() => router.push('/guided')} last />
+        {/* Selo em todo item (7.2): sem chave, o toque leva ao fluxo de ativação, não a uma tela quebrada. */}
+        <Row icon="swap" title="Falar e traduzir" subtitle="PT ⇄ FR por voz ou texto" right={<FeatureSeal needsAi />} onPress={() => router.push(ai ? '/translate' : '/ia')} />
+        <Row icon="wave" title="Mapa de sons" subtitle="U × OU, nasais, É × È… com dica de boca" right={<FeatureSeal />} onPress={() => router.push('/sounds')} />
+        <Row icon="chat" title="Conversas guiadas" subtitle={`${GUIDED.length} diálogos com roteiro`} right={<FeatureSeal />} onPress={() => router.push('/guided')} last />
       </View>
 
       <Section title="Sons do francês" />
+      <FeatureSeal style={{ marginBottom: 8 }} />
       <View style={{ ...elevation(t, 1), borderRadius: radius.lg, backgroundColor: t.surface, paddingHorizontal: 16 }}>
       {SOUNDS.map((s, i) => {
         const best = state.soundBest?.[s.id];
@@ -85,6 +89,7 @@ export default function Speak() {
       </View>
 
       <Section title="Conversa com o Canard" />
+      <FeatureSeal needsAi style={{ marginBottom: 8 }} />
       <T v="small" style={{ marginBottom: 16 }}>Situações reais: você fala, o Canard responde e corrige com gentileza.</T>
       <TierTabs tiers={SC_TIERS} value={scTier} onChange={setScTier} counts={Object.fromEntries(SC_TIERS.map((x) => [x.id, SCENARIOS.filter((s) => tierOf(s.level).id === x.id).length]))} />
       <View style={{ height: 8 }} />
@@ -93,7 +98,7 @@ export default function Speak() {
       {scList.map((s) => {
         const open = levelOpen(s.level, state);
         return (
-          <Tap key={s.id} scaleTo={0.97} accessibilityLabel={`${s.title}, nível ${s.level}${open ? '' : ', bloqueada'}`} onPress={() => (open ? router.push({ pathname: '/conversation/[id]', params: { id: s.id } }) : toast(`Libera no nível ${unlockAt(s.level)}`))} style={{ ...elevation(t, 1), width: 196, minHeight: 196, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, gap: 12 }}>
+          <Tap key={s.id} scaleTo={0.97} accessibilityLabel={`${s.title}, nível ${s.level}${open ? '' : ', bloqueada'}`} onPress={() => (!open ? toast(`Libera no nível ${unlockAt(s.level)}`) : !ai ? router.push('/ia') : router.push({ pathname: '/conversation/[id]', params: { id: s.id } }))} style={{ ...elevation(t, 1), width: 196, minHeight: 196, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, gap: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
               <View style={{ opacity: open ? 1 : 0.45 }}><MotifIcon name={artFor(s).motif} size={56} plate /></View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, height: 26, borderRadius: 13, backgroundColor: open ? t.skySoft : t.surface2 }}>

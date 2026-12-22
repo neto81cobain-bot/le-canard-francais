@@ -10,10 +10,11 @@ import Duck from '../components/Duck';
 import { Alert } from '../services/dialog';
 import RuleStats from '../components/RuleStats';
 import { MISTAKE_GROUPS, mistakeGroupOf } from '../engine/exercises';
+import { pl } from '../services/plural';
 
 const ago = (ts) => {
   const d = Math.floor((Date.now() - (ts || 0)) / 86400000);
-  return d <= 0 ? 'hoje' : d === 1 ? 'ontem' : `há ${d} dias`;
+  return d <= 0 ? 'hoje' : d === 1 ? 'ontem' : `há ${pl(d, 'dia', 'dias')}`;
 };
 
 export default function Mistakes() {

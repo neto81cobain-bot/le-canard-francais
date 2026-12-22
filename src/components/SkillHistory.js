@@ -2,16 +2,16 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts } from '../theme';
+import { useTheme, fonts, ART } from '../theme';
 import { T } from './ui';
 
 const SKILLS = [
-  ['xp', 'XP', '#8A5A14'],
-  ['listen', 'Escuta', '#22606B'],
-  ['written', 'Escrita', '#3D7A4E'],
-  ['spoken', 'Fala', '#B5442F'],
-  ['lessons', 'Lições', '#0B4A50'],
-  ['stories', 'Leitura', '#6B3F63'],
+  ['xp', 'XP', ART.skill.xp],
+  ['listen', 'Escuta', ART.skill.listen],
+  ['written', 'Escrita', ART.skill.written],
+  ['spoken', 'Fala', ART.skill.spoken],
+  ['lessons', 'Lições', ART.skill.lessons],
+  ['stories', 'Leitura', ART.skill.stories],
 ];
 
 export default function SkillHistory() {

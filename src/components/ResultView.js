@@ -4,13 +4,14 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, ScrollView, Animated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, fonts, tnum, radius, type, space } from '../theme';
+import { useTheme, fonts, tnum, radius, type, space, ART } from '../theme';
 import { a11y } from '../services/a11y';
 import { Confetti, CountUp, Appear } from './extras';
 import { fx } from '../services/feedback';
 import Icon from './Icon';
 import { DuckIllustration } from './art/illustration';
 import { TactileActionButton, useLargeText } from './kit';
+import { pl } from '../services/plural';
 
 // Carimbo do validador do metrô: cai sobre o canto da cena com um tranco curto. Roxo quando passou; cinza quando é para rever.
 function Stamp({ passed }) {
@@ -22,7 +23,7 @@ function Stamp({ passed }) {
     const id = passed ? setTimeout(() => fx.stamp(), 520) : null;
     return () => clearTimeout(id);
   }, []);
-  const ink = passed ? (t.mode === 'dark' ? '#B9A3F0' : '#5B3E9E') : t.text2;
+  const ink = passed ? ART.stamp[t.mode] : t.text2;
   const d = new Date();
   const date = `${String(d.getDate()).padStart(2, '0')}·${String(d.getMonth() + 1).padStart(2, '0')}·${String(d.getFullYear()).slice(2)}`;
   return (
@@ -77,7 +78,7 @@ export default function ResultView({ title, subtitle, xp, correct, total, second
           <Text accessibilityRole="header" style={[type.screenTitle, { color: t.text, textAlign: 'center', marginTop: space(6) }]}>{title}</Text>
           {subtitle ? <Text style={[type.body, { color: t.text2, textAlign: 'center', marginTop: space(2) }]}>{subtitle}</Text> : null}
         </Appear>
-        <View accessible accessibilityLabel={`Mais ${xp} XP, precisão de ${pct}%, tempo de ${m} minutos e ${s} segundos`} style={{ alignSelf: 'stretch', flexDirection: 'row', flexWrap: 'wrap', gap: space(3), marginTop: space(6) }}>
+        <View accessible accessibilityLabel={`Mais ${xp} XP, precisão de ${pct}%, tempo de ${pl(m, 'minuto', 'minutos')} e ${s} segundos`} style={{ alignSelf: 'stretch', flexDirection: 'row', flexWrap: 'wrap', gap: space(3), marginTop: space(6) }}>
           <Stat label="XP" icon="bolt" i={0}><CountUp to={xp} style={[...heroNum, { color: t.xpText }]} prefix="+" /></Stat>
           <Stat label="Precisão" icon="target" i={1}><CountUp to={pct} style={heroNum} suffix="%" /></Stat>
           <Stat label="Tempo" icon="clock" i={2}><Text style={heroNum}>{m}:{String(s).padStart(2, '0')}</Text></Stat>

@@ -14,6 +14,7 @@ import { userLevel } from '../content/levels';
 import { Shelf, ItemCard } from '../components/art/Cover';
 import { itemsOf, shelvesByTheme, shelvesByTier, readNext } from '../components/art/collections';
 import { SongSheet } from '../components/SongList';
+import { pl } from '../services/plural';
 
 const TABS = [
   ['stories', 'Histórias'],
@@ -42,7 +43,7 @@ export default function Library() {
 
   return (
     <Screen title="Biblioteca">
-      <T v="small" style={{ marginBottom: 12 }}>{`Seu nível: ${userLevel(state)}. ${storiesRead(state)} de ${STORY_LIST.length} histórias lidas. Você pode espiar um nível acima.`}</T>
+      <T v="small" style={{ marginBottom: 12 }}>{`Seu nível: ${userLevel(state)}. ${storiesRead(state)} de ${pl(STORY_LIST.length, 'história', 'histórias')} lidas. Você pode espiar um nível acima.`}</T>
       {/* Abas em texto com sublinhado (padrão da plataforma) */}
       <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 20, borderBottomWidth: 1, borderBottomColor: t.border }}>
         {TABS.map(([id, l]) => (

@@ -2,6 +2,8 @@
 // Kept free of React so it can be tested with plain Node.
 
 import { dayKey, addDays, diffDays, weekKey } from './dates';
+import { pl } from '../services/plural';
+import { ART } from '../theme';
 
 // ─── LEVELS ────────────────────────────────────────────────
 export const LEVELS = [
@@ -35,12 +37,12 @@ export function levelInfo(xp = 0) {
 
 // ─── LEAGUES ───────────────────────────────────────────────
 export const LEAGUES = [
-  { id: 'bronze', name: 'Bronze', color: '#B87333', emoji: '🥉' },
-  { id: 'prata', name: 'Prata', color: '#9A9284', emoji: '🥈' },
-  { id: 'ouro', name: 'Ouro', color: '#8A5A14', emoji: '🥇' },
-  { id: 'safira', name: 'Safira', color: '#26407A', emoji: '💎' },
-  { id: 'rubi', name: 'Rubi', color: '#E11D48', emoji: '❤️‍🔥' },
-  { id: 'eiffel', name: 'Tour Eiffel', color: '#26407A', emoji: '🗼' },
+  { id: 'bronze', name: 'Bronze', color: ART.league.bronze, emoji: '🥉' },
+  { id: 'prata', name: 'Prata', color: ART.league.prata, emoji: '🥈' },
+  { id: 'ouro', name: 'Ouro', color: ART.league.ouro, emoji: '🥇' },
+  { id: 'safira', name: 'Safira', color: ART.league.safira, emoji: '💎' },
+  { id: 'rubi', name: 'Rubi', color: ART.league.rubi, emoji: '❤️‍🔥' },
+  { id: 'eiffel', name: 'Tour Eiffel', color: ART.league.eiffel, emoji: '🗼' },
 ];
 
 // ─── STREAK ────────────────────────────────────────────────
@@ -89,16 +91,16 @@ const MISSION_KINDS = [
   { k: 'xp', icon: 'bolt', t: (n) => `Ganhe ${n} XP`, steps: [30, 50, 80, 120, 160] },
   { k: 'lessons', icon: 'book', t: (n) => `Complete ${n} ${n > 1 ? 'lições' : 'lição'}`, steps: [1, 2, 3, 4, 5] },
   { k: 'perfect', icon: 'star', t: (n) => (n > 1 ? `Faça ${n} sessões sem erros` : 'Faça uma sessão sem erros'), steps: [1, 1, 2, 2, 3] },
-  { k: 'correct', icon: 'target', t: (n) => `Acerte ${n} exercícios`, steps: [15, 25, 40, 60, 80] },
-  { k: 'spoken', icon: 'mic', t: (n) => `Fale ${n} frases em voz alta`, steps: [3, 5, 8, 12, 15] },
+  { k: 'correct', icon: 'target', t: (n) => `Acerte ${pl(n, 'exercício', 'exercícios')}`, steps: [15, 25, 40, 60, 80] },
+  { k: 'spoken', icon: 'mic', t: (n) => `Fale ${pl(n, 'frase', 'frases')} em voz alta`, steps: [3, 5, 8, 12, 15] },
   { k: 'reviews', icon: 'refresh', t: (n) => `Faça ${n} ${n > 1 ? 'revisões inteligentes' : 'revisão inteligente'}`, steps: [1, 1, 2, 2, 3] },
   { k: 'combo', icon: 'flame', t: (n) => `Acerte ${n} seguidas`, steps: [5, 8, 10, 15, 20] },
-  { k: 'listen', icon: 'headphones', t: (n) => `Acerte ${n} exercícios de escuta`, steps: [5, 8, 12, 16, 20] },
+  { k: 'listen', icon: 'headphones', t: (n) => `Acerte ${pl(n, 'exercício', 'exercícios')} de escuta`, steps: [5, 8, 12, 16, 20] },
   { k: 'verbs', icon: 'edit', t: (n) => `Acerte ${n} conjugações`, steps: [5, 10, 15, 20, 30] },
-  { k: 'minutes', icon: 'clock', t: (n) => `Estude ${n} minutos`, steps: [5, 10, 15, 20, 30] },
+  { k: 'minutes', icon: 'clock', t: (n) => `Estude ${pl(n, 'minuto', 'minutos')}`, steps: [5, 10, 15, 20, 30] },
   { k: 'stories', icon: 'book', t: (n) => `Leia ${n} ${n > 1 ? 'textos' : 'texto'} da Biblioteca`, steps: [1, 1, 2, 2, 3] },
-  { k: 'written', icon: 'edit', t: (n) => `Escreva ${n} frases em francês`, steps: [3, 5, 8, 10, 15] },
-  { k: 'pairs', icon: 'headphones', t: (n) => `Acerte ${n} pares de sons`, steps: [5, 8, 10, 12, 15] },
+  { k: 'written', icon: 'edit', t: (n) => `Escreva ${pl(n, 'frase', 'frases')} em francês`, steps: [3, 5, 8, 10, 15] },
+  { k: 'pairs', icon: 'headphones', t: (n) => `Acerte ${pl(n, 'par', 'pares')} de sons`, steps: [5, 8, 10, 12, 15] },
   { k: 'unitPractice', icon: 'target', t: (n) => `Faça ${n} ${n > 1 ? 'treinos' : 'treino'} de unidade`, steps: [1, 1, 2, 2, 3] },
   { k: 'kindsCount', icon: 'sparkles', t: (n) => `Pratique ${n} tipos diferentes de atividade`, steps: [2, 3, 3, 4, 5] },
   { k: 'saved', icon: 'bookmark', t: (n) => `Salve ${n} ${n > 1 ? 'frases' : 'frase'} nos favoritos`, steps: [1, 2, 3, 4, 5] },

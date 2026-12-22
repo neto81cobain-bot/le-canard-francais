@@ -8,6 +8,7 @@ import Icon from '../../components/Icon';
 import { TeachCard } from '../../components/Rich';
 import { getUnit, lessonState, unitProgress, LEVEL_INFO } from '../../content';
 import { PRACTICE_FOCUS, PRACTICE_ROUNDS, unitBank } from '../../engine/exercises';
+import { pl } from '../../services/plural';
 
 export default function UnitGuide() {
   const { id } = useLocalSearchParams();
@@ -102,7 +103,7 @@ export default function UnitGuide() {
               </View>
             </View>
           ))}
-          <Button title={`Banco da unidade · 20 de ${bankSize} questões`} icon="refresh" variant="secondary" style={{ marginTop: 16 }} onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'unitbank', unit: unit.id } })} />
+          <Button title={`Banco da unidade · 20 de ${pl(bankSize, 'questão', 'questões')}`} icon="refresh" variant="secondary" style={{ marginTop: 16 }} onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'unitbank', unit: unit.id } })} />
         </View>
       )}
 

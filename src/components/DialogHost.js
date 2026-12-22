@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Modal, Pressable, Animated, Easing } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, fonts, shadow } from '../theme';
+import { useTheme, fonts, shadow, ART } from '../theme';
 import { Button } from './ui';
 import Duck from './Duck';
 import Icon from './Icon';
@@ -104,7 +104,7 @@ export default function DialogHost() {
         <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 20, right: 20, bottom: insets.bottom + 96, alignItems: 'center', transform: [{ translateY: toastY }] }]}>
           <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.hero, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 18 }, shadow(t, 3)]}>
             <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: kindColor, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={toastMsg.kind === 'error' ? 'close' : toastMsg.kind === 'success' ? 'check' : 'info'} size={15} color="#fff" stroke={3} />
+              <Icon name={toastMsg.kind === 'error' ? 'close' : toastMsg.kind === 'success' ? 'check' : 'info'} size={15} color={ART.onSolid} stroke={3} />
             </View>
             <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.heroText }}>{toastMsg.text}</Text>
           </View>

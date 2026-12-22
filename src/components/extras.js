@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Animated, Easing, Dimensions, Text, Pressable } from 'react-native';
 import { FrenchDiacriticBar } from './kit';
-import { useTheme, fonts, motion, radius } from '../theme';
+import { useTheme, fonts, motion, radius, ART } from '../theme';
 import Icon from './Icon';
 import { Tap } from './ui';
 import { speak, setSpeechRate } from '../services/speech';
@@ -140,7 +140,7 @@ export function SpeakableText({ text, style, color, gloss }) {
 
 // ─── CONFETTI ─────────────────────────────────────────────
 // Confete na paleta do app (canard, bico, ouro, sálvia, tijolo e creme), não no arco-íris genérico.
-const COLORS = ['#0D5E64', '#F39A3D', '#E0A000', '#2F7A57', '#C2553F', '#F6F1E6', '#74CFCB'];
+const COLORS = ART.confetti;
 export function Confetti({ count = 40, run: runProp = true }) {
   const run = runProp && !a11y.reduceMotion;
   const { width, height } = Dimensions.get('window');

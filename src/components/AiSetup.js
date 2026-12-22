@@ -26,7 +26,7 @@ export default function AiSetup({ feature = 'Este recurso', alt, compact }) {
         {steps.map(([n, a, b]) => (
           <View key={n} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
             <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontFamily: fonts.bodyHeavy, color: '#fff', fontSize: 12 }}>{n}</Text>
+              <Text style={{ fontFamily: fonts.bodyHeavy, color: t.heroText, fontSize: 12 }}>{n}</Text>
             </View>
             <View style={{ flex: 1 }}>
               <T v="bodyBold">{a}</T>

@@ -23,6 +23,7 @@ import { avatarOf } from '../../services/photo';
 import { UNITS, lessonState, unitProgress, nextLesson } from '../../content';
 import { goalXP } from '../../store/logic';
 import { dayKey } from '../../store/dates';
+import { pl } from '../../services/plural';
 
 const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -90,7 +91,7 @@ export default function Learn() {
           onPress={() => router.push('/(tabs)/perfil')}
           hitSlop={6}
           accessibilityRole="button"
-          accessibilityLabel={`Ofensiva de ${state.streak.count} dias, ${state.xp} XP${state.settings.hearts ? `, ${state.hearts.count} vidas` : ''}. Abrir perfil`}
+          accessibilityLabel={`Ofensiva de ${pl(state.streak.count, 'dia', 'dias')}, ${state.xp} XP${state.settings.hearts ? `, ${state.hearts.count} vidas` : ''}. Abrir perfil`}
           style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 6 }}>
           {[
             ['flame', String(state.streak.count), state.streak.lastDay === dayKey() ? t.streak : t.text3, state.streak.lastDay === dayKey() ? t.streak : t.text3],
@@ -172,7 +173,7 @@ export default function Learn() {
             <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} scaleTo={0.99} style={{ marginTop: 24, flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, borderRadius: radius.lg, backgroundColor: t.warnSoft }}>
               <IconTile icon="flame" size={44} tone="streak" />
               <View style={{ flex: 1, gap: 2 }}>
-                <T v="bodyBold">{state.streak.count > 0 ? `Mantenha seus ${state.streak.count} dias seguidos` : 'Comece sua ofensiva hoje'}</T>
+                <T v="bodyBold">{state.streak.count > 0 ? `Mantenha seus ${pl(state.streak.count, 'dia', 'dias')} seguidos` : 'Comece sua ofensiva hoje'}</T>
                 <T v="small" color={t.text}>Uma rodada de 5 minutos já conta para hoje.</T>
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: t.link, marginTop: 4 }}>Fazer o treino de 5 min</Text>
               </View>

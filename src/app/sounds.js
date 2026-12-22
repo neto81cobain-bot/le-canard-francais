@@ -11,8 +11,8 @@ import Mouth from '../components/Mouth';
 
 const MOUTH = { 'u-ou': 'rounded', 'in-an': 'nasal', 'in-on': 'nasal', 'an-on': 'nasal', 'o-on': 'nasal', 'e-é': 'spread', 'é-è': 'spread', 'eu-é': 'rounded', 'eu-è': 'rounded', 'eu-u': 'rounded', 'ch-j': 'rounded', 's-z': 'spread' };
 import { SOUND_GROUPS, MINIMAL_PAIRS } from '../content/skills';
+import { pl } from '../services/plural';
 
-const COLORS = ['#6B3F63', '#22606B', '#8A5A14', '#4F5B62', '#26407A', '#4D7C0F', '#B5442F', '#2A5E58'];
 
 export default function Sounds() {
   const t = useTheme();
@@ -27,18 +27,19 @@ export default function Sounds() {
       <View style={{ gap: 12 }}>
         {groups.map((g, i) => {
           const ex = g.pairs[0];
-          const c = COLORS[i % COLORS.length];
+          // Uma cor só (7.5): a cor por card não codificava nada e quebrava a paridade dos temas.
+          const c = t.mode === 'dark' ? t.link : t.primary;
           return (
             <View key={g.id} style={{ ...elevation(t, 1), backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 14, gap: 10 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <View style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, backgroundColor: c }}>
-                  <Text style={{ fontFamily: fonts.display, fontSize: 17, color: '#fff' }}>{g.title}</Text>
+                <View style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, backgroundColor: t.primary }}>
+                  <Text style={{ fontFamily: fonts.display, fontSize: 17, color: t.onPrimary }}>{g.title}</Text>
                 </View>
                 <View style={{ flex: 1 }} />
-                <Chip label={`${g.pairs.length} pares`} />
+                <Chip label={`${pl(g.pairs.length, 'par', 'pares')}`} />
               </View>
               <T v="small" color={t.text}>{g.tip}</T>
-              <Pressable onPress={() => setMouth(mouth === g.id ? null : g.id)} hitSlop={6}>
+              <Pressable onPress={() => setMouth(mouth === g.id ? null : g.id)} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
                 <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: c }}>{mouth === g.id ? 'Esconder a boca' : 'Ver a posição da boca'}</Text>
               </Pressable>
               {mouth === g.id ? <Mouth shape={MOUTH[g.id] || 'neutral'} color={c} /> : null}

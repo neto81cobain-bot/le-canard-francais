@@ -127,7 +127,7 @@ export default function GuidedConversation() {
           ) : (
             <View key={i} style={{ alignSelf: 'flex-end', maxWidth: '82%', gap: 4 }}>
               <View style={{ backgroundColor: m.ok ? t.hero : t.surface2, borderRadius: 18, borderBottomRightRadius: 4, padding: 12 }}>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: m.ok ? '#fff' : t.text }}>{m.fr}</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: m.ok ? t.heroText : t.text }}>{m.fr}</Text>
               </View>
               {m.model ? <T v="caption" style={{ textAlign: 'right' }}>Outra forma: {m.model}</T> : null}
             </View>

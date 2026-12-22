@@ -290,6 +290,33 @@ export const textScale = () => textScaleNow;
 const unitInk = { main: '#0B4A50', soft: '#DCEBE8', dark: '#083A3F' };
 export const unitColors = [unitInk, unitInk, unitInk, unitInk, unitInk, unitInk];
 
+// ─── TOKENS PRÓPRIOS (Le Canard 3, 3 e 6.2) ────────────────
+// Cores que não são de interface e por isso não mudam com o tema: identidade de categoria, de divisão,
+// de habilidade, marcas de terceiros, o cartão de mostrar frase e confete. Ficam aqui, com nome por papel,
+// para nenhuma tela declarar hex. Interface (fundo, texto, ação, feedback) continua nas paletas light/dark.
+export const ART = {
+  // Fundo escuro fixo de selo/ícone cheio com ícone branco por cima (canhoto de bilhete).
+  solid: { brand: '#0B4A50', success: '#2F7A45', xp: '#94620F', streak: '#B5442F', error: '#B3261E', neutral: '#5B6470' },
+  onSolid: '#FFFFFF',
+  // Categorias de treino da unidade, habilidades do gráfico e divisões do Clube.
+  practice: { vocab: '#8A5A14', listen: '#22606B', write: '#2F6F5A', grammar: '#0B4A50', speak: '#B5442F', dialog: '#6B3F63', mix: '#9E3D5B' },
+  skill: { xp: '#8A5A14', listen: '#22606B', written: '#3D7A4E', spoken: '#B5442F', lessons: '#0B4A50', stories: '#6B3F63' },
+  league: { bronze: '#B87333', prata: '#9A9284', ouro: '#8A5A14', safira: '#26407A', rubi: '#E11D48', eiffel: '#26407A' },
+  // Pares (escuro, claro) dos atalhos coloridos da home: o escuro no tema claro, o claro no escuro.
+  tones: { blue: ['#0D5E64', '#74CFCB'], teal: ['#17736B', '#6FD3C6'], green: ['#2F7A45', '#86D69B'], coral: ['#C2462E', '#FF9A85'], ocre: ['#94620F', '#F2C36B'], plum: ['#7A3F8C', '#D49BE6'] },
+  // Carimbo VALIDÉ (tinta roxa de validador de metrô).
+  stamp: { light: '#5B3E9E', dark: '#B9A3F0' },
+  // Cartão "mostrar a frase para alguém": sempre claro, como papel, nos dois temas.
+  poster: { bg: '#FFFDF8', text: '#14130F', muted: '#6B655C' },
+  // Marcas de terceiros (cor oficial do serviço), prato do avatar do pato, QR do PIX e bandeira.
+  brands: { youtube: '#B5442F', spotify: '#1DB954' },
+  duckPlate: '#F4EFE6',
+  qrBg: '#FFFFFF',
+  qrFg: '#111111',
+  flagWhite: '#FFFFFF',
+  confetti: ['#0D5E64', '#F39A3D', '#E0A000', '#2F7A57', '#C2553F', '#F6F1E6', '#74CFCB'],
+};
+
 // Paletas cruas, para o que roda antes do tema (o esqueleto de abertura).
 export const palettes = { light, dark };
 

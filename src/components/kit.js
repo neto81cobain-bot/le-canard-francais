@@ -10,7 +10,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, fonts, radius, type, tnum, motion, space, palettes } from '../theme';
 import { a11y } from '../services/a11y';
 import { fx } from '../services/feedback';
+import { aiAvailable as aiOn } from '../services/ai';
 import Icon from './Icon';
+import { pl } from '../services/plural';
 
 // Fonte grande (acessibilidade): acima de 130% o que fica lado a lado passa a empilhar e o desenho decorativo sai,
 // para o texto não virar uma coluna de uma letra (documento 3.0: grade 2×2 só até fontScale 1,3).
@@ -181,7 +183,7 @@ export function DailyGoalRingCard({ xp = 0, goal = 20, streak = 0, streakToday =
   ) : (
     <View style={[...box, { flexDirection: 'row', alignItems: 'center', gap: space(4) }]}>{ring}{text}{flame}</View>
   );
-  const label = `${hit ? 'Meta do dia batida' : 'Meta do dia'}: ${xp} de ${goal} XP. Ofensiva de ${streak} dias${streakToday ? ', feita hoje' : ''}.`;
+  const label = `${hit ? 'Meta do dia batida' : 'Meta do dia'}: ${xp} de ${goal} XP. Ofensiva de ${pl(streak, 'dia', 'dias')}${streakToday ? ', feita hoje' : ''}.`;
   if (!onPress) return <View accessible accessibilityLabel={label}>{body}</View>;
   return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>{body}</Pressable>;
 }
@@ -213,7 +215,7 @@ export function StoryCoverCard({ art, title, level, minutes, read, onPress, widt
   const t = useTheme();
   const meta = [level, minutes ? `${minutes} min` : null].filter(Boolean).join(' · ');
   return (
-    <Pressable onPress={(e) => { fx.tap(); onPress && onPress(e); }} accessibilityRole="button" accessibilityLabel={[title, level ? `nível ${level}` : null, minutes ? `${minutes} minutos` : null, read ? 'lida' : null].filter(Boolean).join(', ')}
+    <Pressable onPress={(e) => { fx.tap(); onPress && onPress(e); }} accessibilityRole="button" accessibilityLabel={[title, level ? `nível ${level}` : null, minutes ? `${pl(minutes, 'minuto', 'minutos')}` : null, read ? 'lida' : null].filter(Boolean).join(', ')}
       style={({ pressed }) => [{ width, opacity: pressed ? 0.85 : 1 }, style]}>
       <View style={{ height: 112, borderRadius: radius.lg, backgroundColor: t.surface2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
         {art}
@@ -351,6 +353,25 @@ export function TileGrid({ children, style }) {
   return (
     <View style={[{ gap: space(3) }, style]}>
       {rows.map((r, i) => <View key={i} style={{ flexDirection: 'row', gap: space(3) }}>{r}</View>)}
+    </View>
+  );
+}
+
+// ─── FeatureSeal ──────────────────────────────────────────
+// Selo de estado de recurso (Le Canard 3, 7.2), sempre no mesmo lugar do card, nos dois temas:
+// Offline (funciona sem internet e sem IA) · Usa IA (IA ativa) · Precisa de chave (IA desligada).
+export function FeatureSeal({ needsAi, style }) {
+  const t = useTheme();
+  const on = needsAi ? aiOn() : true;
+  const s = !needsAi
+    ? { label: 'Offline', icon: 'download', bg: t.surface2, fg: t.text2 }
+    : on
+    ? { label: 'Usa IA', icon: 'sparkles', bg: t.primarySoft, fg: t.link }
+    : { label: 'Precisa de chave', icon: 'lock', bg: t.surface2, fg: t.accentText };
+  return (
+    <View accessibilityLabel={s.label} style={[{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 24, paddingHorizontal: space(2), borderRadius: radius.full, backgroundColor: s.bg, alignSelf: 'flex-start' }, style]}>
+      <Icon name={s.icon} size={12} color={s.fg} stroke={2.4} />
+      <Text maxFontSizeMultiplier={1.4} style={[type.caption, { color: s.fg }]}>{s.label}</Text>
     </View>
   );
 }

@@ -6,7 +6,7 @@ import { exportBackupFile, buildBackup, pickBackupFile, parseBackup, summaryText
 import { TactileActionButton } from '../components/kit';
 import AiSettingsPanel from '../components/AiSettings';
 import { useStore, getStateSnapshotForCloud } from '../store';
-import { useTheme, fonts, radius } from '../theme';
+import { useTheme, fonts, radius, ART } from '../theme';
 import { Screen, T, Card, Button, Row, Sheet, Chip } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck, { DuckAvatar } from '../components/Duck';
@@ -64,7 +64,7 @@ function Group({ title, children }) {
 function Toggle({ icon, title, subtitle, value, onChange, last }) {
   const t = useTheme();
   return (
-    <Row icon={icon} title={title} subtitle={subtitle} last={last} onPress={() => onChange(!value)} right={<Switch value={!!value} onValueChange={onChange} accessibilityLabel={title} trackColor={{ true: t.ink, false: t.inputBorder }} thumbColor="#fff" />} />
+    <Row icon={icon} title={title} subtitle={subtitle} last={last} onPress={() => onChange(!value)} right={<Switch value={!!value} onValueChange={onChange} accessibilityLabel={title} trackColor={{ true: t.ink, false: t.inputBorder }} thumbColor={ART.onSolid} />} />
   );
 }
 

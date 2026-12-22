@@ -7,6 +7,7 @@ import { T, Button } from './ui';
 import Duck from './Duck';
 import { Confetti } from './extras';
 import { fx } from '../services/feedback';
+import { pl } from '../services/plural';
 
 export default function Celebration() {
   const { state, actions } = useStore();
@@ -24,11 +25,11 @@ export default function Celebration() {
     const a = ACHIEVEMENTS.find((x) => x.id === item.id);
     emoji = a?.emoji || '🏅';
     title = 'Conquista desbloqueada!';
-    text = `${a?.title || ''} — ${a?.desc || ''}\n+20 💶`;
+    text = `${a?.title || ''} — ${a?.desc || ''}\n+20 euros`;
   } else if (item.type === 'streak') {
     const milestone = STREAK_MILESTONES.includes(item.count);
     emoji = '🔥';
-    title = milestone ? `${item.count} dias seguidos!` : `Ofensiva: ${item.count} ${item.count === 1 ? 'dia' : 'dias'}!`;
+    title = milestone ? `${pl(item.count, 'dia', 'dias')} seguidos!` : `Ofensiva: ${item.count} ${item.count === 1 ? 'dia' : 'dias'}!`;
     text = milestone ? 'Que marca incrível! Continue assim, petit à petit!' : 'Meta diária cumprida. Volte amanhã para manter o fogo aceso!';
   }
 

@@ -1,9 +1,12 @@
 // Catches render errors so a single broken screen never leaves the app blank.
 import { isEarlyOtaCrash } from '../services/diagnostics';
 import React from 'react';
+import { palettes } from '../theme';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 
-const C = { bg: '#F6F2EA', navy: '#0B4A50', red: '#B5442F', text: '#1D1B17', soft: '#6B655C' };
+// Fora do tema (pode rodar antes dele): usa a paleta clara crua, sem hex próprio.
+const P = palettes.light;
+const C = { bg: P.bg, navy: P.primary, red: P.btn?.danger?.bg || P.error, text: P.text, soft: P.text2, on: P.onPrimary };
 
 export class ExerciseBoundary extends React.Component {
   state = { error: null };
@@ -21,7 +24,7 @@ export class ExerciseBoundary extends React.Component {
         <Text style={{ fontSize: 18, fontWeight: '800', color: this.props.color || C.navy, textAlign: 'center' }}>Ops, este exercício tropeçou</Text>
         <Text style={{ fontSize: 13, color: C.soft, textAlign: 'center' }}>{String(this.state.error?.message || this.state.error).slice(0, 160)}</Text>
         <Pressable onPress={this.props.onSkip} style={{ backgroundColor: C.navy, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 14, marginTop: 6 }}>
-          <Text style={{ color: '#fff', fontWeight: '800', fontSize: 15 }}>Pular para o próximo</Text>
+          <Text style={{ color: C.on, fontWeight: '800', fontSize: 15 }}>Pular para o próximo</Text>
         </Pressable>
       </View>
     );
@@ -44,7 +47,7 @@ export function RootErrorScreen({ error, retry }) {
       <Text style={{ fontSize: 15, color: C.text, textAlign: 'center' }}>Seu progresso está salvo. Toque abaixo para voltar.</Text>
       <Text selectable style={{ fontSize: 12, color: C.soft, textAlign: 'center' }}>{String(error?.message || error).slice(0, 300)}</Text>
       <Pressable onPress={retry} style={{ backgroundColor: C.red, paddingHorizontal: 26, paddingVertical: 14, borderRadius: 16, marginTop: 8 }}>
-        <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>Tentar de novo</Text>
+        <Text style={{ color: C.on, fontWeight: '800', fontSize: 16 }}>Tentar de novo</Text>
       </Pressable>
     </ScrollView>
   );

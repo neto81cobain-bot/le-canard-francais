@@ -26,6 +26,7 @@ import { SOUND_GROUPS } from '../../content/skills';
 import { STORY_LIST } from '../../content/stories';
 import { TENSES, VERBS, VERB_LEVELS, getVerb } from '../../content/verbs';
 import { dueItems, weakestItems } from '../../store/logic';
+import { pl } from '../../services/plural';
 
 const MODES = {
   review: { title: 'Revisão inteligente', emoji: '🧠', mood: 'think', intro: 'Vou te mostrar o que você está quase esquecendo. Revisar na hora certa é o segredo para lembrar para sempre!' },
@@ -205,26 +206,26 @@ export default function Practice() {
                 : mode === 'quick'
                 ? [{ e: '🧠', l: 'Revisão' }, { e: '👂', l: 'Escuta' }, { e: '✍️', l: 'Escrita' }]
                 : mode === 'unit' || mode === 'unitbank'
-                ? [{ e: '📝', l: `${exercises.length} questões` }, { e: '🎲', l: 'Sorteio novo' }, { e: '🧠', l: 'Entra na revisão' }]
+                ? [{ e: '📝', l: `${pl(exercises.length, 'questão', 'questões')}` }, { e: '🎲', l: 'Sorteio novo' }, { e: '🧠', l: 'Entra na revisão' }]
                 : mode === 'marathon'
-                ? [{ e: '🏃', l: `${exercises.length} questões` }, { e: '🔥', l: 'Combo conta' }, { e: '🏅', l: `Recorde: ${state.stats.marathonBest || 0}` }]
+                ? [{ e: '🏃', l: `${pl(exercises.length, 'questão', 'questões')}` }, { e: '🔥', l: 'Combo conta' }, { e: '🏅', l: `Recorde: ${state.stats.marathonBest || 0}` }]
                 : mode === 'wordquiz'
                 ? [{ e: '💬', l: '3 perguntas' }, { e: '🔊', l: 'Com áudio' }, { e: '⚡', l: '1 minuto' }]
                 : mode === 'weekly'
-                ? [{ e: '🗓️', l: `${exercises.length} questões` }, { e: '💶', l: state.weeklyReview === state.week?.key ? 'Já ganhou' : '+50 moedas' }, { e: '⭐', l: 'XP triplo' }]
+                ? [{ e: '🗓️', l: `${pl(exercises.length, 'questão', 'questões')}` }, { e: '💶', l: state.weeklyReview === state.week?.key ? 'Já ganhou' : '+50 euros' }, { e: '⭐', l: 'XP triplo' }]
                 : mode === 'pairs'
-                ? [{ e: '🎧', l: `${exercises.length} pares` }, { e: '🐢', l: 'Ouça devagar' }, { e: '💡', l: 'Dica de boca' }]
+                ? [{ e: '🎧', l: `${pl(exercises.length, 'par', 'pares')}` }, { e: '🐢', l: 'Ouça devagar' }, { e: '💡', l: 'Dica de boca' }]
                 : mode === 'dictation'
-                ? [{ e: '📝', l: `${exercises.length} frases` }, { e: '🐢', l: 'Modo devagar' }, { e: '🔍', l: 'Correção por palavra' }]
+                ? [{ e: '📝', l: `${pl(exercises.length, 'frase', 'frases')}` }, { e: '🐢', l: 'Modo devagar' }, { e: '🔍', l: 'Correção por palavra' }]
                 : mode === 'listening'
                 ? [{ e: '🎧', l: 'Pares de sons' }, { e: '📝', l: 'Ditado' }, { e: '🧩', l: 'Montar de ouvido' }]
                 : mode === 'writing'
                 ? [{ e: '✍️', l: 'PT → FR' }, { e: '🔤', l: 'Lacunas' }, { e: '💡', l: 'Dicas' }]
                 : mode === 'speaking'
-                ? [{ e: '🎤', l: `${exercises.length} frases` }, { e: '📊', l: 'Nota por palavra' }, { e: '👂', l: 'Pares de sons' }]
+                ? [{ e: '🎤', l: `${pl(exercises.length, 'frase', 'frases')}` }, { e: '📊', l: 'Nota por palavra' }, { e: '👂', l: 'Pares de sons' }]
                 : mode === 'daily'
                   ? [{ e: '🎯', l: '15 questões' }, { e: '⚡', l: 'XP em dobro' }, { e: state.daily.challengeDone ? '✅' : '📅', l: state.daily.challengeDone ? 'Feito hoje' : '1x por dia' }]
-                  : [{ e: '📝', l: `${exercises.length} questões` }, { e: '🎯', l: 'Meta: 80%' }, { e: '🔓', l: 'Libera a próxima' }]
+                  : [{ e: '📝', l: `${pl(exercises.length, 'questão', 'questões')}` }, { e: '🎯', l: 'Meta: 80%' }, { e: '🔓', l: 'Libera a próxima' }]
               ).map((x) => x.l).join('  ·  ')}
             </T>
           </Appear>

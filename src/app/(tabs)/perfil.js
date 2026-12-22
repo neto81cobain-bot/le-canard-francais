@@ -18,6 +18,7 @@ import Duck, { DuckAvatar, autoMood } from '../../components/Duck';
 import { levelInfo, ACHIEVEMENTS, LEAGUES, goalXP, weeklyChallenge } from '../../store/logic';
 import { lastNDays, dayKey } from '../../store/dates';
 import { UNITS } from '../../content';
+import { pl } from '../../services/plural';
 
 export default function Profile() {
   const { state } = useStore();
@@ -81,7 +82,7 @@ export default function Profile() {
           {[
             [`${state.streak.count}`, state.streak.count === 1 ? 'dia seguido' : 'dias seguidos', null],
             [`${state.coins}`, 'euros', () => router.push('/shop')],
-            [`${doneLessons}`, `de ${totalLessons} lições`, null],
+            [`${doneLessons}`, `de ${pl(totalLessons, 'lição', 'lições')}`, null],
             [`${Object.keys(state.words).length}`, 'palavras', null],
           ].map(([v, l, go], i) => {
             const W = go ? Pressable : View;
