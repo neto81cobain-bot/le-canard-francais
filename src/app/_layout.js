@@ -15,7 +15,8 @@ import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
 import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
 import { StoreProvider, useStore, getStateSnapshotForCloud } from '../store';
 import { ThemeProvider, useTheme } from '../theme';
-import { BootSkeleton } from '../components/kit';
+import { BootSkeleton, BootSplash } from '../components/kit';
+import * as NativeSplash from 'expo-splash-screen';
 import Celebration from '../components/Celebration';
 import DialogHost from '../components/DialogHost';
 import { toast } from '../services/dialog';
@@ -46,6 +47,8 @@ import { dayKey, weekKey, mondayKey } from '../store/dates';
 
 installGlobalHandler();
 SplashScreen.preventAutoHideAsync().catch(() => {});
+// 6.3: saída da splash em fade curto (≤ 400 ms), sem frame lavado pela metade.
+try { NativeSplash.setOptions({ duration: 300, fade: true }); } catch {}
 
 export function ErrorBoundary(props) {
   return <RootErrorScreen {...props} />;
@@ -212,7 +215,8 @@ export default function RootLayout() {
   useEffect(() => {
     if (loaded) SplashScreen.hideAsync().catch(() => {});
   }, [loaded]);
-  if (!loaded) return null;
+  // Enquanto as fontes carregam, a splash nativa vira a do app (mesmo desenho) e ganha indicador após 600 ms (6.3).
+  if (!loaded) return <BootSplash />;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

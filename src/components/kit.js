@@ -5,7 +5,10 @@
 // As telas passam a usar estes componentes nas Fases 3 a 5; aqui eles só nascem e são conferidos em /kit.
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useRef, useEffect, useState } from 'react';
-import { View, Text, Animated, ScrollView, Pressable, useColorScheme, useWindowDimensions } from 'react-native';
+import { View, Text, Animated, ScrollView, Pressable, useColorScheme, useWindowDimensions, Image, ActivityIndicator } from 'react-native';
+import * as NativeSplashKit from 'expo-splash-screen';
+const SPLASH_IMG = require('../../assets/splash-icon.png');
+const SplashScreenHide = () => { try { NativeSplashKit.hideAsync().catch(() => {}); } catch {} };
 import Svg, { Circle } from 'react-native-svg';
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -349,6 +352,25 @@ export function Skeleton({ width = '100%', height = 16, r = radius.sm, color, st
 
 // Esqueleto da abertura: aparece enquanto o progresso salvo é lido do aparelho (antes: tela em branco).
 // Roda antes do tema existir, então lê a paleta direto pelo modo do sistema. Tem o formato da aba Aprender.
+// Splash do app (6.3): mesma cor e desenho da splash nativa; se a abertura passar de 600 ms, aparece um indicador
+// discreto (splash parada sem sinal parece travada). Sem texto: as fontes ainda não carregaram.
+export function BootSplash() {
+  const scheme = useColorScheme();
+  const p = scheme === 'dark' ? palettes.dark : palettes.light;
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    SplashScreenHide();
+    const id = setTimeout(() => setSlow(true), 600);
+    return () => clearTimeout(id);
+  }, []);
+  return (
+    <View accessibilityLabel="Abrindo o Le Canard" style={{ flex: 1, backgroundColor: scheme === 'dark' ? '#0D1415' : '#FBF7F0', alignItems: 'center', justifyContent: 'center' }}>
+      <Image source={SPLASH_IMG} style={{ width: 220, height: 220 }} resizeMode="contain" />
+      <ActivityIndicator color={p.primary} style={{ marginTop: 24, opacity: slow ? 1 : 0 }} />
+    </View>
+  );
+}
+
 export function BootSkeleton() {
   const scheme = useColorScheme();
   const p = scheme === 'dark' ? palettes.dark : palettes.light;

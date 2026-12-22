@@ -16,6 +16,7 @@ import { signInWithGoogle } from '../services/auth';
 import { fetchBackup, fetchLegacy } from '../services/cloud';
 import { fx } from '../services/feedback';
 import { TactileActionButton } from '../components/kit';
+import { OptionCard } from '../components/Exercises';
 import { DuckIllustration } from '../components/art/illustration';
 
 // Onboarding invertido (Le Canard 3.0): primeiro a pessoa APRENDE (60 segundos, 3 frases), depois responde 3 passos
@@ -65,16 +66,13 @@ function MicroLesson({ onDone }) {
         <AudioButton key={q.fr} text={q.fr} size={52} autoPlay />
         <Text accessibilityLanguage="fr-FR" style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: 26, lineHeight: 32, color: t.text }}>{q.fr}</Text>
       </View>
+      {/* A legenda mora junto do card de áudio, não sozinha no rodapé. */}
+      <T v="caption" color={t.text2} style={{ marginTop: 6 }}>Toque no alto-falante para ouvir de novo</T>
       <View style={{ gap: 10, marginTop: 20 }}>
+        {/* 6.3: mesmas opções da lição (componente único), com o mesmo estado certo/errado. */}
         {q.o.map((o) => {
           const st = chosen ? (o === q.a ? 'ok' : o === chosen ? 'bad' : null) : null;
-          return (
-            <Tap key={o} onPress={() => pick(o)} accessibilityState={{ selected: chosen === o }} accessibilityLabel={[o, st === 'ok' ? 'certa' : st === 'bad' ? 'errada' : null].filter(Boolean).join(', ')}
-              style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, borderRadius: radius.md, borderWidth: st ? 2 : 1, borderColor: st === 'ok' ? t.success : st === 'bad' ? t.error : t.border, backgroundColor: st === 'ok' ? t.successSoft : st === 'bad' ? t.errorSoft : t.surface }}>
-              <T v="bodyBold" style={{ flex: 1 }}>{o}</T>
-              {st ? <Icon name={st === 'ok' ? 'check' : 'close'} size={18} color={st === 'ok' ? t.successText : t.error} stroke={2.6} /> : null}
-            </Tap>
-          );
+          return <OptionCard key={o} label={o} selected={chosen === o} status={st} disabled={!!chosen} onPress={() => pick(o)} />;
         })}
       </View>
       <View style={{ flex: 1 }} />
@@ -83,9 +81,7 @@ function MicroLesson({ onDone }) {
           <T v="bodyBold" color={ok ? t.successText : t.text}>{ok ? 'Isso! ' : 'Quase. '}<Text style={{ fontFamily: fonts.body }}>“{q.fr}” = “{q.a}”</Text></T>
           <TactileActionButton testID="kb-primary" title="Continuar" onPress={next} />
         </View>
-      ) : (
-        <T v="small" center color={t.text2}>Toque no alto-falante para ouvir de novo.</T>
-      )}
+      ) : null}
     </View>
   );
 }
@@ -231,7 +227,8 @@ export default function Onboarding() {
     );
   }
 
-  if (intro) return <MicroLesson onDone={() => setIntro(false)} />;
+  // 6.3: Pular a primeira aula cai direto no nome, com nível "começando" já assumido (não repergunta à toa).
+  if (intro) return <MicroLesson onDone={() => { setIntro(false); if (!level) setLevel('zero'); }} />;
 
   return (
     <KeyboardAwareView style={{ flex: 1, backgroundColor: t.bg }}>
