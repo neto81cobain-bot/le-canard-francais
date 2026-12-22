@@ -69,10 +69,11 @@ export function SegmentedProgress({ value = 0, count = 0, style }) {
   const pulse = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (a11y.reduceMotion) { pulse.setValue(1); return undefined; }
+    // A estação atual respira no máximo 3 vezes e para (nada em loop infinito).
     const loop = Animated.loop(Animated.sequence([
       Animated.timing(pulse, { toValue: 0.45, duration: 700, easing: motion.standard, useNativeDriver: true }),
       Animated.timing(pulse, { toValue: 1, duration: 700, easing: motion.standard, useNativeDriver: true }),
-    ]));
+    ]), { iterations: 3 });
     loop.start();
     return () => loop.stop();
   }, [filled]);
@@ -86,15 +87,18 @@ export function SegmentedProgress({ value = 0, count = 0, style }) {
     );
   }
   return (
-    <View {...a11yProps} style={[{ flexDirection: 'row', gap: 4, height: 6, alignItems: 'center' }, style]}>
+    // Trecho de linha de metrô: o percorrido em tinta (bleu canard), a estação atual em rouge ("você está aqui").
+    <View {...a11yProps} style={[{ flexDirection: 'row', gap: 4, height: 12, alignItems: 'center' }, style]}>
       {Array.from({ length: n }, (_, i) => {
         const done = i < filled;
         const cur = i === filled && v < 1;
         return (
           // Todos iguais: base 0 + cresce 1 (nenhum segmento herda largura do conteúdo).
-          <View key={i} style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, height: 6, borderRadius: 3, backgroundColor: track, overflow: 'hidden' }}>
-            {done ? <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: t.primary }} /> : null}
-            {cur ? <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: t.primary, opacity: pulse.interpolate({ inputRange: [0.45, 1], outputRange: [0.18, 0.4] }) }} /> : null}
+          <View key={i} style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, height: 12, justifyContent: 'center' }}>
+            <View style={{ height: 6, borderRadius: 3, backgroundColor: done ? t.primary : track, overflow: 'hidden' }}>
+              {cur ? <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: t.accent, opacity: pulse.interpolate({ inputRange: [0.45, 1], outputRange: [0.35, 0.6] }) }} /> : null}
+            </View>
+            {cur ? <View style={{ position: 'absolute', left: -2, width: 12, height: 12, borderRadius: 6, backgroundColor: t.accent, borderWidth: 2, borderColor: t.bg }} /> : null}
           </View>
         );
       })}
@@ -109,7 +113,7 @@ export function MetroProgress({ value = 0, count = 0, line, style }) {
   const w = useRef(new Animated.Value(v)).current;
   useEffect(() => {
     if (a11y.reduceMotion) w.setValue(v);
-    else Animated.timing(w, { toValue: v, duration: motion.slow, easing: motion.standard, useNativeDriver: false }).start();
+    else Animated.timing(w, { toValue: v, duration: motion.slow, easing: motion.enter, useNativeDriver: false }).start();
   }, [v]);
   const dots = count > 1 && count <= 16;
   const cur = Math.round(v * (count - 1));

@@ -25,7 +25,7 @@ export function bandOf(score, t) {
   if (score >= 90) return { key: 'parfait', label: 'Parfait !', color: t.success };
   if (score >= 80) return { key: 'tresbien', label: 'Très bien !', color: t.primary };
   if (score >= 60) return { key: 'presque', label: 'Presque !', color: t.gold };
-  return { key: 'reessaie', label: 'On réessaie ?', color: t.error };
+  return { key: 'reessaie', label: 'On réessaie ?', color: t.xp }; // nunca vermelho: o que falta ajustar é âmbar
 }
 
 // Feedback da IA num gabarito só: aspas tipográficas, sem escape ('tu t''appel'), uma dica curta (máx. 2 frases).
@@ -92,7 +92,7 @@ export function Evaluating() {
 
 function ScoreRing({ score, color }) {
   const t = useTheme();
-  const S = 96, SW = 6, R = (S - SW) / 2, C = 2 * Math.PI * R;
+  const S = 112, SW = 7, R = (S - SW) / 2, C = 2 * Math.PI * R; // número-herói 44 (40–48) dentro do anel
   const v = useRef(new Animated.Value(a11y.reduceMotion ? score : 0)).current;
   const [shown, setShown] = useState(a11y.reduceMotion ? score : 0);
   useEffect(() => {
@@ -107,7 +107,7 @@ function ScoreRing({ score, color }) {
         <Circle cx={S / 2} cy={S / 2} r={R} stroke={t.progressTrack} strokeWidth={SW} fill="none" />
         <AnimatedCircle cx={S / 2} cy={S / 2} r={R} stroke={color} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${C} ${C}`} strokeDashoffset={v.interpolate({ inputRange: [0, 100], outputRange: [C, 0] })} />
       </Svg>
-      <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.xxl, color: t.text }, tnum]}>{shown}</Text>
+      <Text style={[{ fontFamily: fonts.display, fontSize: fs.score, lineHeight: 50, color: t.text }, tnum]}>{shown}</Text>
     </View>
   );
 }
@@ -208,12 +208,12 @@ export function PronunciationResult({ res, fr, myUri, onPlayMine, onRetry, onNex
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 4, justifyContent: 'center' }}>
           {res.words.map((w, k) => (
             <Pressable key={k} onPress={() => speak(w.display)} accessibilityRole="button" accessibilityLabel={`Ouvir ${w.display}${w.status === 'good' ? '' : w.status === 'close' ? ', quase' : ', treinar'}`} style={{ minHeight: 40, justifyContent: 'center' }}>
-              <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: fs.lg, lineHeight: 28, color: w.status === 'bad' ? t.error : t.text, textDecorationLine: w.status === 'good' ? 'none' : 'underline', textDecorationStyle: w.status === 'close' ? 'dotted' : 'solid', textDecorationColor: w.status === 'close' ? t.gold : t.error }}>{w.display}</Text>
+              <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: fs.lg, lineHeight: 28, color: w.status === 'good' ? t.successText : t.xpText, textDecorationLine: w.status === 'good' ? 'none' : 'underline', textDecorationStyle: w.status === 'close' ? 'dotted' : 'solid', textDecorationColor: t.xp }}>{w.display}</Text>
             </Pressable>
           ))}
         </View>
       ) : null}
-      {showLegend ? <T v="caption" center color={t.text2}>Pontilhado = quase · sublinhado = treinar · toque numa palavra para ouvir</T> : null}
+      {showLegend ? <T v="caption" center color={t.text2}>Verde = certa · âmbar = ajustar (pontilhado = quase) · toque numa palavra para ouvir</T> : null}
       {res.heard ? (
         <Pressable onPress={() => setHeardOpen(!heardOpen)} accessibilityRole="button" accessibilityState={{ expanded: heardOpen }} style={{ minHeight: 40, justifyContent: 'center' }}>
           <T v="caption" color={t.text3}>{heardOpen ? `O que o app entendeu: “${res.heard}”` : 'O que o app entendeu ›'}</T>

@@ -6,7 +6,7 @@ import { exportBackupFile, buildBackup, pickBackupFile, parseBackup, summaryText
 import { TactileActionButton } from '../components/kit';
 import AiSettingsPanel from '../components/AiSettings';
 import { useStore, getStateSnapshotForCloud } from '../store';
-import { useTheme, fonts, radius, ART, fs } from '../theme';
+import { useTheme, fonts, radius, ART, fs, palettes } from '../theme';
 import { Screen, T, Card, Button, Row, Sheet } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck, { DuckAvatar } from '../components/Duck';
@@ -21,7 +21,7 @@ import { fx } from '../services/feedback';
 import { voiceStatus } from '../services/speech';
 import { avatarOf } from '../services/photo';
 import PhotoSheet from '../components/PhotoSheet';
-import { isNetworkError, markOffline } from '../services/net';
+import { isNetworkError, markOffline, useOnline } from '../services/net';
 import { diagnosticsReport, clearErrors } from '../services/diagnostics';
 import * as Clipboard from 'expo-clipboard';
 import { isWeb, isDesktopApp } from '../services/webfile';
@@ -64,7 +64,7 @@ function Group({ title, children }) {
 function Toggle({ icon, title, subtitle, value, onChange, last }) {
   const t = useTheme();
   return (
-    <Row icon={icon} title={title} subtitle={subtitle} last={last} onPress={() => onChange(!value)} right={<Switch value={!!value} onValueChange={onChange} accessibilityLabel={title} trackColor={{ true: t.ink, false: t.inputBorder }} thumbColor={ART.onSolid} />} />
+    <Row icon={icon} title={title} subtitle={subtitle} last={last} onPress={() => onChange(!value)} right={<Switch value={!!value} onValueChange={onChange} accessibilityLabel={title} trackColor={{ true: t.accent, false: t.inputBorder }} thumbColor={ART.onSolid} />} />
   );
 }
 
@@ -76,6 +76,39 @@ function syncWhen(ts) {
   const hm = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   const today = new Date().toDateString() === d.toDateString();
   return today ? `hoje ${hm}` : `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} ${hm}`;
+}
+
+// Tema com prévia em miniatura: creme + rouge e marinho + âmbar (para ver a noite sem verde antes de escolher).
+function ThemePreviewChoice({ value, onChange }) {
+  const t = useTheme();
+  const mini = (p) => (
+    <View style={{ height: 56, alignSelf: 'stretch', borderRadius: radius.sm, backgroundColor: p.bg, padding: 6, gap: 4, borderWidth: 1, borderColor: p.border, overflow: 'hidden' }}>
+      <View style={{ height: 6, flexDirection: 'row' }}>{[0, 1, 2, 3, 4, 5].map((i) => <View key={i} style={{ flex: 1, backgroundColor: ART.awning[p.mode][i % 2] }} />)}</View>
+      <View style={{ height: 8, width: '70%', borderRadius: 4, backgroundColor: p.surface }} />
+      <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
+        <View style={{ height: 12, flex: 1, borderRadius: 4, backgroundColor: p.accent }} />
+        <View style={{ height: 12, width: 12, borderRadius: 6, backgroundColor: p.xp }} />
+      </View>
+    </View>
+  );
+  const opts = [['light', 'Claro', [palettes.light]], ['dark', 'Escuro', [palettes.dark]], ['system', 'Igual ao celular', [palettes.light, palettes.dark]]];
+  return (
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      {opts.map(([v, l, ps]) => {
+        const on = value === v;
+        return (
+          <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`Tema ${l}`}
+            style={{ flex: 1, gap: 6, padding: 6, borderRadius: radius.md, borderWidth: on ? 2 : 1, borderColor: on ? t.accent : t.border, alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', gap: 4, alignSelf: 'stretch' }}>{ps.map((p) => <View key={p.mode} style={{ flex: 1 }}>{mini(p)}</View>)}</View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              {on ? <Icon name="check" size={14} color={t.accentText} stroke={2.6} /> : null}
+              <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: on ? t.text : t.text2, textAlign: 'center' }}>{l}</Text>
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
 }
 
 function Choice({ options, value, onChange }) {
@@ -104,6 +137,7 @@ function Choice({ options, value, onChange }) {
 export default function Settings() {
   const { state, actions } = useStore();
   const t = useTheme();
+  const online = useOnline();
   const [name, setName] = useState(state.profile.name);
   const [busy, setBusy] = useState(null);
   const [update, setUpdate] = useState(null);
@@ -206,6 +240,8 @@ export default function Settings() {
                 {/* E-mail em até 2 linhas; o status diz quando sincronizou (5.11). */}
                 <T v="small" numberOfLines={2}>{state.auth.email}</T>
                 <T v="caption" color={state.lastSyncError ? t.error : t.successText}>{state.lastSyncError ? 'Não sincronizou · toque em Sincronizar agora' : state.lastSyncAt ? `Sincronizado · ${syncWhen(state.lastSyncAt)}` : 'Ainda não sincronizado'}</T>
+                {/* Offline é nota dentro do cartão de sincronização, nunca pílula flutuante. */}
+                {!online ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}><Icon name="cloudOff" size={14} color={t.text3} /><T v="caption" color={t.text2}>Sem internet agora · sincroniza quando a conexão voltar</T></View> : null}
               </View>
             </View>
             <Row icon="cloud" title="Sincronizar agora" subtitle={state.lastSyncError ? (/trancada/.test(state.lastSyncError) ? 'Nuvem trancada: publique as regras do Firebase' : /internet/.test(state.lastSyncError) ? 'Sem internet na última tentativa. Toque para tentar de novo' : 'Não deu para sincronizar. Toque para tentar de novo') : state.lastSyncAt ? `Última vez: ${new Date(state.lastSyncAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : 'Salva todo o progresso na nuvem'} onPress={syncNow} right={busy === 'sync' ? <ActivityIndicator color={t.link} /> : undefined} />
@@ -290,7 +326,7 @@ export default function Settings() {
       {/* APPEARANCE & ACCESSIBILITY */}
       <Group title="Aparência e acessibilidade">
         <View style={{ paddingTop: 14 }}>
-          <Choice options={[['light', 'Claro'], ['dark', 'Escuro'], ['system', 'Igual ao celular']]} value={s.theme} onChange={(v) => actions.setSettings({ theme: v })} />
+          <ThemePreviewChoice value={s.theme} onChange={(v) => actions.setSettings({ theme: v })} />
         </View>
         <Row icon="edit" title="Tamanho do texto" subtitle="Vale para os textos do app" />
         <Choice options={[[1, 'A'], [1.15, 'A+'], [1.3, 'A++']]} value={s.textScale || 1} onChange={(v) => actions.setSettings({ textScale: v })} />
@@ -371,8 +407,9 @@ export default function Settings() {
         </Card>
       </View>
 
+      {/* Bastidores discretos: sem toldo, sem mascote grande (só o selo de 40dp). */}
       <View style={{ alignItems: 'center', marginTop: 30, gap: 6 }}>
-        <Duck size={72} mood="happy" />
+        <Duck head size={40} mood="happy" />
         <T v="caption">Le Canard · v{info.version}</T>
         <T v="caption">Feito com 🦆 por patoelho34</T>
       </View>

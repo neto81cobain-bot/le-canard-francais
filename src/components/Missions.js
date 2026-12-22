@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, tnum, elevation, fs } from '../theme';
+import { useTheme, fonts, radius, tnum, fs, ART, palettes } from '../theme';
 import { T, Chip, Button, Sheet, ProgressBar, IconTile } from './ui';
 import Icon from './Icon';
 import { missionProgress } from '../store/logic';
@@ -36,22 +36,30 @@ export function MissionsCard({ style }) {
                 accessibilityLabel={state.daily.chestOpened ? 'Baú das missões já aberto' : allMissions ? 'Abrir baú das missões' : 'Baú das missões, complete as missões para abrir'}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
               >
-                <Icon name="gift" size={16} color={allMissions && !state.daily.chestOpened ? t.xp : t.text3} stroke={2} />
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: allMissions && !state.daily.chestOpened ? t.link : t.text3 }}>{state.daily.chestOpened ? 'Baú aberto' : allMissions ? 'Abrir o baú' : 'Baú'}</Text>
+                {/* Baú âmbar (recompensa). */}
+                <Icon name="gift" size={18} color={state.daily.chestOpened ? t.text3 : t.xp} fill={allMissions && !state.daily.chestOpened ? t.xp : 'none'} stroke={2} />
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: allMissions && !state.daily.chestOpened ? t.xpText : t.text3 }}>{state.daily.chestOpened ? 'Baú aberto' : allMissions ? 'Abrir o baú' : 'Baú'}</Text>
               </Pressable>
             </View>
-            <View style={{ ...elevation(t, 1), borderRadius: radius.lg, backgroundColor: t.surface, paddingHorizontal: 16 }}>
-            {missions.map((m, i) => (
-              <View key={m.id} accessible accessibilityLabel={`${m.title}, ${m.value} de ${m.target}${m.done ? ', concluída' : ''}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: i === missions.length - 1 ? 0 : 1, borderBottomColor: t.hairline }}>
-                {/* Minimalista: só o ícone na cor (verde feita, dourado pendente), sem quadrado cheio. */}
-                <View style={{ width: 28, alignItems: 'center' }}>
-                  <Icon name={m.done ? 'check' : m.icon} size={22} color={m.done ? t.successText : t.goldText} stroke={2.4} />
+            {/* Missões como bilhetes: canhoto âmbar com o ícone, picote tracejado; missão feita ganha o carimbo VALIDÉ. */}
+            <View style={{ gap: 8 }}>
+            {missions.map((m) => (
+              <View key={m.id} accessible accessibilityLabel={`${m.title}, ${m.value} de ${m.target}${m.done ? ', concluída' : ''}`} style={{ flexDirection: 'row', minHeight: 68, borderRadius: radius.md, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline, overflow: 'hidden' }}>
+                <View style={{ width: 48, backgroundColor: m.done ? t.surface2 : t.xp, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name={m.icon} size={22} color={m.done ? t.text3 : palettes.light.text} stroke={2.4} />
                 </View>
-                <View style={{ flex: 1, gap: 8 }}>
+                <View style={{ width: 1, marginVertical: 8, borderLeftWidth: 1.5, borderStyle: 'dashed', borderColor: t.borderStrong }} />
+                <View style={{ flex: 1, gap: 8, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 12 }}>
                   <T v="bodyBold" color={m.done ? t.text3 : t.text} numberOfLines={2}>{m.title}</T>
                   {!m.done ? <ProgressBar value={m.value / Math.max(1, m.target)} height={6} color={t.xp} /> : null}
                 </View>
-                <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.sm, lineHeight: 20, color: m.done ? t.success : t.text2, minWidth: 36, textAlign: 'right' }, tnum]}>{m.done ? 'Feita' : `${m.value}/${m.target}`}</Text>
+                <View style={{ justifyContent: 'center', paddingRight: 14 }}>
+                  {m.done ? (
+                    <View style={{ paddingHorizontal: 6, paddingVertical: 2, borderWidth: 2, borderColor: ART.stamp[t.mode], borderRadius: radius.xs, transform: [{ rotate: '-6deg' }] }}>
+                      <Text style={{ fontFamily: fonts.stat, fontSize: fs.xs, letterSpacing: 0.6, color: ART.stamp[t.mode] }}>VALIDÉ</Text>
+                    </View>
+                  ) : <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.sm, lineHeight: 20, color: t.text2, minWidth: 36, textAlign: 'right' }, tnum]}>{`${m.value}/${m.target}`}</Text>}
+                </View>
               </View>
             ))}
             </View>

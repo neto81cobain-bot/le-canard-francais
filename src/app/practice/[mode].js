@@ -257,7 +257,7 @@ export default function Practice() {
           </Appear>
         </ScrollView>
         <View style={{ padding: 16, paddingBottom: 16 + insets.bottom }}>
-          <Button testID="kb-primary" title="Começar" onPress={() => setPhase('practice')} style={{ minHeight: 60 }} />
+          <Button testID="kb-primary" title="Começar" onPress={() => setPhase('practice')} style={{ minHeight: 56 }} />
         </View>
       </View>
     );

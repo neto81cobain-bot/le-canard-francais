@@ -244,7 +244,8 @@ export const PLAQUE = { bg: '#1F3A5F', frame: '#14213D', line: 'rgba(255,255,255
 // Tamanhos de fonte (roadmap 2.5/2.7): nenhuma tela escreve número solto; usa um destes nomes.
 // A escala base é 12 · 14 · 16 · 20 · 24 · 32; os intermediários existem por motivo registrado (13 metadado,
 // 15 rótulo de botão pequeno, 17/18 francês corrido, 22 opção de exercício, 28 enunciado, 36+ arte/números grandes).
-export const fs = { x11: 11, xs: 12, meta: 13, sm: 14, btn: 15, md: 16, fr: 17, read: 18, lg: 20, opt: 22, xl: 24, frq: 26, prompt: 28, num: 30, xxl: 32, intro: 34, hero: 36, big: 40, huge: 46, stat: 48, giant: 56, max: 60 };
+export const fs = { x11: 12, // nada abaixo de 12 (identidade): a chave antiga aponta para 12
+   xs: 12, meta: 13, sm: 14, btn: 15, md: 16, fr: 17, read: 18, lg: 20, opt: 22, xl: 24, frq: 26, prompt: 28, num: 30, xxl: 32, intro: 34, hero: 36, big: 40, score: 44, huge: 46, stat: 48, giant: 56, max: 60 };
 
 export const radius = { xs: 8, sm: 8, md: 12, btn: 12, lg: 16, xl: 24, pill: 999, full: 999 };
 // Números alinhados (XP, dias, placar, %): use em qualquer Text que mostre número.
@@ -265,12 +266,17 @@ export const minTouch = 48;
 
 // Escala tipográfica única: o componente <T v="..."> lê daqui.
 export const type = {
-  // Escala Le Canard 3.0: 12 · 14 · 16 · 20 · 24 · 32. Fraunces só em título de tela e de seção; o resto é Nunito
-  // em dois pesos (500 ler, 700 ênfase), 600 só na legenda e 800 só no número-herói. Corpo 16/24 (iOS 17, Android 16).
+  // Identidade "francês é o maior texto da tela" (PDF, Tipografia): Fraunces e Nunito ficam, muda a hierarquia.
+  // Título de aba Fraunces 700 32 (30–36) com o francês em itálico 16 acima · saudação 30 (28–34) · título de cartão
+  // Fraunces 600 20 (20–24) · número-herói 40 (36–48, teto 44 fora de celebração) · botão Nunito 700 16 (15–17) ·
+  // corpo Nunito 500 16/24 · metadado 600 13 · nada abaixo de 12. Frase em francês: Fraunces itálico 28 (24–32).
+  tabTitle: { fontFamily: fonts.display, fontSize: 32, lineHeight: 38, letterSpacing: -0.6 },
+  greeting: { fontFamily: fonts.display, fontSize: 30, lineHeight: 36, letterSpacing: -0.5 },
   screenTitle: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },
   sectionTitle: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26, letterSpacing: -0.2 },
-  cardTitle: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22 },
-  heroStat: { fontFamily: fonts.stat, fontSize: 32, lineHeight: 36, fontVariant: ['lining-nums', 'tabular-nums'] },
+  cardTitle: { fontFamily: fonts.displaySemi, fontSize: 20, lineHeight: 26, letterSpacing: -0.2 },
+  button: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22 },
+  heroStat: { fontFamily: fonts.stat, fontSize: 40, lineHeight: 46, fontVariant: ['lining-nums', 'tabular-nums'] },
   // Apelidos antigos, agora na escala nova (o componente <T v="..."> e as telas continuam funcionando).
   display: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },
   h1: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },
@@ -283,12 +289,13 @@ export const type = {
   label: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 20 },
   caption: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 16 },
   fr: { fontFamily: fonts.displayItalic, fontSize: 20, lineHeight: 26 },
-  frBig: { fontFamily: fonts.displayItalic, fontSize: 24, lineHeight: 30, letterSpacing: -0.2 },
+  frBig: { fontFamily: fonts.displayItalic, fontSize: 28, lineHeight: 34, letterSpacing: -0.3 }, // frase do exercício: o maior texto
   // Leitura longa em francês (leitor de histórias): serifa 18/28.
   reading: { fontFamily: fonts.displaySemi, fontSize: 18, lineHeight: 28 },
   num: { fontFamily: fonts.display, fontSize: 20, lineHeight: 24, letterSpacing: -0.2, fontVariant: ['lining-nums', 'tabular-nums'] },
   // Rótulo pequeno acima de título: maiúsculo e discreto.
   eyebrow: { fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 16, letterSpacing: 0.8, textTransform: 'uppercase' },
+  meta: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18 },
 };
 
 // Tamanho do texto do app (A / A+ / A++, Configurações → Aparência). Vale para TODO texto que usa os tokens
@@ -376,7 +383,9 @@ export function elevation(t, level = 1) {
 }
 
 // ─── MOVIMENTO ────────────────────────────────────────────
-// Durações e curvas únicas (Material 3 / Skill 2.0). Entrar desacelera, sair acelera, dentro da tela usa a padrão.
+// Durações e curvas únicas (PDF de identidade, Movimento): toque 100–140 · entrada de componente 200–280 (base 240) ·
+// cascata 45 por item, teto 300 · barra e anel 360–520 (slow 360, só transform) · carimbo 220–300 · pulinho 320–420.
+// Entrar desacelera, sair acelera, dentro da tela usa a padrão. Nada em loop infinito; Animated, sem Reanimated.
 export const motion = {
   instant: 100, // toque, troca de ícone
   fast: 120, // estados de componente

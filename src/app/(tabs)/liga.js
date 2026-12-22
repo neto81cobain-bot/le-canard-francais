@@ -69,7 +69,7 @@ function Segmented({ value, onChange, items }) {
       {items.map(([k, l]) => (
         <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="tab" accessibilityState={{ selected: value === k }} style={{ minHeight: 44, justifyContent: 'center' }}>
           <Text style={{ fontFamily: value === k ? fonts.bodyBold : fonts.bodySemi, fontSize: fs.md, color: value === k ? t.text : t.text3 }}>{l}</Text>
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: 2, backgroundColor: value === k ? t.text : 'transparent' }} />
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: 3, backgroundColor: value === k ? t.accent : 'transparent' }} />
         </Pressable>
       ))}
     </View>
@@ -269,7 +269,8 @@ export default function League() {
       <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, padding: 16, paddingTop: 0, overflow: 'hidden' }}>
         <Awning style={{ marginHorizontal: -16, marginBottom: 12 }} />
         <Text style={[{ fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.text2 }, tnum]}>Divisão {tier + 1} de {LEAGUES.length} · termina em {days}d {hours}h</Text>
-        <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: fs.opt, lineHeight: 28, letterSpacing: -0.3, color: t.text, marginTop: 2 }}>{league.name}</Text>
+        {/* Cartaz da divisão: nome em Fraunces itálico 46 (40–52). */}
+        <Text numberOfLines={2} accessibilityRole="header" style={{ fontFamily: fonts.displayItalic, fontSize: fs.huge, lineHeight: 54, letterSpacing: -0.8, color: t.text, marginTop: 2 }}>{league.name}</Text>
         <View style={{ flexDirection: 'row', gap: 3, marginTop: 12 }} accessibilityLabel={`Divisão ${tier + 1} de ${LEAGUES.length}`}>
           {LEAGUES.map((l, i) => (
             <View key={l.id} style={{ flex: 1, height: i === tier ? 8 : 6, borderRadius: 4, backgroundColor: i < tier ? t.primary : i === tier ? t.accent : t.progressTrack }} />
@@ -296,16 +297,21 @@ export default function League() {
         <View style={{ ...elevation(t, 1), padding: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.text3 }}>Meta da semana</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-          <Text style={[{ fontFamily: fonts.display, fontSize: fs.xl, lineHeight: 30, letterSpacing: -0.3, color: t.text }, tnum]}>{weekXP}</Text>
-          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text3 }, tnum]}>/ {target} XP</Text>
+          {/* Número âmbar 36 (32–40); com zero, o convite fala no lugar do número. */}
+          {weekXP ? <Text style={[{ fontFamily: fonts.display, fontSize: fs.hero, lineHeight: 42, letterSpacing: -0.4, color: t.xpText }, tnum]}>{weekXP}</Text> : <Text style={[type.cardTitle, { color: t.text }]}>Semana nova em folha</Text>}
+          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text3 }, tnum]}>{weekXP ? `/ ${target} XP` : `meta: ${target} XP`}</Text>
         </View>
-        <ProgressBar value={pct} style={{ marginTop: 8 }} />
+        {/* Barra com marcos: a linha de manter (30%) e a meta. */}
+        <View style={{ marginTop: 8 }}>
+          <ProgressBar value={pct} color={t.xp} />
+          {leagueOn ? <View pointerEvents="none" style={{ position: 'absolute', left: '30%', top: -3, width: 2, height: 14, borderRadius: 1, backgroundColor: t.text3 }} /> : null}
+        </View>
         <T v="small" style={[{ marginTop: 8 }, tnum]}>
           {!leagueOn
             ? (pct >= 1 ? 'Meta da semana batida. Bom ritmo!' : `Faltam ${target - weekXP} XP para a meta da semana.`)
             : (pct >= 1
             ? tier === LEAGUES.length - 1 ? 'Meta batida. Você está na divisão máxima: +30 euros no fim da semana.' : `Meta batida. Você sobe para ${LEAGUES[tier + 1].name} na segunda-feira.`
-            : `Faltam ${target - weekXP} XP para subir de divisão. Abaixo de ${Math.round(target * 0.3)} XP você desce.`)}
+            : weekXP >= target * 0.3 ? `Faltam ${target - weekXP} XP para subir de divisão.` : `Faltam ${target - weekXP} XP para subir. Cada lição conta, e ${Math.round(target * 0.3)} XP já seguram a divisão.`)}
         </T>
         </View>
 

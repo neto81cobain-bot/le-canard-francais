@@ -231,7 +231,7 @@ export function Appear({ delay = 0, i, children, style, from = 12 }) {
   const wait = Math.min(300, i != null ? i * motion.stagger : delay);
   useEffect(() => {
     if (!animate) return;
-    Animated.timing(a, { toValue: 1, duration: motion.slow, delay: wait, easing: motion.enter, useNativeDriver: true }).start();
+    Animated.timing(a, { toValue: 1, duration: motion.base, delay: wait, easing: motion.enter, useNativeDriver: true }).start();
   }, []);
   return (
     <Animated.View style={[{ opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [from, 0] }) }] }, style]}>

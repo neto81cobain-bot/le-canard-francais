@@ -147,7 +147,13 @@ export function MilestoneCard({ style }) {
   const m = nextMilestone(state);
   if (!m) return null;
   return (
-    <Tap onPress={() => router.push('/shop')} scaleTo={0.99} accessibilityLabel={`Próximo marco: ${m.title}, ${m.sub}`} style={[{ ...elevation(t, 1), gap: 10, padding: 20, borderRadius: radius.lg, backgroundColor: t.surface }, style]}>
+    <Tap onPress={() => router.push('/shop')} scaleTo={0.99} accessibilityLabel={`Próximo marco: ${m.title}, ${m.sub}${m.v >= m.max ? ', completo' : ''}`} style={[{ ...elevation(t, 1), gap: 10, padding: 20, borderRadius: radius.lg, backgroundColor: t.surface }, style]}>
+      {/* Marco completo ganha o carimbo rouge (selo de marco). */}
+      {m.v >= m.max ? (
+        <View pointerEvents="none" style={{ position: 'absolute', right: 14, top: 12, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 2, borderColor: ART.stamp[t.mode], borderRadius: radius.xs, transform: [{ rotate: '-6deg' }] }}>
+          <Text style={{ fontFamily: fonts.stat, fontSize: fs.xs, letterSpacing: 0.6, color: ART.stamp[t.mode] }}>VALIDÉ</Text>
+        </View>
+      ) : null}
       <Eyebrow>Próximo marco</Eyebrow>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
         <T v="h3" style={{ flex: 1 }}>{m.title}</T>

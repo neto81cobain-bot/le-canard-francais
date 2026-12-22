@@ -121,9 +121,10 @@ export default function Learn() {
                 <Text style={[type.eyebrow, { color: t.text3 }]}>{todayLabel()}</Text>
                 <UpdatePendingBadge upd={upd} />
               </View>
-              <Text accessibilityRole="header" style={[type.screenTitle, { color: t.text, marginTop: 2 }]}>
-                {duckMood === 'sleep' ? 'Bonne nuit,' : greet + ','}{' '}
-                {firstName}
+              {/* Saudação Fraunces 30 (28–34), com o nome em itálico. */}
+              <Text accessibilityRole="header" style={[type.greeting, { color: t.text, marginTop: 2 }]}>
+                <Text accessibilityLanguage="fr-FR">{duckMood === 'sleep' ? 'Bonne nuit,' : greet + ','}</Text>{' '}
+                <Text style={{ fontFamily: fonts.displayItalic }}>{firstName}</Text>
               </Text>
             </>
           )}

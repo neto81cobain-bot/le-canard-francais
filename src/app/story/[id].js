@@ -38,7 +38,7 @@ function ReaderLine({ line, active, showPt, immersion, onPlay, onTogglePt, saved
         <Text accessibilityLanguage="fr-FR" style={[type.reading, { color: t.text, flex: 1 }]}>
           {parts.map((p, i) => (/\s+/.test(p) ? p : (
             // 6.6: destaque só na palavra NOVA (sublinhado pontilhado); as já vistas ficam limpas.
-            <Text key={i} onPress={() => tapWord(p, i)} suppressHighlighting style={tip?.i === i ? { backgroundColor: t.primarySoft, textDecorationLine: 'underline' } : isNew && isNew(p) ? { textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: t.accent } : null}>{p}</Text>
+            <Text key={i} onPress={() => tapWord(p, i)} suppressHighlighting style={tip?.i === i ? { backgroundColor: t.warnSoft, textDecorationLine: 'underline' } : isNew && isNew(p) ? { textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: t.link } : null}>{p}</Text>
           )))}
         </Text>
         <Pressable onPress={onPlay} accessibilityRole="button" accessibilityLabel="Ouvir a frase" hitSlop={4} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: active ? t.primarySoft : 'transparent' }}>

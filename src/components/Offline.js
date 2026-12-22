@@ -76,9 +76,12 @@ export function OfflineBanner() {
   const on = useOnline();
   const seg = useSegments();
   const last = useRef(on);
+  const since = useRef(Date.now());
   useEffect(() => {
     if (last.current === on) return;
     last.current = on;
+    // A primeira leitura da rede logo depois de abrir o app não é transição: só registra o estado.
+    if (Date.now() - since.current < 5000) return;
     const here = seg.join('/');
     if (!NET_ROUTES.some((r) => here.includes(r))) return;
     toast(on ? 'Conexão de volta' : 'Sem internet · seu progresso está salvo', on ? 'success' : 'info', undefined, 4000);

@@ -54,7 +54,7 @@ export function TactileActionButton({ title, onPress, variant = 'primary', icon,
         <View style={{ flex: 1, borderRadius: radius.md, backgroundColor: c.ledge, paddingTop: pressed && !off ? LEDGE : 0, paddingBottom: large && !(pressed && !off) ? LEDGE : 0 }}>
           <View style={{ ...(large ? { minHeight: 52, paddingVertical: space(2) } : { height: 52 }), borderRadius: radius.md, backgroundColor: c.bg, borderWidth: c.border ? 1.5 : 0, borderColor: c.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space(2), paddingHorizontal: space(5) }}>
             {icon ? <View style={{ flexShrink: 0 }}><Icon name={icon} size={20} color={c.fg} stroke={2.4} /></View> : null}
-            <Text numberOfLines={large ? 2 : 1} style={[type.cardTitle, { color: c.fg, textAlign: 'center', flexShrink: 1 }]}>{loading ? 'Um instante…' : title}</Text>
+            <Text numberOfLines={large ? 2 : 1} style={[type.button, { color: c.fg, textAlign: 'center', flexShrink: 1 }]}>{loading ? 'Um instante…' : title}</Text>
           </View>
         </View>
       )}
@@ -119,7 +119,7 @@ export function PillProgressBar({ value = 0, color, track, height = 8, label, ac
   const [W, setW] = useState(0);
   useEffect(() => {
     if (a11y.reduceMotion) a.setValue(v);
-    else Animated.timing(a, { toValue: v, duration: motion.slow, easing: motion.standard, useNativeDriver: true }).start();
+    else Animated.timing(a, { toValue: v, duration: motion.slow, easing: motion.enter, useNativeDriver: true }).start();
   }, [v]);
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'center', gap: space(3) }, style]}>
@@ -241,7 +241,7 @@ export function IllustrationListRow({ art, title, subtitle, status = 'go', badge
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space(4), minHeight: 72, paddingVertical: space(2), paddingHorizontal: space(1), borderRadius: radius.md, backgroundColor: pressed ? t.pressed : 'transparent', opacity: status === 'locked' ? 0.6 : 1 }, style]}>
       {!large ? <View style={{ width: 56, height: 56, borderRadius: radius.md, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{art}</View> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={2} style={[type.cardTitle, { color: t.text }]}>{title}</Text>
+        <Text numberOfLines={2} style={[type.title, { fontSize: fs.fr, color: t.text }]}>{title}</Text>
         {subtitle ? <Text numberOfLines={2} style={[type.small, { color: t.text2 }]}>{subtitle}</Text> : null}
       </View>
       {badge ? (
@@ -282,13 +282,16 @@ export function StoryCoverCard({ art, title, level, minutes, read, onPress, widt
 // ─── QuickPracticeTile ────────────────────────────────────
 // Ladrilho da grade 2×2 de Praticar: ilustração, nome, apoio e, se houver, um contador de pendências.
 // Altura mínima, não fixa: com fonte grande o ladrilho cresce em vez de cortar.
-export function QuickPracticeTile({ art, title, subtitle, badge, onPress, style }) {
+// Treino da grade de Praticar (identidade): ícone em tinta, nome 17, no máximo um acento por cartão (o selo).
+// Altura 112 (96–120), nunca esticada para preencher a tela. `icon` = nome do Icon; `art` continua aceito.
+export function QuickPracticeTile({ art, icon, title, subtitle, badge, onPress, style }) {
   const t = useTheme();
+  const large = useLargeText();
   return (
     <Pressable onPress={(e) => { fx.tap(); onPress && onPress(e); }} accessibilityRole="button" accessibilityLabel={[title, subtitle, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')}
-      style={({ pressed }) => [{ flex: 1, minHeight: 148, padding: space(4), borderRadius: radius.lg, backgroundColor: pressed ? t.surface2 : t.surface, borderWidth: 1, borderColor: t.hairline, gap: space(2) }, style]}>
+      style={({ pressed }) => [{ flex: 1, ...(large ? { minHeight: 96 } : { height: 112 }), padding: space(4), borderRadius: radius.lg, backgroundColor: pressed ? t.surface2 : t.surface, borderWidth: 1, borderColor: t.hairline, gap: space(1) }, style]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <View style={{ width: 56, height: 56, alignItems: 'center', justifyContent: 'center' }}>{art}</View>
+        <View style={{ height: 28, justifyContent: 'center' }}>{icon ? <Icon name={icon} size={26} color={t.icon} stroke={2} /> : art}</View>
         {badge ? (
           <View style={{ minWidth: 24, height: 24, paddingHorizontal: 6, borderRadius: radius.full, backgroundColor: t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={[type.caption, tnum, { color: t.btn.error.fg }]}>{badge > 99 ? '99+' : badge}</Text>
@@ -296,8 +299,8 @@ export function QuickPracticeTile({ art, title, subtitle, badge, onPress, style 
         ) : null}
       </View>
       <View style={{ marginTop: 'auto' }}>
-        <Text numberOfLines={2} style={[type.cardTitle, { color: t.text }]}>{title}</Text>
-        {subtitle ? <Text numberOfLines={2} style={[type.small, { color: t.text2 }]}>{subtitle}</Text> : null}
+        <Text numberOfLines={1} style={[type.title, { fontSize: fs.fr, color: t.text }]}>{title}</Text>
+        {subtitle ? <Text numberOfLines={1} style={[type.small, { color: t.text2 }]}>{subtitle}</Text> : null}
       </View>
     </Pressable>
   );

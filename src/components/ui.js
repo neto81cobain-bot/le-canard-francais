@@ -189,8 +189,9 @@ export function TabTitle({ title, fr, right, style }) {
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }, style]}>
       <View style={{ flex: 1, minWidth: 0 }}>
-        {fr ? <Text numberOfLines={2} style={{ fontFamily: fonts.displayItalic, fontSize: fs.md, lineHeight: 20, color: t.text3 }}>{fr}</Text> : null}
-        <Text accessibilityRole="header" numberOfLines={2} style={{ ...type.screenTitle, color: t.text }}>{title}</Text>
+        {/* Título de aba: português grande em Fraunces 32; o francês em itálico 16 rouge acima. */}
+        {fr ? <Text numberOfLines={2} accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: fs.md, lineHeight: 20, color: t.accentText }}>{fr}</Text> : null}
+        <Text accessibilityRole="header" numberOfLines={2} style={{ ...type.tabTitle, color: t.text }}>{title}</Text>
       </View>
       {right}
     </View>
@@ -243,11 +244,13 @@ export function Chip({ label, color, icon, style, big, bg, a11yLabel }) {
       </View>
     );
   }
-  const c = color && (color === t.error || color === t.btn.error.bg) ? t.error : t.text2;
+  // XP ganho é sempre com sinal e em âmbar ("+20 XP"), nunca número solto cinza.
+  const gain = /^\+\s?\d.*XP$/.test(String(label));
+  const c = gain ? t.xpText : color && (color === t.error || color === t.btn.error.bg) ? t.error : t.text2;
   return (
     <View accessible={!!a11yLabel} accessibilityLabel={a11yLabel} style={[{ flexDirection: 'row', alignItems: 'center', gap: 4 }, style]}>
-      {icon ? <Icon name={icon} size={big ? 16 : 14} color={c} stroke={2} /> : null}
-      <Text style={[{ fontFamily: fonts.bodyBold, fontSize: big ? 15 : 13, color: c }, tnum]}>{label}</Text>
+      {icon ? <Icon name={icon} size={big ? 16 : 14} color={gain ? t.xp : c} fill={gain && icon === 'bolt' ? t.xp : undefined} stroke={2} /> : null}
+      <Text style={[{ fontFamily: fonts.bodyBold, fontSize: big ? fs.btn : fs.meta, color: c }, tnum]}>{label}</Text>
     </View>
   );
 }
@@ -262,7 +265,7 @@ export function ProgressBar({ value = 0, color, height = 6, track, style }) {
   const [W, setW] = useState(0);
   useEffect(() => {
     if (a11y.reduceMotion) w.setValue(v);
-    else Animated.timing(w, { toValue: v, duration: motion.slow, easing: motion.standard, useNativeDriver: true }).start();
+    else Animated.timing(w, { toValue: v, duration: motion.slow, easing: motion.enter, useNativeDriver: true }).start();
   }, [v]);
   return (
     <View onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(v * 100) }} style={[{ height, borderRadius: height, backgroundColor: track || t.surface3, overflow: 'hidden' }, style]}>
@@ -293,7 +296,7 @@ export function Ring({ value = 0, size = 64, stroke = 6, color, track, children 
   const a = useRef(new Animated.Value(a11y.reduceMotion ? v : 0)).current;
   useEffect(() => {
     if (a11y.reduceMotion) a.setValue(v);
-    else Animated.timing(a, { toValue: v, duration: motion.slow + 200, easing: motion.standard, useNativeDriver: false }).start();
+    else Animated.timing(a, { toValue: v, duration: motion.slow + 120, easing: motion.enter, useNativeDriver: false }).start();
   }, [v]);
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>

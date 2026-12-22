@@ -115,12 +115,14 @@ export default function Practice() {
       {due ? (
         // Card de revisão com número e tempo; sem revisão pendente ele some (não mostra zero).
         <Appear>
-          <View style={{ marginTop: 8, borderRadius: radius.xl, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline, padding: space(5), paddingTop: 0, gap: space(4), overflow: 'hidden' }}>
-            <Awning style={{ marginHorizontal: -space(5), marginBottom: -space(1) }} />
+          // Revisão pendente: número do dia em Fraunces 44 âmbar e faixa rouge de 5dp à esquerda, sob o toldo.
+          <View style={{ marginTop: 8, borderRadius: radius.xl, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline, borderLeftWidth: 5, borderLeftColor: t.accent, padding: space(5), paddingTop: 0, gap: space(4), overflow: 'hidden' }}>
+            <Awning style={{ marginLeft: -space(5), marginRight: -space(5), marginBottom: -space(1) }} />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(4) }}>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={[type.eyebrow, { color: t.text3 }]}>Revisão do dia</Text>
-                <Text style={[type.sectionTitle, tnum, { color: t.text, marginTop: 2 }]}>{pl(due, 'item', 'itens')} · ~{Math.max(1, Math.round(due / 3))} min</Text>
+                <Text style={[{ fontFamily: fonts.display, fontSize: fs.huge, lineHeight: 52, color: t.xpText, marginTop: 2 }, tnum]}>{due}</Text>
+                <Text style={[type.small, tnum, { color: t.text2 }]}>{due === 1 ? 'item' : 'itens'} · ~{Math.max(1, Math.round(due / 3))} min</Text>
               </View>
               {!large ? <SceneIllustration name="praticar" width={96} height={96} decorative /> : null}
             </View>
@@ -131,7 +133,16 @@ export default function Practice() {
       {words || state.saved.length || state.mistakes.length ? (
         <View style={{ marginTop: space(2) }}>
           <IllustrationListRow art={<MotifIcon name="target" size={48} />} title="Meus erros" subtitle={state.mistakes.length ? `${pl(state.mistakes.length, 'erro', 'erros')} para refazer` : 'Vazio por enquanto: ótimo sinal'} badge={state.mistakes.length || null} onPress={() => router.push('/mistakes')} />
-          <IllustrationListRow art={<MotifIcon name="book" size={48} />} title="Minhas palavras" subtitle={`${pl(words, 'palavra', 'palavras')}${due ? ` · ${due} para revisar hoje` : ' · revisão em dia'}`} onPress={() => router.push('/dictionary')} />
+          {/* Carnet de mots com capa de caderno: lombada rouge de 10dp e o título em itálico francês. */}
+          <Pressable onPress={() => router.push('/dictionary')} accessibilityRole="button" accessibilityLabel={`Carnet de mots, minhas palavras: ${pl(words, 'palavra', 'palavras')}`}
+            style={({ pressed }) => ({ marginVertical: space(2), flexDirection: 'row', minHeight: 88, borderRadius: radius.md, backgroundColor: pressed ? t.surface2 : t.surface, borderWidth: 1, borderColor: t.hairline, overflow: 'hidden' })}>
+            <View style={{ width: 10, backgroundColor: t.accent }} />
+            <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: space(4), paddingVertical: space(3), gap: 2 }}>
+              <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: fs.lg, lineHeight: 26, color: t.text }}>Carnet de mots</Text>
+              <Text style={[type.small, tnum, { color: t.text2 }]}>{`Minhas palavras · ${pl(words, 'palavra', 'palavras')}${due ? ` · ${due} para revisar hoje` : ' · revisão em dia'}`}</Text>
+            </View>
+            <View style={{ justifyContent: 'center', paddingRight: space(4) }}><Icon name="chevron" size={18} color={t.text3} /></View>
+          </Pressable>
           <IllustrationListRow art={<MotifIcon name="frame" size={48} />} title="Cartões" subtitle={`${pl(words + state.saved.length, 'cartão', 'cartões')} para virar e lembrar`} onPress={() => router.push('/flashcards')} />
         </View>
       ) : (
@@ -148,10 +159,10 @@ export default function Practice() {
       {/* ── TREINAR ── grade 2×2 só nos quatro treinos principais (Pareto). */}
       <SectionTitle title="Treinar" />
       <TileGrid style={{ marginTop: 8 }}>
-        <QuickPracticeTile art={<MotifIcon name="bolt" size={56} />} title="5 minutos" subtitle="Um pouco de tudo" onPress={() => go('quick')} />
-        <QuickPracticeTile art={<MotifIcon name="headphones" size={56} />} title="Escuta" subtitle="Ouvir e entender" onPress={() => go('listening')} />
-        <QuickPracticeTile art={<MotifIcon name="pen" size={56} />} title="Escrita" subtitle="Frases em francês" onPress={() => go('writing')} />
-        <QuickPracticeTile art={<MotifIcon name="note" size={56} />} title="Ditado" subtitle="Frases inteiras" onPress={() => go('dictation')} />
+        <QuickPracticeTile icon="bolt" title="5 minutos" subtitle="Um pouco de tudo" onPress={() => go('quick')} />
+        <QuickPracticeTile icon="headphones" title="Escuta" subtitle="Ouvir e entender" onPress={() => go('listening')} />
+        <QuickPracticeTile icon="edit" title="Escrita" subtitle="Frases em francês" onPress={() => go('writing')} />
+        <QuickPracticeTile icon="keyboard" title="Ditado" subtitle="Frases inteiras" onPress={() => go('dictation')} />
       </TileGrid>
 
       {/* A meta do dia detalhada: os itens que somam o XP da home. */}

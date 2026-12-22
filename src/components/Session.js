@@ -383,13 +383,13 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
         </Animated.View>
       </ScrollView>
 
-      {/* Rodapé fixo: Verificar de 60 com 16 de respiro. Com o painel de resposta aberto, vira um espaço da altura
+      {/* Rodapé fixo: Verificar de 56 (52–56) com 16 de respiro. Com o painel de resposta aberto, vira um espaço da altura
           do painel, para o exercício encolher acima dele em vez de ficar escondido. */}
       {result && !result.flash ? (
         <View style={{ height: Math.max(0, sheetH - kb) }} />
       ) : !selfGraded && !timed ? (
         <View style={{ padding: 16, paddingBottom: kb ? 12 : 16 + insets.bottom, marginBottom: kb }}>
-          <Button testID="kb-primary" title="Verificar" disabled={!hasValue(ex, value)} onPress={check} style={{ minHeight: 60, borderRadius: radius.btn }} />
+          <Button testID="kb-primary" title="Verificar" disabled={!hasValue(ex, value)} onPress={check} style={{ minHeight: 56, borderRadius: radius.btn }} />
         </View>
       ) : (
         <View style={{ height: insets.bottom + kb }} />
