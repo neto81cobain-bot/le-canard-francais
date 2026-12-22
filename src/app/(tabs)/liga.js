@@ -14,6 +14,7 @@ import { MotifIcon } from '../../components/art/illustration';
 import { useLargeText } from '../../components/kit';
 import { T, Button, Sheet, Empty, ProgressBar, IconTile, TabTitle } from '../../components/ui';
 import Icon from '../../components/Icon';
+import Awning from '../../components/Awning';
 import Duck, { DuckAvatar } from '../../components/Duck';
 import { MissionsCard } from '../../components/Missions';
 import { WeeklyChallengeCard, WeeklyChestCard } from '../../components/Weekly';
@@ -221,12 +222,14 @@ export default function League() {
           a escada das divisões vira o elemento visual. Papel, não azul-pato: o azul com ondas é só da lição. */}
       {/* Divisão: cartão liso. Nome em 22, prazo numa linha, e a escada das divisões como uma régua segmentada fina. */}
       {!leagueOn ? (
-        <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, padding: 16, gap: 4 }}>
+        <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, padding: 16, paddingTop: 0, gap: 4, overflow: 'hidden' }}>
+          <Awning style={{ marginHorizontal: -16, marginBottom: 12 }} />
           <Text style={[type.cardTitle, { color: t.text }]}>Divisões desligadas</Text>
           <Text style={[type.small, { color: t.text2 }]}>Você estuda no seu ritmo: sem ranking, sem subir nem descer. A meta da semana continua.</Text>
         </View>
       ) : (
-      <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, padding: 16 }}>
+      <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, padding: 16, paddingTop: 0, overflow: 'hidden' }}>
+        <Awning style={{ marginHorizontal: -16, marginBottom: 12 }} />
         <Text style={[{ fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.text2 }, tnum]}>Divisão {tier + 1} de {LEAGUES.length} · termina em {days}d {hours}h</Text>
         <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: fs.opt, lineHeight: 28, letterSpacing: -0.3, color: t.text, marginTop: 2 }}>{league.name}</Text>
         <View style={{ flexDirection: 'row', gap: 3, marginTop: 12 }} accessibilityLabel={`Divisão ${tier + 1} de ${LEAGUES.length}`}>

@@ -13,6 +13,7 @@ import { DuckAvatar, autoMood } from '../../components/Duck';
 import { Appear } from '../../components/extras';
 import { NightCard } from '../../components/Home';
 import { HostGreeting } from '../../components/Host';
+import Awning from '../../components/Awning';
 import { HeroLessonCard, DailyGoalRingCard, IllustrationListRow } from '../../components/kit';
 import UpdateBanner, { useUpdateState, UpdatePendingBadge } from '../../components/UpdateBanner';
 import NotificationPrimer from '../../components/NotificationPrimer';
@@ -210,7 +211,9 @@ export default function Learn() {
 
         {/* ATALHOS EDITÁVEIS e FRASE DO DIA (8.5): o que a home antiga tinha de bom, abaixo da lição e da meta.
             "Tela inicial compacta" esconde frase do dia e "Depois desta". */}
-        <Shortcuts style={{ marginTop: 32 }} />
+        {/* Divisor de assinatura: o toldo separa o momento do café (saudação, lição, meta) do resto da home. */}
+        <Awning variant="divider" style={{ marginTop: 32 }} />
+        <Shortcuts style={{ marginTop: 24 }} />
         {!compact ? <PhraseCard style={{ marginTop: 32 }} /> : null}
 
         {/* PRÓXIMAS LIÇÕES: só 3, com o desenho do assunto. A trilha inteira fica a um toque. */}

@@ -6,6 +6,7 @@ import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum, elevation, fs } from '../../theme';
 import { T, Tap, Section, Eyebrow, TabTitle } from '../../components/ui';
 import Icon from '../../components/Icon';
+import Awning from '../../components/Awning';
 import Duck from '../../components/Duck';
 import { MotifIcon } from '../../components/art/illustration';
 import { artFor } from '../../components/art/motifs';
@@ -48,7 +49,8 @@ export default function Speak() {
 
       {/* Assinatura do Falar: o próprio microfone é o destaque. Um alvo enorme (120) no centro, na zona do polegar
           (Fitts), com dois anéis suaves que dizem "toque aqui". A frase explica o que acontece depois do toque. */}
-      <View style={{ ...elevation(t, 1), marginTop: 20, borderRadius: radius.xl, backgroundColor: t.surface, paddingVertical: 28, paddingHorizontal: 22, alignItems: 'center' }}>
+      <View style={{ ...elevation(t, 1), marginTop: 20, borderRadius: radius.xl, backgroundColor: t.surface, paddingBottom: 28, paddingHorizontal: 22, alignItems: 'center', overflow: 'hidden' }}>
+        <Awning style={{ marginHorizontal: -22, marginBottom: 20 }} />
         <Eyebrow color={t.link}>Avaliação de fala</Eyebrow>
         <FeatureSeal needsAi style={{ alignSelf: 'center', marginTop: 8 }} />
         <Tap

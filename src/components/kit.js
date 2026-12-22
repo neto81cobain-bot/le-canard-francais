@@ -17,6 +17,7 @@ import { a11y } from '../services/a11y';
 import { fx } from '../services/feedback';
 import { aiAvailable as aiOn } from '../services/ai';
 import Icon from './Icon';
+import Awning from './Awning';
 import { pl } from '../services/plural';
 
 // Fonte grande (acessibilidade): acima de 130% o que fica lado a lado passa a empilhar e o desenho decorativo sai,
@@ -133,11 +134,13 @@ export function PillProgressBar({ value = 0, color, track, height = 8, label, ac
 // ─── HeroLessonCard ───────────────────────────────────────
 // O único destaque da tela Aprender: unidade, lição, progresso e o botão laranja. A ilustração entra pelo slot `art`
 // (cena no traço do pato, Fase 2). Fundo canard suave: o cartão se destaca por cor, não por sombra.
-export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel, segments, art, cta = 'Continuar', onPress, style }) {
+export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel, segments, art, cta = 'Continuar', onPress, style, awning = true }) {
   const t = useTheme();
   const large = useLargeText();
   return (
-    <View style={[{ borderRadius: radius.xl, backgroundColor: t.hero, borderWidth: t.mode === 'dark' ? 1 : 0, borderColor: t.raisedBorder, padding: space(5), gap: space(4), overflow: 'hidden' }, style]}>
+    <View style={[{ borderRadius: radius.xl, backgroundColor: t.hero, borderWidth: t.mode === 'dark' ? 1 : 0, borderColor: t.raisedBorder, padding: space(5), paddingTop: awning ? 0 : space(5), gap: space(4), overflow: 'hidden' }, style]}>
+      {/* Lição do dia sob o toldo (18dp): o momento de café da home. */}
+      {awning ? <Awning style={{ marginHorizontal: -space(5), marginBottom: -space(1) }} /> : null}
       <View style={{ flexDirection: 'row', gap: space(4), alignItems: 'center' }}>
         <View style={{ flex: 1, minWidth: 0, gap: space(1) }}>
           {unit ? <Text numberOfLines={2} style={[type.eyebrow, { color: t.heroText2 }]}>{unit}</Text> : null}
@@ -303,7 +306,8 @@ export function FullEndScreen({ art, eyebrow, title, subtitle, stats = [], cta =
   const insets = useSafeAreaInsets();
   useEffect(() => { if (sound) fx.complete(); }, []);
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top + space(6), paddingBottom: insets.bottom + space(4), paddingHorizontal: space(5) }}>
+    <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top, paddingBottom: insets.bottom + space(4), paddingHorizontal: space(5) }}>
+      <Awning variant="end" style={{ marginHorizontal: -space(5) }} />
       <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: space(4) }}>
         {art ? <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: 200, height: 200, alignItems: 'center', justifyContent: 'center' }}>{art}</View> : null}
         {eyebrow ? <Text style={[type.eyebrow, { color: t.accentText }]}>{eyebrow}</Text> : null}

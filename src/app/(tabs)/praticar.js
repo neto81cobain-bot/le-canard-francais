@@ -9,6 +9,7 @@ import { T, TabTitle } from '../../components/ui';
 import { QuickPracticeTile, IllustrationListRow, TactileActionButton, TileGrid, useLargeText } from '../../components/kit';
 import { SceneIllustration, MotifIcon, DuckIllustration } from '../../components/art/illustration';
 import Icon from '../../components/Icon';
+import Awning from '../../components/Awning';
 import { Appear } from '../../components/extras';
 import { a11y } from '../../services/a11y';
 import { DailyPlanCard, UnitDrillsRow } from '../../components/Home';
@@ -114,7 +115,8 @@ export default function Practice() {
       {due ? (
         // Card de revisão com número e tempo; sem revisão pendente ele some (não mostra zero).
         <Appear>
-          <View style={{ marginTop: 8, borderRadius: radius.xl, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline, padding: space(5), gap: space(4) }}>
+          <View style={{ marginTop: 8, borderRadius: radius.xl, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline, padding: space(5), paddingTop: 0, gap: space(4), overflow: 'hidden' }}>
+            <Awning style={{ marginHorizontal: -space(5), marginBottom: -space(1) }} />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(4) }}>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={[type.eyebrow, { color: t.text3 }]}>Revisão do dia</Text>
@@ -134,7 +136,8 @@ export default function Practice() {
         </View>
       ) : (
         // Vazio convida: o pato dormindo na cadeira fora de cartão (112–144dp), título serifado, um porquê e o botão rouge.
-        <View style={{ marginTop: space(4), alignItems: 'center', gap: space(3) }}>
+        <View style={{ marginTop: space(2), alignItems: 'center', gap: space(3) }}>
+          <Awning style={{ marginBottom: space(1) }} />
           <DuckIllustration mood="sleepingChair" size={128} accessibilityLabel="O Canard cochilando na cadeira do café" />
           <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: fs.xl, lineHeight: 30, color: t.text, textAlign: 'center' }}>A mesa está livre</Text>
           <Text style={[type.body, { color: t.text2, textAlign: 'center', maxWidth: 300 }]}>Suas palavras entram aqui depois da lição.</Text>

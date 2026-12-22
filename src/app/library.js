@@ -15,6 +15,7 @@ import { Shelf, ItemCard } from '../components/art/Cover';
 import { itemsOf, shelvesByTheme, shelvesByTier, readNext } from '../components/art/collections';
 import { SongSheet } from '../components/SongList';
 import Icon from '../components/Icon';
+import Awning from '../components/Awning';
 import { pl } from '../services/plural';
 
 const TABS = [
@@ -65,6 +66,8 @@ export default function Library({ asTab }) {
 
       {week ? (
         <View style={{ marginTop: 24, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+          {/* Capa de livro: toldo fino no topo da capa. */}
+          <Awning height={14} style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1 }} />
           <SceneIllustration name={`${week.theme || 'viagem'}-${(week.title.length % 3) + 1}`} width={400} height={160} rounded={false} decorative fit="contain" style={{ width: '100%' }} />
           <View style={{ padding: space(5), gap: space(2) }}>
             <Text style={[type.eyebrow, { color: t.accentText }]}>História da semana</Text>

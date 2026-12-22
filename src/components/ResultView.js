@@ -9,6 +9,7 @@ import { a11y } from '../services/a11y';
 import { Confetti, CountUp, Appear } from './extras';
 import { fx } from '../services/feedback';
 import Icon from './Icon';
+import Awning from './Awning';
 import { useHoldCelebrations } from './Celebration';
 import { DuckIllustration } from './art/illustration';
 import { TactileActionButton, useLargeText } from './kit';
@@ -69,7 +70,9 @@ export default function ResultView({ title, subtitle, xp, correct, total, second
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Confetti run={passed} />
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + space(6), paddingHorizontal: space(5), paddingBottom: space(6), alignItems: 'center' }}>
+      {/* Fim de lição: toldo no topo (o único lugar com toldo acima de 24dp). */}
+      <Awning variant="end" style={{ marginTop: insets.top }} />
+      <ScrollView contentContainerStyle={{ paddingTop: space(4), paddingHorizontal: space(5), paddingBottom: space(6), alignItems: 'center' }}>
         <Appear>
           <View style={{ width: large ? 140 : 188, height: large ? 140 : 188 }}>
             <DuckIllustration mood={duckMood} accessory={passed ? 'beret' : 'scarf'} sceneTheme={passed ? 'paris' : 'rest'} size={large ? 160 : 188} />
