@@ -42,6 +42,8 @@ export default function SpeakScreen() {
   const rec = useRecorder({
     onDone: async ({ uri }) => {
       setMyUri(uri);
+      // Gravou: o microfone voltou. As lições voltam a ter exercícios de fala.
+      if (state.settings.micDenied) actions.setSettings({ micDenied: false });
       actions.addSpoken(1);
       if (!ai || !isOnline()) { setRes({ selfCheck: true, offline: ai }); return; }
       setBusy(true);

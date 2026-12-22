@@ -391,7 +391,7 @@ export function Waveform({ level, active, color }) {
   );
 }
 
-export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
+export function SpeakEx({ ex, onComplete, onSkip, onSpoken, onNoMic }) {
   const t = useTheme();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
@@ -479,7 +479,8 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
         ) : (
           <>
             <RecordButton rec={rec} />
-            <MicGate rec={rec} fallback={onSkip} fallbackLabel="Pular este exercício" />
+            {/* 5.7: microfone negado não trava — o exercício vira escuta + escrita. */}
+            <MicGate rec={rec} fallback={rec.phase === 'denied' && onNoMic ? onNoMic : onSkip} fallbackLabel={rec.phase === 'denied' && onNoMic ? 'Fazer ouvindo e escrevendo' : 'Pular este exercício'} />
           </>
         )}
         {!result && !busy ? (

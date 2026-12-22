@@ -26,6 +26,10 @@ import { pl } from '../services/plural';
 
 const PRAISE = ['Magnifique !', 'Très bien !', 'Parfait !', 'Bravo !', 'Excellent !', 'Super !', 'Génial !', 'Bien joué !'];
 const COMFORT = ['Pas de panique !', 'Presque !', 'Courage !', 'On continue !', 'Quase lá!'];
+// Fala → escuta + escrita (mesma frase, sem microfone).
+function toListen(e) {
+  return { ...e, type: 'listen', answer: e.fr, long: String(e.fr || '').split(/\s+/).length > 3 };
+}
 const rand = (a) => a[Math.floor(Math.random() * a.length)];
 // Elogio sem repetir na mesma sessão (5.4): baralho embaralhado, refeito só quando acaba.
 function makeDeck(list) {
@@ -116,7 +120,8 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
   const { state, actions } = useStore();
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const [queue, setQueue] = useState(initial);
+  // Sem microfone (negado antes), as falas viram escuta + escrita desde o começo (5.7).
+  const [queue, setQueue] = useState(() => (state.settings.micDenied ? initial.map((e) => (e.type === 'speak' ? toListen(e) : e)) : initial));
   const [idx, setIdx] = useState(0);
   // O modal de sair é registrado uma vez (BackHandler): lê o progresso atual por ref.
   const idxRef = useRef(0);
@@ -293,6 +298,10 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
             key={idx}
             ex={ex}
             onSpoken={() => actions.addSpoken(1)}
+            onNoMic={() => {
+              actions.setSettings({ micDenied: true });
+              setQueue((q) => q.map((e, k) => (k === idx ? toListen(e) : e)));
+            }}
             onComplete={(ok, info) => record(ok, ok ? null : 'A pronúncia ainda não chegou lá. Continue treinando na aba Falar!', info)}
             onSkip={() => {
               // "Não posso falar agora" (5.3): sem punição; a questão volta uma vez no fim da sessão.
