@@ -221,6 +221,25 @@ export function weakestItems(srs, now = Date.now(), limit = 20) {
 }
 
 // ─── ACHIEVEMENTS ─────────────────────────────────────────
+// Progresso de uma conquista ("3 de 10 lições"), para o detalhe ao tocar (5.9). Só para as que têm meta numérica.
+export function achievementProgress(id, s) {
+  const n = (x) => x || 0;
+  const k = (o) => Object.keys(o || {}).length;
+  const m = {
+    lessons10: [n(s.stats.lessons), 10, 'lições'], lessons50: [n(s.stats.lessons), 50, 'lições'],
+    perfect10: [n(s.stats.perfect), 10, 'lições sem erro'],
+    streak3: [n(s.streak.best), 3, 'dias seguidos'], streak7: [n(s.streak.best), 7, 'dias seguidos'], streak30: [n(s.streak.best), 30, 'dias seguidos'], streak100: [n(s.streak.best), 100, 'dias seguidos'],
+    xp1000: [n(s.xp), 1000, 'XP'], xp10000: [n(s.xp), 10000, 'XP'],
+    spoken10: [n(s.stats.spoken), 10, 'frases faladas'], spoken100: [n(s.stats.spoken), 100, 'frases faladas'],
+    words50: [k(s.words), 50, 'palavras'], words200: [k(s.words), 200, 'palavras'],
+    reviews10: [n(s.stats.reviews), 10, 'revisões'], combo10: [n(s.stats.bestCombo), 10, 'acertos seguidos'], combo25: [n(s.stats.bestCombo), 25, 'acertos seguidos'],
+    timed20: [n(s.stats.timedBest), 20, 'acertos no relógio'], chest10: [n(s.stats.chests), 10, 'baús'],
+    story10: [k(s.stories), 10, 'histórias'], story20: [k(s.stories), 20, 'histórias'], story40: [k(s.stories), 40, 'histórias'], story60: [k(s.stories), 60, 'histórias'], story80: [k(s.stories), 80, 'histórias'], story160: [k(s.stories), 160, 'histórias'], story240: [k(s.stories), 240, 'histórias'],
+    adv30: [k(s.adventures), 30, 'aventuras'], medal5: [k(s.medals), 5, 'medalhas'], writer: [(s.diary || []).length, 5, 'textos no diário'], ear: [n(s.stats.pairs), 50, 'pares de sons'],
+  }[id];
+  return m ? { have: Math.min(m[0], m[1]), need: m[1], unit: m[2] } : null;
+}
+
 export const ACHIEVEMENTS = [
   { id: 'first_lesson', title: 'Premier pas', desc: 'Conclua sua primeira lição', emoji: '👣', test: (s) => s.stats.lessons >= 1 },
   { id: 'lessons10', title: 'Dedicado', desc: 'Conclua 10 lições', emoji: '📘', test: (s) => s.stats.lessons >= 10 },
