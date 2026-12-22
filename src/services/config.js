@@ -17,7 +17,4 @@ export const CONFIG = {
   apiUrl: extra.apiUrl || '',
   // GitHub repository used by "Buscar atualizações" (owner/repo)
   githubRepo: extra.githubRepo || '',
-  pixKey: extra.pixKey || 'fb8466be-de0f-4e83-87c9-5164c952f76f',
-  pixName: extra.pixName || 'RAIMUNDO MOREIRA DA SILVA NETO',
-  pixBank: extra.pixBank || 'Inter',
 };

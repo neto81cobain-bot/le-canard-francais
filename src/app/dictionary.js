@@ -66,7 +66,7 @@ export default function Dictionary() {
         <T v="caption" style={{ marginTop: 8 }}>{pl(list.length, 'palavra', 'palavras')}{dueN ? ` · ${dueN} para revisar hoje (no topo)` : ''}</T>
       </View>
       {!list.length ? (
-        <Empty emoji="📖" title={q || force !== 'all' ? 'Nenhuma palavra com essa busca' : 'Sua primeira palavra vem na lição'} text={q ? '' : 'Cada palavra que você aprende nas lições aparece aqui, com áudio.'} action={q ? null : 'Começar uma lição'} onAction={() => router.replace('/(tabs)')} />
+        <Empty emoji="📖" title={q || force !== 'all' ? 'Essa palavra não está aqui' : 'Sua primeira palavra vem na lição'} text={q ? '' : 'Cada palavra que você aprende nas lições aparece aqui, com áudio.'} action={q ? null : 'Começar uma lição'} onAction={() => router.replace('/(tabs)')} />
       ) : (
         <FlatList
           data={list}

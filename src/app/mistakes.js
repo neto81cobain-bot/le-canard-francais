@@ -27,7 +27,7 @@ export default function Mistakes() {
   if (!state.mistakes.length) {
     return (
       <Screen title="Meus erros">
-        <Empty emoji="🎉" title="Nenhum erro guardado" text="Quando você errar algo, ele entra aqui, separado por tipo, para você treinar depois." action="Fazer o treino de 5 min" onAction={() => router.replace({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} />
+        <Empty emoji="🎉" title="Conta zerada de erros" text="O que escapar entra aqui, por tipo, para treinar depois." action="Fazer o treino de 5 min" onAction={() => router.replace({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} />
         <RuleStats style={{ marginTop: 10 }} limit={3} />
       </Screen>
     );
@@ -65,8 +65,8 @@ export default function Mistakes() {
                   {g.items.slice(0, 15).map((m) => (
                     <View key={m.id} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 10, borderRadius: radius.md, backgroundColor: t.bg }}>
                       <View style={{ flex: 1 }}>
-                        <T v="small" numberOfLines={2}>{String(m.prompt || '').replace(/\n/g, ' ')}</T>
-                        <T v="bodyBold" color={t.success} numberOfLines={2}>✓ {String(m.answer || '')}</T>
+                        <T v="small">{String(m.prompt || '').replace(/\n/g, ' ')}</T>
+                        <T v="bodyBold" color={t.success}>✓ {String(m.answer || '')}</T>
                       </View>
                       <T v="caption">{ago(m.at)}</T>
                       <Pressable hitSlop={14} accessibilityRole="button" accessibilityLabel="Tirar de Meus erros" onPress={() => actions.clearMistake(m.id)}><Icon name="close" size={16} color={t.text3} /></Pressable>

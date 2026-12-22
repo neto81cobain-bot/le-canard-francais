@@ -270,7 +270,7 @@ export default function League() {
         <Awning style={{ marginHorizontal: -16, marginBottom: 12 }} />
         <Text style={[{ fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.text2 }, tnum]}>Divisão {tier + 1} de {LEAGUES.length} · termina em {days}d {hours}h</Text>
         {/* Cartaz da divisão: nome em Fraunces itálico 46 (40–52). */}
-        <Text numberOfLines={2} accessibilityRole="header" style={{ fontFamily: fonts.displayItalic, fontSize: fs.huge, lineHeight: 54, letterSpacing: -0.8, color: t.text, marginTop: 2 }}>{league.name}</Text>
+        <Text accessibilityRole="header" style={{ fontFamily: fonts.displayItalic, fontSize: fs.huge, lineHeight: 54, letterSpacing: -0.8, color: t.text, marginTop: 2 }}>{league.name}</Text>
         <View style={{ flexDirection: 'row', gap: 3, marginTop: 12 }} accessibilityLabel={`Divisão ${tier + 1} de ${LEAGUES.length}`}>
           {LEAGUES.map((l, i) => (
             <View key={l.id} style={{ flex: 1, height: i === tier ? 8 : 6, borderRadius: 4, backgroundColor: i < tier ? t.primary : i === tier ? t.accent : t.progressTrack }} />
@@ -461,7 +461,7 @@ export default function League() {
                 {leagueOn ? <Text style={[{ width: 24, fontFamily: fonts.bodyBold, fontSize: fs.md, color: i === 0 ? t.text : t.text3, textAlign: 'center' }, tnum]}>{i + 1}</Text> : null}
                 <Avatar photo={f.photo} wear={f.wear} me={f.me} size={40} />
                 <View style={{ flex: 1 }}>
-                  <T v="bodyBold" numberOfLines={2}>{f.me ? `${f.name} (você)` : f.name}</T>
+                  <T v="bodyBold">{f.me ? `${f.name} (você)` : f.name}</T>
                   <T v="caption" style={tnum}>{f.weekXP || 0} XP na semana · {f.streak || 0} dias de ofensiva{!f.me && f.tier != null ? ` · ${LEAGUES[f.tier || 0].name}` : ''}</T>
                 </View>
                 {!f.me ? (
@@ -533,8 +533,8 @@ export default function League() {
                 style={{ width: `${100 / per - 3}%`, flexGrow: 1, alignItems: 'center', gap: space(1), padding: space(3), borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: got ? t.hairline : t.border }}>
                 <View style={{ opacity: got ? 1 : 0.45 }}><MotifIcon name="medal" size={56} plate /></View>
                 {!got ? <View style={{ position: 'absolute', top: space(3), right: space(3) }}><Icon name="lock" size={14} color={t.text3} /></View> : null}
-                <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} textBreakStrategy="simple" android_hyphenationFrequency="none" style={{ fontFamily: fonts.bodyBold, fontSize: fs.meta, lineHeight: 17, color: got ? t.text : t.text2, textAlign: 'center' }}>{a.title}</Text>
-                <Text numberOfLines={3} style={{ fontFamily: fonts.body, fontSize: fs.xs, lineHeight: 16, color: t.text2, textAlign: 'center' }}>{a.desc}</Text>
+                <Text adjustsFontSizeToFit minimumFontScale={0.8} textBreakStrategy="simple" android_hyphenationFrequency="none" style={{ fontFamily: fonts.bodyBold, fontSize: fs.meta, lineHeight: 17, color: got ? t.text : t.text2, textAlign: 'center' }}>{a.title}</Text>
+                <Text style={{ fontFamily: fonts.body, fontSize: fs.xs, lineHeight: 16, color: t.text2, textAlign: 'center' }}>{a.desc}</Text>
               </Pressable>
             );
           })}

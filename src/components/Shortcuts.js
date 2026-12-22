@@ -57,7 +57,7 @@ export default function Shortcuts({ style }) {
               <View style={{ position: 'absolute', left: 42, top: -7, width: 14, height: 14, borderRadius: 7, backgroundColor: t.bg, borderWidth: 1, borderColor: t.hairline }} />
               <View style={{ position: 'absolute', left: 42, bottom: -7, width: 14, height: 14, borderRadius: 7, backgroundColor: t.bg, borderWidth: 1, borderColor: t.hairline }} />
               <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: space(3) }}>
-                <Text numberOfLines={2} style={[type.label, { fontSize: fs.btn, color: t.text }]}>{s.label}</Text>
+                <Text style={[type.label, { fontSize: fs.btn, color: t.text }]}>{s.label}</Text>
               </View>
             </Pressable>
           );

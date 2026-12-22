@@ -12,13 +12,14 @@ import { toast } from '../services/dialog';
 function TopicTile({ b, locked, best }) {
   const t = useTheme();
   return (
-    <Tap onPress={() => (locked ? toast(`🔒 Libera na unidade ${b.unit}`) : router.push({ pathname: '/practice/[mode]', params: { mode: 'bank', key: b.key } }))} style={{ width: '48%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.lg, backgroundColor: locked ? t.surface2 : t.surface, borderWidth: 1, borderColor: t.border, opacity: locked ? 0.6 : 1 }}>
+    <Tap onPress={() => (locked ? toast(`🔒 Libera na unidade ${b.unit}`) : router.push({ pathname: '/practice/[mode]', params: { mode: 'bank', key: b.key } }))} style={{ width: '48%', flexGrow: 1, alignItems: 'flex-start', gap: 8, padding: 12, minHeight: 104, borderRadius: radius.lg, backgroundColor: locked ? t.surface2 : t.surface, borderWidth: 1, borderColor: t.border, opacity: locked ? 0.6 : 1 }}>
       <View style={{ width: 40, height: 40, borderRadius: radius.md, backgroundColor: locked ? t.surface3 : b.color + '33', alignItems: 'center', justifyContent: 'center' }}>
         {locked ? <Icon name="lock" size={16} color={t.text3} /> : <Text style={{ fontSize: fs.lg }}>{b.emoji}</Text>}
       </View>
-      <View style={{ flex: 1 }}>
-        <Text numberOfLines={2} style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.sm, color: t.text }}>{b.title}</Text>
-        <Text numberOfLines={2} style={{ fontFamily: fonts.bodySemi, fontSize: fs.xs, color: t.text2 }}>{best ? `Melhor: ${best}%` : b.level || b.sub}</Text>
+      {/* Texto embaixo do ícone, com a largura toda do cartão: o título quebra inteiro, nunca no meio da palavra. */}
+      <View style={{ alignSelf: 'stretch' }}>
+        <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.sm, color: t.text }}>{b.title}</Text>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.xs, color: t.text2 }}>{best ? `Melhor: ${best}%` : b.level || b.sub}</Text>
       </View>
     </Tap>
   );

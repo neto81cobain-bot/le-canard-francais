@@ -147,9 +147,9 @@ export default function Practice() {
     return (
       <Screen title={cfg.title}>
         {mode === 'mistakes' ? (
-          <Empty emoji="🎉" title="Nenhum erro guardado" text="Quando algo escapar, eu guardo aqui para você treinar depois." action="Voltar" onAction={() => router.back()} />
+          <Empty emoji="🎉" title="Mesa limpa, sem erros" text="O que escapar eu guardo aqui para você treinar." action="Voltar" onAction={() => router.back()} />
         ) : (
-          <Empty mood="sleepingChair" title="A mesa está livre" text="Faça uma lição e eu volto aqui na hora certa de lembrar." action="Ir para as lições" onAction={() => router.replace('/(tabs)')} />
+          <Empty mood="sleepingChair" title="Café em dia, revisão também" text="Faça uma lição e eu volto na hora certa de lembrar." action="Ir para as lições" onAction={() => router.replace('/(tabs)')} />
         )}
       </Screen>
     );

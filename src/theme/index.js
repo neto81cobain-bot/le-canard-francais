@@ -339,11 +339,9 @@ export const ART = {
   awning: { light: ['#C93B2E', '#FFF6E9'], dark: ['#B23A2C', '#E8DCC4'], ink: '#2E2723' },
   // Cartão "mostrar a frase para alguém": sempre claro, como papel, nos dois temas.
   poster: { bg: '#FFFDF8', text: '#14130F', muted: '#6B655C' },
-  // Marcas de terceiros (cor oficial do serviço), prato do avatar do pato, QR do PIX e bandeira.
+  // Marcas de terceiros (cor oficial do serviço), prato do avatar do pato e bandeira.
   brands: { youtube: '#B5442F', spotify: '#1DB954' },
   duckPlate: '#F4EFE6',
-  qrBg: '#FFFFFF',
-  qrFg: '#111111',
   flagWhite: '#FFFFFF',
   confetti: ['#C93B2E', '#FFF6E9', '#FFB03A', '#FF7A59', '#FFC24D'], // só faixas rouge, creme e âmbar
 };

@@ -18,7 +18,7 @@ export function Plaque({ unit, line, locked, prog, children }) {
         </View>
         <View style={{ flex: 1 }}>
           <Text style={[{ fontFamily: fonts.bodySemi, fontSize: fs.xs, lineHeight: 16, color: t.text3 }, tnum]}>{unit.level} · Unidade {unit.number} · {prog.done} de {prog.total}</Text>
-          <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: fs.fr, lineHeight: 22, color: locked ? t.text2 : t.text }}>{unit.title}</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.fr, lineHeight: 22, color: locked ? t.text2 : t.text }}>{unit.title}</Text>
         </View>
       </View>
       {children}
@@ -36,11 +36,11 @@ export function DepartureBoard({ line, unit, title, goal, done, total, cta, onPr
         <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: line, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.x11, color: onLine(line) }, tnum]}>{unit.number}</Text>
         </View>
-        <Text numberOfLines={2} style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.text2 }}>{unit.title}</Text>
+        <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.text2 }}>{unit.title}</Text>
         <Text style={[{ fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.text3 }, tnum]}>{Math.min(done + 1, total)} de {total}</Text>
       </View>
-      <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: fs.opt, lineHeight: 28, letterSpacing: -0.3, color: t.text, marginTop: 10 }}>{title}</Text>
-      {goal ? <Text numberOfLines={2} style={{ fontFamily: fonts.body, fontSize: fs.sm, lineHeight: 20, color: t.text2, marginTop: 2 }}>{goal}</Text> : null}
+      <Text style={{ fontFamily: fonts.display, fontSize: fs.opt, lineHeight: 28, letterSpacing: -0.3, color: t.text, marginTop: 10 }}>{title}</Text>
+      {goal ? <Text style={{ fontFamily: fonts.body, fontSize: fs.sm, lineHeight: 20, color: t.text2, marginTop: 2 }}>{goal}</Text> : null}
       {/* estações da unidade: feitas na cor da linha, a próxima com anel laranja */}
       <View accessibilityLabel={`${done} de ${total} estações da unidade`} style={{ marginTop: 14, height: 10, justifyContent: 'center' }}>
         <View style={{ position: 'absolute', left: 4, right: 4, height: 2, backgroundColor: t.border }} />
@@ -156,7 +156,7 @@ export function Itinerary({ items, line }) {
               </View>
             </View>
             <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 10 }}>
-              <Text numberOfLines={2} style={{ flex: 1, fontFamily: here ? fonts.bodyBold : fonts.bodySemi, fontSize: fs.btn, lineHeight: 20, color: it.done ? t.text3 : t.text, textDecorationLine: it.done ? 'line-through' : 'none' }}>{it.label}</Text>
+              <Text style={{ flex: 1, fontFamily: here ? fonts.bodyBold : fonts.bodySemi, fontSize: fs.btn, lineHeight: 20, color: it.done ? t.text3 : t.text, textDecorationLine: it.done ? 'line-through' : 'none' }}>{it.label}</Text>
               {!it.done ? <Icon name="chevron" size={14} color={t.text3} /> : null}
             </View>
           </Tap>

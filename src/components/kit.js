@@ -54,7 +54,7 @@ export function TactileActionButton({ title, onPress, variant = 'primary', icon,
         <View style={{ flex: 1, borderRadius: radius.md, backgroundColor: c.ledge, paddingTop: pressed && !off ? LEDGE : 0, paddingBottom: large && !(pressed && !off) ? LEDGE : 0 }}>
           <View style={{ ...(large ? { minHeight: 52, paddingVertical: space(2) } : { height: 52 }), borderRadius: radius.md, backgroundColor: c.bg, borderWidth: c.border ? 1.5 : 0, borderColor: c.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space(2), paddingHorizontal: space(5) }}>
             {icon ? <View style={{ flexShrink: 0 }}><Icon name={icon} size={20} color={c.fg} stroke={2.4} /></View> : null}
-            <Text numberOfLines={large ? 2 : 1} style={[type.button, { color: c.fg, textAlign: 'center', flexShrink: 1 }]}>{loading ? 'Um instante…' : title}</Text>
+            <Text style={[type.button, { color: c.fg, textAlign: 'center', flexShrink: 1 }]}>{loading ? 'Um instante…' : title}</Text>
           </View>
         </View>
       )}
@@ -144,9 +144,9 @@ export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel,
       {awning ? <Awning style={{ marginHorizontal: -space(5), marginBottom: -space(1) }} /> : null}
       <View style={{ flexDirection: 'row', gap: space(4), alignItems: 'center' }}>
         <View style={{ flex: 1, minWidth: 0, gap: space(1) }}>
-          {unit ? <Text numberOfLines={2} style={[type.eyebrow, { color: t.heroText2 }]}>{unit}</Text> : null}
-          <Text accessibilityRole="header" numberOfLines={3} style={[type.sectionTitle, { color: t.heroText }]}>{title}</Text>
-          {meta ? <Text numberOfLines={large ? undefined : 2} style={[type.small, { color: t.heroText2 }]}>{meta}</Text> : null}
+          {unit ? <Text style={[type.eyebrow, { color: t.heroText2 }]}>{unit}</Text> : null}
+          <Text accessibilityRole="header" style={[type.sectionTitle, { color: t.heroText }]}>{title}</Text>
+          {meta ? <Text style={[type.small, { color: t.heroText2 }]}>{meta}</Text> : null}
         </View>
         {art && !large ? <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: 96, height: 96 }}>{art}</View> : null}
       </View>
@@ -241,8 +241,8 @@ export function IllustrationListRow({ art, title, subtitle, status = 'go', badge
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space(4), minHeight: 72, paddingVertical: space(2), paddingHorizontal: space(1), borderRadius: radius.md, backgroundColor: pressed ? t.pressed : 'transparent', opacity: status === 'locked' ? 0.6 : 1 }, style]}>
       {!large ? <View style={{ width: 56, height: 56, borderRadius: radius.md, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{art}</View> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={2} style={[type.title, { fontSize: fs.fr, color: t.text }]}>{title}</Text>
-        {subtitle ? <Text numberOfLines={2} style={[type.small, { color: t.text2 }]}>{subtitle}</Text> : null}
+        <Text style={[type.title, { fontSize: fs.fr, color: t.text }]}>{title}</Text>
+        {subtitle ? <Text style={[type.small, { color: t.text2 }]}>{subtitle}</Text> : null}
       </View>
       {badge ? (
         // Contagem em rosa só onde pede ação (5.6).
@@ -273,8 +273,8 @@ export function StoryCoverCard({ art, title, level, minutes, read, onPress, widt
           </View>
         ) : null}
       </View>
-      <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: fs.md, lineHeight: 21, color: t.text, marginTop: space(2) }}>{title}</Text>
-      {meta ? <Text numberOfLines={2} style={[type.caption, tnum, { color: t.text2, marginTop: 2 }]}>{meta}</Text> : null}
+      <Text style={{ fontFamily: fonts.display, fontSize: fs.md, lineHeight: 21, color: t.text, marginTop: space(2) }}>{title}</Text>
+      {meta ? <Text style={[type.caption, tnum, { color: t.text2, marginTop: 2 }]}>{meta}</Text> : null}
     </Pressable>
   );
 }
@@ -286,10 +286,9 @@ export function StoryCoverCard({ art, title, level, minutes, read, onPress, widt
 // Altura 112 (96–120), nunca esticada para preencher a tela. `icon` = nome do Icon; `art` continua aceito.
 export function QuickPracticeTile({ art, icon, title, subtitle, badge, onPress, style }) {
   const t = useTheme();
-  const large = useLargeText();
   return (
     <Pressable onPress={(e) => { fx.tap(); onPress && onPress(e); }} accessibilityRole="button" accessibilityLabel={[title, subtitle, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')}
-      style={({ pressed }) => [{ flex: 1, ...(large ? { minHeight: 96 } : { height: 112 }), padding: space(4), borderRadius: radius.lg, backgroundColor: pressed ? t.surface2 : t.surface, borderWidth: 1, borderColor: t.hairline, gap: space(1) }, style]}>
+      style={({ pressed }) => [{ flex: 1, minHeight: 112, padding: space(4), borderRadius: radius.lg, backgroundColor: pressed ? t.surface2 : t.surface, borderWidth: 1, borderColor: t.hairline, gap: space(1) }, style]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <View style={{ height: 28, justifyContent: 'center' }}>{icon ? <Icon name={icon} size={26} color={t.icon} stroke={2} /> : art}</View>
         {badge ? (
@@ -299,8 +298,8 @@ export function QuickPracticeTile({ art, icon, title, subtitle, badge, onPress, 
         ) : null}
       </View>
       <View style={{ marginTop: 'auto' }}>
-        <Text numberOfLines={1} style={[type.title, { fontSize: fs.fr, color: t.text }]}>{title}</Text>
-        {subtitle ? <Text numberOfLines={1} style={[type.small, { color: t.text2 }]}>{subtitle}</Text> : null}
+        <Text style={[type.title, { fontSize: fs.fr, color: t.text }]}>{title}</Text>
+        {subtitle ? <Text style={[type.small, { color: t.text2 }]}>{subtitle}</Text> : null}
       </View>
     </Pressable>
   );

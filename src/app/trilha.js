@@ -49,10 +49,10 @@ function Station({ name, sub, status, line, first, last, reachedAbove, reachedBe
         ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           {icon ? <Icon name={icon} size={14} color={locked ? t.text3 : t.text2} /> : null}
-          <Text numberOfLines={2} style={{ flexShrink: 1, fontFamily: current ? fonts.bodyBold : fonts.bodySemi, fontSize: current ? 16 : 15, lineHeight: 21, color: locked ? t.text3 : t.text }}>{name}</Text>
+          <Text style={{ flexShrink: 1, fontFamily: current ? fonts.bodyBold : fonts.bodySemi, fontSize: current ? 16 : 15, lineHeight: 21, color: locked ? t.text3 : t.text }}>{name}</Text>
           {needsReview ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.xs, color: t.error }}>· revisar</Text> : done && stars ? <Text importantForAccessibility="no" accessibilityElementsHidden style={{ fontFamily: fonts.body, fontSize: fs.x11, color: t.goldText, letterSpacing: 1 }}>{'★'.repeat(stars)}{'☆'.repeat(3 - stars)}</Text> : null}
         </View>
-        {sub ? <Text numberOfLines={2} style={{ fontFamily: fonts.body, fontSize: fs.meta, lineHeight: 18, color: t.text3 }}>{sub}</Text> : null}
+        {sub ? <Text style={{ fontFamily: fonts.body, fontSize: fs.meta, lineHeight: 18, color: t.text3 }}>{sub}</Text> : null}
       </View>
       {!locked ? <View style={{ justifyContent: 'center' }}><Icon name="chevron" size={14} color={t.text3} /></View> : null}
     </Pressable>
@@ -227,7 +227,7 @@ export default function Trilha() {
             style={{ position: 'absolute', top: 0, left: 12, right: 12, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.md, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: 10, ...elevation(t, 2) }}>
             <View style={{ flex: 1 }}>
               <T v="caption" color={t.text3} style={tnum}>Unidade {u.number} · {pr.done}/{pr.total}</T>
-              <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn, lineHeight: 20, color: lockedU ? t.text2 : t.text }}>{u.title}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn, lineHeight: 20, color: lockedU ? t.text2 : t.text }}>{u.title}</Text>
             </View>
             <Icon name="book" size={18} color={t.text2} />
           </Tap>
