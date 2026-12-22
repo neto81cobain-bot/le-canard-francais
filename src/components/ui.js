@@ -512,14 +512,17 @@ export function Bubble({ children, style, tail = 'left', tone }) {
 
 // Estado vazio com o pato no humor certo (antes: ícone cinza num quadrado, o vazio genérico de template).
 // O emoji que as telas passam vira só a chave do humor; nunca é desenhado.
-const EMPTY_MOOD = { '🎉': 'proud', '📚': 'think', '📖': 'think', '🎧': 'listen', '🗣️': 'speak', '🗺️': 'sad', '📕': 'sad', '🤝': 'wave', '🦆': 'happy' };
+const EMPTY_MOOD = { '🎉': 'proud', '📚': 'sleepingChair', '📖': 'think', '🎧': 'listen', '🗣️': 'speak', '🗺️': 'encouraging', '📕': 'encouraging', '🤝': 'wave', '🦆': 'happy' };
+// Estado vazio convida (PDF de identidade): pato de 128dp fora de cartão, título em serifada 24, uma frase do porquê
+// e um botão rouge com a ação que resolve. Título nunca começa com "Nada" nem com "0".
 export function Empty({ emoji, mood, title, text, action, onAction }) {
+  const t = useTheme();
   return (
-    <View style={{ alignItems: 'center', paddingVertical: 32, paddingHorizontal: 8, gap: 6 }}>
-      <Duck size={112} mood={mood || EMPTY_MOOD[emoji] || 'think'} />
-      <T v="h3" center style={{ marginTop: 6 }}>{title}</T>
-      {text ? <T v="small" center style={{ maxWidth: 290 }}>{text}</T> : null}
-      {action ? <Button title={action} onPress={onAction} small style={{ marginTop: 12, minWidth: 200 }} /> : null}
+    <View style={{ alignItems: 'center', paddingVertical: 32, paddingHorizontal: 8, gap: 8 }}>
+      <Duck size={128} mood={mood || EMPTY_MOOD[emoji] || 'think'} />
+      <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: fs.xl, lineHeight: 30, color: t.text, textAlign: 'center', marginTop: 4 }}>{title}</Text>
+      {text ? <T v="body" center color={t.text2} style={{ maxWidth: 300 }}>{text}</T> : null}
+      {action ? <Button title={action} onPress={onAction} style={{ marginTop: 12, alignSelf: 'stretch', minHeight: 52 }} /> : null}
     </View>
   );
 }

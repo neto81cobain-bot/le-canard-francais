@@ -95,7 +95,7 @@ export default function Reminders() {
         <Duck head size={40} mood="sleep" />
         <View style={{ flex: 1 }}>
           <T v="bodyBold">Último lembrete · 23h</T>
-          <T v="small">Às 23h, se você ainda não estudou hoje, chega um aviso calmo para salvar a ofensiva.</T>
+          <T v="small">Às 23h, se você ainda não estudou hoje, chega um convite calmo para uma rodada curta.</T>
         </View>
         <Switch value={state.settings.worriedPing !== false} onValueChange={(v) => actions.setSettings({ worriedPing: v })} trackColor={{ true: t.ink }} />
       </View>

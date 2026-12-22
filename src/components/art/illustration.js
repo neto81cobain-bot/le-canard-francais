@@ -254,7 +254,7 @@ export function SceneIllustration({ name, width = 200, height, rounded = true, d
   const dark = t.mode === 'dark';
   const sc = SCENES[name] || SCENES.aprender;
   const h = height || Math.round((width * sc.h) / sc.w);
-  const xml = useMemo(() => svgWrap(sc.w, sc.h, sceneBgStr(sc.bg, sc.w, sc.h, dark) + (dark ? HALO(sc.w * 0.42, sc.h * 0.55, sc.w * 0.46) : '') + sc.draw(sc.w, sc.h)), [name, dark]);
+  const xml = useMemo(() => svgWrap(sc.w, sc.h, sceneBgStr(sc.bg, sc.w, sc.h, dark) + (dark || sc.bg === 'night' ? HALO(sc.w * 0.5, sc.h * 0.62, sc.w * 0.46) : '') + sc.draw(sc.w, sc.h)), [name, dark]);
   const a11yProps = decorative ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' } : { accessible: true, accessibilityRole: 'image', accessibilityLabel: sc.alt };
   return (
     <View {...a11yProps} style={[{ width, height: h, borderRadius: rounded ? radius.lg : 0, overflow: 'hidden', backgroundColor: dark ? t.sceneBg : BG_PLATE[sc.bg] }, style]}>

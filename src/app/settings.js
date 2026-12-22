@@ -282,7 +282,6 @@ export default function Settings() {
           <>
             <Row icon="sparkles" title="Estilo dos sons" subtitle="Toque para ouvir" />
             <Choice options={[['canard', 'Canard'], ['suave', 'Suave'], ['classico', 'Clássico']]} value={s.soundPack || 'canard'} onChange={(v) => { actions.setSettings({ soundPack: v }); fx.preview(v); }} />
-            <Toggle icon="check" title="Som ao marcar opção" subtitle="Um toque curtinho quando você escolhe" value={s.tapSound !== false} onChange={(v) => actions.setSettings({ tapSound: v })} />
           </>
         ) : null}
         <Toggle icon="sparkles" title="Vibração" value={s.haptics} onChange={(v) => actions.setSettings({ haptics: v })} last />

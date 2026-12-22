@@ -19,7 +19,7 @@ import UpdateBanner, { useUpdateState, UpdatePendingBadge } from '../../componen
 import NotificationPrimer from '../../components/NotificationPrimer';
 import Shortcuts from '../../components/Shortcuts';
 import { PhraseCard } from '../../components/Phrase';
-import { SceneIllustration, DuckIllustration, MotifIcon } from '../../components/art/illustration';
+import { DuckIllustration, MotifIcon } from '../../components/art/illustration';
 import { artFor } from '../../components/art/motifs';
 import { avatarOf } from '../../services/photo';
 import { UNITS, lessonState, unitProgress, nextLesson } from '../../content';
@@ -89,7 +89,7 @@ export default function Learn() {
           {[
             { id: 'streak', icon: 'flame', label: pl(state.streak.count, 'dia', 'dias'), c: state.streak.lastDay === dayKey() ? t.streak : t.text3, a11y: `Ofensiva: ${pl(state.streak.count, 'dia seguido', 'dias seguidos')}` },
             { id: 'xp', icon: 'bolt', label: `${state.xp.toLocaleString('pt-BR')} XP`, c: t.xp, a11y: `${state.xp} XP` },
-          ].map((p) => (
+          ].filter((p) => (p.id === 'streak' ? state.streak.count > 0 : state.xp > 0)).map((p) => ( // zero nunca vira número de destaque
             <Pressable key={p.id} onPress={() => setExplain(p.id)} accessibilityRole="button" accessibilityLabel={`${p.a11y}. Toque para entender`}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
               <Icon name={p.icon} size={16} color={p.c} fill={p.c} stroke={2} />
@@ -159,7 +159,7 @@ export default function Learn() {
               title={next.test ? 'Teste da unidade' : next.lesson.title}
               meta={next.test ? 'Passe com 80% para liberar a próxima unidade' : next.lesson.goal}
               progress={up.total ? up.done / up.total : 0}
-              progressLabel={`${up.done} de ${up.total}`}
+              progressLabel={up.done ? `${up.done} de ${up.total}` : `${pl(up.total, 'estação', 'estações')} até o próximo marco`}
               segments={up.total || undefined}
               art={<MotifIcon name={next.test ? 'medal' : lessonObject(next.lesson)} size={88} plate={false} />}
               cta={state.lastLessonId ? 'Continuar' : 'Começar'}
@@ -199,7 +199,7 @@ export default function Learn() {
             <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} scaleTo={0.99} style={{ marginTop: 24, flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, borderRadius: radius.lg, backgroundColor: t.warnSoft }}>
               <IconTile icon="flame" size={44} tone="streak" />
               <View style={{ flex: 1, gap: 2 }}>
-                <T v="bodyBold">{state.streak.count > 0 ? `Mantenha seus ${pl(state.streak.count, 'dia', 'dias')} seguidos` : 'Comece sua ofensiva hoje'}</T>
+                <T v="bodyBold">Uma rodada curta fecha o dia</T>
                 <T v="small" color={t.text}>Uma rodada de 5 minutos já conta para hoje.</T>
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, lineHeight: 22, color: t.link, marginTop: 4 }}>Fazer o treino de 5 min</Text>
               </View>

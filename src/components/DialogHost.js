@@ -39,14 +39,14 @@ export default function DialogHost() {
         return d;
       });
     },
-    toast: (text, kind, action) => {
+    toast: (text, kind, action, ms) => {
       clearTimeout(toastTimer.current);
       setToastMsg({ text, kind, action, id: Date.now() });
       toastY.setValue(80);
       Animated.spring(toastY, { toValue: 0, useNativeDriver: true, friction: 7 }).start();
       toastTimer.current = setTimeout(() => {
         Animated.timing(toastY, { toValue: 120, duration: 220, useNativeDriver: true }).start(() => setToastMsg(null));
-      }, action ? 5000 : Math.min(6000, Math.max(2200, String(text).length * 55))); // tempo de leitura: ~55 ms por letra; com Desfazer, 5 s
+      }, ms || (action ? 5000 : Math.min(6000, Math.max(2200, String(text).length * 55)))); // tempo de leitura: ~55 ms por letra; com Desfazer, 5 s
     },
   }), []);
 

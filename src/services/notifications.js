@@ -64,7 +64,7 @@ function contentFor(r, night, { practicedToday, streakCount, due }) {
     case 'phrase':
       return { title: `${ph.emoji || '💬'} Frase do dia`, body: `“${ph.fr}” — ${ph.meaning}` };
     case 'review':
-      return { title: '🔁 Hora de revisar', body: due ? `${pl(due, 'palavra', 'palavras')} estão quase esquecidas. 2 minutinhos resolvem!` : 'Uma revisão rápida mantém tudo fresquinho na memória.' };
+      return { title: '🔁 Hora de revisar', body: due ? `${pl(due, 'palavra', 'palavras')} esperando revisão. 2 minutinhos bastam.` : 'Uma revisão rápida mantém tudo fresquinho na memória.' };
     case 'streak':
       if (today && practicedToday) return null;
       return { title: streakCount > 0 ? `🔥 ${pl(streakCount, 'dia', 'dias')} seguidos. Hoje também?` : '🔥 Comece uma ofensiva hoje', body: 'Uma lição rápida já conta. Bora? 🦆' };

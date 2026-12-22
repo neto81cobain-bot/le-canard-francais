@@ -18,6 +18,7 @@ import { fx } from '../services/feedback';
 import { aiAvailable as aiOn } from '../services/ai';
 import Icon from './Icon';
 import Awning from './Awning';
+import { SpeechBalloon } from './Host';
 import { pl } from '../services/plural';
 
 // Fonte grande (acessibilidade): acima de 130% o que fica lado a lado passa a empilhar e o desenho decorativo sai,
@@ -157,9 +158,11 @@ export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel,
               <View key={i} style={{ flexGrow: 1, flexBasis: 0, height: 6, borderRadius: 3, backgroundColor: i < Math.round(progress * segments) ? t.heroText : t.heroTrack }} />
             ))}
           </View>
-          <Text style={[type.small, tnum, { color: t.heroText2 }]}>{progressLabel}</Text>
+          {String(progressLabel || '').length <= 8 ? <Text style={[type.small, tnum, { color: t.heroText2 }]}>{progressLabel}</Text> : null}
         </View>
-      ) : (
+      ) : null}
+      {segments && String(progressLabel || '').length > 8 ? <Text style={[type.small, { color: t.heroText2, marginTop: -space(2) }]}>{progressLabel}</Text> : null}
+      {segments ? null : (
         <PillProgressBar value={progress} label={progressLabel} track={t.heroTrack} accessibilityLabel={`Progresso da unidade${progressLabel ? `: ${progressLabel}` : ''}`} />
       )}
       <TactileActionButton title={cta} icon="play" onPress={onPress} accessibilityHint={title} />
@@ -168,33 +171,35 @@ export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel,
 }
 
 // ─── DailyGoalRingCard ────────────────────────────────────
-// Meta do dia num anel de 56 + ofensiva. Meta batida: anel verde + check + texto (não só cor).
+// Meta do dia num anel âmbar de 64 + ofensiva. Meta batida: anel âmbar fechado + check + texto (não só cor).
+// Zerada: anel vazio, sem "0%" em destaque, com o convite "Uma rodada de 5 minutos já conta" (zero nunca é herói).
 export function DailyGoalRingCard({ xp = 0, goal = 20, streak = 0, streakToday = false, minutes, pace, onAdjust, onPress, style }) {
   const t = useTheme();
   const v = Math.max(0, Math.min(1, goal ? xp / goal : 0));
   const hit = v >= 1;
-  const S = 56, SW = 6, R = (S - SW) / 2, C = 2 * Math.PI * R;
-  // O anel anima quando o XP entra (5.5 P0): 600 ms; com "Reduzir animações", pula direto.
+  const S = 64, SW = 6, R = (S - SW) / 2, C = 2 * Math.PI * R;
+  const zero = xp <= 0;
+  // O anel anima quando o XP entra: 480 ms, curva de entrada; com "Reduzir animações", pula direto.
   const ringV = useRef(new Animated.Value(v)).current;
   useEffect(() => {
     if (a11y.reduceMotion) ringV.setValue(v);
-    else Animated.timing(ringV, { toValue: v, duration: 600, easing: motion.standard, useNativeDriver: false }).start();
+    else Animated.timing(ringV, { toValue: v, duration: 480, easing: motion.enter, useNativeDriver: false }).start();
   }, [v]);
-  const ringColor = hit ? t.success : t.xp;
+  const ringColor = t.xp; // âmbar é recompensa: o anel fecha em âmbar
   const large = useLargeText(); // fonte grande: o texto desce para a linha de baixo, o anel e a chama ficam em cima
   const ring = (
     <View style={{ width: S, height: S, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={S} height={S} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-        <Circle cx={S / 2} cy={S / 2} r={R} stroke={t.surface3} strokeWidth={SW} fill="none" />
+        <Circle cx={S / 2} cy={S / 2} r={R} stroke={t.progressTrack} strokeWidth={SW} fill="none" />
         <AnimatedCircle cx={S / 2} cy={S / 2} r={R} stroke={ringColor} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${C} ${C}`} strokeDashoffset={ringV.interpolate({ inputRange: [0, 1], outputRange: [C, 0] })} />
       </Svg>
-      {hit ? <Icon name="check" size={22} color={t.successText} stroke={3} /> : <Text maxFontSizeMultiplier={1.2} style={[type.label, tnum, { color: t.text }]}>{Math.round(v * 100)}%</Text>}
+      {hit ? <Icon name="check" size={24} color={t.xpText} stroke={3} /> : zero ? <Icon name="bolt" size={20} color={t.text3} /> : <Text maxFontSizeMultiplier={1.2} style={[type.label, tnum, { color: t.text }]}>{Math.round(v * 100)}%</Text>}
     </View>
   );
   const text = (
     <View style={large ? null : { flex: 1, minWidth: 0 }}>
       <Text style={[type.cardTitle, { color: t.text }]}>{hit ? 'Meta do dia batida' : 'Meta do dia'}</Text>
-      <Text style={[type.small, tnum, { color: t.text2 }]}>{xp} de {goal} XP{!hit && minutes ? ` · ~${Math.max(1, Math.round(minutes * (1 - v)))} min` : ''}</Text>
+      <Text style={[type.small, tnum, { color: t.text2 }]}>{zero ? 'Uma rodada de 5 minutos já conta' : `${xp} de ${goal} XP${!hit && minutes ? ` · ~${Math.max(1, Math.round(minutes * (1 - v)))} min` : ''}`}</Text>
       {pace ? (
         <Text style={[type.caption, { color: t.text3 }]}>
           Seu ritmo: {pace}{onAdjust ? ' · ' : ''}
@@ -203,7 +208,7 @@ export function DailyGoalRingCard({ xp = 0, goal = 20, streak = 0, streakToday =
       ) : null}
     </View>
   );
-  const flame = (
+  const flame = !streak ? null : (
     <View style={{ alignItems: 'center', minWidth: 48 }}>
       <Icon name="flame" size={20} color={streakToday ? t.streak : t.text3} fill={streakToday ? t.streak : 'none'} stroke={2} />
       <Text style={[type.label, tnum, { color: streakToday ? t.streakText : t.text3 }]}>{streak}</Text>
@@ -298,18 +303,42 @@ export function QuickPracticeTile({ art, title, subtitle, badge, onPress, style 
   );
 }
 
+// Chama que acende + número que conta (ofensiva nova). 900 ms no total; com "reduzir movimento", estado final.
+function HeroCount({ from = 0, to, icon = 'flame', label }) {
+  const t = useTheme();
+  const lit = useRef(new Animated.Value(a11y.reduceMotion ? 1 : 0)).current;
+  const [n, setN] = useState(a11y.reduceMotion ? to : from);
+  useEffect(() => {
+    if (a11y.reduceMotion) return undefined;
+    Animated.timing(lit, { toValue: 1, duration: 300, easing: motion.enter, useNativeDriver: true }).start();
+    const id = setTimeout(() => setN(to), 600); // de n−1 para n quando a chama já acendeu (total 900 ms)
+    return () => clearTimeout(id);
+  }, []);
+  return (
+    <View accessible accessibilityLabel={label || String(to)} style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
+      <Animated.View style={{ opacity: lit.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }), transform: [{ scale: lit.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }}>
+        <Icon name={icon} size={40} color={t.streak} fill={t.streak} stroke={2} />
+      </Animated.View>
+      <Text style={[{ fontFamily: fonts.stat, fontSize: fs.stat, lineHeight: 56, color: t.streakText }, tnum]}>{n}</Text>
+    </View>
+  );
+}
+
 // ─── FullEndScreen ────────────────────────────────────────
 // Fim de lição em tela cheia (pico-fim): ilustração, título, até 3 números-herói, um botão laranja e uma saída em texto.
 // O som/vibração de conclusão toca uma vez ao montar.
-export function FullEndScreen({ art, eyebrow, title, subtitle, stats = [], cta = 'Continuar', onPress, secondary, onSecondary, sound = true }) {
+// hero: número que conta (ofensiva nova: de n−1 até n, com a chama acendendo, 900 ms). line: fala do pato (balão).
+export function FullEndScreen({ art, eyebrow, title, subtitle, stats = [], cta = 'Continuar', onPress, secondary, onSecondary, sound = true, hero, line }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  useEffect(() => { if (sound) fx.complete(); }, []);
+  useEffect(() => { if (sound) fx.toast(); }, []);
   return (
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top, paddingBottom: insets.bottom + space(4), paddingHorizontal: space(5) }}>
       <Awning variant="end" style={{ marginHorizontal: -space(5) }} />
       <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: space(4) }}>
         {art ? <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: 200, height: 200, alignItems: 'center', justifyContent: 'center' }}>{art}</View> : null}
+        {line ? <SpeechBalloon parts={line} tail="top" /> : null}
+        {hero ? <HeroCount {...hero} /> : null}
         {eyebrow ? <Text style={[type.eyebrow, { color: t.accentText }]}>{eyebrow}</Text> : null}
         <Text accessibilityRole="header" style={[type.screenTitle, { color: t.text, textAlign: 'center' }]}>{title}</Text>
         {subtitle ? <Text style={[type.body, { color: t.text2, textAlign: 'center', maxWidth: 340 }]}>{subtitle}</Text> : null}

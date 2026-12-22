@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useKeyboardOverlap, scrollFocusedIntoView } from '../../components/keyboard';
-import { View, Text, ScrollView, Pressable, TextInput, ActivityIndicator, Share, RefreshControl } from 'react-native';
+import { View, Text, ScrollView, Pressable, TextInput, ActivityIndicator, Share, RefreshControl, Animated } from 'react-native';
 import { Alert } from '../../services/dialog';
 import { isNetworkError, markOffline } from '../../services/net';
 import { avatarOf } from '../../services/photo';
@@ -9,7 +9,9 @@ import { Image } from 'expo-image';
 import { useFocusEffect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, tnum, elevation, type, space, fs } from '../../theme';
+import { useTheme, fonts, radius, tnum, elevation, type, space, fs, motion } from '../../theme';
+import { a11y } from '../../services/a11y';
+import { fx } from '../../services/feedback';
 import { MotifIcon } from '../../components/art/illustration';
 import { useLargeText } from '../../components/kit';
 import { T, Button, Sheet, Empty, ProgressBar, IconTile, TabTitle } from '../../components/ui';
@@ -70,6 +72,39 @@ function Segmented({ value, onChange, items }) {
           <View style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: 2, backgroundColor: value === k ? t.text : 'transparent' }} />
         </Pressable>
       ))}
+    </View>
+  );
+}
+
+// Fim da semana (PDF de identidade, "Subiu de divisão"): cartaz do clube com toldo, nome da divisão em serifada
+// itálica 46 e a escada que acende o degrau novo (1,5 s). Não segura toque nenhum e some sozinho.
+// Desceu ou ficou: o mesmo cartaz, calmo, com texto de incentivo (nunca ameaça).
+function SettlePoster({ settle }) {
+  const t = useTheme();
+  const to = settle.result === 'up' ? Math.min(LEAGUES.length - 1, settle.from + 1) : settle.result === 'down' ? Math.max(0, settle.from - 1) : settle.from;
+  const lit = useRef(new Animated.Value(a11y.reduceMotion ? 1 : 0)).current;
+  useEffect(() => {
+    if (!a11y.reduceMotion) Animated.sequence([Animated.delay(400), Animated.timing(lit, { toValue: 1, duration: 520, easing: motion.enter, useNativeDriver: true })]).start();
+  }, []);
+  const up = settle.result === 'up' || settle.top;
+  const title = settle.result === 'up' ? 'Nova divisão' : settle.top ? 'Meta batida no topo' : settle.result === 'down' ? 'Uma divisão do tamanho desta fase' : 'Semana encerrada';
+  const text = `${settle.xp} de ${settle.target} XP na semana. ` + (up ? '+30 euros.' : settle.result === 'down' ? 'A meta nova é menor: dá para subir de novo já na próxima semana.' : 'A meta da semana nova já está valendo.');
+  return (
+    <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', padding: space(6) }}>
+      <View style={{ width: '100%', maxWidth: 400, borderRadius: radius.xl, backgroundColor: t.raised, borderWidth: 1, borderColor: t.hairline, paddingHorizontal: space(5), paddingBottom: space(5), alignItems: 'center', gap: space(3), overflow: 'hidden', boxShadow: '0px 16px 40px -16px rgba(0,0,0,0.35)' }}>
+        <Awning style={{ marginHorizontal: -space(5) }} />
+        {up ? <Duck mood="celebrate" size={160} /> : null}
+        <Text style={[type.eyebrow, { color: t.text3 }]}>{title}</Text>
+        <Text accessibilityRole="header" accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: fs.huge, lineHeight: 52, color: t.text, textAlign: 'center' }}>{LEAGUES[to].name}</Text>
+        <View style={{ flexDirection: 'row', gap: 4, alignSelf: 'stretch' }} accessibilityLabel={`Divisão ${to + 1} de ${LEAGUES.length}`}>
+          {LEAGUES.map((l, i) => (
+            <View key={l.id} style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: i < to ? t.primary : t.progressTrack, overflow: 'hidden' }}>
+              {i === to ? <Animated.View style={{ flex: 1, backgroundColor: t.accent, opacity: lit }} /> : null}
+            </View>
+          ))}
+        </View>
+        <Text style={[type.small, tnum, { color: t.text2, textAlign: 'center' }]}>{text}</Text>
+      </View>
     </View>
   );
 }
@@ -185,15 +220,18 @@ export default function League() {
     else if (xp < tgt * 0.3) result = 'down';
     if (tier === 0 && result === 'down') result = 'stay';
     if (tier === LEAGUES.length - 1 && result === 'up') result = 'stay';
-    setSettle({ result, xp, target: tgt, top: tier === LEAGUES.length - 1 && xp >= tgt });
+    const s = { result, xp, target: tgt, top: tier === LEAGUES.length - 1 && xp >= tgt, from: tier };
+    // A semana fecha na hora (nada para dispensar): o cartaz aparece por cima e some sozinho.
+    actions.settleLeague(result);
+    if (result === 'up' || s.top) actions.set((st) => ({ coins: (st.coins || 0) + 30 }));
+    setSettle(s);
   }, [state.league.needsResult]);
-
-  const closeSettle = () => {
-    if (!settle) return;
-    actions.settleLeague(settle.result);
-    if (settle.result === 'up' || settle.top) actions.set((s) => ({ coins: (s.coins || 0) + 30 }));
-    setSettle(null);
-  };
+  useEffect(() => {
+    if (!settle) return undefined;
+    if (settle.result === 'up' || settle.top) fx.toast();
+    const id = setTimeout(() => setSettle(null), 3800);
+    return () => clearTimeout(id);
+  }, [settle]);
 
   const login = async () => {
     try {
@@ -521,19 +559,7 @@ export default function League() {
         <Segmented value={tab} onChange={setTab} items={[['semana', 'Semana'], ['amigos', 'Amigos'], ['conquistas', 'Conquistas']]} />
         {tab === 'semana' ? renderWeek() : tab === 'amigos' ? renderFriends() : renderAchievements()}
       </ScrollView>
-      <Sheet visible={!!settle} onClose={closeSettle} title="Fim da semana no Clube">
-        {settle ? (
-          <View style={{ alignItems: 'center', gap: 10 }}>
-            <Duck mood={settle.result === 'up' || settle.top ? 'celebrate' : settle.result === 'down' ? 'comfort' : 'happy'} size={160} />
-            <T v="h2" center>{settle.result === 'up' ? 'Você subiu de divisão!' : settle.top ? 'Meta batida no topo!' : settle.result === 'down' ? 'Você desceu de divisão' : 'Semana encerrada'}</T>
-            <T v="body" center color={t.text2}>
-              {`Você fez ${settle.xp} de ${settle.target} XP. `}
-              {settle.result === 'up' ? `Boas-vindas à divisão ${LEAGUES[Math.min(LEAGUES.length - 1, tier + 1)].name}! +30 euros.` : settle.top ? '+30 euros pela semana perfeita.' : settle.result === 'down' ? 'A meta nova é menor, do tamanho desta fase. Dá para subir de novo já na próxima semana.' : 'Continua na mesma divisão. Bora bater a meta essa semana?'}
-            </T>
-            <Button title="Continuar" onPress={closeSettle} style={{ alignSelf: 'stretch', marginTop: 6 }} />
-          </View>
-        ) : null}
-      </Sheet>
+      {settle ? <SettlePoster settle={settle} /> : null}
     </View>
   );
 }

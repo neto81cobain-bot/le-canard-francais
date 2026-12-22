@@ -1,9 +1,8 @@
-// Offline UI: a friendly card for features that need internet, and a slim global banner.
+// Offline UI: o cartão completo para telas que dependem de rede e o aviso de transição (sem pílula permanente).
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, Animated, Easing, Pressable } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View, Text, Pressable } from 'react-native';
+import { toast } from '../services/dialog';
 import { router, useSegments } from 'expo-router';
-import { useFocusMode } from './desktop';
 import { useTheme, fonts, radius, elevation, fs } from '../theme';
 import Icon from './Icon';
 import { T, Button } from './ui';
@@ -26,15 +25,6 @@ const WORKS = [
 export function OfflineCard({ title = 'Sem internet por aqui', text, note, style, compact }) {
   const t = useTheme();
   const [busy, setBusy] = useState(false);
-  const float = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const l = Animated.loop(Animated.sequence([
-      Animated.timing(float, { toValue: 1, duration: 1600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      Animated.timing(float, { toValue: 0, duration: 1600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-    ]));
-    l.start();
-    return () => l.stop();
-  }, []);
   const retry = async () => {
     setBusy(true);
     await checkOnline({ force: true });
@@ -48,9 +38,7 @@ export function OfflineCard({ title = 'Sem internet por aqui', text, note, style
             <View key={i} style={{ width: 6, height: h, borderRadius: 3, alignSelf: 'flex-end', backgroundColor: i === 0 ? t.text3 : t.border }} />
           ))}
         </View>
-        <Animated.View style={{ transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) }] }}>
-          <Duck mood="offline" size={112} />
-        </Animated.View>
+        <Duck mood="thinking" size={112} />
       </View>
       <View style={{ padding: 18, gap: 10 }}>
         <Text style={{ fontFamily: fonts.display, fontSize: fs.lg, color: t.text, textAlign: 'center' }}>{title}</Text>
@@ -80,34 +68,20 @@ export function OfflineCard({ title = 'Sem internet por aqui', text, note, style
   );
 }
 
-// Slim banner shown on top of every screen while offline; says "back online" when it returns.
+// Offline discreto (PDF de identidade): sem pílula global permanente. O aviso aparece só na TRANSIÇÃO (caiu / voltou),
+// fica 4 s e some — e só nas telas em que a conexão muda o que dá para fazer. Abrir o app já sem internet não avisa
+// nada; lição, revisão e leitura salva funcionam offline e nunca mostram aviso.
+const NET_ROUTES = ['falar', 'translate', 'conversation', 'diary', 'speak', 'settings', 'liga', 'ia', 'news'];
 export function OfflineBanner() {
-  const t = useTheme();
-  const insets = useSafeAreaInsets();
   const on = useOnline();
-  const [show, setShow] = useState(null); // 'off' | 'back' | null
-  // Embaixo, não em cima: no topo o aviso cobria o título de cada tela. Nas abas fica logo acima da barra;
-  // durante aula e exercício some (a aula funciona offline e o aviso cobriria o botão Verificar).
   const seg = useSegments();
-  const focus = useFocusMode();
-  const inTabs = seg[0] === '(tabs)';
-  const y = useRef(new Animated.Value(80)).current;
-  const first = useRef(true);
+  const last = useRef(on);
   useEffect(() => {
-    if (first.current) { first.current = false; if (on) return; }
-    setShow(on ? 'back' : 'off');
-    Animated.spring(y, { toValue: 0, useNativeDriver: true, friction: 8 }).start();
-    const id = setTimeout(() => Animated.timing(y, { toValue: 80, duration: 300, useNativeDriver: true }).start(() => setShow(null)), on ? 2200 : 3000); // curto: o aviso flutua por cima do título da tela
-    return () => clearTimeout(id);
+    if (last.current === on) return;
+    last.current = on;
+    const here = seg.join('/');
+    if (!NET_ROUTES.some((r) => here.includes(r))) return;
+    toast(on ? 'Conexão de volta' : 'Sem internet · seu progresso está salvo', on ? 'success' : 'info', undefined, 4000);
   }, [on]);
-  if (!show || focus) return null;
-  const off = show === 'off';
-  return (
-    <Animated.View pointerEvents="box-none" style={{ position: 'absolute', bottom: insets.bottom + (inTabs ? 84 : 16), left: 0, right: 0, alignItems: 'center', transform: [{ translateY: y }], zIndex: 50, elevation: 50 }}>
-      <Pressable onPress={() => off && checkOnline({ force: true })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, minHeight: 36, backgroundColor: off ? (t.mode === 'dark' ? t.surface3 : t.text) : t.btn.success.bg, ...elevation(t, 2), borderWidth: 0 }}>
-        <Icon name={off ? 'cloudOff' : 'cloud'} size={16} color={off ? (t.mode === 'dark' ? t.text : t.bg) : t.btn.success.fg} stroke={2.2} />
-        <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.meta, color: off ? (t.mode === 'dark' ? t.text : t.bg) : t.btn.success.fg }}>{off ? 'Sem internet · seu progresso está salvo' : 'De volta online!'}</Text>
-      </Pressable>
-    </Animated.View>
-  );
+  return null;
 }

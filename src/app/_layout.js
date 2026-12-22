@@ -26,7 +26,7 @@ import { useDesktop, useFocusMode, useKeyboardShortcuts, Sidebar, RightRail } fr
 installWebShims(Share, toast);
 import { RootErrorScreen } from '../components/ErrorBoundary';
 import { installGlobalHandler } from '../services/diagnostics';
-import { setFeedbackPrefs } from '../services/feedback';
+import { setFeedbackPrefs, fx } from '../services/feedback';
 import { setSpeechRate, stopSpeaking } from '../services/speech';
 import { setA11y } from '../services/a11y';
 import { loadAiKey } from '../services/ai';
@@ -58,7 +58,7 @@ function Effects() {
   const { state, actions } = useStore();
   // Trocou de tela? A voz para (nada de áudio “fantasma” depois de sair).
   const pathname = usePathname();
-  useEffect(() => { stopSpeaking(); }, [pathname]);
+  useEffect(() => { stopSpeaking(); fx.newScreen(); }, [pathname]); // tela nova: zera o teto de 2 vibrações
   const lastSync = useRef(0);
   const lastBackup = useRef(0);
   const online = useOnline();

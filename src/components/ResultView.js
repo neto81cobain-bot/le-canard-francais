@@ -1,12 +1,13 @@
-// Fim de sessão (Le Canard 3.0, Fase 4): tela cheia de pico-fim. Serve lição, história e prática com a mesma API.
-// Ordem: pato no traço do app (cena de Paris quando passou) com o carimbo VALIDÉ → título → 3 números-herói →
-// palavras da lição → botão laranja fixo embaixo (+ saídas secundárias). Não passar não tem vermelho nem som de erro.
+// Fim de sessão: tela cheia de pico-fim (PDF de identidade, "Celebrações"). Serve lição, história e prática.
+// Toldo no topo → pato de 188dp carimbando o bilhete (cena de Paris) → VALIDÉ entra com escala 1,3→1,0 e −6° →
+// título → 3 números-herói → botão rouge fixo. Animação total ≤ 1,2 s; com "reduzir movimento", tudo já no lugar.
+// Não passar não tem vermelho, nem som de erro, nem pato triste (ele torce: "À REVOIR").
 import React, { useEffect, useRef } from 'react';
 import { View, Text, ScrollView, Animated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, fonts, tnum, radius, type, space, ART, fs } from '../theme';
+import { useTheme, fonts, tnum, radius, type, space, ART, fs, motion } from '../theme';
 import { a11y } from '../services/a11y';
-import { Confetti, CountUp, Appear } from './extras';
+import { CountUp, Appear } from './extras';
 import { fx } from '../services/feedback';
 import Icon from './Icon';
 import Awning from './Awning';
@@ -15,14 +16,14 @@ import { DuckIllustration } from './art/illustration';
 import { TactileActionButton, useLargeText } from './kit';
 import { pl } from '../services/plural';
 
-// Carimbo do validador do metrô: cai sobre o canto da cena com um tranco curto. Roxo quando passou; cinza quando é para rever.
+// Carimbo do validador: pousa sobre o canto da cena (escala 1,3→1,0, rotação −6°, 260 ms, mola sem quique).
+// Rouge quando passou (cor-assinatura); tinta neutra quando é para rever. Som de carimbo + háptico médio.
 function Stamp({ passed }) {
   const t = useTheme();
   const k = useRef(new Animated.Value(a11y.reduceMotion ? 1 : 0)).current;
   useEffect(() => {
-    if (a11y.reduceMotion) return;
-    Animated.sequence([Animated.delay(450), Animated.spring(k, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true })]).start();
-    const id = passed ? setTimeout(() => fx.stamp(), 520) : null;
+    const id = passed ? setTimeout(() => fx.stamp(), a11y.reduceMotion ? 0 : 560) : null;
+    if (!a11y.reduceMotion) Animated.sequence([Animated.delay(300), Animated.timing(k, { toValue: 1, duration: 260, easing: motion.enter, useNativeDriver: true })]).start();
     return () => clearTimeout(id);
   }, []);
   const ink = passed ? ART.stamp[t.mode] : t.text2;
@@ -30,7 +31,7 @@ function Stamp({ passed }) {
   const date = `${String(d.getDate()).padStart(2, '0')}·${String(d.getMonth() + 1).padStart(2, '0')}·${String(d.getFullYear()).slice(2)}`;
   return (
     <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-      style={{ position: 'absolute', right: -8, bottom: -6, width: 96, height: 96, borderRadius: 48, borderWidth: 3, borderColor: ink, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', opacity: k, transform: [{ rotate: '-12deg' }, { scale: k.interpolate({ inputRange: [0, 1], outputRange: [1.8, 1] }) }] }}>
+      style={{ position: 'absolute', right: -8, bottom: -6, width: 96, height: 96, borderRadius: 48, borderWidth: 3, borderColor: ink, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', opacity: k, transform: [{ rotate: '-6deg' }, { scale: k.interpolate({ inputRange: [0, 1], outputRange: [1.3, 1] }) }] }}>
       <View style={{ position: 'absolute', width: 82, height: 82, borderRadius: 41, borderWidth: 1.5, borderColor: ink }} />
       <Text maxFontSizeMultiplier={1.2} style={{ fontFamily: fonts.stat, fontSize: passed ? 17 : 14, letterSpacing: 0.6, color: ink }}>{passed ? 'VALIDÉ' : 'À REVOIR'}</Text>
       <Text maxFontSizeMultiplier={1.2} style={[{ fontFamily: fonts.bodyBold, fontSize: fs.x11, color: ink }, tnum]}>{date}</Text>
@@ -59,23 +60,20 @@ export default function ResultView({ title, subtitle, xp, correct, total, second
   const large = useLargeText();
   useHoldCelebrations();
   const pct = Math.round((correct / Math.max(1, total)) * 100);
-  useEffect(() => {
-    if (passed) fx.complete(); // não passar não ganha som de erro: o fim da sessão é o pico-fim
-  }, []);
+  // Som: só o carimbo (no Stamp). Não passar não ganha som nenhum.
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
   const heroNum = [type.heroStat, tnum, { color: t.text, marginTop: 2 }];
-  const duckMood = mood === 'comfort' || !passed ? 'encouraging' : 'proud';
+  const duckMood = mood === 'comfort' || !passed ? 'encouraging' : 'stamping';
   const [first, ...rest] = actions;
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Confetti run={passed} />
       {/* Fim de lição: toldo no topo (o único lugar com toldo acima de 24dp). */}
       <Awning variant="end" style={{ marginTop: insets.top }} />
       <ScrollView contentContainerStyle={{ paddingTop: space(4), paddingHorizontal: space(5), paddingBottom: space(6), alignItems: 'center' }}>
         <Appear>
-          <View style={{ width: large ? 140 : 188, height: large ? 140 : 188 }}>
-            <DuckIllustration mood={duckMood} accessory={passed ? 'beret' : 'scarf'} sceneTheme={passed ? 'paris' : 'rest'} size={large ? 160 : 188} />
+          <View style={{ width: large ? 160 : 188, height: large ? 160 : 188 }}>
+            <DuckIllustration mood={duckMood} sceneTheme={passed ? 'paris' : 'rest'} size={large ? 160 : 188} />
             <Stamp passed={passed} />
           </View>
         </Appear>

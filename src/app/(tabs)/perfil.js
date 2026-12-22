@@ -67,9 +67,10 @@ export default function Profile() {
       <View style={{ paddingHorizontal: 20 }}>
         {fresh ? (
           // 6.5: perfil zerado não é relatório de zeros — mascote, convite e uma ação. Números aparecem depois da 1ª lição.
-          <View style={{ marginTop: 24, alignItems: 'center', gap: 12, padding: 24, borderRadius: radius.xl, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
-            <Duck mood="happy" size={112} />
-            <Text style={{ fontFamily: fonts.display, fontSize: fs.opt, lineHeight: 28, color: t.text, textAlign: 'center' }}>Sua primeira lição te espera</Text>
+          // Vazio convida: pato fora de cartão (128dp), título serifado, um porquê e o botão rouge.
+          <View style={{ marginTop: 24, alignItems: 'center', gap: 12, paddingHorizontal: 8 }}>
+            <Duck mood="host" size={128} />
+            <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: fs.xl, lineHeight: 30, color: t.text, textAlign: 'center' }}>Sua primeira lição te espera</Text>
             <T v="small" center>Seus dias seguidos, palavras e conquistas aparecem aqui assim que você terminar a primeira lição.</T>
             <Button title="Começar a primeira lição" onPress={() => router.push('/(tabs)')} style={{ alignSelf: 'stretch' }} />
           </View>
