@@ -208,7 +208,7 @@ export function StoreProvider({ children, fallback = null }) {
         const cur = (s.ruleStats || {})[rule] || { ok: 0, wrong: 0 };
         return { ...s, ruleStats: { ...(s.ruleStats || {}), [rule]: { ok: cur.ok + (ok ? 1 : 0), wrong: cur.wrong + (ok ? 0 : 1), last: Date.now() } } };
       }),
-    recordAnswer: ({ item, correct, combo, kind }) =>
+    recordAnswer: ({ item, correct, combo, kind, noPenalty }) =>
       update((s) => {
         let next = {
           ...s,
@@ -243,7 +243,8 @@ export function StoreProvider({ children, fallback = null }) {
             next.words = { ...s.words, [item.fr]: { pt: item.pt, at: Date.now(), lessonId: item.lessonId, emoji: item.emoji || null } };
           }
         }
-        if (!correct && s.settings.hearts) {
+        // 5.13: nota baixa na 1ª tentativa de fala não gasta vida (noPenalty); a questão volta no fim.
+        if (!correct && s.settings.hearts && !noPenalty) {
           const count = Math.max(0, s.hearts.count - 1);
           next.hearts = { count, refillAt: s.hearts.refillAt || Date.now() };
         }

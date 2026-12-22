@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TextInput, Pressable, ActivityIndicator, Animated } from 'react-native';
+import { View, Text, TextInput, Pressable, Animated } from 'react-native';
 import { useTheme, fonts, radius, elevation } from '../theme';
-import { T, Tap, Button } from './ui';
+import { T, Tap } from './ui';
 import Icon from './Icon';
 import Duck from './Duck';
 import { AudioButton, AudioPair, SpeakableText, AccentBar, Appear } from './extras';
 import { useStore } from '../store';
+import { RecordButton, Evaluating, PronunciationResult } from './Pronunciation';
 import { speak } from '../services/speech';
 import { fx } from '../services/feedback';
 import { useRecorder } from '../services/recorder';
@@ -14,7 +15,6 @@ import { isOnline } from '../services/net';
 import { createAudioPlayer } from 'expo-audio';
 import { shuffle } from '../engine/exercises';
 import { useLargeText, FRENCH_INPUT } from './kit';
-import { router } from 'expo-router';
 import MicGate from './MicGate';
 
 // Shared option card
@@ -395,6 +395,7 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
   const t = useTheme();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
+  const [myUri, setMyUri] = useState(null);
   const ai = aiAvailable();
   const player = useRef(null);
   useEffect(() => () => { try { player.current?.remove(); } catch {} }, []);
@@ -407,6 +408,7 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
   };
   const rec = useRecorder({
     onDone: async ({ uri, spoke }) => {
+      setMyUri(uri);
       onSpoken && onSpoken();
       // No AI or no internet → "listen and compare" mode: model vs. your own voice.
       if (!ai || !isOnline()) {
@@ -459,92 +461,30 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
       </Prompt>
       <Gap />
 
-      {result?.words?.length ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center', marginBottom: 14 }}>
-          {result.words.map((w, i) => (
-            <Pressable key={i} onPress={() => speak(w.display)} style={{ paddingHorizontal: 2, paddingVertical: 6 }}>
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 18, color: w.status === 'good' ? t.success : w.status === 'close' ? t.text2 : t.error, textDecorationLine: w.status === 'good' ? 'none' : 'underline' }}>{w.display}</Text>
-            </Pressable>
-          ))}
-        </View>
-      ) : null}
-
+      {/* 5.12: o mesmo resultado da tela de avaliação (PronunciationResult); avaliando nunca congela. */}
       <View style={{ alignItems: 'center', gap: 14, marginTop: 6 }}>
         {busy ? (
-          <View style={{ alignItems: 'center', gap: 10, padding: 20 }}>
-            <ActivityIndicator size="large" color={t.text2} />
-            <T v="small">Le Canard está ouvindo com atenção…</T>
-          </View>
+          <Evaluating />
         ) : result ? (
-          <View style={{ alignItems: 'center', gap: 10, alignSelf: 'stretch' }}>
-            {result.error ? (
-              <T v="bodyBold" center color={t.error}>{result.error}</T>
-            ) : result.selfCheck ? (
-              <View style={{ alignSelf: 'stretch', gap: 10 }}>
-                {!result.offline ? (
-                  // Selo do modo (5.12): sem IA, quem avalia é você. Tocável: leva à ativação.
-                  <Pressable onPress={() => router.push('/ia')} accessibilityRole="button" accessibilityLabel="Autoavaliação: sem IA, você avalia. Toque para ativar a IA" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', minHeight: 36, paddingHorizontal: 12, borderRadius: 99, backgroundColor: t.surface2 }}>
-                    <Icon name="sparkles" size={14} color={t.text2} />
-                    <T v="caption">Sem IA · você avalia</T>
-                  </Pressable>
-                ) : null}
-                {result.offline ? (
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: t.surface2 }}>
-                    <Icon name="cloudOff" size={16} color={t.text2} />
-                    <T v="caption">Sem internet: modo comparar</T>
-                  </View>
-                ) : null}
-                <T v="body" center color={t.text2}>Ouça o modelo e depois a sua voz. Ficou parecido?</T>
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <Pressable onPress={() => speak(ex.fr)} accessibilityRole="button" style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: t.borderStrong }}>
-                    <Icon name="volume" size={18} color={t.text} />
-                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text }}>Modelo</Text>
-                  </Pressable>
-                  {result.uri ? (
-                    <Pressable onPress={() => playMine(result.uri)} accessibilityRole="button" style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: t.borderStrong }}>
-                      <Icon name="mic" size={18} color={t.text} />
-                      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text }}>Minha voz</Text>
-                    </Pressable>
-                  ) : null}
-                </View>
-              </View>
-            ) : result.silent ? (
-              <T v="bodyBold" center color={t.error}>{result.tip}</T>
-            ) : (
-              <>
-                <Text style={{ fontFamily: fonts.display, fontSize: 40, lineHeight: 44, color: score >= 80 ? t.success : score >= 50 ? t.text : t.error, fontVariant: ['tabular-nums'] }}>{score}%</Text>
-                {result.heard ? <T v="small" center>Entendi: “{result.heard}”</T> : null}
-                {result.tip ? <T v="body" center>{result.tip}</T> : null}
-              </>
-            )}
-            <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>
-              <Button title={result.selfCheck ? 'Gravar de novo' : 'Tentar de novo'} variant="secondary" icon="refresh" small style={{ flex: 1 }} onPress={() => { setResult(null); rec.setPhase('idle'); }} />
-              <Button
-                title={result.selfCheck ? 'Ficou parecido!' : 'Continuar'}
-                small
-                style={{ flex: 1 }}
-                onPress={() => {
-                  // A technical error (no internet, server off) never costs a heart: just skip.
-                  if (result.error && !result.selfCheck) return onSkip ? onSkip() : onComplete(true, { skipped: true });
-                  onComplete(result.selfCheck ? true : !result.silent && score >= 60, { score });
-                }}
-              />
-            </View>
-          </View>
+          <PronunciationResult
+            res={result}
+            fr={ex.fr}
+            myUri={result.uri || myUri}
+            onPlayMine={() => playMine(result.uri || myUri)}
+            onRetry={() => { setResult(null); rec.setPhase('idle'); }}
+            // Erro técnico (sem internet, servidor) nunca custa vida: segue sem nota.
+            onSkipNoScore={() => (onSkip ? onSkip() : onComplete(true, { skipped: true }))}
+            onNext={() => onComplete(result.selfCheck ? true : !result.silent && score >= 60, { score })}
+          />
         ) : (
           <>
-            {rec.recording ? <Waveform level={rec.level} active color={t.accent} /> : <View style={{ height: 50 }} />}
-            <Pressable onPress={() => (rec.recording ? rec.stop() : rec.start())} accessibilityRole="button" accessibilityLabel={rec.recording ? 'Parar a gravação' : 'Gravar sua voz'}>
-              <Animated.View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: rec.recording ? t.accent : t.hero, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) }] }}>
-                <Icon name={rec.recording ? 'stop' : 'mic'} size={40} color={rec.recording ? t.onAccent : t.heroText} stroke={2.4} fill={rec.recording ? t.onAccent : 'none'} />
-              </Animated.View>
-            </Pressable>
-            <T v="label">{rec.recording ? 'Gravando… toque para parar' : 'Toque para falar'}</T>
+            <RecordButton rec={rec} />
             <MicGate rec={rec} fallback={onSkip} fallbackLabel="Pular este exercício" />
           </>
         )}
         {!result && !busy ? (
-          <Pressable onPress={onSkip} accessibilityRole="button" style={{ marginTop: 6, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }}>
+          // Saída digna com alvo de 48: a questão volta no fim da sessão, sem punição.
+          <Pressable onPress={onSkip} accessibilityRole="button" style={{ marginTop: 6, minHeight: 48, justifyContent: 'center', paddingHorizontal: 16 }}>
             <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: 15 }}>Não posso falar agora</Text>
           </Pressable>
         ) : null}

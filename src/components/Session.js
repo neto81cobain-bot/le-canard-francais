@@ -211,21 +211,23 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
     const newCombo = ok ? combo + 1 : 0;
     setCombo(newCombo);
     s.bestCombo = Math.max(s.bestCombo, newCombo);
-    actions.recordAnswer({ item: ex.item, correct: ok, combo: newCombo, kind: ex.type === 'listen' || ex.listen ? 'listen' : ex.type });
+    const speakFirst = ex.type === 'speak' && !isRetry;
+    actions.recordAnswer({ item: ex.item, correct: ok, combo: newCombo, kind: ex.type === 'listen' || ex.listen ? 'listen' : ex.type, noPenalty: speakFirst || extra.noPenalty });
     const rule = ex.rule || (grammarId && RULE_TYPES.includes(ex.type) ? grammarId : null);
     if (rule) actions.ruleTally(rule, ok);
     if (!ok) {
       if (!isRetry) s.wrongList.push(ex);
       if (ex.type !== 'match' && ex.type !== 'speak') actions.addMistake(snapshot(ex));
       // Wrong answers come back once at the end of the session
-      if (!isRetry && ex.type !== 'match' && ex.type !== 'speak' && !timed) {
+      // Fala errada também volta no fim (5.13), sem custar vida na primeira vez.
+      if (!isRetry && ex.type !== 'match' && !timed) {
         setQueue((q) => {
           const nq = [...q, ex];
           s.retried.add(nq.length - 1);
           return nq;
         });
       }
-      if (heartsOn && state.hearts.count - 1 <= 0) setTimeout(() => setNoHearts(true), 600);
+      if (heartsOn && !speakFirst && state.hearts.count - 1 <= 0) setTimeout(() => setNoHearts(true), 600);
     } else if (ex.fromMistake) {
       actions.clearMistake(ex.fromMistake);
     }
@@ -293,7 +295,16 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
             onSpoken={() => actions.addSpoken(1)}
             onComplete={(ok, info) => record(ok, ok ? null : 'A pronúncia ainda não chegou lá. Continue treinando na aba Falar!', info)}
             onSkip={() => {
-              stats.current.retried.add(idx); // not counted
+              // "Não posso falar agora" (5.3): sem punição; a questão volta uma vez no fim da sessão.
+              const s = stats.current;
+              if (!s.retried.has(idx)) {
+                setQueue((q) => {
+                  const nq = [...q, ex];
+                  s.retried.add(nq.length - 1);
+                  return nq;
+                });
+              }
+              s.retried.add(idx);
               advance();
             }}
           />
