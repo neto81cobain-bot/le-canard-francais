@@ -9,6 +9,7 @@ import Icon from '../components/Icon';
 import { T, Screen, Button, Chip } from '../components/ui';
 import Duck from '../components/Duck';
 import { AccentBar, AudioButton } from '../components/extras';
+import { FRENCH_INPUT } from '../components/kit';
 import { UNITS } from '../content';
 import { WRITING_PROMPTS } from '../content/skills';
 import { aiAvailable, correctWriting } from '../services/ai';
@@ -133,8 +134,7 @@ export default function Diary() {
             placeholder="Écris ici…"
             placeholderTextColor={t.text3}
             multiline
-            autoCorrect={false}
-            spellCheck={false}
+            {...FRENCH_INPUT}
             autoCapitalize="sentences"
             style={{ marginTop: 14, minHeight: 170, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 18, lineHeight: 26, color: t.text, backgroundColor: t.surface, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, padding: 16 }}
           />

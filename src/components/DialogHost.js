@@ -1,8 +1,9 @@
 // Renders the app's own dialogs and toasts (see services/dialog.js).
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Modal, Pressable, Animated, Easing } from 'react-native';
+import { a11y } from '../services/a11y';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, fonts, shadow } from '../theme';
+import { useTheme, fonts, shadow, ART, radius } from '../theme';
 import { Button } from './ui';
 import Duck from './Duck';
 import Icon from './Icon';
@@ -51,11 +52,16 @@ export default function DialogHost() {
 
   useEffect(() => {
     if (!dlg) return;
-    scale.setValue(0.9); fade.setValue(0);
-    Animated.parallel([
-      Animated.spring(scale, { toValue: 1, friction: 7, tension: 90, useNativeDriver: true }),
-      Animated.timing(fade, { toValue: 1, duration: 160, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-    ]).start();
+    // Entrada (cap. 3): o fundo escuro já nasce opaco (nada de frame com texto vazando); só o cartão entra,
+    // com fade + escala 0,96 → 1 em 200 ms. Reduzir animações: aparece pronto.
+    if (a11y.reduceMotion) { scale.setValue(1); fade.setValue(1); }
+    else {
+      scale.setValue(0.96); fade.setValue(0);
+      Animated.parallel([
+        Animated.timing(scale, { toValue: 1, duration: 200, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+        Animated.timing(fade, { toValue: 1, duration: 200, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      ]).start();
+    }
     const { tone } = moodFor(dlg.title, dlg.message);
     if (tone === 'error') fx.wrong?.();
   }, [dlg]);
@@ -72,26 +78,41 @@ export default function DialogHost() {
     const buttons = dlg.buttons && dlg.buttons.length ? dlg.buttons : [{ text: 'OK' }];
     const cancel = buttons.find((b) => b.style === 'cancel');
     const stacked = buttons.length > 2 || buttons.some((b) => (b.text || '').length > 14);
+    const destructive = buttons.some((b) => b.style === 'destructive');
     const accent = tone === 'error' ? t.error : tone === 'happy' ? t.success : t.primary;
     content = (
       <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={() => close(cancel || (buttons.length === 1 ? buttons[0] : null))}>
-        <Animated.View style={{ flex: 1, backgroundColor: 'rgba(8,12,28,0.62)', opacity: fade, alignItems: 'center', justifyContent: 'center', padding: 26 }}>
+        <View style={{ flex: 1, backgroundColor: t.scrim, alignItems: 'center', justifyContent: 'center', padding: 26 }}>
           <Pressable style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} onPress={() => cancel && close(cancel)} />
-          <Animated.View style={[{ width: '100%', maxWidth: 400, backgroundColor: t.raised, borderWidth: 1, borderColor: t.raisedBorder, borderRadius: 28, paddingTop: 54, paddingHorizontal: 22, paddingBottom: 20, alignItems: 'center', transform: [{ scale }] }, shadow(t, 3)]}>
+          <Animated.View style={[{ width: '100%', maxWidth: 400, backgroundColor: t.raised, borderWidth: 1, borderColor: t.raisedBorder, borderRadius: radius.xl, paddingTop: 54, paddingHorizontal: 24, paddingBottom: 20, alignItems: 'center', opacity: fade, transform: [{ scale }] }, shadow(t, 3)]}>
             <View style={{ position: 'absolute', top: -46, width: 96, height: 96, borderRadius: 48, backgroundColor: t.raised, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: accent }}>
               <Duck mood={mood} size={78} />
             </View>
             {dlg.title ? <Text style={{ fontFamily: fonts.display, fontSize: 24, color: t.text, textAlign: 'center' }}>{dlg.title}</Text> : null}
             {dlg.message ? <Text style={{ fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: t.text2, textAlign: 'center', marginTop: 8 }}>{dlg.message}</Text> : null}
+            {destructive ? (
+              // Com ação destrutiva (cap. 3/5.4): o primário é a AÇÃO SEGURA; o destrutivo vira texto vermelho abaixo.
+              <View style={{ alignSelf: 'stretch', marginTop: 20, gap: 4 }}>
+                {buttons.filter((b) => b.style !== 'destructive').map((b, i) => (
+                  <Button key={i} small title={b.text || 'OK'} variant={i === 0 ? 'primary' : 'secondary'} onPress={() => close(b)} />
+                ))}
+                {buttons.filter((b) => b.style === 'destructive').map((b, i) => (
+                  <Pressable key={'d' + i} onPress={() => close(b)} accessibilityRole="button" style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.error }}>{b.text}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : (
             <View style={{ alignSelf: 'stretch', marginTop: 20, gap: 10, flexDirection: stacked ? 'column' : 'row' }}>
               {(stacked ? buttons.slice().reverse() : buttons).map((b, i) => {
                 const primary = b === buttons[buttons.length - 1] && b.style !== 'cancel';
-                const variant = b.style === 'destructive' ? 'danger' : primary ? (tone === 'error' ? 'error' : 'primary') : 'secondary';
+                const variant = primary ? (tone === 'error' ? 'error' : 'primary') : 'secondary';
                 return <Button key={i} small title={b.text || 'OK'} variant={variant} style={stacked ? null : { flex: 1 }} onPress={() => close(b)} />;
               })}
             </View>
+            )}
           </Animated.View>
-        </Animated.View>
+        </View>
       </Modal>
     );
   }
@@ -104,7 +125,7 @@ export default function DialogHost() {
         <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 20, right: 20, bottom: insets.bottom + 96, alignItems: 'center', transform: [{ translateY: toastY }] }]}>
           <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.hero, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 18 }, shadow(t, 3)]}>
             <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: kindColor, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={toastMsg.kind === 'error' ? 'close' : toastMsg.kind === 'success' ? 'check' : 'info'} size={15} color="#fff" stroke={3} />
+              <Icon name={toastMsg.kind === 'error' ? 'close' : toastMsg.kind === 'success' ? 'check' : 'info'} size={15} color={ART.onSolid} stroke={3} />
             </View>
             <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.heroText }}>{toastMsg.text}</Text>
           </View>

@@ -7,18 +7,23 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum, type, space } from '../../theme';
-import { T, Tap, IconTile } from '../../components/ui';
+import { T, Tap, IconTile, Sheet } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { DuckAvatar, autoMood } from '../../components/Duck';
 import { Appear } from '../../components/extras';
 import { NightCard } from '../../components/Home';
-import { HeroLessonCard, DailyGoalRingCard, IllustrationListRow, useLargeText } from '../../components/kit';
+import { HeroLessonCard, DailyGoalRingCard, IllustrationListRow } from '../../components/kit';
+import UpdateBanner, { useUpdateState, UpdatePendingBadge } from '../../components/UpdateBanner';
+import NotificationPrimer from '../../components/NotificationPrimer';
+import Shortcuts from '../../components/Shortcuts';
+import { PhraseCard } from '../../components/Phrase';
 import { SceneIllustration, DuckIllustration, MotifIcon } from '../../components/art/illustration';
 import { artFor } from '../../components/art/motifs';
 import { avatarOf } from '../../services/photo';
 import { UNITS, lessonState, unitProgress, nextLesson } from '../../content';
 import { goalXP } from '../../store/logic';
 import { dayKey } from '../../store/dates';
+import { pl } from '../../services/plural';
 
 const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -53,7 +58,9 @@ export default function Learn() {
   const { state, actions } = useStore();
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const large = useLargeText();
+  const upd = useUpdateState();
+  const [explain, setExplain] = React.useState(null);
+  const compact = !!state.settings.compactHome;
   const next = useMemo(() => nextLesson(state), [state.lessons, state.unitTests, state.unlockedUnit]);
   const ahead = useMemo(() => upcoming(state, next), [state.lessons, state.unlockedUnit, next]);
   const goal = goalXP(state.profile.dailyMinutes);
@@ -71,37 +78,38 @@ export default function Learn() {
   const up = next ? unitProgress(state, next.unit) : null;
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      {/* HEADER */}
-      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: 8, backgroundColor: t.bg, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Pressable onPress={() => router.push('/(tabs)/perfil')} hitSlop={4} accessibilityRole="button" accessibilityLabel="Abrir perfil">
+      {/* HEADER (5.5): sem o nome do app (você já está nele) e sem corações (moram no exercício).
+          Contadores COM rótulo ("6 dias", "1.340 XP"); toque explica o sistema em 2 linhas. Avatar à direita → Perfil. */}
+      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: 8, backgroundColor: t.bg, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {[
+            { id: 'streak', icon: 'flame', label: pl(state.streak.count, 'dia', 'dias'), c: state.streak.lastDay === dayKey() ? t.streak : t.text3, a11y: `Ofensiva: ${pl(state.streak.count, 'dia seguido', 'dias seguidos')}` },
+            { id: 'xp', icon: 'bolt', label: `${state.xp.toLocaleString('pt-BR')} XP`, c: t.xp, a11y: `${state.xp} XP` },
+          ].map((p) => (
+            <Pressable key={p.id} onPress={() => setExplain(p.id)} accessibilityRole="button" accessibilityLabel={`${p.a11y}. Toque para entender`}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+              <Icon name={p.icon} size={16} color={p.c} fill={p.c} stroke={2} />
+              <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: t.text }, tnum]}>{p.label}</Text>
+            </Pressable>
+          ))}
+        </View>
+        <Pressable onPress={() => router.push('/(tabs)/perfil')} accessibilityRole="button" accessibilityLabel="Abrir perfil" style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
           <DuckAvatar size={40} photo={avatarOf(state)} mood={duckMood} />
         </Pressable>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          {!large ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 18, lineHeight: 24, color: t.text }}>Le Canard</Text> : null}
-        </View>
-        {/* Contadores juntos numa pílula compacta: sobra espaço para o nome */}
-        <Pressable
-          onPress={() => router.push('/(tabs)/perfil')}
-          hitSlop={6}
-          accessibilityRole="button"
-          accessibilityLabel={`Ofensiva de ${state.streak.count} dias, ${state.xp} XP${state.settings.hearts ? `, ${state.hearts.count} vidas` : ''}. Abrir perfil`}
-          style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 6 }}>
-          {[
-            ['flame', String(state.streak.count), state.streak.lastDay === dayKey() ? t.streak : t.text3, state.streak.lastDay === dayKey() ? t.streak : t.text3],
-            ...(large ? [] : [['bolt', String(state.xp), t.xp, t.xp]]),
-            ...(state.settings.hearts ? [['heart', String(state.hearts.count), t.heart, t.heart]] : []),
-          ].map(([ic, v, c, fill]) => (
-            <View key={ic} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
-              <Icon name={ic} size={16} color={c} fill={fill} stroke={2} />
-              <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: t.text }, tnum]}>{v}</Text>
-            </View>
-          ))}
-        </Pressable>
       </View>
+      <Sheet visible={!!explain} onClose={() => setExplain(null)} title={explain === 'xp' ? 'XP' : 'Ofensiva'}>
+        <T v="body">{explain === 'xp'
+          ? 'Seus pontos de progresso. Só sobem, nunca são gastos: cada lição e treino rende XP, que move a meta do dia, o seu nível e a divisão no Clube.'
+          : `Dias seguidos com pelo menos uma lição. Hoje: ${state.streak.lastDay === dayKey() ? 'feito' : 'ainda falta'}. Recorde: ${pl(state.streak.best || 0, 'dia', 'dias')}. Um croissant da loja protege um dia sem estudo.`}</T>
+      </Sheet>
 
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+        <UpdateBanner upd={upd} />
         <View style={{ marginTop: 4, marginBottom: 16 }}>
-          <Text style={[type.eyebrow, { color: t.text3 }]}>{todayLabel()}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <Text style={[type.eyebrow, { color: t.text3 }]}>{todayLabel()}</Text>
+            <UpdatePendingBadge upd={upd} />
+          </View>
           <Text accessibilityRole="header" style={[type.screenTitle, { color: t.text, marginTop: 2 }]}>
             {duckMood === 'sad' ? 'Que bom te ver,' : duckMood === 'sleep' ? 'Bonne nuit,' : greet + ','}{' '}
             {firstName}
@@ -154,7 +162,7 @@ export default function Learn() {
 
         {/* META DO DIA: anel de 56 + ofensiva. Toque abre as missões (Clube). */}
         <Appear i={1}>
-          <DailyGoalRingCard xp={Math.min(state.daily.xp, goal)} goal={goal} streak={state.streak.count} streakToday={state.streak.lastDay === dayKey()} onPress={() => router.push('/(tabs)/liga')} style={{ marginTop: 16 }} />
+          <DailyGoalRingCard xp={Math.min(state.daily.xp, goal)} goal={goal} streak={state.streak.count} streakToday={state.streak.lastDay === dayKey()} onPress={() => router.push('/(tabs)/praticar')} style={{ marginTop: 16 }} />
         </Appear>
 
         {duckMood === 'worried' ? (
@@ -162,7 +170,7 @@ export default function Learn() {
             <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} scaleTo={0.99} style={{ marginTop: 24, flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, borderRadius: radius.lg, backgroundColor: t.warnSoft }}>
               <IconTile icon="flame" size={44} tone="streak" />
               <View style={{ flex: 1, gap: 2 }}>
-                <T v="bodyBold">{state.streak.count > 0 ? `Mantenha seus ${state.streak.count} dias seguidos` : 'Comece sua ofensiva hoje'}</T>
+                <T v="bodyBold">{state.streak.count > 0 ? `Mantenha seus ${pl(state.streak.count, 'dia', 'dias')} seguidos` : 'Comece sua ofensiva hoje'}</T>
                 <T v="small" color={t.text}>Uma rodada de 5 minutos já conta para hoje.</T>
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: t.link, marginTop: 4 }}>Fazer o treino de 5 min</Text>
               </View>
@@ -172,8 +180,13 @@ export default function Learn() {
 
         {duckMood !== 'worried' && new Date().getHours() >= 21 && state.streak.lastDay === dayKey() ? <NightCard style={{ marginTop: 24 }} /> : null}
 
+        {/* ATALHOS EDITÁVEIS e FRASE DO DIA (8.5): o que a home antiga tinha de bom, abaixo da lição e da meta.
+            "Tela inicial compacta" esconde frase do dia e "Depois desta". */}
+        <Shortcuts style={{ marginTop: 32 }} />
+        {!compact ? <PhraseCard style={{ marginTop: 32 }} /> : null}
+
         {/* PRÓXIMAS LIÇÕES: só 3, com o desenho do assunto. A trilha inteira fica a um toque. */}
-        {ahead.length ? (
+        {ahead.length && !compact ? (
           <View style={{ marginTop: 32 }}>
             <Text accessibilityRole="header" style={[type.sectionTitle, { color: t.text, marginBottom: space(2) }]}>Depois desta</Text>
             {ahead.map(({ unit, lesson, st }) => (
@@ -194,6 +207,7 @@ export default function Learn() {
           <Text style={[type.label, { color: t.link }]}>Ver a trilha completa</Text>
         </Pressable>
       </ScrollView>
+      <NotificationPrimer />
     </View>
   );
 }

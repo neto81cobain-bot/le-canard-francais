@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, Modal } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation, ART } from '../theme';
 import { T, Screen, Chip } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck from '../components/Duck';
@@ -53,11 +53,11 @@ export default function Travel() {
         })}
       </View>
       <Modal visible={!!show} animationType="fade" onRequestClose={() => setShow(null)}>
-        <Pressable onPress={() => setShow(null)} style={{ flex: 1, backgroundColor: '#FFFDF8', alignItems: 'center', justifyContent: 'center', padding: 28, gap: 24 }}>
-          <Text style={{ fontFamily: fonts.display, fontSize: 40, lineHeight: 50, color: '#14130F', textAlign: 'center' }}>{show?.fr}</Text>
-          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 18, color: '#6B655C', textAlign: 'center' }}>{show?.pt}</Text>
+        <Pressable onPress={() => setShow(null)} style={{ flex: 1, backgroundColor: ART.poster.bg, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 24 }}>
+          <Text style={{ fontFamily: fonts.display, fontSize: 40, lineHeight: 50, color: ART.poster.text, textAlign: 'center' }}>{show?.fr}</Text>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 18, color: ART.poster.muted, textAlign: 'center' }}>{show?.pt}</Text>
           <AudioButton text={show?.fr || ''} size={64} />
-          <Text style={{ fontFamily: fonts.bodyBold, color: '#6B655C' }}>Toque em qualquer lugar para fechar</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, color: ART.poster.muted }}>Toque em qualquer lugar para fechar</Text>
         </Pressable>
       </Modal>
     </Screen>

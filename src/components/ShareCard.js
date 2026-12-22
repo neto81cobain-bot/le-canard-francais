@@ -13,6 +13,7 @@ import { mondayKey, addDays, dayKey } from '../store/dates';
 import { UNITS } from '../content';
 import { toast } from '../services/dialog';
 import { isWeb, downloadSvgPng } from '../services/webfile';
+import { pl } from '../services/plural';
 
 let Sharing = null;
 let FS = null;
@@ -218,7 +219,7 @@ async function sharePng(svg, data) {
 
 function shareText(data) {
   const lines = data.tiles.filter(([, v]) => v).map(([l, v]) => `• ${l}: ${v}`).join('\n');
-  return `🦆 ${data.title}\n⭐ ${data.xp} XP · 🔥 ${data.streak} dias seguidos\n${lines}\nBora aprender francês comigo?`;
+  return `🦆 ${data.title}\n⭐ ${data.xp} XP · 🔥 ${pl(data.streak, 'dia', 'dias')} seguidos\n${lines}\nBora aprender francês comigo?`;
 }
 
 // Folha com prévia + escolha Hoje/Semana

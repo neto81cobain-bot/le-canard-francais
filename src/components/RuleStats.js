@@ -31,7 +31,7 @@ export default function RuleStats({ style, limit = 5, hideEmpty = false }) {
           return (
             <View key={x.id} style={{ gap: 8, paddingVertical: 12, borderBottomWidth: i === list.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-                <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}>{x.g.title}</Text>
+                <Text numberOfLines={2} style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}>{x.g.title}</Text>
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: pct < 60 ? t.error : t.text2, fontVariant: ['tabular-nums'] }}>{pct}%</Text>
               </View>
               <ProgressBar value={x.rate} />

@@ -10,6 +10,7 @@ import { mondayKey, addDays, dayKey } from '../store/dates';
 import { Alert, toast } from '../services/dialog';
 import { fx } from '../services/feedback';
 import { ShareSheet } from './ShareCard';
+import { pl } from '../services/plural';
 
 export function WeeklyChallengeCard({ style }) {
   const { state, actions } = useStore();
@@ -28,7 +29,7 @@ export function WeeklyChallengeCard({ style }) {
       <T v="label">Desafio da semana</T>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
         <T v="h3" style={{ flex: 1 }}>{p.title}</T>
-        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2 }, tnum]}>{claimed ? 'Feito' : `+${p.coins} moedas`}</Text>
+        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text2 }, tnum]}>{claimed ? 'Feito' : `+${p.coins} euros`}</Text>
       </View>
       <T v="small">{p.desc}</T>
       <ProgressBar value={p.pct} style={{ marginTop: 4 }} />
@@ -62,7 +63,7 @@ export function WeeklySummaryCard({ week, title = 'Resumo da semana passada', st
   const isNow = week.key === state.week?.key;
   const share = () => {
     if (isNow) return setOpen(true);
-    const text = `🦆 Minha semana no Le canard français (${week.key}):\n` + rows.filter((r) => r[2]).map((r) => `${r[0]} ${r[1]}: ${r[2]}`).join('\n') + (medal ? `\n🏅 Medalha: ${ch.title}` : '') + `\n🔥 Streak: ${state.streak.count} dias\nBora aprender francês junto?`;
+    const text = `🦆 Minha semana no Le canard français (${week.key}):\n` + rows.filter((r) => r[2]).map((r) => `${r[0]} ${r[1]}: ${r[2]}`).join('\n') + (medal ? `\n🏅 Medalha: ${ch.title}` : '') + `\n🔥 Streak: ${pl(state.streak.count, 'dia', 'dias')}\nBora aprender francês junto?`;
     Share.share({ message: text }).catch(() => {});
   };
   return (

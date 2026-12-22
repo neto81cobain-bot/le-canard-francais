@@ -3,15 +3,16 @@ import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, tnum, elevation, METRO, onLine } from '../theme';
+import { useTheme, fonts, radius, tnum, elevation, ART } from '../theme';
 import { Itinerary } from './Paris';
 import { T, Tap, ProgressBar, Eyebrow, IconTile } from './ui';
 import Icon from './Icon';
 import Duck from './Duck';
 import { dayKey } from '../store/dates';
-import { dueItems } from '../store/logic';
+import { dueItems, goalXP } from '../store/logic';
 import { nextLesson, UNITS } from '../content';
 import { PRACTICE_FOCUS, PRACTICE_ROUNDS } from '../engine/exercises';
+import { pl } from '../services/plural';
 
 const P = (mode, params = {}) => () => router.push({ pathname: '/practice/[mode]', params: { mode, ...params } });
 
@@ -49,12 +50,7 @@ export const ACTIVITIES = {
 // ─── CARDS ────────────────────────────────────────────────
 // Uma cor suave por família de treino: escuta, escrita, fala, palavras, leitura, rapidez.
 const TONES = {
-  blue: ['#0D5E64', '#74CFCB'],
-  teal: ['#17736B', '#6FD3C6'],
-  green: ['#2F7A45', '#86D69B'],
-  coral: ['#C2462E', '#FF9A85'],
-  ocre: ['#94620F', '#F2C36B'],
-  plum: ['#7A3F8C', '#D49BE6'],
+  ...ART.tones,
 };
 export function toneOf(t, tone) {
   const [l, d] = TONES[tone] || TONES.blue;
@@ -90,10 +86,12 @@ export function dailyPlan(state) {
   const unit = UNITS[Math.min(UNITS.length, state.unlockedUnit || 1) - 1];
   const items = [];
   if (next) items.push({ id: 'lesson', icon: next.test ? 'trophy' : 'play', emoji: next.test ? '🏆' : next.lesson.emoji, label: next.test ? 'Teste da unidade' : `Lição: ${next.lesson.title}`, kind: 'lesson', go: () => router.push(next.test ? { pathname: '/practice/[mode]', params: { mode: 'test', unit: next.unit.id } } : { pathname: '/lesson/[id]', params: { id: next.lesson.id } }) });
-  items.push(due ? { id: 'review', icon: 'refresh', emoji: '🧠', label: `Revisar ${Math.min(due, 99)} itens`, kind: 'review', go: ACTIVITIES.review.go } : { id: 'unit', icon: 'target', emoji: '🎯', label: `Treino da unidade ${unit.number}`, kind: 'unit', go: P('unit', { unit: unit.id, focus: 'mix', round: '1' }) });
-  const rot = seededPick(['listening', 'speaking', 'writing', 'dictation', 'library', 'adventure', 'vocab', 'wordquiz', 'marathon', 'handsfree', 'news', 'verbs'], 3, dayKey());
+  items.push(due ? { id: 'review', icon: 'refresh', emoji: '🧠', label: `Revisar ${pl(Math.min(due, 99), 'item', 'itens')}`, kind: 'review', go: ACTIVITIES.review.go } : { id: 'unit', icon: 'target', emoji: '🎯', label: `Treino da unidade ${unit.number}`, kind: 'unit', go: P('unit', { unit: unit.id, focus: 'mix', round: '1' }) });
+  // 7.9: o desafio diário não é um terceiro objetivo do dia, é um item do plano com XP em dobro.
+  items.push({ id: 'daily', icon: 'flame', emoji: '🔥', label: 'Desafio diário · XP em dobro hoje', kind: 'daily', go: ACTIVITIES.daily.go });
+  const rot = seededPick(['listening', 'speaking', 'writing', 'dictation', 'library', 'adventure', 'vocab', 'wordquiz', 'marathon', 'handsfree', 'news', 'verbs'], 2, dayKey());
   rot.forEach((id) => items.push({ id, icon: ACTIVITIES[id].icon, emoji: ACTIVITIES[id].emoji, label: ACTIVITIES[id].label, kind: ACTIVITIES[id].kind, go: ACTIVITIES[id].go }));
-  return items.map((i) => ({ ...i, done: i.kind === 'lesson' ? (state.daily.lessons || 0) > 0 : (state.daily.kinds || []).includes(i.kind) }));
+  return items.map((i) => ({ ...i, done: i.kind === 'lesson' ? (state.daily.lessons || 0) > 0 : i.kind === 'daily' ? !!state.daily.challengeDone : (state.daily.kinds || []).includes(i.kind) }));
 }
 
 export function DailyPlanCard({ style }) {
@@ -101,14 +99,17 @@ export function DailyPlanCard({ style }) {
   const t = useTheme();
   // A lição já está no destaque lá em cima: o plano mostra só o resto do dia.
   const plan = dailyPlan(state).filter((p) => p.kind !== 'lesson');
-  const done = plan.filter((p) => p.done).length;
+  const goal = goalXP(state.profile.dailyMinutes);
+  const xp = Math.min(state.daily.xp || 0, goal);
   return (
     <View style={style}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginBottom: 8 }}>
+        {/* 7.7: um objetivo do dia só. A home mostra o resumo (XP da meta); aqui está o que leva até ela. */}
         <View style={{ flex: 1 }}>
-          <T v="h3">Plano de hoje</T>
+          <T v="h3">Meta do dia</T>
+          <T v="caption" color={t.text3}>Cada item soma XP para a meta</T>
         </View>
-        <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: done === plan.length ? t.successText : t.text3 }, tnum]}>{done === plan.length ? 'Tudo feito' : `${done} de ${plan.length}`}</Text>
+        <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: xp >= goal ? t.successText : t.text3 }, tnum]}>{xp >= goal ? 'Meta batida' : `${xp} de ${goal} XP`}</Text>
       </View>
       {/* O plano do dia é um itinerário: as atividades são paradas numa linha. Sem caixa em volta; o espaço separa. */}
       <Itinerary items={plan.map((p) => ({ id: p.id, label: p.label, done: p.done, icon: p.icon, onPress: p.go }))} />
@@ -123,9 +124,9 @@ export function nextMilestone(state) {
   const read = Object.keys(state.stories || {}).filter((k) => /^s\d/.test(k)).length;
   const medals = Object.keys(state.medals || {}).length;
   const cands = [
-    cur < 7 && { icon: 'moon', emoji: '🌙', title: 'Cenário Noite estrelada', sub: `Faltam ${7 - cur} dias de ofensiva`, v: cur, max: 7, show: s < 7 },
-    cur < 30 && { icon: 'star', emoji: '👑', title: 'Coroa exclusiva', sub: `Faltam ${30 - cur} dias de ofensiva`, v: cur, max: 30, show: s < 30 && cur >= 7 },
-    read < 10 && { icon: 'eye', emoji: '🧐', title: 'Monóculo exclusivo', sub: `Leia mais ${10 - read} histórias`, v: read, max: 10, show: true },
+    cur < 7 && { icon: 'moon', emoji: '🌙', title: 'Cenário Noite estrelada', sub: `Faltam ${pl(7 - cur, 'dia', 'dias')} de ofensiva`, v: cur, max: 7, show: s < 7 },
+    cur < 30 && { icon: 'star', emoji: '👑', title: 'Coroa exclusiva', sub: `Faltam ${pl(30 - cur, 'dia', 'dias')} de ofensiva`, v: cur, max: 30, show: s < 30 && cur >= 7 },
+    read < 10 && { icon: 'eye', emoji: '🧐', title: 'Monóculo exclusivo', sub: `Leia mais ${pl(10 - read, 'história', 'histórias')}`, v: read, max: 10, show: true },
     medals < 1 && { icon: 'medal', emoji: '🥇', title: 'Medalha de ouro', sub: 'Complete um desafio semanal', v: 0, max: 1, show: true },
     (state.unlockedUnit || 1) < 10 && { icon: 'trophy', emoji: '🎓', title: 'Capelo do B1', sub: `Chegue à unidade 10 (faltam ${10 - (state.unlockedUnit || 1)})`, v: state.unlockedUnit || 1, max: 10, show: true },
   ].filter((c) => c && c.show);
@@ -175,11 +176,11 @@ export function SundayCard({ style }) {
   if (new Date().getDay() !== 0) return null;
   const done = state.weeklyReview === state.week?.key;
   return (
-    <Tap onPress={P('weekly')} scaleTo={0.99} accessibilityLabel={done ? 'Revisão da semana, feita' : 'Revisão da semana, mais 50 moedas'} style={[{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 8 }, style]}>
+    <Tap onPress={P('weekly')} scaleTo={0.99} accessibilityLabel={done ? 'Revisão da semana, feita' : 'Revisão da semana, mais 50 euros'} style={[{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 8 }, style]}>
       <IconTile icon={done ? 'check' : 'calendar'} size={40} tone={done ? 'success' : 'xp'} done={done} />
       <View style={{ flex: 1 }}>
         <T v="bodyBold">Revisão da semana</T>
-        <T v="small">{done ? 'Feita! Pode refazer para fixar mais.' : 'Domingo é dia de revisar a semana · +50 moedas'}</T>
+        <T v="small">{done ? 'Feita! Pode refazer para fixar mais.' : 'Domingo é dia de revisar a semana · +50 euros'}</T>
       </View>
       <Icon name="chevron" size={18} color={t.text3} />
     </Tap>
@@ -195,15 +196,13 @@ export function UnitDrillsRow({ style }) {
   const unit = UNITS[Math.min(UNITS.length, state.unlockedUnit || 1) - 1];
   const total = PRACTICE_FOCUS.length * PRACTICE_ROUNDS;
   const done = PRACTICE_FOCUS.reduce((n, f) => n + Array.from({ length: PRACTICE_ROUNDS }, (_, i) => state.unitPractice?.[`${unit.id}:${f.id}:${i + 1}`] != null).filter(Boolean).length, 0);
-  const line = METRO[(unit.number - 1) % METRO.length];
   return (
-    <Pressable onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })} accessibilityRole="button" accessibilityLabel={`Treinos da unidade ${unit.number}, ${unit.title}: ${done} de ${total} rodadas. Abrir`} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline, opacity: pressed ? 0.7 : 1 }, style]}>
-      <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: line, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: onLine(line) }, tnum]}>{unit.number}</Text>
-      </View>
+    <Pressable onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })} accessibilityRole="button" accessibilityLabel={`Treinos da unidade ${unit.number}, ${unit.title}: ${done} de ${pl(total, 'rodada', 'rodadas')}. Abrir`} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline, opacity: pressed ? 0.7 : 1 }, style]}>
+      {/* Selo com rótulo (7.8): "UNIDADE 1" em vez de um "1" solto. */}
       <View style={{ flex: 1 }}>
-        <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: t.text }}>Treinos da unidade · {unit.title}</Text>
-        <Text style={[{ fontFamily: fonts.body, fontSize: 13, color: t.text3 }, tnum]}>{done} de {total} rodadas</Text>
+        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 0.8, color: t.text3 }}>UNIDADE {unit.number}</Text>
+        <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: t.text }}>Treinos da unidade · {unit.title}</Text>
+        <Text style={[{ fontFamily: fonts.body, fontSize: 13, color: t.text3 }, tnum]}>{done} de {pl(total, 'rodada', 'rodadas')}</Text>
       </View>
       <Icon name="chevron" size={14} color={t.text3} />
     </Pressable>

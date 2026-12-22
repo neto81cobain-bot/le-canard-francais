@@ -223,7 +223,7 @@ export default function League() {
       ) : (
       <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, padding: 16 }}>
         <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }, tnum]}>Divisão {tier + 1} de {LEAGUES.length} · termina em {days}d {hours}h</Text>
-        <Text numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, color: t.text, marginTop: 2 }}>{league.name}</Text>
+        <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, color: t.text, marginTop: 2 }}>{league.name}</Text>
         <View style={{ flexDirection: 'row', gap: 3, marginTop: 12 }} accessibilityLabel={`Divisão ${tier + 1} de ${LEAGUES.length}`}>
           {LEAGUES.map((l, i) => (
             <View key={l.id} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < tier ? t.ink : i === tier ? t.accent : t.border }} />
@@ -402,7 +402,7 @@ export default function League() {
                 {leagueOn ? <Text style={[{ width: 24, fontFamily: fonts.bodyBold, fontSize: 16, color: i === 0 ? t.text : t.text3, textAlign: 'center' }, tnum]}>{i + 1}</Text> : null}
                 <Avatar photo={f.photo} wear={f.wear} me={f.me} size={40} />
                 <View style={{ flex: 1 }}>
-                  <T v="bodyBold" numberOfLines={1}>{f.me ? `${f.name} (você)` : f.name}</T>
+                  <T v="bodyBold" numberOfLines={2}>{f.me ? `${f.name} (você)` : f.name}</T>
                   <T v="caption" style={tnum}>{f.weekXP || 0} XP na semana · {f.streak || 0} dias de ofensiva{!f.me && f.tier != null ? ` · ${LEAGUES[f.tier || 0].name}` : ''}</T>
                 </View>
                 {!f.me ? (

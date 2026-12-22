@@ -6,7 +6,7 @@ import { useStore } from '../store';
 import { SHOP, wornOf } from '../store/logic';
 import { dayKey, diffDays } from '../store/dates';
 import { a11y } from '../services/a11y';
-import { useTheme } from '../theme';
+import { useTheme, ART } from '../theme';
 import { duckLayers, SCENES, DUCK_TRANSFORM, ANCHORS } from './duckArt';
 
 // Monsieur Canard — vector duck that wears what the user bought (see duckArt.js).
@@ -175,7 +175,7 @@ export default function Duck({ size = 120, mood = 'happy', head = false, style, 
         </View>
       </Animated.View>
       {m.badge && !noBadge ? (
-        <View style={{ position: 'absolute', right: -2, top: size * 0.02, width: badgeSize, height: badgeSize, borderRadius: badgeSize / 2, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#F1E8D8' }}>
+        <View style={{ position: 'absolute', right: size * 0.1, top: size * 0.06, width: badgeSize, height: badgeSize, borderRadius: badgeSize / 2, backgroundColor: ART.qrBg, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: ART.duckPlate }}>
           <Text style={{ fontSize: badgeSize * 0.55 }}>{m.badge}</Text>
         </View>
       ) : null}
@@ -192,7 +192,7 @@ export function DuckAvatar({ size = 44, photo, style, outfit, mood = 'happy' }) 
   }
   const wear = resolveWear(outfit, state?.inventory);
   return (
-    <View style={[{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: '#F4EFE6' }, style]}>
+    <View style={[{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: ART.duckPlate }, style]}>
       <DuckArt size={size} mood={friendlyFace(mood)} wear={wear} head scene />
     </View>
   );

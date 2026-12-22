@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useTheme, fonts, radius, type, minTouch, readableOn, tnum, tricolore, elevation, motion, solidFor } from '../theme';
+import { useTheme, fonts, radius, type, minTouch, readableOn, tnum, tricolore, elevation, motion, solidFor, ART } from '../theme';
 import Icon from './Icon';
 import { fx } from '../services/feedback';
 import { useKeyboardOverlap, scrollFocusedIntoView } from './keyboard';
@@ -15,8 +15,7 @@ import Duck from './Duck';
 export function T({ v = 'body', color, style, children, center, ...rest }) {
   const t = useTheme();
   const base = { ...(type[v] || type.body), color: v === 'small' ? t.text2 : v === 'caption' || v === 'label' ? t.text3 : t.text };
-  const k = a11y.textScale;
-  const scaled = k !== 1 ? { fontSize: base.fontSize * k, lineHeight: base.lineHeight * k } : null;
+  const scaled = null; // o tamanho do app já vem aplicado nos tokens (applyTextScale)
   // Títulos viram cabeçalhos para o leitor de tela: dá para pular de seção em seção.
   const heading = v === 'h1' || v === 'h2' || v === 'h3' ? { accessibilityRole: 'header' } : null;
   // Texto em francês lido com a voz francesa do leitor de tela (TalkBack/VoiceOver), não com a portuguesa.
@@ -78,8 +77,8 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
   // Cor personalizada: escolhe texto branco ou escuro conforme o contraste
   const v = color ? { ...base, fg: readableOn(color, base.fg), ledge: color } : base;
   const bg = color || v.bg;
-  const h = small ? 44 : 48;
-  const off = disabled ? { bg: t.surface2, fg: t.text3 } : null;
+  const h = small ? 44 : 48; // altura MÍNIMA: com fonte do sistema grande o botão cresce, não corta o texto
+  const off = disabled ? { bg: t.disabledBg, fg: t.disabledFg } : null;
   const lift = null; // minimalista: botão chapado, sem sombra colorida embaixo
   return (
     <Tap
@@ -92,7 +91,8 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
       pressedStyle={off ? null : { backgroundColor: v.ledge || bg }}
       style={[
         {
-          height: h,
+          minHeight: h,
+          paddingVertical: 10,
           borderRadius: small ? radius.md : radius.btn,
           backgroundColor: off ? off.bg : bg,
           borderWidth: v.border && !off ? 1.5 : 0,
@@ -136,11 +136,11 @@ export function IconTile({ icon, size = 40, tone = 'brand', done, style }) {
   const c = done ? tones.success : typeof tone === 'object' ? tone : tones[tone] || tones.brand;
   // Identidade Paris: os papéis fixos viram o canhoto de bilhete (quadrado cheio, cantos de 6, ícone branco).
   // Cores escuras fixas nos dois temas para o branco ler bem. Tons sob medida (objeto) e o 'hero' seguem tingidos.
-  const SOLID = { brand: '#0B4A50', success: '#2F7A45', xp: '#94620F', streak: '#B5442F', error: '#B3261E', neutral: '#5B6470' };
+  const SOLID = ART.solid;
   const solid = solidFor(t, done ? SOLID.success : typeof tone === 'string' ? SOLID[tone] : null);
   return (
     <View style={[{ width: size, height: size, borderRadius: solid ? 6 : Math.round(size * 0.3), backgroundColor: solid ? solid : c.bg, alignItems: 'center', justifyContent: 'center' }, style]}>
-      <Icon name={done ? 'check' : icon} size={Math.round(size * 0.5)} color={solid ? '#FFFFFF' : c.fg} stroke={done ? 2.8 : 2.2} />
+      <Icon name={done ? 'check' : icon} size={Math.round(size * 0.5)} color={solid ? ART.onSolid : c.fg} stroke={done ? 2.8 : 2.2} />
     </View>
   );
 }
@@ -189,8 +189,8 @@ export function TabTitle({ title, fr, right, style }) {
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }, style]}>
       <View style={{ flex: 1, minWidth: 0 }}>
-        {fr ? <Text numberOfLines={1} style={{ fontFamily: fonts.displayItalic, fontSize: 13, lineHeight: 18, color: t.text3 }}>{fr}</Text> : null}
-        <Text accessibilityRole="header" numberOfLines={1} style={{ ...type.screenTitle, color: t.text }}>{title}</Text>
+        {fr ? <Text numberOfLines={2} style={{ fontFamily: fonts.displayItalic, fontSize: 13, lineHeight: 18, color: t.text3 }}>{fr}</Text> : null}
+        <Text accessibilityRole="header" numberOfLines={2} style={{ ...type.screenTitle, color: t.text }}>{title}</Text>
       </View>
       {right}
     </View>
@@ -360,7 +360,7 @@ export function Header({ title, back = true, right, onBack }) {
           <Icon name="back" size={22} color={t.text} stroke={2.6} />
         </Tap>
       ) : null}
-      <T v="h3" style={{ flex: 1 }} numberOfLines={1}>{title}</T>
+      <T v="h3" style={{ flex: 1 }} numberOfLines={2}>{title}</T>
       {right}
     </View>
   );
@@ -473,7 +473,7 @@ export function Sheet({ visible, onClose, title, children }) {
           <View {...handlePan.panHandlers} style={{ paddingTop: 8, paddingBottom: head ? 4 : 0 }}>
             <View style={{ width: 36, height: 5, borderRadius: 3, backgroundColor: t.borderStrong, alignSelf: 'center' }} />
             <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingLeft: 24, paddingRight: 8 }}>
-              <Text accessibilityRole="header" numberOfLines={1} style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 18, color: t.text }}>{head || ''}</Text>
+              <Text accessibilityRole="header" numberOfLines={2} style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 18, color: t.text }}>{head || ''}</Text>
               <Pressable onPress={onClose} hitSlop={6} accessibilityRole="button" accessibilityLabel="Fechar" style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? t.surface3 : t.surface2 })}>
                 <Icon name="close" size={18} color={t.text2} stroke={2.4} />
               </Pressable>

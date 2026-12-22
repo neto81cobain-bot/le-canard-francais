@@ -1,5 +1,6 @@
 import { VERBS, TENSES, conjugate, acceptedForms, getVerb } from '../content/verbs';
 import { MINIMAL_PAIRS, SOUND_GROUPS } from '../content/skills';
+import { ART } from '../theme';
 // Turns lesson content into a varied, progressive exercise sequence,
 // and checks typed answers with friendly tolerance.
 
@@ -26,7 +27,7 @@ const uniq = (arr, key = (x) => x) => {
 export function normalize(s, { accents = true } = {}) {
   let t = String(s || '')
     .toLowerCase()
-    .replace(/[’`´]/g, "'")
+    .replace(/[’‘ʼ`´]/g, "'")
     .replace(/œ/g, 'oe')
     .replace(/[.,!?;:«»"“”()…\-]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -570,13 +571,13 @@ export function mkFixError(f, wrongPool = []) {
 
 // ─── Unit practice: 7 focuses × 5 rounds + a big bank ─────
 export const PRACTICE_FOCUS = [
-  { id: 'vocab', title: 'Vocabulário', emoji: '🔤', color: '#8A5A14' },
-  { id: 'listen', title: 'Escuta', emoji: '👂', color: '#22606B' },
-  { id: 'write', title: 'Escrita', emoji: '✍️', color: '#2F6F5A' },
-  { id: 'grammar', title: 'Gramática', emoji: '📐', color: '#0B4A50' },
-  { id: 'speak', title: 'Fala', emoji: '🗣️', color: '#B5442F' },
-  { id: 'dialog', title: 'Conversa', emoji: '💬', color: '#6B3F63' },
-  { id: 'mix', title: 'Mistão', emoji: '🎲', color: '#9E3D5B' },
+  { id: 'vocab', title: 'Vocabulário', desc: 'Reconhecer e lembrar as palavras', emoji: '🔤', color: ART.practice.vocab },
+  { id: 'listen', title: 'Escuta', desc: 'Ouvir e escolher ou escrever', emoji: '👂', color: ART.practice.listen },
+  { id: 'write', title: 'Escrita', desc: 'Montar e escrever frases', emoji: '✍️', color: ART.practice.write },
+  { id: 'grammar', title: 'Gramática', desc: 'Completar com a forma certa', emoji: '📐', color: ART.practice.grammar },
+  { id: 'speak', title: 'Fala', desc: 'Repetir em voz alta', emoji: '🗣️', color: ART.practice.speak },
+  { id: 'dialog', title: 'Conversa', desc: 'Responder como numa conversa', emoji: '💬', color: ART.practice.dialog },
+  { id: 'mix', title: 'Revisão mista', desc: 'Um pouco de cada foco, embaralhado', emoji: '🎲', color: ART.practice.mix },
 ];
 export const PRACTICE_ROUNDS = 5;
 

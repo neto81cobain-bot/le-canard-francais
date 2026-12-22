@@ -2,15 +2,19 @@ import React, { useState } from 'react';
 import { View, Text, Switch, Pressable, TextInput, Share, ActivityIndicator, Linking } from 'react-native';
 import { Alert, toast } from '../services/dialog';
 import { router } from 'expo-router';
-import { setAiOverride, testAi } from '../services/ai';
+import { exportBackupFile, buildBackup, pickBackupFile, parseBackup, summaryText, summarize } from '../services/backup';
+import { TactileActionButton } from '../components/kit';
+import AiSettingsPanel from '../components/AiSettings';
 import { useStore, getStateSnapshotForCloud } from '../store';
-import { useTheme, fonts, radius } from '../theme';
+import { useTheme, fonts, radius, ART } from '../theme';
 import { Screen, T, Card, Button, Row, Sheet, Chip } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck, { DuckAvatar } from '../components/Duck';
 import { signInWithGoogle, desktopLogin, desktopLoginReady } from '../services/auth';
 import { pushProgress, fetchBackup, fetchLegacy } from '../services/cloud';
 import { checkForUpdates, applyOta, openApk, updateInfo } from '../services/updates';
+import { INTERFACE_VERSION } from '../version';
+import * as Updates from 'expo-updates';
 import { CONFIG } from '../services/config';
 import { defaultReminders } from '../services/notifications';
 import { fx } from '../services/feedback';
@@ -22,6 +26,31 @@ import { diagnosticsReport, clearErrors } from '../services/diagnostics';
 import * as Clipboard from 'expo-clipboard';
 import { isWeb, isDesktopApp } from '../services/webfile';
 import { DesktopVoiceRow } from '../components/desktop';
+
+// Ação irreversível: segurar 1,5 s (barra enchendo) em vez de um toque que escapa sem querer (7.10).
+function HoldToConfirm({ label, onConfirm }) {
+  const t = useTheme();
+  const [p, setP] = useState(0);
+  const timer = React.useRef(null);
+  const start = () => {
+    const t0 = Date.now();
+    clearInterval(timer.current);
+    timer.current = setInterval(() => {
+      const v = Math.min(1, (Date.now() - t0) / 1500);
+      setP(v);
+      if (v >= 1) { clearInterval(timer.current); onConfirm(); }
+    }, 50);
+  };
+  const stop = () => { clearInterval(timer.current); setP(0); };
+  return (
+    <Pressable onPressIn={start} onPressOut={stop} accessibilityRole="button" accessibilityLabel={label} accessibilityHint="Mantenha pressionado por um segundo e meio"
+      onAccessibilityAction={(e) => e.nativeEvent.actionName === 'longpress' && onConfirm()} accessibilityActions={[{ name: 'longpress', label }]}
+      style={{ minHeight: 52, borderRadius: radius.md, borderWidth: 1.5, borderColor: t.error, overflow: 'hidden', justifyContent: 'center', alignItems: 'center' }}>
+      <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${p * 100}%`, backgroundColor: t.errorSoft }} />
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.error }}>{p > 0 ? 'Continue segurando…' : label}</Text>
+    </Pressable>
+  );
+}
 
 function Group({ title, children }) {
   return (
@@ -35,7 +64,7 @@ function Group({ title, children }) {
 function Toggle({ icon, title, subtitle, value, onChange, last }) {
   const t = useTheme();
   return (
-    <Row icon={icon} title={title} subtitle={subtitle} last={last} onPress={() => onChange(!value)} right={<Switch value={!!value} onValueChange={onChange} accessibilityLabel={title} trackColor={{ true: t.ink, false: t.inputBorder }} thumbColor="#fff" />} />
+    <Row icon={icon} title={title} subtitle={subtitle} last={last} onPress={() => onChange(!value)} right={<Switch value={!!value} onValueChange={onChange} accessibilityLabel={title} trackColor={{ true: t.ink, false: t.inputBorder }} thumbColor={ART.onSolid} />} />
   );
 }
 
@@ -62,8 +91,9 @@ export default function Settings() {
   const [importText, setImportText] = useState('');
   const [adv, setAdv] = useState(false);
   const [diag, setDiag] = useState(null);
-  const [apiUrl, setApiUrl] = useState(state.settings.apiUrl);
-  const [groq, setGroq] = useState(state.settings.ownGroqKey);
+  const [checked, setChecked] = useState(null); // backup conferido antes de importar
+  const [wipeOpen, setWipeOpen] = useState(false);
+  const [exported, setExported] = useState(false);
   const info = updateInfo();
   const s = state.settings;
   const p = state.profile;
@@ -113,14 +143,23 @@ export default function Settings() {
     }
   };
 
+  const [lastCheck, setLastCheck] = useState(null);
+  const { isUpdatePending, lastCheckForUpdateTimeSinceRestart } = Updates.useUpdates();
   const doCheck = async () => {
     setBusy('update');
     try {
       const r = await checkForUpdates();
       setUpdate(r);
+      setLastCheck(new Date());
     } finally {
       setBusy(null);
     }
+  };
+  const checkedAt = lastCheck || lastCheckForUpdateTimeSinceRestart;
+  const fmtWhen = (d) => {
+    const x = new Date(d);
+    const today = x.toDateString() === new Date().toDateString();
+    return `${today ? 'hoje' : x.toLocaleDateString('pt-BR')} ${String(x.getHours()).padStart(2, '0')}:${String(x.getMinutes()).padStart(2, '0')}`;
   };
 
   const [voice, setVoice] = useState(null);
@@ -144,7 +183,7 @@ export default function Settings() {
               <Pressable onPress={() => setPhotoOpen(true)} accessibilityRole="button" accessibilityLabel="Trocar foto do perfil" hitSlop={4}><DuckAvatar size={48} photo={avatarOf(state)} /></Pressable>
               <View style={{ flex: 1 }}>
                 <T v="bodyBold">{state.auth.name}</T>
-                <T v="small" numberOfLines={1}>{state.auth.email}</T>
+                <T v="small" numberOfLines={2}>{state.auth.email}</T>
               </View>
               <Chip label="Online" />
             </View>
@@ -236,20 +275,31 @@ export default function Settings() {
         <Row icon="edit" title="Tamanho do texto" subtitle="Vale para os textos do app" />
         <Choice options={[[1, 'A'], [1.15, 'A+'], [1.3, 'A++']]} value={s.textScale || 1} onChange={(v) => actions.setSettings({ textScale: v })} />
         <Toggle icon="sparkles" title="Reduzir animações" subtitle="Menos movimento, confete e pulos do pato" value={!!s.reduceMotion} onChange={(v) => actions.setSettings({ reduceMotion: v })} />
-        <Toggle icon="home" title="Tela inicial compacta" subtitle="Esconde frase do dia, plano e resumos" value={!!s.compactHome} onChange={(v) => actions.setSettings({ compactHome: v })} last />
+        <Toggle icon="home" title="Tela inicial compacta" subtitle="Esconde a frase do dia e a lista Depois desta" value={!!s.compactHome} onChange={(v) => actions.setSettings({ compactHome: v })} last />
       </Group>
 
       {/* UPDATES */}
       <Group title="Atualizações">
         <View style={{ padding: 16, gap: 12 }}>
+          {/* Duas versões, com nome humano (cap. 8.2): o APP (loja/APK) e a INTERFACE (pacote que chega pelo ar). */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Icon name="layers" size={22} color={t.text2} />
+            <View style={{ flex: 1 }}>
+              <T v="bodyBold">App {info.version}</T>
+              <T v="caption">Versão da loja (o APK instalado)</T>
+            </View>
+          </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Icon name="download" size={22} color={t.text2} />
             <View style={{ flex: 1 }}>
-              <T v="bodyBold">Versão {info.version}</T>
-              <T v="caption">{info.updateId && !info.embedded ? `Atualização ${String(info.updateId).slice(0, 8)} · ${info.createdAt ? new Date(info.createdAt).toLocaleDateString('pt-BR') : ''}` : 'Versão instalada original'}</T>
+              <T v="bodyBold">Interface {INTERFACE_VERSION}</T>
+              <T v="caption">{info.updateId && !info.embedded ? `Atualizada em ${info.createdAt ? new Date(info.createdAt).toLocaleDateString('pt-BR') : '?'} · pacote ${String(info.updateId).slice(0, 8)}` : 'Já veio no app (nenhum pacote baixado)'}</T>
+              {Updates.isEmergencyLaunch ? <T v="caption" color={t.text}>A última interface baixada não abriu; o app voltou sozinho para a anterior.</T> : null}
             </View>
           </View>
-          <Button title="Buscar atualizações" icon="refresh" onPress={doCheck} loading={busy === 'update'} />
+          <T v="caption">{checkedAt ? `Última verificação: ${fmtWhen(checkedAt)}` : 'Ainda não verificou nesta abertura'}{' · baixa sozinho só no Wi\u2011Fi'}</T>
+          {isUpdatePending ? <Button title="Reiniciar e usar a interface nova" icon="refresh" onPress={() => Updates.reloadAsync().catch(() => {})} /> : null}
+          <Button title={busy === 'update' ? 'Verificando…' : 'Verificar agora'} variant={isUpdatePending ? 'secondary' : undefined} icon="refresh" onPress={doCheck} loading={busy === 'update'} />
           {update ? (
             <View style={{ borderLeftWidth: 2, borderLeftColor: update.kind === 'error' ? t.error : t.text, paddingLeft: 12, gap: 8 }}>
               {update.kind === 'none' ? <T v="bodyBold">Você já está na versão mais recente.</T> : null}
@@ -275,46 +325,31 @@ export default function Settings() {
         </View>
       </Group>
 
-      {/* DATA */}
+      {/* DATA (7.10): backup em arquivo, com texto como alternativa. Apagar mora longe daqui, na zona de perigo. */}
       <Group title="Dados">
-        <Row icon="upload" title="Exportar progresso" subtitle="Gera um backup em texto" onPress={() => Share.share({ message: JSON.stringify(getStateSnapshotForCloud(state)) })} />
-        <Row icon="download" title="Importar progresso" subtitle="Cole um backup exportado" onPress={() => setImportOpen(true)} />
-        <Row
-          icon="trash"
-          iconColor={t.error}
-          title="Apagar progresso"
-          subtitle="Recomeçar do zero neste aparelho"
-          last
-          onPress={() => Alert.alert('Apagar todo o progresso?', 'Isso não pode ser desfeito.', [{ text: 'Cancelar' }, { text: 'Apagar', style: 'destructive', onPress: () => { actions.resetProgress(); router.replace('/(tabs)'); } }])}
-        />
+        <Row icon="upload" title="Exportar progresso" subtitle="Salva um arquivo .json para guardar no Drive ou mandar para você" onPress={async () => { try { await exportBackupFile(state); } catch (e) { Alert.alert('Não deu para exportar', e.message); } }} />
+        <Row icon="copy" title="Copiar como texto" subtitle="Alternativa ao arquivo; texto longo pode quebrar em apps de mensagem" onPress={async () => { await Clipboard.setStringAsync(await buildBackup(state)); toast('Backup copiado. Cole num lugar seguro.'); }} />
+        <Row icon="download" title="Importar progresso" subtitle="De um arquivo .json ou de um texto colado. Você confere antes" last onPress={() => { setChecked(null); setImportText(''); setImportOpen(true); }} />
       </Group>
 
-      {/* ADVANCED */}
-      <Group title="Avançado">
-        <Row icon="sparkles" title="Servidor de IA" subtitle={CONFIG.apiUrl || s.apiUrl ? 'Servidor configurado' : s.ownGroqKey ? 'Chave Groq configurada' : 'Não configurado. Toque para ativar'} onPress={() => setAdv(!adv)} right={<Icon name={adv ? 'down' : 'chevron'} size={20} color={t.text3} />} last={!adv} />
-        {adv ? (
-          <View style={{ padding: 16, gap: 10 }}>
-            <T v="small">A pronúncia, o tradutor e a conversa usam IA (Groq). O jeito seguro é o servidor (pasta <Text style={{ fontFamily: fonts.bodyHeavy }}>worker/</Text> do projeto): a chave fica só nele. Para testes, dá para usar sua própria chave Groq neste aparelho.</T>
-            <T v="caption">URL do servidor (Cloudflare Worker)</T>
-            <TextInput value={apiUrl} onChangeText={setApiUrl} placeholder={CONFIG.apiUrl || 'https://canard-ai.seu-usuario.workers.dev'} placeholderTextColor={t.text3} autoCapitalize="none" accessibilityLabel="Endereço do servidor de IA" style={{ minHeight: 48, backgroundColor: t.bg, borderRadius: radius.md, padding: 12, fontFamily: fonts.bodySemi, color: t.text, borderWidth: 1, borderColor: t.inputBorder }} />
-            <T v="caption">Ou sua chave Groq pessoal (fica só neste aparelho)</T>
-            <TextInput value={groq} onChangeText={setGroq} placeholder="gsk_…" placeholderTextColor={t.text3} autoCapitalize="none" secureTextEntry accessibilityLabel="Chave Groq" style={{ minHeight: 48, backgroundColor: t.bg, borderRadius: radius.md, padding: 12, fontFamily: fonts.bodySemi, color: t.text, borderWidth: 1, borderColor: t.inputBorder }} />
-            <View style={{ flexDirection: 'row', gap: 10 }}>
-              <Button title="Salvar" small style={{ flex: 1 }} onPress={() => { actions.setSettings({ apiUrl: apiUrl.trim(), ownGroqKey: groq.trim() }); Alert.alert('Salvo!'); }} />
-              <Button title="Pegar chave grátis" small variant="secondary" style={{ flex: 1 }} onPress={() => Linking.openURL('https://console.groq.com/keys')} />
-            </View>
-            <Button title="Testar IA" icon="sparkles" small variant="ghost" onPress={async () => {
-              actions.setSettings({ apiUrl: apiUrl.trim(), ownGroqKey: groq.trim() });
-              setAiOverride({ apiUrl: apiUrl.trim(), key: groq.trim() });
-              try { const r = await testAi(); Alert.alert('Funcionando!', `“bom dia” → ${r}`); } catch (e) { Alert.alert('Não funcionou', 'Confira a chave, o endereço do servidor e a internet, e tente de novo.'); }
-            }} />
-          </View>
-        ) : null}
+      {/* INTELIGÊNCIA ARTIFICIAL (7.10): nome honesto, passo a passo da chave, teste com resposta em português.
+          A chave mora no cofre do celular (Keystore): nunca vai para backup, nuvem, diagnóstico ou log. */}
+      <Group title="Inteligência artificial">
+        <Row icon="sparkles" title="Avaliação de fala e conversa" subtitle={CONFIG.apiUrl || s.apiUrl ? 'Usando o servidor do projeto' : s.aiKeyHint ? `Sua chave Groq · ${s.aiKeyHint}` : 'Desligada. Toque para ativar'} onPress={() => setAdv(!adv)} right={<Icon name={adv ? 'down' : 'chevron'} size={20} color={t.text3} />} last={!adv} />
+        {adv ? <AiSettingsPanel /> : null}
       </Group>
 
       <Group title="Ajuda">
-        <Row icon="info" title="Diagnóstico" subtitle="Se o app fechar sozinho, mande um print daqui" onPress={async () => setDiag(await diagnosticsReport())} last />
+        <Row icon="info" title="Diagnóstico" subtitle="Versões, aparelho e últimos erros. Sem chave, nome nem conversas" onPress={async () => setDiag(await diagnosticsReport())} last />
       </Group>
+
+      {/* ZONA DE PERIGO (7.10): no fim da tela, longe de exportar/importar, com título próprio em vermelho. */}
+      <View style={{ marginTop: 40 }}>
+        <T v="label" accessibilityRole="header" color={t.error} style={{ marginBottom: 8 }}>Zona de perigo</T>
+        <Card padded={false}>
+          <Row icon="trash" iconColor={t.error} title="Apagar progresso" subtitle="Recomeçar do zero neste aparelho" last onPress={() => { setExported(false); setWipeOpen(true); }} />
+        </Card>
+      </View>
 
       <View style={{ alignItems: 'center', marginTop: 30, gap: 6 }}>
         <Duck size={70} mood="happy" />
@@ -325,30 +360,50 @@ export default function Settings() {
       <Sheet visible={!!diag} onClose={() => setDiag(null)} title="Diagnóstico">
         <Text selectable style={{ marginTop: 0, fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 17, color: t.text2 }}>{diag?.text}</Text>
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-          <Button title="Copiar" icon="copy" small style={{ flex: 1 }} onPress={() => { Clipboard.setStringAsync(diag.text); Alert.alert('Copiado!'); }} />
+          <Button title="Compartilhar" icon="send" small style={{ flex: 1 }} onPress={() => Share.share({ message: diag.text })} />
+          <Button title="Copiar" icon="copy" small variant="secondary" style={{ flex: 1 }} onPress={() => { Clipboard.setStringAsync(diag.text); toast('Diagnóstico copiado'); }} />
           <Button title="Limpar" icon="trash" small variant="secondary" style={{ flex: 1 }} onPress={async () => { await clearErrors(); setDiag(await diagnosticsReport()); }} />
         </View>
       </Sheet>
 
+      {/* IMPORTAR (7.10): arquivo ou texto → conferência → resumo → só então substituir. */}
       <Sheet visible={importOpen} onClose={() => setImportOpen(false)} title="Importar progresso">
-        <T v="small" style={{ marginBottom: 10 }}>Cole aqui o texto do backup exportado.</T>
-        <TextInput value={importText} onChangeText={setImportText} multiline placeholder='{"xp": ...}' placeholderTextColor={t.text3} style={{ height: 140, textAlignVertical: 'top', backgroundColor: t.bg, borderRadius: 12, padding: 12, fontFamily: fonts.bodySemi, color: t.text, borderWidth: 1, borderColor: t.border }} />
-        <Button
-          title="Importar"
-          style={{ marginTop: 12 }}
-          disabled={!importText.trim()}
-          onPress={() => {
-            try {
-              const obj = JSON.parse(importText);
-              if (typeof obj !== 'object' || obj.xp === undefined) throw new Error();
-              actions.importState({ ...obj, auth: state.auth });
-              setImportOpen(false);
-              Alert.alert('Importado!', 'Seu progresso foi restaurado.');
-            } catch {
-              Alert.alert('Backup inválido', 'Confira se você colou o texto completo.');
-            }
-          }}
-        />
+        {!checked?.ok ? (
+          <View style={{ gap: 10 }}>
+            <Button title="Escolher arquivo .json" icon="download" onPress={async () => { try { const txt = await pickBackupFile(); if (txt != null) setChecked(await parseBackup(txt)); } catch (e) { setChecked({ ok: false, error: e.message }); } }} />
+            <T v="caption" center>ou cole o texto do backup</T>
+            <TextInput value={importText} onChangeText={setImportText} multiline placeholder="Cole aqui" placeholderTextColor={t.text3} autoCorrect={false} accessibilityLabel="Texto do backup" style={{ height: 120, textAlignVertical: 'top', backgroundColor: t.bg, borderRadius: radius.md, padding: 12, fontFamily: fonts.bodySemi, color: t.text, borderWidth: 1, borderColor: t.inputBorder }} />
+            <Button title="Conferir backup" variant="secondary" disabled={!importText.trim()} onPress={async () => setChecked(await parseBackup(importText))} />
+            {checked && !checked.ok ? <T v="small" color={t.error}>{checked.error}</T> : null}
+          </View>
+        ) : (
+          <View style={{ gap: 12 }}>
+            <T v="bodyBold">Este backup traz:</T>
+            <View style={{ padding: 14, borderRadius: radius.lg, backgroundColor: t.surface2, gap: 4 }}>
+              {checked.summary.name ? <T v="bodyBold">{checked.summary.name}</T> : null}
+              <T v="small" color={t.text}>{summaryText(checked.summary, checked.savedAt)}</T>
+            </View>
+            {checked.legacy ? <T v="caption">Backup em texto de uma versão anterior: não dá para conferir se veio inteiro. Se algo parecer estranho, exporte de novo como arquivo.</T> : <T v="caption">Conferido: o arquivo está inteiro.</T>}
+            <T v="small">Seu progresso atual ({summaryText(summarize(state))}) será substituído. A chave de IA e a conta continuam as deste celular.</T>
+            <TactileActionButton title="Substituir meu progresso" variant="danger" onPress={() => { actions.importState({ ...checked.state, auth: state.auth, settings: { ...checked.state.settings, aiKeyHint: s.aiKeyHint, apiUrl: s.apiUrl } }); setImportOpen(false); setChecked(null); toast('Progresso restaurado'); }} />
+            <Button title="Cancelar" variant="ghost" onPress={() => setChecked(null)} />
+          </View>
+        )}
+      </Sheet>
+
+      {/* APAGAR (7.10): o que se perde, com números; exportar antes; segurar para confirmar. */}
+      <Sheet visible={wipeOpen} onClose={() => setWipeOpen(false)} title="Apagar progresso">
+        <View style={{ gap: 12 }}>
+          <T v="body">Você vai perder, neste celular:</T>
+          <View style={{ padding: 14, borderRadius: radius.lg, backgroundColor: t.errorSoft, gap: 4 }}>
+            <T v="bodyBold" color={t.text}>{summaryText(summarize(state))}</T>
+            <T v="small" color={t.text}>Palavras salvas, erros guardados, conquistas e euros também.</T>
+          </View>
+          {exported ? <T v="small" color={t.successText}>Backup exportado. Guarde o arquivo antes de apagar.</T> : null}
+          <TactileActionButton title={exported ? 'Exportar de novo' : 'Exportar backup antes'} icon="upload" variant={exported ? 'secondary' : 'primary'} onPress={async () => { try { await exportBackupFile(state); setExported(true); } catch (e) { Alert.alert('Não deu para exportar', e.message); } }} />
+          <HoldToConfirm label="Segure para apagar tudo" onConfirm={() => { setWipeOpen(false); actions.resetProgress(); router.replace('/(tabs)'); toast('Progresso apagado. Recomeçando do zero.'); }} />
+          <T v="caption" center>Isso não pode ser desfeito sem um backup.</T>
+        </View>
       </Sheet>
       <PhotoSheet visible={photoOpen} onClose={() => setPhotoOpen(false)} />
     </Screen>

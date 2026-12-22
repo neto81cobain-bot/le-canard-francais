@@ -17,8 +17,8 @@ function TopicTile({ b, locked, best }) {
         {locked ? <Icon name="lock" size={16} color={t.text3} /> : <Text style={{ fontSize: 20 }}>{b.emoji}</Text>}
       </View>
       <View style={{ flex: 1 }}>
-        <Text numberOfLines={1} style={{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: t.text }}>{b.title}</Text>
-        <Text numberOfLines={1} style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: t.text2 }}>{best ? `Melhor: ${best}%` : b.level || b.sub}</Text>
+        <Text numberOfLines={2} style={{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: t.text }}>{b.title}</Text>
+        <Text numberOfLines={2} style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: t.text2 }}>{best ? `Melhor: ${best}%` : b.level || b.sub}</Text>
       </View>
     </Tap>
   );

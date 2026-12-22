@@ -18,6 +18,7 @@ import Duck, { DuckAvatar, autoMood } from '../../components/Duck';
 import { levelInfo, ACHIEVEMENTS, LEAGUES, goalXP, weeklyChallenge } from '../../store/logic';
 import { lastNDays, dayKey } from '../../store/dates';
 import { UNITS } from '../../content';
+import { pl } from '../../services/plural';
 
 export default function Profile() {
   const { state } = useStore();
@@ -64,8 +65,8 @@ export default function Profile() {
             <DuckAvatar size={56} photo={avatarOf(state)} mood={autoMood('happy', state)} />
           </Pressable>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.4, color: t.text }}>{state.profile.name || 'Aluno'}</Text>
-            <Text numberOfLines={1} style={[{ fontFamily: fonts.body, fontSize: 13, color: t.text3 }, tnum]}>{cefr} · {lvl.name} · Liga {LEAGUES[state.league.tier].name}{joined ? ` · desde ${joined}` : ''}</Text>
+            <Text accessibilityRole="header" numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.4, color: t.text }}>{state.profile.name || 'Aluno'}</Text>
+            <Text numberOfLines={2} style={[{ fontFamily: fonts.body, fontSize: 13, color: t.text3 }, tnum]}>{cefr} · {lvl.name} · Liga {LEAGUES[state.league.tier].name}{joined ? ` · desde ${joined}` : ''}</Text>
           </View>
         </View>
         <ProgressBar value={lvl.progress} height={4} color={t.accent} style={{ marginTop: 14 }} />
@@ -81,14 +82,14 @@ export default function Profile() {
           {[
             [`${state.streak.count}`, state.streak.count === 1 ? 'dia seguido' : 'dias seguidos', null],
             [`${state.coins}`, 'euros', () => router.push('/shop')],
-            [`${doneLessons}`, `de ${totalLessons} lições`, null],
+            [`${doneLessons}`, `de ${pl(totalLessons, 'lição', 'lições')}`, null],
             [`${Object.keys(state.words).length}`, 'palavras', null],
           ].map(([v, l, go], i) => {
             const W = go ? Pressable : View;
             return (
               <W key={l} onPress={go} accessibilityRole={go ? 'button' : undefined} accessibilityLabel={`${v} ${l}`} style={{ flex: 1, alignItems: 'center', borderLeftWidth: i ? 1 : 0, borderLeftColor: t.border }}>
                 <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 18, lineHeight: 24, color: t.text }, tnum]}>{v}</Text>
-                <Text numberOfLines={1} style={{ fontFamily: fonts.body, fontSize: 12, color: t.text3 }}>{l}</Text>
+                <Text numberOfLines={2} style={{ fontFamily: fonts.body, fontSize: 12, color: t.text3 }}>{l}</Text>
               </W>
             );
           })}
@@ -172,7 +173,7 @@ export default function Profile() {
               return (
                 <View key={wk} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 44, borderBottomWidth: i === arr.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
                   <Icon name="medal" size={18} color={t.text2} />
-                  <T v="body" style={{ flex: 1 }} numberOfLines={1}>{c.title}</T>
+                  <T v="body" style={{ flex: 1 }} numberOfLines={2}>{c.title}</T>
                   <T v="caption" style={tnum}>{/^\d{4}-W\d+$/.test(wk) ? `Semana ${parseInt(wk.split('-W')[1], 10)} · ${wk.slice(0, 4)}` : wk}</T>
                 </View>
               );

@@ -3,7 +3,7 @@ import { View, Animated, Easing } from 'react-native';
 import { router } from 'expo-router';
 import Svg, { Path, Line } from 'react-native-svg';
 import { useStore } from '../store';
-import { useTheme, palette } from '../theme';
+import { useTheme, palette, ART } from '../theme';
 import { T } from '../components/ui';
 import Duck from '../components/Duck';
 
@@ -69,7 +69,7 @@ export default function Splash() {
         <T v="h1" color={palette.red} style={{ marginTop: -6 }}>français</T>
         <View style={{ flexDirection: 'row', marginTop: 12, borderRadius: 4, overflow: 'hidden' }}>
           <View style={{ width: 22, height: 5, backgroundColor: palette.navy }} />
-          <View style={{ width: 22, height: 5, backgroundColor: '#fff' }} />
+          <View style={{ width: 22, height: 5, backgroundColor: ART.flagWhite }} />
           <View style={{ width: 22, height: 5, backgroundColor: palette.red }} />
         </View>
       </Animated.View>

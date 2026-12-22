@@ -457,7 +457,8 @@ export function useStore() {
 }
 
 export function getStateSnapshotForCloud(state) {
-  // What we upload as a backup. Skip volatile/large fields.
+  // What we upload as a backup. Skip volatile/large fields — e a chave de IA nunca sobe (7.10).
   const { auth, pendingCelebrations, translateHistory, ...rest } = state;
-  return rest;
+  const { ownGroqKey, aiKeyHint, ...settings } = rest.settings || {};
+  return { ...rest, settings };
 }

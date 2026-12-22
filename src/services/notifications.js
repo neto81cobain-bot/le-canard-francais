@@ -2,6 +2,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { DAILY_PHRASES } from '../content/extras';
+import { pl } from './plural';
 
 const dayIdx = (d) => Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
 
@@ -9,7 +10,13 @@ Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
 });
 
-export async function ensurePermission() {
+// `ask: false` só confere: o pedido do sistema só aparece depois da explicação do app (priming, 8.4),
+// nunca sozinho ao cair na home.
+export async function notifPermission() {
+  try { const p = await Notifications.getPermissionsAsync(); return { granted: !!p.granted, canAskAgain: p.canAskAgain !== false }; } catch { return { granted: false, canAskAgain: false }; }
+}
+
+export async function ensurePermission({ ask = true } = {}) {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'Lembretes',
@@ -18,6 +25,7 @@ export async function ensurePermission() {
   }
   const cur = await Notifications.getPermissionsAsync();
   if (cur.granted) return true;
+  if (!ask) return false;
   const req = await Notifications.requestPermissionsAsync();
   return req.granted;
 }
@@ -49,22 +57,22 @@ function contentFor(r, night, { practicedToday, streakCount, due }) {
     case 'worried': {
       if (today && practicedToday) return null;
       const [title, body] = WORRIED[dayIdx(d) % WORRIED.length];
-      return { title, body: streakCount > 0 ? `${body} Sua ofensiva de ${streakCount} dias continua com uma lição. 🔥` : body };
+      return { title, body: streakCount > 0 ? `${body} Sua ofensiva de ${pl(streakCount, 'dia', 'dias')} continua com uma lição. 🔥` : body };
     }
     case 'custom':
       return { title: r.label || 'Le canard français 🦆', body: r.text || 'Hora do francês!' };
     case 'phrase':
       return { title: `${ph.emoji || '💬'} Frase do dia`, body: `“${ph.fr}” — ${ph.meaning}` };
     case 'review':
-      return { title: '🔁 Hora de revisar', body: due ? `${due} palavras estão quase esquecidas. 2 minutinhos resolvem!` : 'Uma revisão rápida mantém tudo fresquinho na memória.' };
+      return { title: '🔁 Hora de revisar', body: due ? `${pl(due, 'palavra', 'palavras')} estão quase esquecidas. 2 minutinhos resolvem!` : 'Uma revisão rápida mantém tudo fresquinho na memória.' };
     case 'streak':
       if (today && practicedToday) return null;
-      return { title: streakCount > 0 ? `🔥 ${streakCount} dias seguidos. Hoje também?` : '🔥 Comece uma ofensiva hoje', body: 'Uma lição rápida já conta. Bora? 🦆' };
+      return { title: streakCount > 0 ? `🔥 ${pl(streakCount, 'dia', 'dias')} seguidos. Hoje também?` : '🔥 Comece uma ofensiva hoje', body: 'Uma lição rápida já conta. Bora? 🦆' };
     default: // smart
       if (today && !practicedToday) {
         return {
-          title: r.usual ? '⏰ Seu horário de francês!' : streakCount > 0 ? `🔥 ${streakCount} dias seguidos. Hoje também conta.` : '🌙 Ainda dá tempo de estudar hoje',
-          body: `${due ? `${due} palavras esperando revisão. ` : ''}5 minutinhos e pronto. 🦆`,
+          title: r.usual ? '⏰ Seu horário de francês!' : streakCount > 0 ? `🔥 ${pl(streakCount, 'dia', 'dias')} seguidos. Hoje também conta.` : '🌙 Ainda dá tempo de estudar hoje',
+          body: `${due ? `${pl(due, 'palavra', 'palavras')} esperando revisão. ` : ''}5 minutinhos e pronto. 🦆`,
         };
       }
       if (today) return { title: '🌙 Mandou bem hoje!', body: `Frase para dormir pensando: “${ph.fr}” — ${ph.meaning}` };
@@ -85,7 +93,7 @@ export async function scheduleReminders({ reminders = [], practicedToday, streak
     // the worried duck at 23h (only on days you haven't practised — it is re-planned whenever you study)
     if (worried) on.push({ id: 'worried', hour: 23, minute: 0, days: [0, 1, 2, 3, 4, 5, 6], kind: 'worried' });
     if (!on.length) return;
-    const ok = await ensurePermission();
+    const ok = await ensurePermission({ ask: false });
     if (!ok) return;
     let count = 0;
     for (let n = 0; n < 7; n++) {

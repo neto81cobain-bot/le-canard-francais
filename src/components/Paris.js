@@ -18,7 +18,7 @@ export function Plaque({ unit, line, locked, prog, children }) {
         </View>
         <View style={{ flex: 1 }}>
           <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 16, color: t.text3 }, tnum]}>{unit.level} · Unidade {unit.number} · {prog.done} de {prog.total}</Text>
-          <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: locked ? t.text2 : t.text }}>{unit.title}</Text>
+          <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: locked ? t.text2 : t.text }}>{unit.title}</Text>
         </View>
       </View>
       {children}
@@ -36,7 +36,7 @@ export function DepartureBoard({ line, unit, title, goal, done, total, cta, onPr
         <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: line, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 11, color: onLine(line) }, tnum]}>{unit.number}</Text>
         </View>
-        <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 13, color: t.text2 }}>{unit.title}</Text>
+        <Text numberOfLines={2} style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 13, color: t.text2 }}>{unit.title}</Text>
         <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3 }, tnum]}>{Math.min(done + 1, total)} de {total}</Text>
       </View>
       <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, color: t.text, marginTop: 10 }}>{title}</Text>
@@ -59,6 +59,49 @@ export function DepartureBoard({ line, unit, title, goal, done, total, cta, onPr
 // Progresso da aula como trecho de linha de metrô: cada questão é uma estação. As já feitas ficam na cor da
 // linha, a atual é a bolinha laranja do bico ("vous êtes ici"). Com muitas questões, as estações somem e fica
 // só a linha, para não virar uma fileira de pontinhos.
+// Progresso do exercício (cap. 3): barra de 8, segmentos = nº de questões com 3 de vão, preenchimento na
+// cor da ação. A questão atual pulsa de leve. Sem bolinhas. Com mais de 24 questões vira barra contínua.
+export function SegmentedProgress({ value = 0, count = 0, style }) {
+  const t = useTheme();
+  const v = Math.max(0, Math.min(1, value));
+  const n = Math.max(1, count);
+  const filled = Math.round(v * n);
+  const pulse = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (a11y.reduceMotion) { pulse.setValue(1); return undefined; }
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(pulse, { toValue: 0.45, duration: 700, easing: motion.standard, useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 1, duration: 700, easing: motion.standard, useNativeDriver: true }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [filled]);
+  const track = t.progressTrack;
+  const a11yProps = { accessibilityRole: 'progressbar', accessibilityLabel: `Questão ${Math.min(n, filled + 1)} de ${n}`, accessibilityValue: { min: 0, max: n, now: filled } };
+  if (n > 24) {
+    return (
+      <View {...a11yProps} style={[{ height: 6, borderRadius: 3, backgroundColor: track, overflow: 'hidden' }, style]}>
+        <View style={{ width: `${v * 100}%`, height: 6, backgroundColor: t.primary }} />
+      </View>
+    );
+  }
+  return (
+    <View {...a11yProps} style={[{ flexDirection: 'row', gap: 4, height: 6, alignItems: 'center' }, style]}>
+      {Array.from({ length: n }, (_, i) => {
+        const done = i < filled;
+        const cur = i === filled && v < 1;
+        return (
+          // Todos iguais: base 0 + cresce 1 (nenhum segmento herda largura do conteúdo).
+          <View key={i} style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, height: 6, borderRadius: 3, backgroundColor: track, overflow: 'hidden' }}>
+            {done ? <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: t.primary }} /> : null}
+            {cur ? <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: t.primary, opacity: pulse.interpolate({ inputRange: [0.45, 1], outputRange: [0.18, 0.4] }) }} /> : null}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 export function MetroProgress({ value = 0, count = 0, line, style }) {
   const t = useTheme();
   const c = line || t.ink;
@@ -109,7 +152,7 @@ export function Itinerary({ items, line }) {
               </View>
             </View>
             <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 10 }}>
-              <Text numberOfLines={1} style={{ flex: 1, fontFamily: here ? fonts.bodyBold : fonts.bodySemi, fontSize: 15, lineHeight: 20, color: it.done ? t.text3 : t.text, textDecorationLine: it.done ? 'line-through' : 'none' }}>{it.label}</Text>
+              <Text numberOfLines={2} style={{ flex: 1, fontFamily: here ? fonts.bodyBold : fonts.bodySemi, fontSize: 15, lineHeight: 20, color: it.done ? t.text3 : t.text, textDecorationLine: it.done ? 'line-through' : 'none' }}>{it.label}</Text>
               {!it.done ? <Icon name="chevron" size={14} color={t.text3} /> : null}
             </View>
           </Tap>

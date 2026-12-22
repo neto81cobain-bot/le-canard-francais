@@ -23,6 +23,7 @@ import { SONGS } from '../../content/music';
 import { ADVENTURES } from '../../content/adventures';
 import { VOCAB_THEMES } from '../../content/vocab';
 import { GRAMMAR } from '../../content/grammar';
+import { pl } from '../../services/plural';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) UIManager.setLayoutAnimationEnabledExperimental(true);
 
@@ -33,8 +34,8 @@ function Tile({ emoji, title, sub, onPress, badge, done }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={[title, sub, done ? 'feito hoje' : null, badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingVertical: 8, borderTopWidth: 1, borderTopColor: t.hairline || t.border, opacity: pressed ? 0.6 : 1 })}>
       <View style={{ flex: 1 }}>
-        <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 21, color: t.text }}>{title}</Text>
-        {sub ? <Text numberOfLines={1} style={[{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: t.text3 }, tnum]}>{sub}</Text> : null}
+        <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 21, color: t.text }}>{title}</Text>
+        {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: t.text3 }, tnum]}>{sub}</Text> : null}
       </View>
       {done ? <Icon name="check" size={18} color={t.successText} stroke={3} /> : badge ? (
         <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
@@ -145,7 +146,7 @@ export default function Practice() {
         <View style={{ marginTop: space(2) }}>
           <IllustrationListRow art={<MotifIcon name="book" size={48} />} title="Minhas palavras" subtitle={`${words + state.saved.length} no caderno${due ? ` · ${due} para revisar hoje` : ' · revisão em dia'}`} onPress={() => router.push('/flashcards')} />
           <IllustrationListRow art={<MotifIcon name="target" size={48} />} title="Caderno de erros" subtitle={state.mistakes.length ? `${state.mistakes.length} para refazer` : 'Vazio por enquanto: ótimo sinal'} onPress={() => router.push('/mistakes')} />
-          <IllustrationListRow art={<MotifIcon name="phone" size={48} />} title="Dicionário" subtitle={`${words} palavras com áudio`} onPress={() => router.push('/dictionary')} />
+          <IllustrationListRow art={<MotifIcon name="phone" size={48} />} title="Dicionário" subtitle={`${pl(words, 'palavra', 'palavras')} com áudio`} onPress={() => router.push('/dictionary')} />
         </View>
       ) : (
         <View style={{ marginTop: space(3), alignItems: 'center', gap: space(2), padding: space(5), borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
@@ -161,10 +162,9 @@ export default function Practice() {
       {/* Itinerário do dia: veio da aba Aprender. Aqui é sugestão para quem quer mais, não cobrança na tela de estudar. */}
       <DailyPlanCard style={{ marginTop: 32 }} />
 
-      {/* Desafios: os dois treinos com regra própria (XP em dobro, contra o tempo). */}
+      {/* Contra o tempo. O desafio diário mora no plano da meta, acima (7.9). */}
       <Group style={{ marginTop: 16 }}>
-        <Tile emoji="🔥" title="Desafio diário" sub={state.daily.challengeDone ? 'Feito hoje' : 'XP em dobro'} done={!!state.daily.challengeDone} onPress={() => go('daily')} />
-        <Tile emoji="⏱️" title="Contra o relógio" sub={state.stats.timedBest ? `Recorde: ${state.stats.timedBest}` : '90 segundos, sem recorde ainda'} onPress={() => go('timed')} />
+        <Tile emoji="⏱️" title="Contra o relógio" sub={`90 segundos · 2 XP por acerto${state.stats.timedBest ? ` · recorde ${state.stats.timedBest}` : ''}`} onPress={() => go('timed')} />
       </Group>
 
       {/* Treinos da unidade atual: uma linha que abre a página da unidade (lá estão as 6 famílias de treino). */}
@@ -194,8 +194,8 @@ export default function Practice() {
         <Tile emoji="🗂️" title="Trilhas" sub={`${VOCAB_THEMES.length} assuntos`} onPress={() => router.push('/vocab')} />
         <Tile emoji="📐" title="Gramática" sub={`${GRAMMAR.length} regras de bolso`} onPress={() => router.push('/grammar')} />
         <Tile emoji="🃏" title="Flashcards" sub={`${words + state.saved.length} cartões`} onPress={() => router.push('/flashcards')} />
-        <Tile emoji="📘" title="Dicionário" sub={`${words} palavras`} onPress={() => router.push('/dictionary')} />
-        <Tile emoji="📖" title="Conjugador" sub={`${VERBS.length} verbos`} onPress={() => router.push('/verbs')} />
+        <Tile emoji="📘" title="Dicionário" sub={`${pl(words, 'palavra', 'palavras')}`} onPress={() => router.push('/dictionary')} />
+        <Tile emoji="📖" title="Conjugador" sub={`${pl(VERBS.length, 'verbo', 'verbos')}`} onPress={() => router.push('/verbs')} />
         <Tile emoji="🔁" title="Treino de verbos" sub="Conjugue digitando" onPress={() => go('verbs')} />
         <Tile emoji="🎭" title="Falsos cognatos" sub="Palavras que enganam" onPress={() => router.push('/false-friends')} />
       </Drawer>

@@ -3,6 +3,7 @@
 // Regras: tudo vem de tokens (cor, tipo, raio, espaço, movimento); toque ≥ 48; um botão laranja por tela;
 // estado nunca só por cor (ícone ou texto junto); acessibilidade escrita junto do visual.
 // As telas passam a usar estes componentes nas Fases 3 a 5; aqui eles só nascem e são conferidos em /kit.
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useRef, useEffect, useState } from 'react';
 import { View, Text, Animated, ScrollView, Pressable, useColorScheme, useWindowDimensions } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
@@ -10,14 +11,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, fonts, radius, type, tnum, motion, space, palettes } from '../theme';
 import { a11y } from '../services/a11y';
 import { fx } from '../services/feedback';
+import { aiAvailable as aiOn } from '../services/ai';
 import Icon from './Icon';
+import { pl } from '../services/plural';
 
 // Fonte grande (acessibilidade): acima de 130% o que fica lado a lado passa a empilhar e o desenho decorativo sai,
 // para o texto não virar uma coluna de uma letra (documento 3.0: grade 2×2 só até fontScale 1,3).
 // `globalThis.__lcFontScale` deixa simular no navegador (o web não tem fontScale).
 export function useLargeText() {
   const { fontScale } = useWindowDimensions();
-  const f = globalThis.__lcFontScale || fontScale || 1;
+  const f = (globalThis.__lcFontScale || fontScale || 1) * (a11y.textScale || 1);
   return f > 1.3;
 }
 
@@ -53,6 +56,24 @@ export function TactileActionButton({ title, onPress, variant = 'accent', icon, 
   );
 }
 
+// ─── Campo de francês ─────────────────────────────────────
+// Todo campo onde o aluno escreve francês usa estas props (Le Canard 3, 7.9): o teclado em português não corrige,
+// não sugere ("mapa, maps" no lugar de "m'appelle") e não preenche sozinho. Campo em português segue normal.
+export const FRENCH_INPUT = { autoCorrect: false, spellCheck: false, autoComplete: 'off', importantForAutofill: 'no', textContentType: 'none', accessibilityLanguage: 'fr-FR' };
+
+// Inserir acento na posição do cursor (não no fim do texto).
+export function useCursorInsert(value, setValue) {
+  const sel = useRef({ start: (value || '').length, end: (value || '').length });
+  const onSelectionChange = (e) => { sel.current = e.nativeEvent.selection; };
+  const insert = (c) => {
+    const v = value || '';
+    const { start, end } = sel.current.start <= v.length ? sel.current : { start: v.length, end: v.length };
+    setValue(v.slice(0, start) + c + v.slice(end));
+    sel.current = { start: start + c.length, end: start + c.length };
+  };
+  return { onSelectionChange, insert };
+}
+
 // ─── FrenchDiacriticBar ───────────────────────────────────
 // Barra fixa de acentos acima do teclado. Toques de 44×44, rolagem lateral, Maiúscula liga e desliga (é → É).
 // Sem ela, quem não tem teclado francês erra por falta de tecla, não por falta de saber (Tesler).
@@ -62,19 +83,22 @@ export function FrenchDiacriticBar({ onInsert, style }) {
   const [upper, setUpper] = useState(false);
   const key = (label, onPress, a11yLabel, active) => (
     <Pressable key={label} onPress={() => { fx.select(); onPress(); }} accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityState={active != null ? { selected: active } : undefined}
-      style={({ pressed }) => ({ minWidth: 44, height: 44, paddingHorizontal: space(2), borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? t.primarySoft : pressed ? t.surface3 : t.surface, borderWidth: 1, borderColor: active ? t.primary : t.border })}>
+      style={({ pressed }) => ({ minWidth: 40, height: 48, paddingHorizontal: space(1.5), borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? t.primarySoft : pressed ? t.surface3 : t.surface, borderWidth: 1, borderColor: active ? t.primary : t.border })}>
       <Text maxFontSizeMultiplier={1.4} style={{ fontFamily: fonts.bodyBold, fontSize: 18, color: active ? t.primary : t.text }}>{label}</Text>
     </Pressable>
   );
   return (
     <View style={[{ backgroundColor: t.surface2, borderTopWidth: 1, borderTopColor: t.border, paddingVertical: space(2) }, style]}>
       <ScrollView horizontal keyboardShouldPersistTaps="always" showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space(3), gap: space(2) }}>
-        {key(upper ? 'ABC' : 'abc', () => setUpper(!upper), upper ? 'Maiúsculas ligadas' : 'Maiúsculas desligadas', upper)}
+        {key('Aa', () => setUpper(!upper), upper ? 'Acentos em maiúscula, ligado' : 'Acentos em maiúscula, desligado', upper)}
         {DIACRITICS.map((c) => {
           const ch = upper ? c.toUpperCase() : c;
           return key(ch, () => onInsert && onInsert(ch), `Inserir ${ch}`);
         })}
       </ScrollView>
+      {/* Fade na borda direita: diz que a fileira continua (rolagem lateral), em vez de cortar a tecla seca. */}
+      <LinearGradient pointerEvents="none" colors={[t.surface2 + '00', t.surface2]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+        style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 40, borderTopRightRadius: radius.md, borderBottomRightRadius: radius.md }} />
     </View>
   );
 }
@@ -112,7 +136,7 @@ export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel,
     <View style={[{ borderRadius: radius.xl, backgroundColor: t.primarySoft, padding: space(5), gap: space(4), overflow: 'hidden' }, style]}>
       <View style={{ flexDirection: 'row', gap: space(4), alignItems: 'center' }}>
         <View style={{ flex: 1, minWidth: 0, gap: space(1) }}>
-          {unit ? <Text numberOfLines={1} style={[type.eyebrow, { color: t.mode === 'dark' ? t.link : t.primary }]}>{unit}</Text> : null}
+          {unit ? <Text numberOfLines={2} style={[type.eyebrow, { color: t.mode === 'dark' ? t.link : t.primary }]}>{unit}</Text> : null}
           <Text accessibilityRole="header" numberOfLines={3} style={[type.sectionTitle, { color: t.text }]}>{title}</Text>
           {meta ? <Text numberOfLines={large ? undefined : 2} style={[type.small, { color: t.text2 }]}>{meta}</Text> : null}
         </View>
@@ -163,7 +187,7 @@ export function DailyGoalRingCard({ xp = 0, goal = 20, streak = 0, streakToday =
   ) : (
     <View style={[...box, { flexDirection: 'row', alignItems: 'center', gap: space(4) }]}>{ring}{text}{flame}</View>
   );
-  const label = `${hit ? 'Meta do dia batida' : 'Meta do dia'}: ${xp} de ${goal} XP. Ofensiva de ${streak} dias${streakToday ? ', feita hoje' : ''}.`;
+  const label = `${hit ? 'Meta do dia batida' : 'Meta do dia'}: ${xp} de ${goal} XP. Ofensiva de ${pl(streak, 'dia', 'dias')}${streakToday ? ', feita hoje' : ''}.`;
   if (!onPress) return <View accessible accessibilityLabel={label}>{body}</View>;
   return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>{body}</Pressable>;
 }
@@ -195,7 +219,7 @@ export function StoryCoverCard({ art, title, level, minutes, read, onPress, widt
   const t = useTheme();
   const meta = [level, minutes ? `${minutes} min` : null].filter(Boolean).join(' · ');
   return (
-    <Pressable onPress={(e) => { fx.tap(); onPress && onPress(e); }} accessibilityRole="button" accessibilityLabel={[title, level ? `nível ${level}` : null, minutes ? `${minutes} minutos` : null, read ? 'lida' : null].filter(Boolean).join(', ')}
+    <Pressable onPress={(e) => { fx.tap(); onPress && onPress(e); }} accessibilityRole="button" accessibilityLabel={[title, level ? `nível ${level}` : null, minutes ? `${pl(minutes, 'minuto', 'minutos')}` : null, read ? 'lida' : null].filter(Boolean).join(', ')}
       style={({ pressed }) => [{ width, opacity: pressed ? 0.85 : 1 }, style]}>
       <View style={{ height: 112, borderRadius: radius.lg, backgroundColor: t.surface2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
         {art}
@@ -207,7 +231,7 @@ export function StoryCoverCard({ art, title, level, minutes, read, onPress, widt
         ) : null}
       </View>
       <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 16, lineHeight: 21, color: t.text, marginTop: space(2) }}>{title}</Text>
-      {meta ? <Text numberOfLines={1} style={[type.caption, tnum, { color: t.text2, marginTop: 2 }]}>{meta}</Text> : null}
+      {meta ? <Text numberOfLines={2} style={[type.caption, tnum, { color: t.text2, marginTop: 2 }]}>{meta}</Text> : null}
     </Pressable>
   );
 }
@@ -333,6 +357,25 @@ export function TileGrid({ children, style }) {
   return (
     <View style={[{ gap: space(3) }, style]}>
       {rows.map((r, i) => <View key={i} style={{ flexDirection: 'row', gap: space(3) }}>{r}</View>)}
+    </View>
+  );
+}
+
+// ─── FeatureSeal ──────────────────────────────────────────
+// Selo de estado de recurso (Le Canard 3, 7.2), sempre no mesmo lugar do card, nos dois temas:
+// Offline (funciona sem internet e sem IA) · Usa IA (IA ativa) · Precisa de chave (IA desligada).
+export function FeatureSeal({ needsAi, style }) {
+  const t = useTheme();
+  const on = needsAi ? aiOn() : true;
+  const s = !needsAi
+    ? { label: 'Offline', icon: 'download', bg: t.surface2, fg: t.text2 }
+    : on
+    ? { label: 'Usa IA', icon: 'sparkles', bg: t.primarySoft, fg: t.link }
+    : { label: 'Precisa de chave', icon: 'lock', bg: t.surface2, fg: t.accentText };
+  return (
+    <View accessibilityLabel={s.label} style={[{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 24, paddingHorizontal: space(2), borderRadius: radius.full, backgroundColor: s.bg, alignSelf: 'flex-start' }, style]}>
+      <Icon name={s.icon} size={12} color={s.fg} stroke={2.4} />
+      <Text maxFontSizeMultiplier={1.4} style={[type.caption, { color: s.fg }]}>{s.label}</Text>
     </View>
   );
 }

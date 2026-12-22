@@ -27,24 +27,32 @@ function Station({ name, sub, status, line, first, last, reachedAbove, reachedBe
   const locked = status === 'locked';
   const current = status === 'current';
   const grey = t.mode === 'dark' ? t.surface3 : t.border;
-  const size = current ? 18 : 14;
+  // Estado por forma + cor + ícone (8.6/7.9), não só cor: feita = círculo cheio com check; atual = maior,
+  // laranja, com anel e o selo COMEÇAR; bloqueada = cinza com cadeado.
+  const size = current ? 26 : 20;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'stretch', minHeight: current ? 60 : 50, opacity: pressed ? 0.6 : 1 })}>
-      <View style={{ width: 28, alignItems: 'center' }}>
+      <View style={{ width: 32, alignItems: 'center' }}>
         <View style={{ position: 'absolute', top: 0, height: '50%', width: 4, backgroundColor: first ? 'transparent' : reachedAbove ? line : grey }} />
         <View style={{ position: 'absolute', bottom: 0, height: '50%', width: 4, backgroundColor: last ? 'transparent' : reachedBelow ? line : grey }} />
         <View style={{ flex: 1, justifyContent: 'center' }}>
-          <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: current ? t.accent : done ? line : t.bg, borderWidth: current || done ? 0 : 2, borderColor: locked ? grey : line, ...(current ? { boxShadow: `0px 0px 0px 4px ${t.mode === 'dark' ? 'rgba(255,162,76,0.25)' : 'rgba(243,154,61,0.25)'}` } : null) }} />
+          <View style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: current ? t.accent : done ? line : locked ? grey : t.bg, borderWidth: current || done || locked ? 0 : 2, borderColor: line, ...(current ? { boxShadow: `0px 0px 0px 5px ${t.mode === 'dark' ? 'rgba(255,162,76,0.25)' : 'rgba(243,154,61,0.25)'}` } : null) }}>
+            {done ? <Icon name="check" size={12} color={t.onPrimary} stroke={3.2} /> : locked ? <Icon name="lock" size={11} color={t.text3} stroke={2.4} /> : current ? <Icon name="play" size={12} color={t.onAccent} fill={t.onAccent} /> : null}
+          </View>
         </View>
       </View>
       <View style={{ flex: 1, justifyContent: 'center', paddingVertical: 6, paddingLeft: 12, paddingRight: 8 }}>
-        {current ? <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 16, color: t.accentText || t.link }}>Próxima lição</Text> : null}
+        {current ? (
+          <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, height: 20, justifyContent: 'center', borderRadius: radius.full, backgroundColor: t.accent, marginBottom: 2 }}>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.6, color: t.onAccent }}>COMEÇAR</Text>
+          </View>
+        ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           {icon ? <Icon name={icon} size={14} color={locked ? t.text3 : t.text2} /> : null}
-          <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: current ? fonts.bodyBold : fonts.bodySemi, fontSize: current ? 16 : 15, lineHeight: 21, color: locked ? t.text3 : t.text }}>{name}</Text>
+          <Text numberOfLines={2} style={{ flexShrink: 1, fontFamily: current ? fonts.bodyBold : fonts.bodySemi, fontSize: current ? 16 : 15, lineHeight: 21, color: locked ? t.text3 : t.text }}>{name}</Text>
           {needsReview ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: t.error }}>· revisar</Text> : done && stars ? <Text importantForAccessibility="no" accessibilityElementsHidden style={{ fontFamily: fonts.body, fontSize: 11, color: t.goldText, letterSpacing: 1 }}>{'★'.repeat(stars)}{'☆'.repeat(3 - stars)}</Text> : null}
         </View>
-        {sub ? <Text numberOfLines={1} style={{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: t.text3 }}>{sub}</Text> : null}
+        {sub ? <Text numberOfLines={2} style={{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: t.text3 }}>{sub}</Text> : null}
       </View>
       {!locked ? <View style={{ justifyContent: 'center' }}><Icon name="chevron" size={14} color={t.text3} /></View> : null}
     </Pressable>
@@ -205,7 +213,7 @@ export default function Trilha() {
             style={{ position: 'absolute', top: 0, left: 12, right: 12, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.md, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: 10, ...elevation(t, 2) }}>
             <View style={{ flex: 1 }}>
               <T v="caption" color={t.text3} style={tnum}>Unidade {u.number} · {pr.done}/{pr.total}</T>
-              <Text numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: lockedU ? t.text2 : t.text }}>{u.title}</Text>
+              <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: lockedU ? t.text2 : t.text }}>{u.title}</Text>
             </View>
             <Icon name="book" size={18} color={t.text2} />
           </Tap>
@@ -250,7 +258,7 @@ export default function Trilha() {
           <IconTile icon="gift" size={72} tone="xp" />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 4 }}>
             <Chip icon="bolt" label={`+${chest?.xp || 0} XP`} big />
-            <Chip icon="gem" label={`+${chest?.coins || 0} moedas`} big />
+            <Chip icon="euro" label={`+${chest?.coins || 0} euros`} big />
             {chest?.freeze ? <Chip label="+1 proteção de ofensiva" big /> : null}
           </View>
           {chest?.freeze ? <T v="small" center>Você ganhou um Croissant de reserva: ele protege sua ofensiva num dia sem estudo.</T> : null}

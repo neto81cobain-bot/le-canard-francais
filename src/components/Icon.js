@@ -23,6 +23,8 @@ const P = {
   check: () => <Polyline points="4 12.5 9.5 18 20 6.5" />,
   flame: (c) => (<><Path d="M12 2c.4 3 2.3 4.7 4.1 6.6C17.9 10.5 19.5 12.6 19.5 15.6 19.5 19.4 16.2 22 12 22s-7.5-2.6-7.5-6.4c0-2.6 1.2-4.6 2.8-6 .2 1.7 1 3 2.3 3.6C9.4 9.6 10.3 5.3 12 2Z" /><Path d="M12 21.2c-1.9 0-3.2-1.2-3.2-2.9 0-1.6 1.1-2.5 2-3.4.2.9.7 1.5 1.3 1.8.1-1.7.7-3.2 1.8-4.2.3 1.9 2.3 3.2 2.3 5.6 0 1.8-1.5 3.1-4.2 3.1Z" fill={c === 'none' ? 'none' : 'rgba(255,255,255,0.55)'} stroke="none" /></>),
   bolt: () => <Polygon points="13 2 4 14 11 14 10 22 20 9 13 9 13 2" />,
+  // Euro (a única moeda gastável do app, 7.7): o símbolo, no mesmo traço dos outros ícones.
+  euro: () => (<><Path d="M18 6.5A7 7 0 1 0 18 17.5" /><Path d="M4 10h9M4 14h9" /></>),
   gem: () => (<><Polygon points="6 3 18 3 22 9 12 21 2 9 6 3" /><Path d="M2 9h20M12 21 8 9l4-6 4 6-4 12" /></>),
   heart: () => <Path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 1 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />,
   volume: () => (<><Polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><Path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" /></>),
@@ -93,7 +95,7 @@ export function opticalStroke(size, stroke = 2.2) {
   return (onScreen * weight * 24) / size;
 }
 
-export default function Icon({ name, size = 22, color = '#1F2937', stroke = 2.2, fill = 'none', style }) {
+export default function Icon({ name, size = 22, color = 'currentColor', stroke = 2.2, fill = 'none', style }) {
   const draw = P[name] || P.info;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={color} strokeWidth={opticalStroke(size, stroke)} strokeLinecap="round" strokeLinejoin="round" style={style} accessible={false} importantForAccessibility="no">

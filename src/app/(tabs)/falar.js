@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum, elevation } from '../../theme';
-import { T, Tap, Section, Row, Sheet, Eyebrow, TabTitle } from '../../components/ui';
+import { T, Tap, Section, Row, Eyebrow, TabTitle } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
 import { MotifIcon } from '../../components/art/illustration';
@@ -15,7 +15,8 @@ import { useOnline } from '../../services/net';
 import TierTabs from '../../components/TierTabs';
 import { GUIDED } from '../../content/guided';
 import { TIERS, CEFR, tierOf, userLevel, levelOpen, unlockAt } from '../../content/levels';
-import AiSetup from '../../components/AiSetup';
+import AiOffBanner from '../../components/AiOffBanner';
+import { FeatureSeal } from '../../components/kit';
 import { toast } from '../../services/dialog';
 
 const SC_TIERS = TIERS.map((x) => ({ ...x, level: x.levels[0] }));
@@ -27,12 +28,12 @@ export default function Speak() {
   const ai = aiAvailable();
   const online = useOnline();
   const [scTier, setScTier] = useState(() => tierOf(userLevel(state)).id);
-  const [aiOpen, setAiOpen] = useState(false);
   const scList = SCENARIOS.filter((s) => tierOf(s.level).id === scTier).sort((a, b) => CEFR.indexOf(a.level) - CEFR.indexOf(b.level));
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: 50 }}>
       <TabTitle title="Falar" fr="Parler" />
+      <AiOffBanner what="A nota de pronúncia, o tradutor e a conversa" style={{ marginTop: 16 }} />
 
       {ai && !online ? (
         <View style={{ marginTop: 24, flexDirection: 'row', gap: 16, alignItems: 'center' }}>
@@ -48,6 +49,7 @@ export default function Speak() {
           (Fitts), com dois anéis suaves que dizem "toque aqui". A frase explica o que acontece depois do toque. */}
       <View style={{ ...elevation(t, 1), marginTop: 20, borderRadius: radius.xl, backgroundColor: t.surface, paddingVertical: 28, paddingHorizontal: 22, alignItems: 'center' }}>
         <Eyebrow color={t.link}>Avaliação de fala</Eyebrow>
+        <FeatureSeal needsAi style={{ alignSelf: 'center', marginTop: 8 }} />
         <Tap
           onPress={() => router.push('/speak')}
           scaleTo={0.95}
@@ -65,12 +67,14 @@ export default function Speak() {
       </View>
 
       <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, overflow: 'hidden' }}>
-        <Row icon="swap" title="Falar e traduzir" subtitle="PT ⇄ FR por voz" onPress={() => router.push('/translate')} />
-        <Row icon="wave" title="Mapa de sons" subtitle="U × OU, nasais, É × È… com dica de boca" onPress={() => router.push('/sounds')} />
-        <Row icon="chat" title="Conversas guiadas" subtitle={`${GUIDED.length} diálogos, sem IA, funciona offline`} onPress={() => router.push('/guided')} last />
+        {/* Selo em todo item (7.2): sem chave, o toque leva ao fluxo de ativação, não a uma tela quebrada. */}
+        <Row icon="swap" title="Falar e traduzir" subtitle="PT ⇄ FR por voz ou texto" right={<FeatureSeal needsAi />} onPress={() => router.push(ai ? '/translate' : '/ia')} />
+        <Row icon="wave" title="Mapa de sons" subtitle="U × OU, nasais, É × È… com dica de boca" right={<FeatureSeal />} onPress={() => router.push('/sounds')} />
+        <Row icon="chat" title="Conversas guiadas" subtitle={`${GUIDED.length} diálogos com roteiro`} right={<FeatureSeal />} onPress={() => router.push('/guided')} last />
       </View>
 
       <Section title="Sons do francês" />
+      <FeatureSeal style={{ marginBottom: 8 }} />
       <View style={{ ...elevation(t, 1), borderRadius: radius.lg, backgroundColor: t.surface, paddingHorizontal: 16 }}>
       {SOUNDS.map((s, i) => {
         const best = state.soundBest?.[s.id];
@@ -85,6 +89,7 @@ export default function Speak() {
       </View>
 
       <Section title="Conversa com o Canard" />
+      <FeatureSeal needsAi style={{ marginBottom: 8 }} />
       <T v="small" style={{ marginBottom: 16 }}>Situações reais: você fala, o Canard responde e corrige com gentileza.</T>
       <TierTabs tiers={SC_TIERS} value={scTier} onChange={setScTier} counts={Object.fromEntries(SC_TIERS.map((x) => [x.id, SCENARIOS.filter((s) => tierOf(s.level).id === x.id).length]))} />
       <View style={{ height: 8 }} />
@@ -93,7 +98,7 @@ export default function Speak() {
       {scList.map((s) => {
         const open = levelOpen(s.level, state);
         return (
-          <Tap key={s.id} scaleTo={0.97} accessibilityLabel={`${s.title}, nível ${s.level}${open ? '' : ', bloqueada'}`} onPress={() => (open ? router.push({ pathname: '/conversation/[id]', params: { id: s.id } }) : toast(`Libera no nível ${unlockAt(s.level)}`))} style={{ ...elevation(t, 1), width: 196, minHeight: 196, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, gap: 12 }}>
+          <Tap key={s.id} scaleTo={0.97} accessibilityLabel={`${s.title}, nível ${s.level}${open ? '' : ', bloqueada'}`} onPress={() => (!open ? toast(`Libera no nível ${unlockAt(s.level)}`) : !ai ? router.push('/ia') : router.push({ pathname: '/conversation/[id]', params: { id: s.id } }))} style={{ ...elevation(t, 1), width: 196, minHeight: 196, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, gap: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
               <View style={{ opacity: open ? 1 : 0.45 }}><MotifIcon name={artFor(s).motif} size={56} plate /></View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, height: 26, borderRadius: 13, backgroundColor: open ? t.skySoft : t.surface2 }}>
@@ -109,16 +114,6 @@ export default function Speak() {
         );
       })}
       </ScrollView>
-      {!ai ? (
-        // Convite discreto no fim: o passo a passo técnico (chave da Groq) fica numa folha.
-        <Tap onPress={() => setAiOpen(true)} scaleTo={0.99} accessibilityLabel="Ativar a IA grátis" style={{ marginTop: 28, paddingTop: 16, borderTopWidth: 1, borderTopColor: t.border, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 }}>
-          <Icon name="sparkles" size={18} color={t.text2} />
-          <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 14, color: t.text2 }}>Nota de pronúncia e conversa com IA. <Text style={{ fontFamily: fonts.bodyBold, color: t.link }}>Ativar grátis</Text></Text>
-        </Tap>
-      ) : null}
-      <Sheet visible={aiOpen} onClose={() => setAiOpen(false)} title="Nota de pronúncia e conversa">
-        <AiSetup compact feature="A nota de pronúncia, a conversa e o tradutor" />
-      </Sheet>
     </ScrollView>
   );
 }

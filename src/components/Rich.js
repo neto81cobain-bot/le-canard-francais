@@ -6,6 +6,7 @@ import Icon from './Icon';
 import { AudioButton, Appear } from './extras';
 import { speak } from '../services/speech';
 import Duck from './Duck';
+import { ART } from '../theme';
 
 // Renders lesson text: *francês em itálico* (tocável) and **negrito**.
 export function Rich({ text, style, size = 16 }) {
@@ -61,7 +62,7 @@ export function TeachCard({ card, color }) {
                         flex: ci === row.length - 1 && row.length > 2 ? 1.3 : 1,
                         fontFamily: header ? fonts.bodyHeavy : ci === 1 ? fonts.bodyHeavy : ci === 0 ? fonts.displayItalic : fonts.bodySemi,
                         fontSize: ci === 1 ? 17 : 15,
-                        color: header ? '#fff' : ci === 1 ? color.main : ci === 0 ? t.text : t.text2,
+                        color: header ? ART.onSolid : ci === 1 ? color.main : ci === 0 ? t.text : t.text2,
                       }}
                     >
                       {c}

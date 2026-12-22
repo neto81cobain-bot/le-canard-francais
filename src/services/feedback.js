@@ -73,8 +73,16 @@ function buzz(kind) {
 }
 
 export const fx = {
-  correct: () => { play('correct'); buzz('success'); },
-  wrong: () => { play('wrong'); buzz('error'); },
+  // Cap. 3: acerto = um toque leve; erro = dois toques curtos (sem o "zumbido" de erro do sistema).
+  correct: () => { play('correct'); if (prefs.haptics) { try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); } catch {} } },
+  wrong: () => {
+    play('wrong');
+    if (!prefs.haptics) return;
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      setTimeout(() => { try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); } catch {} }, 110);
+    } catch {}
+  },
   complete: () => { play('complete'); buzz('success'); },
   levelup: () => { play('levelup'); buzz('heavy'); },
   chest: () => { play('chest'); buzz('heavy'); },

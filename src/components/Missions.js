@@ -61,7 +61,7 @@ export function MissionsCard({ style }) {
           <IconTile icon="gift" size={72} tone="xp" />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 4 }}>
             <Chip icon="bolt" label={`+${chest?.xp || 0} XP`} big />
-            <Chip icon="gem" label={`+${chest?.coins || 0} moedas`} big />
+            <Chip icon="euro" label={`+${chest?.coins || 0} euros`} big />
             {chest?.freeze ? <Chip label="+1 proteção de ofensiva" big /> : null}
           </View>
           {chest?.freeze ? <T v="small" center>Você ganhou um Croissant de reserva: ele protege sua ofensiva num dia sem estudo.</T> : null}

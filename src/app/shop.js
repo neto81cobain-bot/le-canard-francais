@@ -43,7 +43,7 @@ export default function Shop() {
   };
 
   return (
-    <Screen title="Loja do Canard" scroll={false} right={<Chip icon="gem" label={`${state.coins} moedas`} />}>
+    <Screen title="Loja do Canard" scroll={false} right={<Chip icon="euro" label={`${state.coins} euros`} />}>
       {/* FITTING ROOM */}
       <View style={{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: t.primarySoft, borderWidth: 1, borderColor: t.border }}>
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 46, backgroundColor: `rgba(${t.inkRgb},0.12)` }} />
@@ -57,7 +57,7 @@ export default function Shop() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <T v="small" color={t.text} style={{ flex: 1 }}>Provando: <Text style={{ fontFamily: fonts.bodyHeavy }}>{tryItem.emoji} {tryItem.title}</Text></T>
               <Button title="Tirar" small variant="secondary" onPress={() => setTrying(null)} />
-              {tryItem.unlock ? <Chip icon="lock" label={tryItem.unlock.label} /> : <Button title={`${tryItem.price} moedas`} small disabled={state.coins < tryItem.price} onPress={() => buy(tryItem)} />}
+              {tryItem.unlock ? <Chip icon="lock" label={tryItem.unlock.label} /> : <Button title={`${tryItem.price} euros`} small disabled={state.coins < tryItem.price} onPress={() => buy(tryItem)} />}
             </View>
           ) : wornItems.length ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
@@ -106,10 +106,10 @@ export default function Shop() {
                 )}
                 {wearing ? <Chip label="Vestindo" /> : has ? <Chip label="Seu" /> : item.unlock ? <Chip label="Exclusivo" /> : null}
               </View>
-              <T v="bodyBold" numberOfLines={1}>{item.title}</T>
+              <T v="bodyBold" numberOfLines={2}>{item.title}</T>
               <T v="caption" numberOfLines={2}>{item.kind === 'freeze' ? `${item.desc} · você tem ${state.streak.freezes || 0}` : item.desc}</T>
               {item.kind === 'freeze' ? (
-                <Button title={`${item.price} moedas`} small variant="secondary" disabled={state.coins < item.price} onPress={() => buy(item)} />
+                <Button title={`${item.price} euros`} small variant="secondary" disabled={state.coins < item.price} onPress={() => buy(item)} />
               ) : has ? (
                 <Button title={wearing ? 'Tirar' : 'Vestir'} small variant={wearing ? 'ghost' : 'secondary'} onPress={() => actions.equip(item.id)} />
               ) : item.unlock ? (
@@ -118,8 +118,8 @@ export default function Shop() {
                 </View>
               ) : (
                 <View style={{ gap: 4 }}>
-                  <Button title={`${item.price} moedas`} small variant="secondary" disabled={!!missing} onPress={() => buy(item)} />
-                  {missing ? <T v="caption" center>Faltam {missing} moedas</T> : null}
+                  <Button title={`${item.price} euros`} small variant="secondary" disabled={!!missing} onPress={() => buy(item)} />
+                  {missing ? <T v="caption" center>Faltam {missing} euros</T> : null}
                 </View>
               )}
             </Pressable>

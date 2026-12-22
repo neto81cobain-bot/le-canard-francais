@@ -12,7 +12,8 @@ import { aiAvailable, evaluatePronunciation } from '../services/ai';
 import { isOnline } from '../services/net';
 import { createAudioPlayer } from 'expo-audio';
 import { shuffle } from '../engine/exercises';
-import { useLargeText } from './kit';
+import { useLargeText, FRENCH_INPUT } from './kit';
+import { router } from 'expo-router';
 import MicGate from './MicGate';
 
 // Shared option card
@@ -22,7 +23,7 @@ export function OptionCard({ label, sub, emoji, icon, selected, status, onPress,
   const border = status === 'ok' ? t.success : status === 'bad' ? t.error : selected ? t.primary : t.border;
   const bg = status === 'ok' ? t.successSoft : status === 'bad' ? t.errorSoft : selected ? t.primarySoft : t.surface;
   return (
-    <Tap testID="kb-opt" onPress={onPress} disabled={disabled} accessibilityLabel={[label, sub, status === 'ok' ? 'certa' : status === 'bad' ? 'errada' : null].filter(Boolean).join(', ')} accessibilityState={{ selected: !!selected, disabled: !!disabled }} style={[{ borderRadius: radius.sm, borderWidth: selected || status ? 2.5 : 1.5, borderBottomWidth: selected || status ? 2.5 : 3, borderColor: selected && !status ? t.ink : border, backgroundColor: bg, paddingVertical: big ? 18 : 16, paddingHorizontal: 16, alignItems: emoji || icon ? 'center' : 'flex-start', justifyContent: 'center', gap: 6 }, style]}>
+    <Tap testID="kb-opt" onPress={onPress} disabled={disabled} accessibilityLabel={[label, sub, status === 'ok' ? 'certa' : status === 'bad' ? 'errada' : null].filter(Boolean).join(', ')} accessibilityState={{ selected: !!selected, disabled: !!disabled }} style={[{ borderRadius: radius.sm, borderWidth: selected || status ? 2.5 : 1.5, borderBottomWidth: selected || status ? 2.5 : 3, borderColor: selected && !status ? t.ink : border, backgroundColor: bg, minHeight: 96, maxHeight: 120, paddingVertical: 12, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', gap: 6 }, style]}>
       {status ? (
         // Certa/errada também pela forma (marca no canto), não só pela cor (WCAG 1.4.1)
         <View style={{ position: 'absolute', top: 8, right: 8, width: 22, height: 22, borderRadius: 11, backgroundColor: status === 'ok' ? t.btn.success.bg : t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
@@ -33,26 +34,40 @@ export function OptionCard({ label, sub, emoji, icon, selected, status, onPress,
         // Escolhida = "composté": um furo de picotador no canto, como o bilhete que passou no validador.
         <View pointerEvents="none" style={{ position: 'absolute', top: 8, right: 8, width: 14, height: 14, borderRadius: 7, backgroundColor: t.bg, borderWidth: 2, borderColor: t.ink }} />
       ) : null}
-      {emoji ? <Text style={{ fontSize: 40, lineHeight: 48 }}>{emoji}</Text> : null}
-      {icon ? <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: selected ? t.surface : t.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={26} color={t.icon} stroke={2.2} /></View> : null}
-      <Text accessibilityLanguage={lang} style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: selected && !status ? (t.mode === 'dark' ? t.link : t.primaryDark) : t.text, textAlign: emoji || icon ? 'center' : 'left', paddingRight: status && !(emoji || icon) ? 24 : 0 }}>{label}</Text>
+      {emoji ? <Text style={{ fontSize: 36, lineHeight: 44 }}>{emoji}</Text> : null}
+      {icon ? <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: selected ? t.surface : t.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={26} color={t.icon} stroke={2.2} /></View> : null}
+      <Text accessibilityLanguage={lang} style={{ fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 28, color: selected && !status ? (t.mode === 'dark' ? t.link : t.primaryDark) : t.text, textAlign: 'center', paddingHorizontal: status ? 24 : 0 }}>{label}</Text>
       {sub ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.text2 }}>{sub}</Text> : null}
     </Tap>
   );
+}
+
+// Raiz: ocupa a altura e centraliza o bloco. Os respiros (<Gap/>) crescem por igual até 48: acima do enunciado,
+// entre enunciado e resposta, e antes do rodapé. Nenhuma peça estica: opções de 96 a 120, campo de 120 a 160.
+const EX_ROOT = { flexGrow: 1, justifyContent: 'space-between' };
+const EX_GROW = {};
+const Gap = () => <View style={{ flexGrow: 1, minHeight: 24, maxHeight: 48 }} />;
+function ExRoot({ children }) {
+  // Sem respiro no topo: o enunciado começa 24 abaixo do progresso (padding da tela).
+  return <View style={EX_ROOT}>{children}<Gap /></View>;
 }
 
 // Enunciado: a instrução em português é o rótulo (h3); o FRANCÊS é o maior texto da tela e sai de um balão do pato.
 // Antes a instrução (24) era maior que a frase em francês (17 a 22): a hierarquia estava invertida.
 function Prompt({ title, children, mood = 'happy' }) {
   const t = useTheme();
+  // Fragmento: título e balão viram blocos do exercício, com um respiro (24 a 48) entre eles.
   return (
-    <View style={{ marginBottom: 24 }}>
-      {title ? <T v="h3" color={t.text2} style={{ marginBottom: 14 }}>{title}</T> : null}
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
-        <Duck size={68} mood={mood} noBadge={mood === 'happy'} />
-        <View style={{ flex: 1, marginBottom: 14, paddingVertical: 12, paddingHorizontal: 16, borderRadius: radius.lg, borderBottomLeftRadius: radius.xs, backgroundColor: t.surface, ...elevation(t, 1) }}>{children}</View>
+    <>
+      {title ? <Text accessibilityRole="header" style={{ fontFamily: fonts.bodySemi, fontSize: 28, lineHeight: 34, color: t.text }}>{title}</Text> : null}
+      {title ? <Gap /> : null}
+      {/* Pato de 72 centrado no card (não espremido no canto de baixo). */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        {/* Pato de 80 (teto da faixa 64–80), centrado no card. */}
+        <View style={{ width: 80, alignItems: 'center', justifyContent: 'center' }}><Duck size={80} mood={mood} noBadge={mood === 'happy'} /></View>
+        <View style={{ flex: 1, paddingVertical: 16, paddingHorizontal: 16, borderRadius: radius.lg, borderBottomLeftRadius: radius.xs, backgroundColor: t.surface, ...elevation(t, 1) }}>{children}</View>
       </View>
-    </View>
+    </>
   );
 }
 
@@ -61,19 +76,20 @@ export function ImageEx({ ex, value, onChange, locked, autoAudio }) {
   const t = useTheme();
   const large = useLargeText(); // grade 2×2 só até fonte 130%; acima, uma coluna
   return (
-    <View>
+    <ExRoot>
       <Prompt title="Selecione a imagem certa" mood="teach">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }}>
           <AudioButton text={ex.prompt} size={44} autoPlay={autoAudio} />
           <T v="frBig" style={{ flex: 1 }}>{ex.prompt}</T>
         </View>
       </Prompt>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+      <Gap />
+      <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignContent: 'center' }, EX_GROW]}>
         {ex.options.map((o) => (
-          <OptionCard key={o.fr} emoji={o.emoji} label={o.pt} selected={value === o.fr} disabled={locked} onPress={() => { onChange(o.fr); fx.select(); }} style={{ width: large ? '100%' : '47%', flexGrow: 1, minHeight: 130 }} />
+          <OptionCard key={o.fr} emoji={o.emoji} label={o.pt} selected={value === o.fr} disabled={locked} onPress={() => { onChange(o.fr); fx.select(); }} style={{ width: large ? '100%' : '47%', flexGrow: 1 }} />
         ))}
       </View>
-    </View>
+    </ExRoot>
   );
 }
 
@@ -84,7 +100,7 @@ export function McqEx({ ex, value, onChange, locked }) {
   const large = useLargeText();
   const short = !large && ex.options.every((o) => o.length <= 14);
   return (
-    <View>
+    <ExRoot>
       <Prompt title={ex.title || 'Escolha a resposta certa'} mood="think">
         <View style={{ paddingVertical: 4, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           {ex.speakPrompt ? <AudioButton text={ex.speakPrompt} size={40} autoPlay /> : isFr ? <AudioButton text={ex.prompt.replace(/\(.*?\)/g, '').replace(/_{2,}/g, ', ')} size={40} /> : null}
@@ -98,7 +114,8 @@ export function McqEx({ ex, value, onChange, locked }) {
           </View>
         </View>
       </Prompt>
-      <View style={short ? { flexDirection: 'row', flexWrap: 'wrap', gap: 12 } : { gap: 12 }}>
+      <Gap />
+      <View style={[short ? { flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignContent: 'center' } : { gap: 12 }, EX_GROW]}>
         {ex.options.map((o) => (
           <OptionCard
             key={o}
@@ -115,7 +132,7 @@ export function McqEx({ ex, value, onChange, locked }) {
           />
         ))}
       </View>
-    </View>
+    </ExRoot>
   );
 }
 
@@ -123,7 +140,7 @@ export function McqEx({ ex, value, onChange, locked }) {
 export function TranslateEx({ ex, value, onChange, locked, autoAudio }) {
   const t = useTheme();
   return (
-    <View>
+    <ExRoot>
       <Prompt title="O que significa?" mood="listen">
         <View style={{ paddingVertical: 4, gap: 10 }}>
           <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
@@ -133,12 +150,13 @@ export function TranslateEx({ ex, value, onChange, locked, autoAudio }) {
           <T v="caption">Toque numa palavra para ouvir e ver o significado</T>
         </View>
       </Prompt>
-      <View style={{ gap: 12 }}>
+      <Gap />
+      <View style={[{ gap: 12 }, EX_GROW]}>
         {ex.options.map((o) => (
           <OptionCard key={o} label={o} selected={value === o} disabled={locked} onPress={() => { onChange(o); fx.select(); }} />
         ))}
       </View>
-    </View>
+    </ExRoot>
   );
 }
 
@@ -164,7 +182,7 @@ export function BuildEx({ ex, value: rawValue, onChange, locked, autoAudio }) {
     </Pressable>
   );
   return (
-    <View>
+    <ExRoot>
       {ex.listen ? (
         <Prompt title="Monte o que você ouviu" mood="listen">
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-end' }}>
@@ -178,13 +196,14 @@ export function BuildEx({ ex, value: rawValue, onChange, locked, autoAudio }) {
           </View>
         </Prompt>
       )}
+      <Gap />
       <View style={{ minHeight: 120, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.border, paddingVertical: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignContent: 'flex-start' }}>
         {value.map((tile) => <Tile key={tile.id} tile={tile} onPress={() => remove(tile)} />)}
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 24 }}>
         {ex.tokens.map((tile) => <Tile key={tile.id} tile={tile} ghost={chosenIds.includes(tile.id)} onPress={() => add(tile)} />)}
       </View>
-    </View>
+    </ExRoot>
   );
 }
 
@@ -201,7 +220,7 @@ function TypeBox({ value, onChange, locked, placeholder }) {
     setSel({ start: p, end: p });
   };
   return (
-    <View>
+    <View style={EX_GROW}>
       <TextInput
         ref={ref}
         value={value || ''}
@@ -212,10 +231,9 @@ function TypeBox({ value, onChange, locked, placeholder }) {
         accessibilityLabel={placeholder ? placeholder.replace('…', '') : 'Sua resposta'}
         placeholderTextColor={t.text3}
         autoCapitalize="none"
-        autoCorrect={false}
-        spellCheck={false}
+        {...FRENCH_INPUT}
         multiline
-        style={{ minHeight: 110, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 20, color: t.text, backgroundColor: t.surface2, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, padding: 16 }}
+        style={{ minHeight: 140, maxHeight: 160, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 20, color: t.text, backgroundColor: t.surface2, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, padding: 16 }}
       />
       {!locked ? <AccentBar onInsert={insert} /> : null}
     </View>
@@ -224,12 +242,13 @@ function TypeBox({ value, onChange, locked, placeholder }) {
 
 export function ListenEx({ ex, value, onChange, locked, autoAudio }) {
   return (
-    <View>
+    <ExRoot>
       <Prompt title={ex.long ? 'Ditado: escreva a frase inteira' : 'Escreva o que você ouviu'} mood="listen">
         <AudioPair text={ex.answer} size={64} autoPlay={autoAudio} />
       </Prompt>
+      <Gap />
       <TypeBox value={value} onChange={onChange} locked={locked} placeholder="Digite em francês…" />
-    </View>
+    </ExRoot>
   );
 }
 
@@ -237,7 +256,7 @@ export function FillEx({ ex, value, onChange, locked }) {
   const t = useTheme();
   const [before, after] = ex.prompt.split('___');
   return (
-    <View>
+    <ExRoot>
       <Prompt title={ex.audio ? 'Ouça e complete a palavra que falta' : 'Complete a frase'} mood={ex.audio ? 'listen' : 'think'}>
         <View style={{ paddingVertical: 4, gap: 6 }}>
           {ex.audio ? (
@@ -254,8 +273,9 @@ export function FillEx({ ex, value, onChange, locked }) {
           {ex.pt ? <T v="small">{ex.pt}</T> : null}
         </View>
       </Prompt>
+      <Gap />
       <TypeBox value={value} onChange={onChange} locked={locked} placeholder="Digite a palavra que falta…" />
-    </View>
+    </ExRoot>
   );
 }
 
@@ -300,7 +320,7 @@ export function MatchEx({ ex, onComplete }) {
         onPress={() => {
           if (side === 'L') { setSelL(item.id); speak(item.text); } else setSelR(item.id);
         }}
-        style={{ minHeight: 58, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.md, opacity: isDone ? 0.6 : 1, borderColor: isWrong ? t.error : isDone ? t.success : sel ? t.primary : t.border, borderWidth: sel || isWrong || isDone ? 2 : 1.5, backgroundColor: isWrong ? t.errorSoft : isDone ? t.successSoft : sel ? t.primarySoft : t.surface }}
+        style={{ minHeight: 72, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.md, opacity: isDone ? 0.6 : 1, borderColor: isWrong ? t.error : isDone ? t.success : sel ? t.primary : t.border, borderWidth: sel || isWrong || isDone ? 2 : 1.5, backgroundColor: isWrong ? t.errorSoft : isDone ? t.successSoft : sel ? t.primarySoft : t.surface }}
       >
         <Text style={{ fontFamily: side === 'L' ? fonts.displayItalic : fonts.bodyBold, fontSize: 16, lineHeight: 22, color: t.text, textAlign: 'center' }}>{item.text}</Text>
       </Tap>
@@ -323,7 +343,7 @@ export function DialogueEx({ ex, value: rawValue, onChange, locked }) {
   const t = useTheme();
   const placed = value.map((v) => v.id);
   return (
-    <View>
+    <ExRoot>
       <T v="h3" style={{ marginBottom: 6 }}>Coloque o diálogo em ordem</T>
       <T v="small" style={{ marginBottom: 14 }}>Toque nas falas na sequência certa da conversa.</T>
       <View style={{ gap: 8, minHeight: 60, marginBottom: 16 }}>
@@ -345,7 +365,7 @@ export function DialogueEx({ ex, value: rawValue, onChange, locked }) {
           </Tap>
         ))}
       </View>
-    </View>
+    </ExRoot>
   );
 }
 
@@ -428,6 +448,7 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
           )}
         </View>
       </Prompt>
+      <Gap />
 
       {result?.words?.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center', marginBottom: 14 }}>
@@ -451,6 +472,13 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
               <T v="bodyBold" center color={t.error}>{result.error}</T>
             ) : result.selfCheck ? (
               <View style={{ alignSelf: 'stretch', gap: 10 }}>
+                {!result.offline ? (
+                  // Selo do modo (5.12): sem IA, quem avalia é você. Tocável: leva à ativação.
+                  <Pressable onPress={() => router.push('/ia')} accessibilityRole="button" accessibilityLabel="Autoavaliação: sem IA, você avalia. Toque para ativar a IA" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', minHeight: 36, paddingHorizontal: 12, borderRadius: 99, backgroundColor: t.surface2 }}>
+                    <Icon name="sparkles" size={14} color={t.text2} />
+                    <T v="caption">Sem IA · você avalia</T>
+                  </Pressable>
+                ) : null}
                 {result.offline ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: t.surface2 }}>
                     <Icon name="cloudOff" size={16} color={t.text2} />
@@ -520,7 +548,7 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken }) {
 export function ConjugateEx({ ex, value, onChange, locked }) {
   const t = useTheme();
   return (
-    <View>
+    <ExRoot>
       <Prompt title={ex.choice ? 'Escolha a forma certa' : 'Conjugue o verbo'} mood="teach">
         <View style={{ paddingVertical: 4, gap: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -532,6 +560,7 @@ export function ConjugateEx({ ex, value, onChange, locked }) {
           </View>
         </View>
       </Prompt>
+      <Gap />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 }}>
         <Text style={{ fontFamily: fonts.displayItalic, fontSize: 24, color: t.text }}>{ex.subject}</Text>
         <View style={{ flex: 1, borderBottomWidth: 1.5, borderColor: t.text, paddingBottom: 4 }}>
@@ -547,7 +576,7 @@ export function ConjugateEx({ ex, value, onChange, locked }) {
       ) : (
         <TypeBox value={value} onChange={onChange} locked={locked} placeholder="Digite só o verbo conjugado…" />
       )}
-    </View>
+    </ExRoot>
   );
 }
 
@@ -560,7 +589,7 @@ export function WriteEx({ ex, value, onChange, locked }) {
     .map((w) => w.replace(/^([^\s]{1,2})([\wÀ-ÿ'’-]*)/, (_, a, b) => a + b.replace(/[\wÀ-ÿ]/g, '_')))
     .join(' ');
   return (
-    <View>
+    <ExRoot>
       <Prompt title="Escreva em francês" mood="teach">
         <View style={{ paddingVertical: 4, gap: 8 }}>
           <T v="bodyBold" style={{ fontSize: 18 }}>{ex.prompt}</T>
@@ -574,22 +603,26 @@ export function WriteEx({ ex, value, onChange, locked }) {
           ) : null}
         </View>
       </Prompt>
+      <Gap />
       <TypeBox value={value} onChange={onChange} locked={locked} placeholder="Escreva a frase em francês…" />
-    </View>
+    </ExRoot>
   );
 }
 
 // ─── MINIMAL PAIRS (which one did you hear?) ──────────────
 export function PairsEx({ ex, value, onChange, locked, autoAudio }) {
   const t = useTheme();
+  const [help, setHelp] = useState(false);
   return (
-    <View>
+    <ExRoot>
       <Prompt title="Qual palavra você ouviu?" mood="listen">
         <View style={{ gap: 8 }}>
           <AudioPair text={ex.prompt} size={64} autoPlay={autoAudio !== false} />
           <T v="caption">Treino de som: {ex.groupTitle}</T>
         </View>
       </Prompt>
+      <Gap />
+      {/* Pares mínimos lado a lado: comparar dois sons parecidos lê melhor assim. Cartões de 112 a 128. */}
       <View style={{ flexDirection: 'row', gap: 12 }}>
         {ex.options.map((o) => (
           <View key={o.fr} style={{ flex: 1, gap: 8 }}>
@@ -601,13 +634,33 @@ export function PairsEx({ ex, value, onChange, locked, autoAudio }) {
               status={locked ? (o.fr === ex.answer ? 'ok' : value === o.fr ? 'bad' : null) : null}
               disabled={locked}
               onPress={() => { onChange(o.fr); fx.select(); }}
-              style={{ alignItems: 'center', minHeight: 96 }}
+              style={{ alignItems: 'center', minHeight: 96, maxHeight: 120, height: 112 }}
             />
             {locked ? <View style={{ alignItems: 'center' }}><AudioButton text={o.fr} size={40} /></View> : null}
           </View>
         ))}
       </View>
-    </View>
+      {/* Dica de boca recolhida: só abre se a pessoa pedir; depois do erro ela aparece no painel de feedback. */}
+      {ex.tip && !locked ? (
+        <>
+          <Gap />
+          {help ? (
+            <View style={{ flexDirection: 'row', gap: 12, padding: 16, borderRadius: radius.md, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+              <Icon name="info" size={20} color={t.primary} />
+              <View style={{ flex: 1 }}>
+                <T v="label" color={t.text2}>Dica de boca</T>
+                <T v="small" color={t.text} style={{ marginTop: 2 }}>{ex.tip}</T>
+              </View>
+            </View>
+          ) : (
+            <Pressable onPress={() => setHelp(true)} accessibilityRole="button" style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 16 }}>
+              <Icon name="info" size={18} color={t.link} />
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.link }}>Preciso de ajuda</Text>
+            </Pressable>
+          )}
+        </>
+      ) : null}
+    </ExRoot>
   );
 }
 
@@ -615,18 +668,19 @@ export function PairsEx({ ex, value, onChange, locked, autoAudio }) {
 export function TrueFalseEx({ ex, value, onChange, locked }) {
   const t = useTheme();
   return (
-    <View>
+    <ExRoot>
       <Prompt title="Verdadeiro ou falso?" mood="think">
         <View style={{ paddingVertical: 4 }}>
           <T v="bodyBold" style={{ fontSize: 18, lineHeight: 25 }}>{ex.prompt}</T>
         </View>
       </Prompt>
+      <Gap />
       {ex.context ? <T v="small" style={{ marginBottom: 12 }}>{ex.context}</T> : null}
-      <View style={{ flexDirection: 'row', gap: 12 }}>
+      <View style={[{ flexDirection: 'row', gap: 12 }, EX_GROW]}>
         {[['V', 'check', 'Verdadeiro'], ['F', 'close', 'Falso']].map(([k, ic, l]) => (
-          <OptionCard key={k} icon={ic} label={l} big selected={value === k} disabled={locked} onPress={() => { onChange(k); fx.select(); }} style={{ flex: 1, minHeight: 120 }} />
+          <OptionCard key={k} icon={ic} label={l} big selected={value === k} disabled={locked} onPress={() => { onChange(k); fx.select(); }} style={{ flex: 1 }} />
         ))}
       </View>
-    </View>
+    </ExRoot>
   );
 }

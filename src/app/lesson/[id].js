@@ -20,6 +20,7 @@ import { UNIT_GRAMMAR } from '../../content/grammar';
 import { buildLesson } from '../../engine/exercises';
 import { lessonXP } from '../../store/logic';
 import { speak } from '../../services/speech';
+import { pl } from '../../services/plural';
 
 export default function LessonScreen() {
   const { id } = useLocalSearchParams();
@@ -196,7 +197,7 @@ export default function LessonScreen() {
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair da lição"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
-          <T v="h3" style={{ flex: 1 }} numberOfLines={1}>{lesson.title}</T>
+          <T v="h3" style={{ flex: 1 }} numberOfLines={2}>{lesson.title}</T>
           <Pressable onPress={() => setShowPt(!showPt)} accessibilityRole="switch" accessibilityState={{ checked: showPt }} accessibilityLabel="Mostrar tradução em português" style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: showPt ? t.text : t.border, backgroundColor: showPt ? t.surface2 : 'transparent' }}>
             <Text style={{ fontFamily: fonts.bodyBold, color: showPt ? t.text : t.text2, fontSize: 13 }}>PT</Text>
           </Pressable>
@@ -257,7 +258,7 @@ export default function LessonScreen() {
       <FullEndScreen
         art={night ? <SceneIllustration name="noite" width={180} height={225} decorative /> : <DuckIllustration mood="proud" accessory="scarf" sceneTheme="paris" size={200} />}
         eyebrow={milestone ? 'Marco atingido' : night ? 'Bonne nuit' : 'Ofensiva'}
-        title={n === 1 ? '1 dia de ofensiva' : `${n} dias seguidos`}
+        title={n === 1 ? '1 dia de ofensiva' : `${pl(n, 'dia', 'dias')} seguidos`}
         subtitle={night ? 'Você fechou o dia antes de dormir. Amanhã, uma lição já mantém a sequência.' : 'Amanhã, uma lição já mantém a sequência.'}
         stats={state.streak.best > n ? [{ label: 'Recorde', value: String(state.streak.best) }] : []}
         cta="Continuar"
@@ -274,12 +275,12 @@ export default function LessonScreen() {
   const subtitle = r.perfect
     ? 'Nenhum erro! Você ganhou bônus de XP.'
     : r.wrong > 0
-      ? `${r.wrong === 1 ? 'A questão que você errou voltará' : `As ${r.wrong} questões que você errou voltarão`} na revisão, para fixar.`
+      ? `${r.wrong === 1 ? 'A questão que você errou voltará' : `As ${pl(r.wrong, 'questão', 'questões')} que você errou voltarão`} na revisão, para fixar.`
       : 'Excelente! Siga para a próxima.';
   const acts = [
     { title: 'Continuar', icon: 'chevron', onPress: () => (streakUp ? setPhase('streak') : router.back()) },
   ];
-  if (r.wrongList.length) acts.push({ title: `Revisar meus ${r.wrongList.length} erros`, icon: 'refresh', onPress: () => { setRetry(r.wrongList); setRound(round + 1); setPhase('practice'); } });
+  if (r.wrongList.length) acts.push({ title: `Revisar meus ${pl(r.wrongList.length, 'erro', 'erros')}`, icon: 'refresh', onPress: () => { setRetry(r.wrongList); setRound(round + 1); setPhase('practice'); } });
   if (lesson.bank) acts.push({ title: 'Treino extra com mais questões', icon: 'dumbbell', onPress: () => router.replace({ pathname: '/practice/[mode]', params: { mode: 'bank', key: lesson.bank } }) });
   return (
     <ResultView
