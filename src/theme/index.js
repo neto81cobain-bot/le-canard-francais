@@ -90,6 +90,9 @@ const light = {
   raised: '#FFFDF8',
   raisedBorder: 'transparent',
   scrim: 'rgba(0,0,0,0.6)', // fundo de modal: preto 60% desde o primeiro frame (cap. 3)
+  // Botão desabilitado: visível (3:1 contra o fundo) e com texto legível, só sem a cor da ação.
+  disabledBg: '#8E897F',
+  disabledFg: '#0A1415',
   tabBar: '#FFFDF8',
   tabActive: '#0D5E64',
   tabPill: '#DCEBE8',
@@ -159,6 +162,9 @@ const dark = {
   raised: '#1F2E30',
   raisedBorder: '#33464A',
   scrim: 'rgba(0,0,0,0.6)', // fundo de modal: preto 60% desde o primeiro frame (cap. 3)
+  // Botão desabilitado: visível (3:1 contra o fundo) e com texto legível, só sem a cor da ação.
+  disabledBg: '#647070',
+  disabledFg: '#EEF1EC',
   tabBar: '#111A1B',
   tabActive: '#8EDCD8',
   tabPill: '#173638',

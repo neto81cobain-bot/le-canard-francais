@@ -56,7 +56,7 @@ export function AudioButton({ text, size = 52, slow, autoPlay, color, style }) {
 
   const bg = color || (slow ? 'transparent' : t.ink);
   return (
-    <Tap onPress={run} style={style} scaleTo={0.94} accessibilityLabel={slow ? 'Ouvir devagar' : 'Ouvir'} accessibilityState={{ busy: playing }}>
+    <Tap onPress={run} style={[{ alignItems: 'center' }, style]} scaleTo={0.94} accessibilityLabel={slow ? 'Ouvir devagar' : 'Ouvir'} accessibilityState={{ busy: playing }}>
       {playing && !slow ? (
         <Animated.View
           pointerEvents="none"
@@ -86,15 +86,19 @@ export function AudioButton({ text, size = 52, slow, autoPlay, color, style }) {
       >
         <Icon name={slow ? 'turtle' : 'volume'} size={Math.round(size * 0.46)} color={slow ? t.text2 : color ? t.bg : t.onInk} stroke={2.3} />
       </View>
+      {/* A tartaruga sempre com legenda: ícone sozinho não diz "devagar". */}
+      {slow ? <Text importantForAccessibility="no" accessibilityElementsHidden style={{ fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 15, color: t.text2, textAlign: 'center', marginTop: 2 }}>lento</Text> : null}
     </Tap>
   );
 }
 
-export function AudioPair({ text, size = 52, autoPlay }) {
+// Card de áudio: botão principal grande + tartaruga COM rótulo "lento" (não é ícone solto).
+export function AudioPair({ text, size = 72, autoPlay }) {
+  const s = Math.max(size, 72);
   return (
-    <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
-      <AudioButton text={text} size={size} autoPlay={autoPlay} />
-      <AudioButton text={text} size={size * 0.75} slow />
+    <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center', paddingVertical: 4 }}>
+      <AudioButton text={text} size={s} autoPlay={autoPlay} />
+      <AudioButton text={text} size={Math.round(s * 0.72)} slow />
     </View>
   );
 }

@@ -26,8 +26,6 @@ import { pl } from '../services/plural';
 
 const PRAISE = ['Magnifique !', 'Très bien !', 'Parfait !', 'Bravo !', 'Excellent !', 'Super !', 'Génial !', 'Bien joué !'];
 const COMFORT = ['Pas de panique !', 'Presque !', 'Courage !', 'On continue !', 'Quase lá!'];
-// Exercícios de digitar ficam no topo (o teclado sobe); os outros centralizam.
-const TYPING = ['write', 'listen', 'dictation', 'listenfill', 'conjugate', 'fixerror'];
 const rand = (a) => a[Math.floor(Math.random() * a.length)];
 // Elogio sem repetir na mesma sessão (5.4): baralho embaralhado, refeito só quando acaba.
 function makeDeck(list) {
@@ -124,6 +122,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
   const idxRef = useRef(0);
   const nextPraise = useRef(makeDeck(PRAISE));
   const [reportOpen, setReportOpen] = useState(false);
+  const [sheetH, setSheetH] = useState(300);
   const totalRef = useRef(initial.length);
   idxRef.current = idx;
   totalRef.current = queue.length;
@@ -325,9 +324,10 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
         {!timed && ['listen', 'pairs', 'speak', 'image', 'build', 'dialogue'].includes(ex.type) ? <SpeedChip /> : null}
       </View>
 
-      <ScrollView ref={sv} onScroll={(e) => { svOffset.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={32} contentContainerStyle={{ flexGrow: 1, padding: 20, paddingBottom: (result ? 300 : 112) + insets.bottom + kb }} keyboardShouldPersistTaps="handled">
-        {/* Conteúdo centralizado no espaço livre (fim da "metade vazia"); com teclado aberto fica no topo. */}
-        <Animated.View key={idx} style={[{ flexGrow: 1, justifyContent: kb || TYPING.includes(ex.type) ? 'flex-start' : 'center' }, shakeStyle]}>
+      <ScrollView ref={sv} onScroll={(e) => { svOffset.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={32} contentContainerStyle={{ flexGrow: 1, padding: 20, paddingBottom: (result && !result.flash ? sheetH + 16 : 20 + insets.bottom) + kb }} keyboardShouldPersistTaps="handled">
+        {/* Conteúdo + Verificar são UM bloco ancorado embaixo, a 24 um do outro. O espaço que sobra vai para
+            cima do enunciado, nunca para o meio. Com o painel de resposta aberto, o bloco sobe junto. */}
+        <Animated.View key={idx} style={[{ flexGrow: 1, justifyContent: 'flex-end' }, shakeStyle]}>
           {stats.current.retried.has(idx) && ex.type !== 'speak' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
               <Icon name="refresh" size={14} color={t.text2} />
@@ -343,19 +343,17 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
           <Appear key={'ap' + idx} from={10}>
             <ExerciseBoundary key={'eb' + idx} color={color} onSkip={() => advance()}>{body}</ExerciseBoundary>
           </Appear>
+          {!selfGraded && !timed && !result ? (
+            <Button testID="kb-primary" title="Verificar" disabled={!hasValue(ex, value)} onPress={check} style={{ marginTop: 24 }} />
+          ) : null}
         </Animated.View>
       </ScrollView>
 
       {/* BOTTOM: check button or feedback */}
-      {!selfGraded && !timed && !result ? (
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: kb, padding: 20, paddingBottom: kb ? 12 : 20 + insets.bottom, backgroundColor: t.bg }}>
-          <Button testID="kb-primary" title="Verificar" disabled={!hasValue(ex, value)} onPress={check} />
-        </View>
-      ) : null}
 
       {result && !result.flash ? (
         <Appear from={48} style={{ position: 'absolute', left: 0, right: 0, bottom: kb }}>
-        <View accessibilityLiveRegion="polite" style={{ padding: 20, paddingTop: 24, paddingBottom: kb ? 12 : 20 + insets.bottom, backgroundColor: fbBg, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, gap: 8 }}>
+        <View onLayout={(e) => setSheetH(e.nativeEvent.layout.height)} accessibilityLiveRegion="polite" style={{ padding: 20, paddingTop: 24, paddingBottom: kb ? 12 : 20 + insets.bottom, backgroundColor: fbBg, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, gap: 8 }}>
           {/* FeedbackSheet (cap. 3): pato INTEIRO de 56 ao lado do título, nunca cortado pela borda.
               No erro, o título é a resposta certa; o consolo vira linha pequena acima (5.4). */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>

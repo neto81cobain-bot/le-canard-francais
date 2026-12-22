@@ -77,8 +77,8 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
   // Cor personalizada: escolhe texto branco ou escuro conforme o contraste
   const v = color ? { ...base, fg: readableOn(color, base.fg), ledge: color } : base;
   const bg = color || v.bg;
-  const h = small ? 44 : 48;
-  const off = disabled ? { bg: t.surface2, fg: t.text3 } : null;
+  const h = small ? 44 : 48; // altura MÍNIMA: com fonte do sistema grande o botão cresce, não corta o texto
+  const off = disabled ? { bg: t.disabledBg, fg: t.disabledFg } : null;
   const lift = null; // minimalista: botão chapado, sem sombra colorida embaixo
   return (
     <Tap
@@ -91,7 +91,8 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
       pressedStyle={off ? null : { backgroundColor: v.ledge || bg }}
       style={[
         {
-          height: h,
+          minHeight: h,
+          paddingVertical: 10,
           borderRadius: small ? radius.md : radius.btn,
           backgroundColor: off ? off.bg : bg,
           borderWidth: v.border && !off ? 1.5 : 0,

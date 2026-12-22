@@ -159,7 +159,8 @@ export default function Practice() {
         <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
         </View>
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 140 }}>
+        {/* Intro: texto + Começar num bloco só, ancorado embaixo; o vazio fica acima do título. */}
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20 + insets.bottom }}>
           <Appear>
             <T v="label">Treino</T>
             <T v="h1" style={{ marginTop: 8 }}>{title}</T>
@@ -229,10 +230,8 @@ export default function Practice() {
               ).map((x) => x.l).join('  ·  ')}
             </T>
           </Appear>
+          <Button testID="kb-primary" title="Começar" onPress={() => setPhase('practice')} style={{ marginTop: 24 }} />
         </ScrollView>
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 20, paddingBottom: 20 + insets.bottom, backgroundColor: t.bg }}>
-          <Button testID="kb-primary" title="Começar" onPress={() => setPhase('practice')} />
-        </View>
       </View>
     );
   }

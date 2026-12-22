@@ -23,7 +23,7 @@ export function OptionCard({ label, sub, emoji, icon, selected, status, onPress,
   const border = status === 'ok' ? t.success : status === 'bad' ? t.error : selected ? t.primary : t.border;
   const bg = status === 'ok' ? t.successSoft : status === 'bad' ? t.errorSoft : selected ? t.primarySoft : t.surface;
   return (
-    <Tap testID="kb-opt" onPress={onPress} disabled={disabled} accessibilityLabel={[label, sub, status === 'ok' ? 'certa' : status === 'bad' ? 'errada' : null].filter(Boolean).join(', ')} accessibilityState={{ selected: !!selected, disabled: !!disabled }} style={[{ borderRadius: radius.sm, borderWidth: selected || status ? 2.5 : 1.5, borderBottomWidth: selected || status ? 2.5 : 3, borderColor: selected && !status ? t.ink : border, backgroundColor: bg, paddingVertical: big ? 18 : 16, paddingHorizontal: 16, alignItems: emoji || icon ? 'center' : 'flex-start', justifyContent: 'center', gap: 6 }, style]}>
+    <Tap testID="kb-opt" onPress={onPress} disabled={disabled} accessibilityLabel={[label, sub, status === 'ok' ? 'certa' : status === 'bad' ? 'errada' : null].filter(Boolean).join(', ')} accessibilityState={{ selected: !!selected, disabled: !!disabled }} style={[{ borderRadius: radius.sm, borderWidth: selected || status ? 2.5 : 1.5, borderBottomWidth: selected || status ? 2.5 : 3, borderColor: selected && !status ? t.ink : border, backgroundColor: bg, minHeight: 72, paddingVertical: big ? 18 : 16, paddingHorizontal: 16, alignItems: emoji || icon ? 'center' : 'flex-start', justifyContent: 'center', gap: 6 }, style]}>
       {status ? (
         // Certa/errada também pela forma (marca no canto), não só pela cor (WCAG 1.4.1)
         <View style={{ position: 'absolute', top: 8, right: 8, width: 22, height: 22, borderRadius: 11, backgroundColor: status === 'ok' ? t.btn.success.bg : t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
@@ -49,9 +49,11 @@ function Prompt({ title, children, mood = 'happy' }) {
   return (
     <View style={{ marginBottom: 24 }}>
       {title ? <T v="h3" color={t.text2} style={{ marginBottom: 14 }}>{title}</T> : null}
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
-        <Duck size={68} mood={mood} noBadge={mood === 'happy'} />
-        <View style={{ flex: 1, marginBottom: 14, paddingVertical: 12, paddingHorizontal: 16, borderRadius: radius.lg, borderBottomLeftRadius: radius.xs, backgroundColor: t.surface, ...elevation(t, 1) }}>{children}</View>
+      {/* Pato de 72 centrado no card (não espremido no canto de baixo). */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        {/* A arte do pato ocupa ~3/4 da caixa: 84 dá um pato visível de ~64. */}
+        <View style={{ width: 84, alignItems: 'center' }}><Duck size={84} mood={mood} noBadge={mood === 'happy'} /></View>
+        <View style={{ flex: 1, paddingVertical: 16, paddingHorizontal: 16, borderRadius: radius.lg, borderBottomLeftRadius: radius.xs, backgroundColor: t.surface, ...elevation(t, 1) }}>{children}</View>
       </View>
     </View>
   );
@@ -300,7 +302,7 @@ export function MatchEx({ ex, onComplete }) {
         onPress={() => {
           if (side === 'L') { setSelL(item.id); speak(item.text); } else setSelR(item.id);
         }}
-        style={{ minHeight: 58, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.md, opacity: isDone ? 0.6 : 1, borderColor: isWrong ? t.error : isDone ? t.success : sel ? t.primary : t.border, borderWidth: sel || isWrong || isDone ? 2 : 1.5, backgroundColor: isWrong ? t.errorSoft : isDone ? t.successSoft : sel ? t.primarySoft : t.surface }}
+        style={{ minHeight: 72, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.md, opacity: isDone ? 0.6 : 1, borderColor: isWrong ? t.error : isDone ? t.success : sel ? t.primary : t.border, borderWidth: sel || isWrong || isDone ? 2 : 1.5, backgroundColor: isWrong ? t.errorSoft : isDone ? t.successSoft : sel ? t.primarySoft : t.surface }}
       >
         <Text style={{ fontFamily: side === 'L' ? fonts.displayItalic : fonts.bodyBold, fontSize: 16, lineHeight: 22, color: t.text, textAlign: 'center' }}>{item.text}</Text>
       </Tap>
