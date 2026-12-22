@@ -8,11 +8,13 @@ import Icon from '../../components/Icon';
 import { fx } from '../../services/feedback';
 import { useDesktop } from '../../components/desktop';
 
+// Abas (roadmap Etapa 3): Hoje · Praticar · Falar · Ler · Perfil. O Clube virou seção do Perfil
+// (a rota /liga continua existindo, só não ocupa a barra: aba morta ensina a ignorar a barra inteira).
 const TABS = {
-  index: { label: 'Aprender', icon: 'home' },
+  index: { label: 'Hoje', icon: 'home' },
   praticar: { label: 'Praticar', icon: 'dumbbell' },
   falar: { label: 'Falar', icon: 'mic' },
-  liga: { label: 'Clube', icon: 'trophy' },
+  ler: { label: 'Ler', icon: 'book' },
   perfil: { label: 'Perfil', icon: 'user' },
 };
 
@@ -98,8 +100,9 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" />
       <Tabs.Screen name="praticar" />
       <Tabs.Screen name="falar" />
-      <Tabs.Screen name="liga" />
+      <Tabs.Screen name="ler" />
       <Tabs.Screen name="perfil" />
+      <Tabs.Screen name="liga" />
     </Tabs>
     <StatusShade />
     </View>

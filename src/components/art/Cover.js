@@ -31,7 +31,7 @@ export function themeBg(t, theme) {
 }
 
 // Cartão-capa. width: número (prateleira) ou undefined (grade: ocupa a coluna).
-export function CoverCard({ title, sub, motif, theme, done, locked, onPress, width = 112, label }) {
+export function CoverCard({ title, sub, motif, theme, done, locked, onPress, width = 136, label }) {
   const t = useTheme();
   return (
     <Pressable
@@ -39,16 +39,18 @@ export function CoverCard({ title, sub, motif, theme, done, locked, onPress, wid
       accessibilityRole="button"
       accessibilityLabel={label || [title, sub, done ? 'concluída' : null, locked ? 'bloqueada' : null].filter(Boolean).join(', ')}
       style={({ pressed }) => [{ width, flex: width ? undefined : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
-      <View style={{ aspectRatio: 1, borderRadius: radius.md + 2, backgroundColor: themeBg(t, theme), alignItems: 'center', justifyContent: 'center' }}>
-        <Art motif={motif} theme={theme} size={76} dim={locked} />
+      {/* 5.8/6.2: no escuro a capa vira "versão noturna" — fundo de superfície com moldura, sem o pastel
+          claro que gritava em grade. No claro mantém o tom do tema. 4:3, raio 16, título fora da imagem. */}
+      <View style={{ aspectRatio: 4 / 3, borderRadius: radius.lg, backgroundColor: t.mode === 'dark' ? t.surface2 : themeBg(t, theme), borderWidth: t.mode === 'dark' ? 1 : 0, borderColor: t.hairline, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+        <Art motif={motif} theme={theme} size={64} dim={locked} />
         {done || locked ? (
           <View style={{ position: 'absolute', top: 6, right: 6, width: 20, height: 20, borderRadius: 10, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={locked ? 'lock' : 'check'} size={11} color={locked ? t.text3 : t.successText} stroke={2.8} />
           </View>
         ) : null}
       </View>
-      <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 17, color: locked ? t.text2 : t.text, marginTop: 6 }}>{title}</Text>
-      {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.body, fontSize: 11, lineHeight: 15, color: t.text3 }, tnum]}>{sub}</Text> : null}
+      <Text numberOfLines={2} accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displaySemi, fontSize: 16, lineHeight: 20, color: locked ? t.text2 : t.text, marginTop: 6 }}>{title}</Text>
+      {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: t.text2 }, tnum]}>{sub}</Text> : null}
     </Pressable>
   );
 }
@@ -68,7 +70,7 @@ export function Shelf({ title, count, onSeeAll, children, style, bleed = 20 }) {
           </Pressable>
         ) : null}
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={124} snapToAlignment="start"
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={148} snapToAlignment="start"
         style={{ marginHorizontal: -bleed }} contentContainerStyle={{ paddingHorizontal: bleed, gap: 12 }}>
         {children}
       </ScrollView>

@@ -14,6 +14,7 @@ import { userLevel } from '../content/levels';
 import { Shelf, ItemCard } from '../components/art/Cover';
 import { itemsOf, shelvesByTheme, shelvesByTier, readNext } from '../components/art/collections';
 import { SongSheet } from '../components/SongList';
+import Icon from '../components/Icon';
 import { pl } from '../services/plural';
 
 const TABS = [
@@ -23,7 +24,7 @@ const TABS = [
   ['music', 'Música'],
 ];
 
-export default function Library() {
+export default function Library({ asTab }) {
   const { tab: tabParam } = useLocalSearchParams();
   const { state } = useStore();
   const t = useTheme();
@@ -31,6 +32,7 @@ export default function Library() {
   const [song, setSong] = useState(null);
   const [level, setLevel] = useState('all'); // filtro CEFR
   const all = itemsOf(tab, state, setSong);
+  const counts = Object.fromEntries(TABS.map(([id]) => [id, id === tab ? all.length : itemsOf(id, state, setSong).length]));
   const levels = [...new Set(all.map((i) => i.level).filter(Boolean))].sort();
   const items = level === 'all' ? all : all.filter((i) => i.level === level);
   const shelves = tab === 'music' ? shelvesByTier(items) : shelvesByTheme(items);
@@ -42,16 +44,24 @@ export default function Library() {
   const seeAll = (shelf) => router.push({ pathname: '/colecao', params: { kind: tab, shelf } });
 
   return (
-    <Screen title="Biblioteca">
-      <T v="small" style={{ marginBottom: 12 }}>{`Seu nível: ${userLevel(state)}. ${storiesRead(state)} de ${pl(STORY_LIST.length, 'história', 'histórias')} lidas. Você pode espiar um nível acima.`}</T>
+    <Screen title={asTab ? 'Ler' : 'Biblioteca'} back={!asTab}>
+      {/* 5.8: progresso de leitura em barra fina + o humor de "espiar um nível acima". */}
+      <View style={{ marginBottom: 16, gap: 6 }}>
+        <T v="small">{`Seu nível: ${userLevel(state)} · ${storiesRead(state)} de ${pl(STORY_LIST.length, 'história lida', 'histórias lidas')}`}</T>
+        <View style={{ height: 6, borderRadius: 3, backgroundColor: t.progressTrack, overflow: 'hidden' }}>
+          <View style={{ width: `${Math.round((storiesRead(state) / Math.max(1, STORY_LIST.length)) * 100)}%`, height: 6, backgroundColor: t.primary }} />
+        </View>
+        <T v="caption" color={t.text3}>Pode espiar um nível acima: o Canard não conta pra ninguém.</T>
+      </View>
       {/* Abas em texto com sublinhado (padrão da plataforma) */}
-      <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 20, borderBottomWidth: 1, borderBottomColor: t.border }}>
+      {/* Abas com sublinhado menta e contagem (5.8); rolam se a fonte estiver grande. */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" style={{ flexGrow: 0, borderBottomWidth: 1, borderBottomColor: t.border }} contentContainerStyle={{ gap: 20 }}>
         {TABS.map(([id, l]) => (
-          <Tap key={id} onPress={() => setTab(id)} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} style={{ minHeight: 44, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: tab === id ? t.ink : 'transparent', marginBottom: -1 }}>
-            <Text style={{ fontFamily: tab === id ? fonts.bodyBold : fonts.bodySemi, fontSize: 15, color: tab === id ? t.text : t.text3 }}>{l}</Text>
+          <Tap key={id} onPress={() => setTab(id)} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} style={{ minHeight: 44, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: tab === id ? t.primary : 'transparent', marginBottom: -1 }}>
+            <Text style={{ fontFamily: tab === id ? fonts.bodyBold : fonts.bodySemi, fontSize: 15, color: tab === id ? t.text : t.text3 }}>{l} <Text style={{ color: t.text3 }}>{counts[id]}</Text></Text>
           </Tap>
         ))}
-      </View>
+      </ScrollView>
 
       {week ? (
         <View style={{ marginTop: 24, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
@@ -69,8 +79,9 @@ export default function Library() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 20, marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: space(2) }}>
           {['all', ...levels].map((l) => (
             <Pressable key={l} onPress={() => setLevel(l)} accessibilityRole="button" accessibilityState={{ selected: level === l }} accessibilityLabel={l === 'all' ? 'Todos os níveis' : `Nível ${l}`}
-              style={{ minHeight: 40, minWidth: 48, paddingHorizontal: space(4), borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: level === l ? t.primary : t.surface2 }}>
-              <Text style={[type.label, { color: level === l ? t.onPrimary : t.text2 }]}>{l === 'all' ? 'Todos' : l}</Text>
+              style={{ minHeight: 40, minWidth: 48, paddingHorizontal: space(4), borderRadius: radius.full, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: level === l ? t.primarySoft : t.surface, borderWidth: level === l ? 2 : 1, borderColor: level === l ? t.primary : t.border }}>
+              {level === l ? <Icon name="check" size={14} color={t.primary} stroke={2.6} /> : null}
+              <Text style={[type.label, { color: level === l ? t.primary : t.text2 }]}>{l === 'all' ? 'Todos' : l}</Text>
             </Pressable>
           ))}
         </ScrollView>

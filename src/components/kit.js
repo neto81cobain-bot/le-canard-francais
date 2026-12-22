@@ -221,18 +221,25 @@ export function DailyGoalRingCard({ xp = 0, goal = 20, streak = 0, streakToday =
 // ─── IllustrationListRow ──────────────────────────────────
 // Linha de lista com ilustração de 56 à esquerda, título + apoio, e o estado à direita (seta, feito, bloqueado).
 // Altura mínima 72: cabe o dedo e duas linhas de texto em fonte 200% sem cortar.
-export function IllustrationListRow({ art, title, subtitle, status = 'go', onPress, style }) {
+export function IllustrationListRow({ art, title, subtitle, status = 'go', badge, onPress, style }) {
   const t = useTheme();
   const large = useLargeText();
   const right = { go: ['chevron', t.text3, null], done: ['check', t.successText, 'concluída'], locked: ['lock', t.text3, 'bloqueada'], current: ['play', t.accentText, 'atual'] }[status] || ['chevron', t.text3, null];
   return (
-    <Pressable disabled={!onPress || status === 'locked'} onPress={(e) => { fx.tap(); onPress && onPress(e); }} accessibilityRole="button" accessibilityLabel={[title, subtitle, right[2]].filter(Boolean).join(', ')} accessibilityState={{ disabled: status === 'locked' }}
+    // Bloqueada continua tocável: o toque explica o motivo do cadeado (5.5), quem chama decide o texto.
+    <Pressable disabled={!onPress} onPress={(e) => { fx.tap(); onPress && onPress(e); }} accessibilityRole="button" accessibilityLabel={[title, subtitle, right[2], badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} accessibilityState={{ disabled: status === 'locked' }}
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space(4), minHeight: 72, paddingVertical: space(2), paddingHorizontal: space(1), borderRadius: radius.md, backgroundColor: pressed ? t.pressed : 'transparent', opacity: status === 'locked' ? 0.6 : 1 }, style]}>
       {!large ? <View style={{ width: 56, height: 56, borderRadius: radius.md, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{art}</View> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={2} style={[type.cardTitle, { color: t.text }]}>{title}</Text>
         {subtitle ? <Text numberOfLines={2} style={[type.small, { color: t.text2 }]}>{subtitle}</Text> : null}
       </View>
+      {badge ? (
+        // Contagem em rosa só onde pede ação (5.6).
+        <View style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 12, color: t.btn.error.fg }, tnum]}>{badge > 99 ? '99+' : badge}</Text>
+        </View>
+      ) : null}
       <Icon name={right[0]} size={20} color={right[1]} stroke={2.4} />
     </Pressable>
   );

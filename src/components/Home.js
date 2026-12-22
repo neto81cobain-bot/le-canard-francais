@@ -123,12 +123,19 @@ export function nextMilestone(state) {
   const cur = state.streak?.count || 0;
   const read = Object.keys(state.stories || {}).filter((k) => /^s\d/.test(k)).length;
   const medals = Object.keys(state.medals || {}).length;
+  // 6.5: o primeiro marco cabe na primeira semana — terminar a Unidade 1 — antes dos marcos distantes.
+  const u1 = UNITS[0];
+  const u1done = (state.unlockedUnit || 1) > 1;
+  const u1lessons = u1 ? u1.lessons.filter((l) => state.lessons?.[l.id]?.done).length : 0;
+  if (!u1done && u1) {
+    return { icon: 'trophy', emoji: '🎯', title: 'Terminar a Unidade 1', sub: `${u1lessons} de ${pl(u1.lessons.length, 'lição', 'lições')} · depois o teste da unidade`, v: u1lessons, max: u1.lessons.length };
+  }
   const cands = [
     cur < 7 && { icon: 'moon', emoji: '🌙', title: 'Cenário Noite estrelada', sub: `Faltam ${pl(7 - cur, 'dia', 'dias')} de ofensiva`, v: cur, max: 7, show: s < 7 },
     cur < 30 && { icon: 'star', emoji: '👑', title: 'Coroa exclusiva', sub: `Faltam ${pl(30 - cur, 'dia', 'dias')} de ofensiva`, v: cur, max: 30, show: s < 30 && cur >= 7 },
     read < 10 && { icon: 'eye', emoji: '🧐', title: 'Monóculo exclusivo', sub: `Leia mais ${pl(10 - read, 'história', 'histórias')}`, v: read, max: 10, show: true },
     medals < 1 && { icon: 'medal', emoji: '🥇', title: 'Medalha de ouro', sub: 'Complete um desafio semanal', v: 0, max: 1, show: true },
-    (state.unlockedUnit || 1) < 10 && { icon: 'trophy', emoji: '🎓', title: 'Capelo do B1', sub: `Chegue à unidade 10 (faltam ${10 - (state.unlockedUnit || 1)})`, v: state.unlockedUnit || 1, max: 10, show: true },
+    (state.unlockedUnit || 1) < 10 && { icon: 'trophy', emoji: '🎓', title: 'Capelo do B1 (o chapéu de formatura do pato)', sub: `Chegue à unidade 10 (faltam ${10 - (state.unlockedUnit || 1)})`, v: state.unlockedUnit || 1, max: 10, show: true },
   ].filter((c) => c && c.show);
   if (!cands.length) return null;
   return cands.sort((a, b) => b.v / b.max - a.v / a.max)[0];
