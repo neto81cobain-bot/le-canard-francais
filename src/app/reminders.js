@@ -85,7 +85,7 @@ export default function Reminders() {
                 <T v="bodyBold">{r.label || kind.label}</T>
                 <T v="small" numberOfLines={2}>{daysLabel(r.days)}{r.kind === 'custom' && r.text ? ` · “${r.text}”` : ''}</T>
               </View>
-              <Switch value={!!r.enabled} onValueChange={(v) => save(list.map((x) => (x.id === r.id ? { ...x, enabled: v } : x)))} trackColor={{ true: t.primary }} />
+              <Switch value={!!r.enabled} onValueChange={(v) => save(list.map((x) => (x.id === r.id ? { ...x, enabled: v } : x)))} trackColor={{ true: t.accent }} />
             </Pressable>
           );
         })}
@@ -97,7 +97,7 @@ export default function Reminders() {
           <T v="bodyBold">Último lembrete · 23h</T>
           <T v="small">Às 23h, se você ainda não estudou hoje, chega um convite calmo para uma rodada curta.</T>
         </View>
-        <Switch value={state.settings.worriedPing !== false} onValueChange={(v) => actions.setSettings({ worriedPing: v })} trackColor={{ true: t.ink }} />
+        <Switch value={state.settings.worriedPing !== false} onValueChange={(v) => actions.setSettings({ worriedPing: v })} trackColor={{ true: t.accent }} />
       </View>
 
       <Button title="Novo lembrete" icon="plus" style={{ marginTop: 16 }} onPress={openNew} />
