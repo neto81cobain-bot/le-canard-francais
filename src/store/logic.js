@@ -324,7 +324,7 @@ export function chestReward(seedStr) {
 // slot = where it goes on the duck (drawn in components/duckArt.js; held/ground are emoji).
 // unlock = can't be bought: it is earned (test receives the whole state).
 export const SHOP = [
-  { id: 'freeze', title: 'Croissant de reserva', desc: 'Protege sua ofensiva num dia sem estudo', price: 60, emoji: '🥐', kind: 'freeze' },
+  { id: 'freeze', title: 'Croissant de reserva', desc: 'Protege sua ofensiva num dia sem estudo', price: 40, emoji: '🥐', kind: 'freeze' },
   // the classic Parisian look
   { id: 'boina', title: 'Boina francesa', desc: 'O clássico de Paris', price: 60, emoji: '🎨', icon: 'boina', kind: 'outfit', slot: 'head' },
   { id: 'mustache', title: 'Bigode de mosqueteiro', desc: 'Très distingué', price: 40, emoji: '🥸', icon: 'mustache', kind: 'outfit', slot: 'face' },
@@ -337,7 +337,7 @@ export const SHOP = [
   { id: 'grad', title: 'Capelo', desc: 'Exclusivo de quem chega ao B1', price: 0, emoji: '🎓', kind: 'outfit', slot: 'head', unlock: { label: 'Libere a unidade 10 (B1)', test: (s) => (s.unlockedUnit || 1) >= 10 } },
   { id: 'crown', title: 'Coroa', desc: 'Roi des canards', price: 0, emoji: '👑', kind: 'outfit', slot: 'head', unlock: { label: 'Chegue a 30 dias de streak', test: (s) => (s.streak?.best || 0) >= 30 } },
   // eyes
-  { id: 'glasses', title: 'Óculos de sol', desc: 'Estilo Riviera', price: 150, emoji: '🕶️', kind: 'outfit', slot: 'eyes' },
+  { id: 'glasses', title: 'Óculos de sol', desc: 'A marca do Canard: já é seu, é só usar', price: 0, own: true, emoji: '🕶️', kind: 'outfit', slot: 'eyes' },
   { id: 'specs', title: 'Óculos de leitura', desc: 'Para ler Victor Hugo', price: 120, emoji: '👓', kind: 'outfit', slot: 'eyes' },
   { id: 'monocle', title: 'Monóculo', desc: 'Exclusivo dos leitores', price: 0, emoji: '🧐', icon: 'monocle', kind: 'outfit', slot: 'eyes', unlock: { label: 'Leia 10 histórias', test: (s) => Object.keys(s.stories || {}).filter((k) => /^s\d/.test(k)).length >= 10 } },
   // neck
@@ -370,7 +370,9 @@ export const SHOP = [
   { id: 'noite', title: 'Noite estrelada', desc: 'Exclusivo de quem não falha', price: 0, emoji: '🌙', icon: 'scene', kind: 'outfit', slot: 'scene', unlock: { label: 'Chegue a 7 dias de streak', test: (s) => (s.streak?.best || 0) >= 7 } },
   { id: 'theme_dark', title: 'Tema noturno', desc: 'Já incluso! Ative em Aparência', price: 0, emoji: '🌙', kind: 'info' },
 ];
-export const isOwned = (s, item) => !!item && ((s.inventory?.owned || []).includes(item.id) || (item.unlock ? !!item.unlock.test(s) : false));
+// 6.7: o primeiro item custa menos que o saldo inicial (croissant 40 < 50); os óculos de sol são identidade do
+// pato: já vêm seus (own), nunca vendidos.
+export const isOwned = (s, item) => !!item && (!!item.own || (s.inventory?.owned || []).includes(item.id) || (item.unlock ? !!item.unlock.test(s) : false));
 export const SLOT_NAMES = { head: 'Chapéus', eyes: 'Óculos', face: 'Rosto', neck: 'Pescoço', held: 'Na asa', ground: 'Ao lado', scene: 'Cenários' };
 export const SLOT_ORDER = ['head', 'eyes', 'face', 'neck', 'held', 'ground', 'scene'];
 // what the duck is wearing: { head: id, eyes: id, ... } (older saves had one "equipped" id)
