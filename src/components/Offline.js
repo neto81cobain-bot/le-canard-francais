@@ -4,7 +4,7 @@ import { View, Text, Animated, Easing, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useSegments } from 'expo-router';
 import { useFocusMode } from './desktop';
-import { useTheme, fonts, radius, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation, fs } from '../theme';
 import Icon from './Icon';
 import { T, Button } from './ui';
 import Duck from './Duck';
@@ -53,7 +53,7 @@ export function OfflineCard({ title = 'Sem internet por aqui', text, note, style
         </Animated.View>
       </View>
       <View style={{ padding: 18, gap: 10 }}>
-        <Text style={{ fontFamily: fonts.display, fontSize: 20, color: t.text, textAlign: 'center' }}>{title}</Text>
+        <Text style={{ fontFamily: fonts.display, fontSize: fs.lg, color: t.text, textAlign: 'center' }}>{title}</Text>
         {text ? <T v="body" center color={t.text2}>{text}</T> : null}
         {note ? (
           <View style={{ flexDirection: 'row', gap: 8, paddingLeft: 12, paddingVertical: 2, borderLeftWidth: 2, borderLeftColor: t.text }}>
@@ -68,7 +68,7 @@ export function OfflineCard({ title = 'Sem internet por aqui', text, note, style
               {WORKS.map(([e, l, to]) => (
                 <Pressable key={l} onPress={() => router.push(to)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: t.successSoft }}>
                   <Icon name={e} size={15} color={t.success} />
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: t.success }}>{l}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.meta, lineHeight: 18, color: t.success }}>{l}</Text>
                 </Pressable>
               ))}
             </View>
@@ -104,9 +104,9 @@ export function OfflineBanner() {
   const off = show === 'off';
   return (
     <Animated.View pointerEvents="box-none" style={{ position: 'absolute', bottom: insets.bottom + (inTabs ? 84 : 16), left: 0, right: 0, alignItems: 'center', transform: [{ translateY: y }], zIndex: 50, elevation: 50 }}>
-      <Pressable onPress={() => off && checkOnline({ force: true })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, minHeight: 36, backgroundColor: off ? (t.mode === 'dark' ? t.surface3 : t.text) : t.btn.success.bg, ...elevation(t, 2), borderWidth: 0 }}>
+      <Pressable onPress={() => off && checkOnline({ force: true })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, minHeight: 36, backgroundColor: off ? (t.mode === 'dark' ? t.surface3 : t.text) : t.btn.success.bg, ...elevation(t, 2), borderWidth: 0 }}>
         <Icon name={off ? 'cloudOff' : 'cloud'} size={16} color={off ? (t.mode === 'dark' ? t.text : t.bg) : t.btn.success.fg} stroke={2.2} />
-        <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: off ? (t.mode === 'dark' ? t.text : t.bg) : t.btn.success.fg }}>{off ? 'Sem internet · seu progresso está salvo' : 'De volta online!'}</Text>
+        <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.meta, color: off ? (t.mode === 'dark' ? t.text : t.bg) : t.btn.success.fg }}>{off ? 'Sem internet · seu progresso está salvo' : 'De volta online!'}</Text>
       </Pressable>
     </Animated.View>
   );

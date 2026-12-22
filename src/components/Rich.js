@@ -1,12 +1,11 @@
 import React from 'react';
 import { Text, View, Pressable } from 'react-native';
-import { useTheme, fonts, radius, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation, ART, fs } from '../theme';
 import { T } from './ui';
 import Icon from './Icon';
 import { AudioButton, Appear } from './extras';
 import { speak } from '../services/speech';
 import Duck from './Duck';
-import { ART } from '../theme';
 
 // Renders lesson text: *francês em itálico* (tocável) and **negrito**.
 export function Rich({ text, style, size = 16 }) {
@@ -82,7 +81,7 @@ export function TeachCard({ card, color }) {
               <View style={{ ...elevation(t, 1), flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 12 }}>
                 <AudioButton text={e.fr} size={42} />
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontFamily: fonts.displayItalic, fontSize: 18, color: t.text }}>{e.fr}</Text>
+                  <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.read, color: t.text }}>{e.fr}</Text>
                   <T v="small">{e.pt}</T>
                 </View>
               </View>
@@ -93,8 +92,9 @@ export function TeachCard({ card, color }) {
       {card.tip ? (
         <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
           <Duck mood="teach" size={70} />
-          <View style={{ flex: 1, backgroundColor: t.mode === 'dark' ? t.surface2 : color.soft, borderRadius: 18, borderBottomLeftRadius: 4, padding: 14 }}>
-            <Text style={{ fontFamily: fonts.bodyHeavy, color: t.mode === 'dark' ? t.gold : color.dark, fontSize: 13, marginBottom: 4 }}>Dica do Canard</Text>
+          {/* 5.2: "Dica do Canard" em superfície elevada com borda esquerda laranja de 3 (laranja como destaque, não ação). */}
+          <View style={{ flex: 1, backgroundColor: t.surface2, borderRadius: radius.md, borderLeftWidth: 3, borderLeftColor: t.accent, padding: 14 }}>
+            <Text style={{ fontFamily: fonts.bodyHeavy, color: t.accentText, fontSize: fs.meta, marginBottom: 4 }}>Dica do Canard</Text>
             <Rich text={card.tip} size={15} />
           </View>
         </View>

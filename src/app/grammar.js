@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useTheme, fonts, radius, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation, fs } from '../theme';
 import { T, Screen, Chip, Button } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck from '../components/Duck';
@@ -47,16 +47,16 @@ export default function Grammar() {
                 <View style={{ paddingHorizontal: 14, paddingBottom: 14, gap: 10 }}>
                   <T v="body" color={t.text}>{g.rule}</T>
                   {g.rows?.length ? (
-                    <View style={{ borderRadius: 12, borderWidth: 1, borderColor: t.border, overflow: 'hidden' }}>
+                    <View style={{ borderRadius: radius.md, borderWidth: 1, borderColor: t.border, overflow: 'hidden' }}>
                       {g.head ? (
                         <View style={{ flexDirection: 'row', backgroundColor: t.surface2 }}>
-                          {g.head.map((h, i) => <Text key={i} style={{ flex: i === 0 ? 1.1 : 1, padding: 8, fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.text2 }}>{h}</Text>)}
+                          {g.head.map((h, i) => <Text key={i} style={{ flex: i === 0 ? 1.1 : 1, padding: 8, fontFamily: fonts.bodyHeavy, fontSize: fs.xs, color: t.text2 }}>{h}</Text>)}
                         </View>
                       ) : null}
                       {g.rows.map((r, i) => (
                         <View key={i} style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: t.border }}>
                           {r.map((c, j) => (
-                            <Text key={j} onPress={j > 0 ? () => speak(c) : undefined} style={{ flex: j === 0 ? 1.1 : 1, padding: 8, fontFamily: j === 0 ? fonts.bodySemi : fonts.bodyBold, fontSize: 14, color: j === 0 ? t.text2 : t.text }}>{c}</Text>
+                            <Text key={j} onPress={j > 0 ? () => speak(c) : undefined} style={{ flex: j === 0 ? 1.1 : 1, padding: 8, fontFamily: j === 0 ? fonts.bodySemi : fonts.bodyBold, fontSize: fs.sm, color: j === 0 ? t.text2 : t.text }}>{c}</Text>
                           ))}
                         </View>
                       ))}
@@ -65,7 +65,7 @@ export default function Grammar() {
                   {g.ex.map((e) => {
                     const [fr, pt] = e.split('|');
                     return (
-                      <View key={e} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 8, borderRadius: 12, backgroundColor: t.bg }}>
+                      <View key={e} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 8, borderRadius: radius.md, backgroundColor: t.bg }}>
                         <AudioButton text={fr.replace(/\(.*?\)/g, '')} size={32} />
                         <View style={{ flex: 1 }}>
                           <T v="bodyBold">{fr}</T>

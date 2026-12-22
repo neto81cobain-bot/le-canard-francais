@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Animated, Easing, Dimensions, Text, Pressable } from 'react-native';
 import { FrenchDiacriticBar } from './kit';
-import { useTheme, fonts, motion, radius, ART } from '../theme';
+import { useTheme, fonts, motion, radius, ART, fs } from '../theme';
 import Icon from './Icon';
 import { Tap } from './ui';
 import { speak, setSpeechRate } from '../services/speech';
@@ -24,7 +24,7 @@ export function SpeedChip({ style }) {
   return (
     <Pressable onPress={next} hitSlop={8} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 32, paddingHorizontal: 10, borderRadius: radius.pill, borderWidth: 1, borderColor: t.borderStrong, backgroundColor: pressed ? t.surface2 : 'transparent' }, style]} accessibilityRole="button" accessibilityLabel={`Velocidade do áudio, ${SPEEDS[i][1]}. Tocar para mudar`}>
       <Icon name={cur < 0.8 ? 'turtle' : 'volume'} size={14} color={t.text2} />
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.text2, fontVariant: ['tabular-nums'] }}>{SPEEDS[i][1]}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.meta, color: t.text2, fontVariant: ['tabular-nums'] }}>{SPEEDS[i][1]}</Text>
     </Pressable>
   );
 }
@@ -87,7 +87,7 @@ export function AudioButton({ text, size = 52, slow, autoPlay, color, style }) {
         <Icon name={slow ? 'turtle' : 'volume'} size={Math.round(size * 0.46)} color={slow ? t.text2 : color ? t.bg : t.onInk} stroke={2.3} />
       </View>
       {/* A tartaruga sempre com legenda: ícone sozinho não diz "devagar". */}
-      {slow ? <Text importantForAccessibility="no" accessibilityElementsHidden style={{ fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 15, color: t.text2, textAlign: 'center', marginTop: 2 }}>lento</Text> : null}
+      {slow ? <Text importantForAccessibility="no" accessibilityElementsHidden style={{ fontFamily: fonts.bodySemi, fontSize: fs.xs, lineHeight: 15, color: t.text2, textAlign: 'center', marginTop: 2 }}>lento</Text> : null}
     </Tap>
   );
 }
@@ -123,7 +123,7 @@ export function SpeakableText({ text, style, color, gloss }) {
   };
   return (
     <View>
-      <Text accessibilityLanguage="fr-FR" style={[{ fontFamily: fonts.displayItalic, fontSize: 22, lineHeight: 31, color: color || t.text }, style]}>
+      <Text accessibilityLanguage="fr-FR" style={[{ fontFamily: fonts.displayItalic, fontSize: fs.opt, lineHeight: 31, color: color || t.text }, style]}>
         {parts.map((p, i) =>
           /\s+/.test(p) ? p : (
             <Text key={i} onPress={() => tap(p, i)} suppressHighlighting style={tip?.i === i ? { textDecorationLine: 'underline' } : null}>
@@ -134,8 +134,8 @@ export function SpeakableText({ text, style, color, gloss }) {
       </Text>
       {tip ? (
         <View style={{ alignSelf: 'flex-start', flexDirection: 'row', gap: 6, marginTop: 6, paddingVertical: 4, borderLeftWidth: 2, borderLeftColor: t.text, paddingLeft: 10 }}>
-          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: t.text }}>{tip.w}</Text>
-          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text2 }}>= {tip.g}</Text>
+          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.meta, color: t.text }}>{tip.w}</Text>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.text2 }}>= {tip.g}</Text>
         </View>
       ) : null}
     </View>

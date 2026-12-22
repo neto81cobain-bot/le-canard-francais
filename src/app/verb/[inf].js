@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useTheme, fonts, radius } from '../../theme';
+import { useTheme, fonts, radius, fs } from '../../theme';
 import { Screen, T, Button, Chip } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { AudioButton, Appear } from '../../components/extras';
@@ -24,7 +24,7 @@ export default function VerbScreen() {
       <View style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 36, lineHeight: 44, color: t.text }}>{v.inf}</Text>
+            <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.hero, lineHeight: 44, color: t.text }}>{v.inf}</Text>
             <T v="bodyBold" color={t.text2}>{v.pt}</T>
           </View>
           <AudioButton text={v.inf} size={52} />
@@ -46,7 +46,7 @@ export default function VerbScreen() {
       </ScrollView>
 
       <View style={{ marginTop: 14, gap: 4 }}>
-        <T v="h3">{info.name} <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: t.text3 }}>· {info.pt} · {info.level}</Text></T>
+        <T v="h3">{info.name} <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.sm, color: t.text3 }}>· {info.pt} · {info.level}</Text></T>
         <Rich text={info.desc} size={15} />
       </View>
 
@@ -55,8 +55,8 @@ export default function VerbScreen() {
           {table.map((c, i) => (
             <Appear key={tense + i} delay={i * 40} from={6}>
               <Pressable onPress={() => speak(c.full.replace(/ !$/, ''))} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 13, paddingHorizontal: 14, gap: 10, backgroundColor: i % 2 ? t.surface : t.surface2 }}>
-                <Text style={{ width: 110, fontFamily: fonts.displayItalic, fontSize: 15, color: t.text2 }}>{c.subject}</Text>
-                <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: t.text }}>{c.form}</Text>
+                <Text style={{ width: 110, fontFamily: fonts.displayItalic, fontSize: fs.md, color: t.text2 }}>{c.subject}</Text>
+                <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: fs.fr, lineHeight: 22, color: t.text }}>{c.form}</Text>
                 <Icon name="volume" size={16} color={t.text3} />
               </Pressable>
             </Appear>

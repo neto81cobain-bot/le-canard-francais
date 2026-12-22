@@ -1,17 +1,18 @@
 // Conversa guiada: o Canard fala, você escreve a resposta em francês (dica em português).
 // Correção offline contra as respostas-modelo; ao fim, XP e melhor nota.
 import { useMemo, useRef, useState, useEffect } from 'react';
-import { View, Text, TextInput, ScrollView, Pressable } from 'react-native';
+import { View, Text, TextInput, ScrollView, Pressable, Keyboard } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, elevation } from '../../theme';
+import { useTheme, fonts, radius, elevation, fs } from '../../theme';
 import { T, Button, Header } from '../../components/ui';
 import Duck from '../../components/Duck';
 import Icon from '../../components/Icon';
 import { AudioButton, AccentBar, SpeakableText } from '../../components/extras';
 import { FRENCH_INPUT, useCursorInsert } from '../../components/kit';
 import { KeyboardAwareView } from '../../components/keyboard';
+import { SegmentedProgress } from '../../components/Paris';
 import { GUIDED } from '../../content/guided';
 import { checkSentence, compareWords } from '../../engine/exercises';
 import { speak } from '../../services/speech';
@@ -39,6 +40,11 @@ export default function GuidedConversation() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const scroll = useRef(null);
+  // 7.6: com o teclado aberto, a última fala do personagem, a instrução e o campo continuam à vista.
+  useEffect(() => {
+    const sub = Keyboard.addListener('keyboardDidShow', () => setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50));
+    return () => sub.remove();
+  }, []);
   const started = useRef(Date.now());
   const inputRef = useRef(null);
   const [turn, setTurn] = useState(0);
@@ -99,10 +105,9 @@ export default function GuidedConversation() {
     <KeyboardAwareView style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
       <Header title={g.title} />
       <View style={{ marginHorizontal: 20, marginBottom: 6, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: t.surface2, overflow: 'hidden' }}>
-          <View style={{ width: `${((turn + (done ? 1 : 0)) / g.turns.length) * 100}%`, height: 8, backgroundColor: t.primary }} />
-        </View>
-        <T v="caption">{Math.min(turn + 1, g.turns.length)}/{g.turns.length}</T>
+        {/* 7.6: o mesmo progresso segmentado da lição, com o total sempre visível. */}
+        <SegmentedProgress value={(turn + (done ? 1 : 0)) / g.turns.length} count={g.turns.length} style={{ flex: 1 }} />
+        <T v="caption">{Math.min(turn + 1, g.turns.length)} de {g.turns.length}</T>
       </View>
       <ScrollView ref={scroll} contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: 30 }} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })} keyboardShouldPersistTaps="handled">
         <View style={{ backgroundColor: t.surface2, borderRadius: radius.md, padding: 10 }}>
@@ -113,13 +118,13 @@ export default function GuidedConversation() {
             <View key={i} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
               <Duck head size={38} noBadge />
               <View style={{ ...elevation(t, 1), maxWidth: '82%', backgroundColor: t.surface, borderRadius: 18, borderBottomLeftRadius: 4, padding: 12, borderWidth: 1, borderColor: t.border, gap: 6 }}>
-                <SpeakableText text={m.fr} style={{ fontSize: 17, lineHeight: 24 }} />
-                {showPt[i] ? <Text style={{ fontFamily: fonts.bodySemi, color: t.text2, fontSize: 14 }}>{m.pt}</Text> : null}
+                <SpeakableText text={m.fr} style={{ fontSize: fs.fr, lineHeight: 24 }} />
+                {showPt[i] ? <Text style={{ fontFamily: fonts.bodySemi, color: t.text2, fontSize: fs.sm }}>{m.pt}</Text> : null}
                 <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
                   <Pressable onPress={() => speak(m.fr)} hitSlop={13} accessibilityRole="button" accessibilityLabel="Ouvir"><Icon name="volume" size={18} color={t.text2} /></Pressable>
                   <Pressable onPress={() => speak(m.fr, { slow: true })} hitSlop={13} accessibilityRole="button" accessibilityLabel="Ouvir devagar"><Icon name="turtle" size={18} color={t.text3} /></Pressable>
                   <Pressable onPress={() => setShowPt({ ...showPt, [i]: !showPt[i] })} hitSlop={12} accessibilityRole="button" accessibilityState={{ expanded: !!showPt[i] }}>
-                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.link }}>{showPt[i] ? 'Ocultar' : 'Traduzir'}</Text>
+                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.link }}>{showPt[i] ? 'Ocultar' : 'Traduzir'}</Text>
                   </Pressable>
                 </View>
               </View>
@@ -127,7 +132,7 @@ export default function GuidedConversation() {
           ) : (
             <View key={i} style={{ alignSelf: 'flex-end', maxWidth: '82%', gap: 4 }}>
               <View style={{ backgroundColor: m.ok ? t.hero : t.surface2, borderRadius: 18, borderBottomRightRadius: 4, padding: 12 }}>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: m.ok ? t.heroText : t.text }}>{m.fr}</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: m.ok ? t.heroText : t.text }}>{m.fr}</Text>
               </View>
               {m.model ? <T v="caption" style={{ textAlign: 'right' }}>Outra forma: {m.model}</T> : null}
             </View>
@@ -150,19 +155,19 @@ export default function GuidedConversation() {
           </View>
         ) : res ? (
           <View style={{ gap: 8 }}>
-            <View style={{ backgroundColor: res.ok ? t.successSoft : t.errorSoft, borderRadius: 14, padding: 12, gap: 6 }}>
+            <View style={{ backgroundColor: res.ok ? t.successSoft : t.errorSoft, borderRadius: radius.md, padding: 12, gap: 6 }}>
               <T v="bodyBold" color={res.ok ? t.success : t.error}>{res.ok ? (res.note ? 'Quase perfeito!' : 'Perfeito!') : res.revealed ? 'Uma resposta possível:' : 'Ainda não…'}</T>
               {!res.ok && !res.revealed && res.words?.length ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
                   {res.words.map((w, i) => (
-                    <Text key={i} style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden', color: w.status === 'good' ? t.success : w.status === 'close' ? t.text : t.error, backgroundColor: t.surface }}>{w.display}</Text>
+                    <Text key={i} style={{ textDecorationLine: w.status === 'good' ? 'none' : 'underline', textDecorationColor: t.error, fontFamily: fonts.bodyHeavy, fontSize: fs.meta, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden', color: w.status === 'good' ? t.success : w.status === 'close' ? t.text : t.error, backgroundColor: t.surface }}>{w.display}</Text>
                   ))}
                 </View>
               ) : null}
               {(!res.ok || res.note) ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <AudioButton text={res.model} size={32} />
-                  <Text style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: 16, color: t.text }}>{res.model}</Text>
+                  <Text style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: fs.md, color: t.text }}>{res.model}</Text>
                 </View>
               ) : null}
             </View>
@@ -188,7 +193,7 @@ export default function GuidedConversation() {
               onSelectionChange={cur_ins.onSelectionChange}
               onSubmitEditing={check}
               returnKeyType="send"
-              style={{ backgroundColor: t.surface, borderRadius: 14, padding: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text, borderWidth: 1.5, borderColor: t.inputBorder }}
+              style={{ backgroundColor: t.surface, borderRadius: radius.md, padding: 12, fontFamily: fonts.bodySemi, fontSize: fs.md, color: t.text, borderWidth: 1.5, borderColor: t.inputBorder }}
             />
             <AccentBar onInsert={cur_ins.insert} />
             <View style={{ flexDirection: 'row', gap: 10 }}>

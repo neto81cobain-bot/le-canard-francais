@@ -47,6 +47,11 @@ export const LEAGUES = [
 
 // ─── STREAK ────────────────────────────────────────────────
 // A day counts when the daily goal (in XP) is reached.
+// Nome do ritmo escolhido no onboarding: a meta diz de onde veio (7.7).
+export function paceLabel(minutes = 10) {
+  return { 5: 'tranquilo', 10: 'regular', 15: 'sério', 20: 'intenso' }[minutes] || 'regular';
+}
+
 export function goalXP(minutes = 10) {
   return { 5: 30, 10: 50, 15: 80, 20: 120 }[minutes] || 50;
 }
@@ -216,6 +221,25 @@ export function weakestItems(srs, now = Date.now(), limit = 20) {
 }
 
 // ─── ACHIEVEMENTS ─────────────────────────────────────────
+// Progresso de uma conquista ("3 de 10 lições"), para o detalhe ao tocar (5.9). Só para as que têm meta numérica.
+export function achievementProgress(id, s) {
+  const n = (x) => x || 0;
+  const k = (o) => Object.keys(o || {}).length;
+  const m = {
+    lessons10: [n(s.stats.lessons), 10, 'lições'], lessons50: [n(s.stats.lessons), 50, 'lições'],
+    perfect10: [n(s.stats.perfect), 10, 'lições sem erro'],
+    streak3: [n(s.streak.best), 3, 'dias seguidos'], streak7: [n(s.streak.best), 7, 'dias seguidos'], streak30: [n(s.streak.best), 30, 'dias seguidos'], streak100: [n(s.streak.best), 100, 'dias seguidos'],
+    xp1000: [n(s.xp), 1000, 'XP'], xp10000: [n(s.xp), 10000, 'XP'],
+    spoken10: [n(s.stats.spoken), 10, 'frases faladas'], spoken100: [n(s.stats.spoken), 100, 'frases faladas'],
+    words50: [k(s.words), 50, 'palavras'], words200: [k(s.words), 200, 'palavras'],
+    reviews10: [n(s.stats.reviews), 10, 'revisões'], combo10: [n(s.stats.bestCombo), 10, 'acertos seguidos'], combo25: [n(s.stats.bestCombo), 25, 'acertos seguidos'],
+    timed20: [n(s.stats.timedBest), 20, 'acertos no relógio'], chest10: [n(s.stats.chests), 10, 'baús'],
+    story10: [k(s.stories), 10, 'histórias'], story20: [k(s.stories), 20, 'histórias'], story40: [k(s.stories), 40, 'histórias'], story60: [k(s.stories), 60, 'histórias'], story80: [k(s.stories), 80, 'histórias'], story160: [k(s.stories), 160, 'histórias'], story240: [k(s.stories), 240, 'histórias'],
+    adv30: [k(s.adventures), 30, 'aventuras'], medal5: [k(s.medals), 5, 'medalhas'], writer: [(s.diary || []).length, 5, 'textos no diário'], ear: [n(s.stats.pairs), 50, 'pares de sons'],
+  }[id];
+  return m ? { have: Math.min(m[0], m[1]), need: m[1], unit: m[2] } : null;
+}
+
 export const ACHIEVEMENTS = [
   { id: 'first_lesson', title: 'Premier pas', desc: 'Conclua sua primeira lição', emoji: '👣', test: (s) => s.stats.lessons >= 1 },
   { id: 'lessons10', title: 'Dedicado', desc: 'Conclua 10 lições', emoji: '📘', test: (s) => s.stats.lessons >= 10 },
@@ -300,7 +324,7 @@ export function chestReward(seedStr) {
 // slot = where it goes on the duck (drawn in components/duckArt.js; held/ground are emoji).
 // unlock = can't be bought: it is earned (test receives the whole state).
 export const SHOP = [
-  { id: 'freeze', title: 'Croissant de reserva', desc: 'Protege sua ofensiva num dia sem estudo', price: 60, emoji: '🥐', kind: 'freeze' },
+  { id: 'freeze', title: 'Croissant de reserva', desc: 'Protege sua ofensiva num dia sem estudo', price: 40, emoji: '🥐', kind: 'freeze' },
   // the classic Parisian look
   { id: 'boina', title: 'Boina francesa', desc: 'O clássico de Paris', price: 60, emoji: '🎨', icon: 'boina', kind: 'outfit', slot: 'head' },
   { id: 'mustache', title: 'Bigode de mosqueteiro', desc: 'Très distingué', price: 40, emoji: '🥸', icon: 'mustache', kind: 'outfit', slot: 'face' },
@@ -313,7 +337,7 @@ export const SHOP = [
   { id: 'grad', title: 'Capelo', desc: 'Exclusivo de quem chega ao B1', price: 0, emoji: '🎓', kind: 'outfit', slot: 'head', unlock: { label: 'Libere a unidade 10 (B1)', test: (s) => (s.unlockedUnit || 1) >= 10 } },
   { id: 'crown', title: 'Coroa', desc: 'Roi des canards', price: 0, emoji: '👑', kind: 'outfit', slot: 'head', unlock: { label: 'Chegue a 30 dias de streak', test: (s) => (s.streak?.best || 0) >= 30 } },
   // eyes
-  { id: 'glasses', title: 'Óculos de sol', desc: 'Estilo Riviera', price: 150, emoji: '🕶️', kind: 'outfit', slot: 'eyes' },
+  { id: 'glasses', title: 'Óculos de sol', desc: 'A marca do Canard: já é seu, é só usar', price: 0, own: true, emoji: '🕶️', kind: 'outfit', slot: 'eyes' },
   { id: 'specs', title: 'Óculos de leitura', desc: 'Para ler Victor Hugo', price: 120, emoji: '👓', kind: 'outfit', slot: 'eyes' },
   { id: 'monocle', title: 'Monóculo', desc: 'Exclusivo dos leitores', price: 0, emoji: '🧐', icon: 'monocle', kind: 'outfit', slot: 'eyes', unlock: { label: 'Leia 10 histórias', test: (s) => Object.keys(s.stories || {}).filter((k) => /^s\d/.test(k)).length >= 10 } },
   // neck
@@ -346,7 +370,9 @@ export const SHOP = [
   { id: 'noite', title: 'Noite estrelada', desc: 'Exclusivo de quem não falha', price: 0, emoji: '🌙', icon: 'scene', kind: 'outfit', slot: 'scene', unlock: { label: 'Chegue a 7 dias de streak', test: (s) => (s.streak?.best || 0) >= 7 } },
   { id: 'theme_dark', title: 'Tema noturno', desc: 'Já incluso! Ative em Aparência', price: 0, emoji: '🌙', kind: 'info' },
 ];
-export const isOwned = (s, item) => !!item && ((s.inventory?.owned || []).includes(item.id) || (item.unlock ? !!item.unlock.test(s) : false));
+// 6.7: o primeiro item custa menos que o saldo inicial (croissant 40 < 50); os óculos de sol são identidade do
+// pato: já vêm seus (own), nunca vendidos.
+export const isOwned = (s, item) => !!item && (!!item.own || (s.inventory?.owned || []).includes(item.id) || (item.unlock ? !!item.unlock.test(s) : false));
 export const SLOT_NAMES = { head: 'Chapéus', eyes: 'Óculos', face: 'Rosto', neck: 'Pescoço', held: 'Na asa', ground: 'Ao lado', scene: 'Cenários' };
 export const SLOT_ORDER = ['head', 'eyes', 'face', 'neck', 'held', 'ground', 'scene'];
 // what the duck is wearing: { head: id, eyes: id, ... } (older saves had one "equipped" id)

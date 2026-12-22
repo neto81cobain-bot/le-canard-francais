@@ -6,7 +6,7 @@ import { View, ScrollView, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, tnum, type, space } from '../../theme';
+import { useTheme, fonts, radius, tnum, type, space, fs } from '../../theme';
 import { T, Tap, IconTile, Sheet } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { DuckAvatar, autoMood } from '../../components/Duck';
@@ -21,9 +21,10 @@ import { SceneIllustration, DuckIllustration, MotifIcon } from '../../components
 import { artFor } from '../../components/art/motifs';
 import { avatarOf } from '../../services/photo';
 import { UNITS, lessonState, unitProgress, nextLesson } from '../../content';
-import { goalXP } from '../../store/logic';
+import { goalXP, paceLabel, dueItems } from '../../store/logic';
 import { dayKey } from '../../store/dates';
 import { pl } from '../../services/plural';
+import { toast } from '../../services/dialog';
 
 const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -64,6 +65,7 @@ export default function Learn() {
   const next = useMemo(() => nextLesson(state), [state.lessons, state.unitTests, state.unlockedUnit]);
   const ahead = useMemo(() => upcoming(state, next), [state.lessons, state.unlockedUnit, next]);
   const goal = goalXP(state.profile.dailyMinutes);
+  const dueN = useMemo(() => dueItems(state.srs, Date.now(), 999).length, [state.srs]);
   const firstName = (state.profile.name || 'mon ami').split(' ')[0];
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir';
@@ -89,7 +91,7 @@ export default function Learn() {
             <Pressable key={p.id} onPress={() => setExplain(p.id)} accessibilityRole="button" accessibilityLabel={`${p.a11y}. Toque para entender`}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
               <Icon name={p.icon} size={16} color={p.c} fill={p.c} stroke={2} />
-              <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: t.text }, tnum]}>{p.label}</Text>
+              <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.btn, lineHeight: 20, color: t.text }, tnum]}>{p.label}</Text>
             </Pressable>
           ))}
         </View>
@@ -138,7 +140,7 @@ export default function Learn() {
           );
         })() : null}
 
-        {/* LIÇÃO DO DIA: o único destaque e o único botão laranja da tela */}
+        {/* LIÇÃO DO DIA: o único destaque e a única ação primária (menta) da tela */}
         {next ? (
           <Appear i={0}>
             <HeroLessonCard
@@ -146,7 +148,8 @@ export default function Learn() {
               title={next.test ? 'Teste da unidade' : next.lesson.title}
               meta={next.test ? 'Passe com 80% para liberar a próxima unidade' : next.lesson.goal}
               progress={up.total ? up.done / up.total : 0}
-              progressLabel={`${up.done}/${up.total}`}
+              progressLabel={`${up.done} de ${up.total}`}
+              segments={up.total || undefined}
               art={<SceneIllustration name="aprender" width={96} height={96} decorative />}
               cta={state.lastLessonId ? 'Continuar' : 'Começar'}
               onPress={startNext}
@@ -160,9 +163,24 @@ export default function Learn() {
           </View>
         )}
 
+        {/* REVISÃO PENDENTE (5.5): card laranja único logo abaixo da lição, com número e tempo. Sem revisão, some. */}
+        {dueN ? (
+          <Appear i={1}>
+            <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'review' } })} scaleTo={0.99} accessibilityRole="button" accessibilityLabel={`${pl(dueN, 'item', 'itens')} para revisar, cerca de ${Math.max(1, Math.round(dueN / 3))} minutos. Revisar agora`}
+              style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, padding: 16, borderRadius: radius.lg, backgroundColor: t.warnSoft, borderWidth: 1, borderColor: t.accent }}>
+              <IconTile icon="refresh" size={44} tone="streak" />
+              <View style={{ flex: 1 }}>
+                <T v="bodyBold">{pl(dueN, 'item para revisar', 'itens para revisar')}</T>
+                <T v="small" color={t.text2}>~{Math.max(1, Math.round(dueN / 3))} min · antes que você esqueça</T>
+              </View>
+              <Icon name="chevron" size={18} color={t.text2} />
+            </Tap>
+          </Appear>
+        ) : null}
+
         {/* META DO DIA: anel de 56 + ofensiva. Toque abre as missões (Clube). */}
         <Appear i={1}>
-          <DailyGoalRingCard xp={Math.min(state.daily.xp, goal)} goal={goal} streak={state.streak.count} streakToday={state.streak.lastDay === dayKey()} onPress={() => router.push('/(tabs)/praticar')} style={{ marginTop: 16 }} />
+          <DailyGoalRingCard xp={Math.min(state.daily.xp, goal)} goal={goal} minutes={state.profile.dailyMinutes || 10} pace={paceLabel(state.profile.dailyMinutes)} onAdjust={() => router.push('/settings')} streak={state.streak.count} streakToday={state.streak.lastDay === dayKey()} onPress={() => router.push('/(tabs)/praticar')} style={{ marginTop: 16 }} />
         </Appear>
 
         {duckMood === 'worried' ? (
@@ -172,7 +190,7 @@ export default function Learn() {
               <View style={{ flex: 1, gap: 2 }}>
                 <T v="bodyBold">{state.streak.count > 0 ? `Mantenha seus ${pl(state.streak.count, 'dia', 'dias')} seguidos` : 'Comece sua ofensiva hoje'}</T>
                 <T v="small" color={t.text}>Uma rodada de 5 minutos já conta para hoje.</T>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: t.link, marginTop: 4 }}>Fazer o treino de 5 min</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, lineHeight: 22, color: t.link, marginTop: 4 }}>Fazer o treino de 5 min</Text>
               </View>
             </Tap>
           </Appear>
@@ -196,7 +214,10 @@ export default function Learn() {
                 title={lesson.title}
                 subtitle={unit.id === next?.unit?.id ? lesson.goal : `Unidade ${unit.number} · ${lesson.goal || unit.title}`}
                 status={st === 'locked' ? 'locked' : 'go'}
-                onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: lesson.id } })}
+                // Cadeado diz o motivo ao tocar (5.5), em vez de não fazer nada.
+                onPress={() => (st === 'locked'
+                  ? toast(unit.id === next?.unit?.id ? 'Termine a lição anterior para abrir esta.' : `Termine a Unidade ${unit.number - 1} para abrir esta.`)
+                  : router.push({ pathname: '/lesson/[id]', params: { id: lesson.id } }))}
               />
             ))}
           </View>

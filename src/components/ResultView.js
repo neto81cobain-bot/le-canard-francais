@@ -4,11 +4,12 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, ScrollView, Animated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, fonts, tnum, radius, type, space, ART } from '../theme';
+import { useTheme, fonts, tnum, radius, type, space, ART, fs } from '../theme';
 import { a11y } from '../services/a11y';
 import { Confetti, CountUp, Appear } from './extras';
 import { fx } from '../services/feedback';
 import Icon from './Icon';
+import { useHoldCelebrations } from './Celebration';
 import { DuckIllustration } from './art/illustration';
 import { TactileActionButton, useLargeText } from './kit';
 import { pl } from '../services/plural';
@@ -31,7 +32,7 @@ function Stamp({ passed }) {
       style={{ position: 'absolute', right: -8, bottom: -6, width: 96, height: 96, borderRadius: 48, borderWidth: 3, borderColor: ink, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', opacity: k, transform: [{ rotate: '-12deg' }, { scale: k.interpolate({ inputRange: [0, 1], outputRange: [1.8, 1] }) }] }}>
       <View style={{ position: 'absolute', width: 82, height: 82, borderRadius: 41, borderWidth: 1.5, borderColor: ink }} />
       <Text maxFontSizeMultiplier={1.2} style={{ fontFamily: fonts.stat, fontSize: passed ? 17 : 14, letterSpacing: 0.6, color: ink }}>{passed ? 'VALIDÉ' : 'À REVOIR'}</Text>
-      <Text maxFontSizeMultiplier={1.2} style={[{ fontFamily: fonts.bodyBold, fontSize: 11, color: ink }, tnum]}>{date}</Text>
+      <Text maxFontSizeMultiplier={1.2} style={[{ fontFamily: fonts.bodyBold, fontSize: fs.x11, color: ink }, tnum]}>{date}</Text>
     </Animated.View>
   );
 }
@@ -55,6 +56,7 @@ export default function ResultView({ title, subtitle, xp, correct, total, second
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const large = useLargeText();
+  useHoldCelebrations();
   const pct = Math.round((correct / Math.max(1, total)) * 100);
   useEffect(() => {
     if (passed) fx.complete(); // não passar não ganha som de erro: o fim da sessão é o pico-fim
@@ -92,7 +94,7 @@ export default function ResultView({ title, subtitle, xp, correct, total, second
           <Appear i={7} style={{ alignSelf: 'stretch' }}>
             <View style={{ marginTop: space(8) }}>
               <Text style={[type.eyebrow, { color: t.text3, marginBottom: space(2) }]}>Palavras desta lição</Text>
-              <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, color: t.text, fontSize: 20, lineHeight: 30 }}>
+              <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, color: t.text, fontSize: fs.lg, lineHeight: 30 }}>
                 {words.slice(0, 12).map((w) => w.fr).join(' · ')}
               </Text>
             </View>

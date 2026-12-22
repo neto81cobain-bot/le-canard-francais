@@ -6,7 +6,7 @@ import { toast } from '../services/dialog';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, tnum, elevation, METRO, type } from '../theme';
+import { useTheme, fonts, radius, tnum, elevation, METRO, type, fs } from '../theme';
 import { T, Chip, Button, Tap, Sheet, IconTile } from '../components/ui';
 import Icon from '../components/Icon';
 import { Plaque } from '../components/Paris';
@@ -44,15 +44,15 @@ function Station({ name, sub, status, line, first, last, reachedAbove, reachedBe
       <View style={{ flex: 1, justifyContent: 'center', paddingVertical: 6, paddingLeft: 12, paddingRight: 8 }}>
         {current ? (
           <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, height: 20, justifyContent: 'center', borderRadius: radius.full, backgroundColor: t.accent, marginBottom: 2 }}>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.6, color: t.onAccent }}>COMEÇAR</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.x11, letterSpacing: 0.6, color: t.onAccent }}>COMEÇAR</Text>
           </View>
         ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           {icon ? <Icon name={icon} size={14} color={locked ? t.text3 : t.text2} /> : null}
           <Text numberOfLines={2} style={{ flexShrink: 1, fontFamily: current ? fonts.bodyBold : fonts.bodySemi, fontSize: current ? 16 : 15, lineHeight: 21, color: locked ? t.text3 : t.text }}>{name}</Text>
-          {needsReview ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: t.error }}>· revisar</Text> : done && stars ? <Text importantForAccessibility="no" accessibilityElementsHidden style={{ fontFamily: fonts.body, fontSize: 11, color: t.goldText, letterSpacing: 1 }}>{'★'.repeat(stars)}{'☆'.repeat(3 - stars)}</Text> : null}
+          {needsReview ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.xs, color: t.error }}>· revisar</Text> : done && stars ? <Text importantForAccessibility="no" accessibilityElementsHidden style={{ fontFamily: fonts.body, fontSize: fs.x11, color: t.goldText, letterSpacing: 1 }}>{'★'.repeat(stars)}{'☆'.repeat(3 - stars)}</Text> : null}
         </View>
-        {sub ? <Text numberOfLines={2} style={{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: t.text3 }}>{sub}</Text> : null}
+        {sub ? <Text numberOfLines={2} style={{ fontFamily: fonts.body, fontSize: fs.meta, lineHeight: 18, color: t.text3 }}>{sub}</Text> : null}
       </View>
       {!locked ? <View style={{ justifyContent: 'center' }}><Icon name="chevron" size={14} color={t.text3} /></View> : null}
     </Pressable>
@@ -104,6 +104,20 @@ export default function Trilha() {
         </Pressable>
         <Text accessibilityRole="header" style={[type.sectionTitle, { color: t.text, flex: 1 }]}>Sua trilha</Text>
       </View>
+      {/* 5.5: salto rápido por nível. Toque leva à primeira unidade do nível. */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 8, gap: 8 }}>
+        {[...new Set(UNITS.map((u) => u.level))].map((lv) => {
+          const first = UNITS.find((u) => u.level === lv);
+          const here = UNITS[Math.min(UNITS.length, state.unlockedUnit || 1) - 1]?.level === lv;
+          return (
+            <Pressable key={lv} accessibilityRole="button" accessibilityLabel={`Ir para o nível ${lv}`} accessibilityState={{ selected: here }}
+              onPress={() => { const y = unitY.current[first.id]; if (y != null) scrollRef.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }); }}
+              style={{ minHeight: 40, minWidth: 52, paddingHorizontal: 14, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: here ? t.primarySoft : t.surface, borderWidth: here ? 2 : 1, borderColor: here ? t.primary : t.border }}>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: here ? t.primary : t.text2 }}>{lv}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
       <View style={{ flex: 1 }}>
       <ScrollView
         ref={scrollRef}
@@ -171,11 +185,11 @@ export default function Trilha() {
                 <View style={{ flexDirection: 'row', gap: 20, paddingLeft: 40 }}>
                   <Pressable onPress={() => router.push({ pathname: '/unit/[id]', params: { id: unit.id } })} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Guia da unidade ${unit.number}, ${unit.title}`} style={({ pressed }) => ({ minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.5 : 1 })}>
                     <Icon name="book" size={15} color={t.link} />
-                    <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: t.link }}>Guia</Text>
+                    <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.sm, color: t.link }}>Guia</Text>
                   </Pressable>
                   <Pressable onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'test', unit: unit.id } })} hitSlop={6} accessibilityRole="button" accessibilityLabel={prog.tested ? `Refazer teste da unidade, nota ${state.unitTests[unit.id]}%` : unitLocked ? 'Fazer o teste para pular até esta unidade' : 'Teste da unidade'} style={({ pressed }) => ({ minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.5 : 1 })}>
                     <Icon name={prog.tested ? 'trophy' : unitLocked ? 'lock' : 'target'} size={15} color={testAvailable && !prog.tested ? t.accent : t.link} />
-                    <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 14, color: testAvailable && !prog.tested ? t.accent : t.link }, tnum]}>{prog.tested ? `Teste · ${state.unitTests[unit.id]}%` : unitLocked ? 'Pular pra cá' : testAvailable ? 'Fazer o teste' : 'Teste da unidade'}</Text>
+                    <Text style={[{ fontFamily: fonts.bodySemi, fontSize: fs.sm, color: testAvailable && !prog.tested ? t.accent : t.link }, tnum]}>{prog.tested ? `Teste · ${state.unitTests[unit.id]}%` : unitLocked ? 'Pular pra cá' : testAvailable ? 'Fazer o teste' : 'Teste da unidade'}</Text>
                   </Pressable>
                 </View>
               </Plaque>
@@ -184,7 +198,7 @@ export default function Trilha() {
               {unitLocked && !openUnits[unit.id] ? (
                 <Pressable onPress={() => setOpenUnits((o) => ({ ...o, [unit.id]: true }))} accessibilityRole="button" accessibilityLabel={`Ver as ${unit.lessons.length} estações da unidade ${unit.number}`} style={({ pressed }) => ({ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, marginTop: 4, opacity: pressed ? 0.6 : 1 })}>
                   <Icon name="lock" size={15} color={t.text3} />
-                  <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 14, color: t.text2 }}>{unit.lessons.length} estações · {unit.lessons.map((x) => x.title).slice(0, 2).join(', ')}…</Text>
+                  <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: fs.sm, color: t.text2 }}>{unit.lessons.length} estações · {unit.lessons.map((x) => x.title).slice(0, 2).join(', ')}…</Text>
                   <Icon name="down" size={16} color={t.text3} />
                 </Pressable>
               ) : (
@@ -193,8 +207,8 @@ export default function Trilha() {
               {/* culture note */}
               {unit.id === next?.unit?.id ? (
                 <View style={{ marginTop: 16, marginLeft: 40 }}>
-                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: t.text3 }}>Nota cultural · {culture.title}</Text>
-                  <Text style={{ fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: t.text2, marginTop: 2 }}>{culture.text.replace(/\*/g, '')}</Text>
+                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.xs, color: t.text3 }}>Nota cultural · {culture.title}</Text>
+                  <Text style={{ fontFamily: fonts.body, fontSize: fs.meta, lineHeight: 19, color: t.text2, marginTop: 2 }}>{culture.text.replace(/\*/g, '')}</Text>
                 </View>
               ) : null}
             </View>
@@ -213,7 +227,7 @@ export default function Trilha() {
             style={{ position: 'absolute', top: 0, left: 12, right: 12, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.md, backgroundColor: t.surface, flexDirection: 'row', alignItems: 'center', gap: 10, ...elevation(t, 2) }}>
             <View style={{ flex: 1 }}>
               <T v="caption" color={t.text3} style={tnum}>Unidade {u.number} · {pr.done}/{pr.total}</T>
-              <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: lockedU ? t.text2 : t.text }}>{u.title}</Text>
+              <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn, lineHeight: 20, color: lockedU ? t.text2 : t.text }}>{u.title}</Text>
             </View>
             <Icon name="book" size={18} color={t.text2} />
           </Tap>
@@ -238,7 +252,7 @@ export default function Trilha() {
       <Sheet visible={!!peek} onClose={() => setPeek(null)} title={peek ? `Unidade ${peek.unit.number} · Lição ${peek.index} de ${peek.total}` : ''}>
         {peek ? (
           <View style={{ gap: 6 }}>
-            <Text style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.5, color: t.text }}>{peek.lesson.title}</Text>
+            <Text style={{ fontFamily: fonts.display, fontSize: fs.prompt, lineHeight: 34, letterSpacing: -0.5, color: t.text }}>{peek.lesson.title}</Text>
             {peek.lesson.goal ? <T v="body" color={t.text2}>{peek.lesson.goal}</T> : null}
             {peek.done ? (
               <T v="small" color={t.text3} style={{ marginTop: 2 }}>{peek.review ? 'Algumas palavras desta lição estão para revisar.' : 'Lição concluída. Refazer ajuda a fixar.'}</T>

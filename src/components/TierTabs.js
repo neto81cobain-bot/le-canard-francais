@@ -2,7 +2,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts } from '../theme';
+import { useTheme, fonts, fs } from '../theme';
 import { levelOpen, unlockAt } from '../content/levels';
 import { toast } from '../services/dialog';
 import Icon from './Icon';
@@ -27,9 +27,9 @@ export default function TierTabs({ tiers, value, onChange, counts = {}, allLabel
             onPress={() => (open ? onChange(o.id) : toast(`${o.label} libera quando você chegar ao nível ${unlockAt(o.level)}`))}
             style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 }}
           >
-            <Text style={{ fontFamily: on ? fonts.bodyBold : fonts.bodySemi, fontSize: 15, color: on ? t.text : open ? t.text2 : t.text3 }}>{o.label}</Text>
+            <Text style={{ fontFamily: on ? fonts.bodyBold : fonts.bodySemi, fontSize: fs.btn, color: on ? t.text : open ? t.text2 : t.text3 }}>{o.label}</Text>
             {/* Bloqueado = cadeado, não um ponto solto: o estado não pode depender de um sinal ambíguo */}
-            {!open ? <Icon name="lock" size={13} color={t.text3} stroke={2.2} /> : counts[o.id] != null ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text3, fontVariant: ['tabular-nums'] }}>{counts[o.id]}</Text> : null}
+            {!open ? <Icon name="lock" size={13} color={t.text3} stroke={2.2} /> : counts[o.id] != null ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.text3, fontVariant: ['tabular-nums'] }}>{counts[o.id]}</Text> : null}
             <View style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: 2, backgroundColor: on ? t.text : 'transparent' }} />
           </Pressable>
         );

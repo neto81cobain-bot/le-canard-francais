@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, tnum, radius } from '../../theme';
+import { useTheme, fonts, tnum, radius, fs } from '../../theme';
 import { T, Button, Empty, Screen } from '../../components/ui';
 import Icon from '../../components/Icon';
 import Duck from '../../components/Duck';
@@ -27,6 +27,7 @@ import { STORY_LIST } from '../../content/stories';
 import { TENSES, VERBS, VERB_LEVELS, getVerb } from '../../content/verbs';
 import { dueItems, weakestItems } from '../../store/logic';
 import { pl } from '../../services/plural';
+import { exportBackupFile } from '../../services/backup';
 
 // Ícone da família do app para cada metadado da intro (emoji não é ícone).
 const META_ICON = { '📝': 'edit', '🐢': 'turtle', '🔍': 'search', '⏱️': 'clock', '🔥': 'flame', '🏅': 'medal', '🧠': 'refresh', '👂': 'headphones', '✍️': 'edit', '🎲': 'swap', '🏃': 'flag', '💬': 'chat', '🔊': 'volume', '⚡': 'bolt', '🗓️': 'calendar', '💶': 'euro', '🎧': 'headphones', '💡': 'info', '🧩': 'layers', '🔤': 'list', '🎤': 'mic', '📊': 'chart', '🎯': 'target', '✅': 'check', '📅': 'calendar', '🔓': 'lock', '⌨️': 'keyboard' };
@@ -169,15 +170,15 @@ export default function Practice() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <Duck mood={cfg.mood} size={96} />
               <View style={{ flex: 1 }}>
-                <T v="label">Treino</T>
-                <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 34, lineHeight: 40, color: t.text, marginTop: 4 }}>{title}</Text>
+                <T v="label">{mode === 'test' ? 'Teste' : 'Treino'}</T>
+                <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: fs.intro, lineHeight: 40, color: t.text, marginTop: 4 }}>{title}</Text>
               </View>
             </View>
             {unit ? <T v="body" color={t.text2} style={{ marginTop: 8 }}>{unit.title} · {unit.pt}</T> : null}
           </Appear>
           <Appear delay={150} style={{ alignSelf: 'stretch' }}>
             <View style={{ marginTop: 24, padding: 24, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
-              <Text style={{ fontFamily: fonts.body, fontSize: 20, lineHeight: 28, color: t.text }}>{mode === 'song' && SONGS.find((x) => x.id === key) ? `${SONGS.find((x) => x.id === key).focus} ${cfg.intro}` : cfg.intro}</Text>
+              <Text style={{ fontFamily: fonts.body, fontSize: fs.lg, lineHeight: 28, color: t.text }}>{mode === 'song' && SONGS.find((x) => x.id === key) ? `${SONGS.find((x) => x.id === key).focus} ${cfg.intro}` : cfg.intro}</Text>
             </View>
           </Appear>
           {mode === 'verbs' ? (
@@ -235,13 +236,21 @@ export default function Practice() {
                 ? [{ e: '🎤', l: `${pl(exercises.length, 'frase', 'frases')}` }, { e: '📊', l: 'Nota por palavra' }, { e: '👂', l: 'Pares de sons' }]
                 : mode === 'daily'
                   ? [{ e: '🎯', l: '15 questões' }, { e: '⚡', l: 'XP em dobro' }, { e: state.daily.challengeDone ? '✅' : '📅', l: state.daily.challengeDone ? 'Feito hoje' : '1x por dia' }]
+                  : mode === 'test' && unit
+                  // 7.8: o que cai, quanto tempo leva, o que acontece se não passar e a melhor nota.
+                  ? [
+                      { e: '📝', l: `${pl(exercises.length, 'questão', 'questões')} · ~${Math.max(3, Math.round(exercises.length / 3))} min` },
+                      { e: '🧩', l: `Cai: ${unit.lessons.filter((l) => !l.story).flatMap((l) => (l.teach || []).map((c) => c.title || l.title)).slice(0, 4).join(', ')}` },
+                      { e: '🎯', l: 'Meta: 80%. Abaixo disso, revise e tente de novo, sem perder a ofensiva' },
+                      { e: '🏅', l: state.unitTestBest?.[unit.id] != null ? `Sua melhor nota: ${state.unitTestBest[unit.id]}%` : 'Primeira tentativa' },
+                    ]
                   : [{ e: '📝', l: `${pl(exercises.length, 'questão', 'questões')}` }, { e: '🎯', l: 'Meta: 80%' }, { e: '🔓', l: 'Libera a próxima' }]
               ).map((x) => (
                 <View key={x.l} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 16, borderRadius: radius.md, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
                   <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
                     <Icon name={META_ICON[x.e] || 'check'} size={18} color={t.primary} />
                   </View>
-                  <Text style={[{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 17, lineHeight: 22, color: t.text }, tnum]}>{x.l}</Text>
+                  <Text style={[{ flex: 1, fontFamily: fonts.bodySemi, fontSize: fs.fr, lineHeight: 22, color: t.text }, tnum]}>{x.l}</Text>
                 </View>
               ))}
             </View>
@@ -280,6 +289,7 @@ export default function Practice() {
             bankKey: mode === 'bank' ? key : null,
           });
           if (mode === 'daily') actions.set((s) => ({ daily: { ...s.daily, challengeDone: true } }));
+          if (mode === 'test' && unit) actions.set((s) => ({ unitTestBest: { ...(s.unitTestBest || {}), [unit.id]: Math.max(Math.round((r.correct / r.total) * 100), (s.unitTestBest || {})[unit.id] || 0) } }));
           if (mode === 'unit' && unit) actions.set((s) => ({ unitPractice: { ...(s.unitPractice || {}), [`${unit.id}:${focus || 'mix'}:${round || 1}`]: Math.max(r.correct / r.total, (s.unitPractice || {})[`${unit.id}:${focus || 'mix'}:${round || 1}`] || 0) } }));
           if (mode === 'tcf' && key) actions.set((s) => ({ tcfBest: { ...(s.tcfBest || {}), [key]: Math.max(Math.round((r.correct / r.total) * 100), (s.tcfBest || {})[key] || 0) } }));
           if (mode === 'song' && key) actions.set((s) => ({ songsTrained: { ...(s.songsTrained || {}), [key]: Math.max(Math.round((r.correct / r.total) * 100), (s.songsTrained || {})[key] || 0) } }));
@@ -332,6 +342,8 @@ export default function Practice() {
     subtitle = 'O que você acertou saiu da lista de erros.';
   }
   const acts = [{ title: 'Continuar', icon: 'chevron', onPress: () => router.back() }];
+  // 7.10: sem conta (sem backup na nuvem), o fim de unidade lembra de guardar um backup em arquivo.
+  if (mode === 'test' && passed && !state.auth) acts.push({ title: 'Guardar backup em arquivo', icon: 'download', onPress: () => exportBackupFile(state).catch(() => {}) });
   if (mode === 'test' && !passed) acts.push({ title: 'Ver o guia da unidade', icon: 'book', onPress: () => router.replace({ pathname: '/unit/[id]', params: { id: unit.id } }) });
   if (mode === 'verbs') acts.push({ title: 'Treinar de novo', icon: 'refresh', onPress: () => router.replace({ pathname: '/practice/[mode]', params: { mode, verb: verbParam || '', tense: vTenses[0] } }) });
   if (['listening', 'writing', 'speaking', 'quick'].includes(mode)) acts.push({ title: 'Treinar de novo', icon: 'refresh', onPress: () => router.replace({ pathname: '/practice/[mode]', params: { mode } }) });
@@ -343,8 +355,8 @@ export default function Practice() {
 function Toggle({ on, label, onPress }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: on ? t.text : t.border, backgroundColor: on ? t.surface2 : 'transparent' }}>
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: on ? t.text : t.text2 }}>{label}</Text>
+    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: on ? t.text : t.border, backgroundColor: on ? t.surface2 : 'transparent' }}>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: on ? t.text : t.text2 }}>{label}</Text>
     </Pressable>
   );
 }

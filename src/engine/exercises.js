@@ -250,7 +250,8 @@ export function checkSentence(input, answer) {
   const cmp = compareWords(answer, input);
   const inLen = normalize(input, { accents: false }).split(' ').filter(Boolean).length;
   const tgtLen = cmp.words.length;
-  if (cmp.score >= 85 && Math.abs(inLen - tgtLen) <= 1) return { ok: true, note: 'Quase! Compare com a forma exata: ' + answer };
+  // Quase certo também mostra o diff por palavra (5.3): o que ficou diferente aparece sublinhado.
+  if (cmp.score >= 85 && Math.abs(inLen - tgtLen) <= 1) return { ok: true, note: 'Quase! Compare com a forma exata: ' + answer, words: cmp.words };
   return { ok: false, words: cmp.words };
 }
 

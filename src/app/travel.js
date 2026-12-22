@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, Modal } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, elevation, ART } from '../theme';
+import { useTheme, fonts, radius, elevation, ART, fs } from '../theme';
 import { T, Screen, Chip } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck from '../components/Duck';
@@ -41,10 +41,10 @@ export default function Travel() {
             <Pressable key={p} onPress={() => speak(fr)} style={{ ...elevation(t, 1), flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }}>
               <AudioButton text={fr} size={36} />
               <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text }}>{fr}</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text }}>{fr}</Text>
                 <T v="small">{pt}</T>
               </View>
-              <Pressable onPress={() => setShow({ fr, pt })} hitSlop={8}><Text style={{ fontSize: 20 }}>🔍</Text></Pressable>
+              <Pressable onPress={() => setShow({ fr, pt })} hitSlop={8}><Text style={{ fontSize: fs.lg }}>🔍</Text></Pressable>
               <Pressable onPress={() => actions.toggleSaved({ fr, pt })} hitSlop={12} accessibilityRole="button" accessibilityLabel={saved ? 'Remover dos salvos' : 'Salvar frase'}>
                 <Icon name="bookmark" size={20} color={t.text} fill={saved ? t.text : 'none'} />
               </Pressable>
@@ -54,8 +54,8 @@ export default function Travel() {
       </View>
       <Modal visible={!!show} animationType="fade" onRequestClose={() => setShow(null)}>
         <Pressable onPress={() => setShow(null)} style={{ flex: 1, backgroundColor: ART.poster.bg, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 24 }}>
-          <Text style={{ fontFamily: fonts.display, fontSize: 40, lineHeight: 50, color: ART.poster.text, textAlign: 'center' }}>{show?.fr}</Text>
-          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 18, color: ART.poster.muted, textAlign: 'center' }}>{show?.pt}</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: fs.big, lineHeight: 50, color: ART.poster.text, textAlign: 'center' }}>{show?.fr}</Text>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.read, color: ART.poster.muted, textAlign: 'center' }}>{show?.pt}</Text>
           <AudioButton text={show?.fr || ''} size={64} />
           <Text style={{ fontFamily: fonts.bodyBold, color: ART.poster.muted }}>Toque em qualquer lugar para fechar</Text>
         </Pressable>

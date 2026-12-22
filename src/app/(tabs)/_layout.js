@@ -2,17 +2,19 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, Pressable, Animated } from 'react-native';
 import { Tabs, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, fonts, minTouch, motion } from '../../theme';
+import { useTheme, fonts, minTouch, motion, fs } from '../../theme';
 import { a11y } from '../../services/a11y';
 import Icon from '../../components/Icon';
 import { fx } from '../../services/feedback';
 import { useDesktop } from '../../components/desktop';
 
+// Abas (roadmap Etapa 3): Hoje · Praticar · Falar · Ler · Perfil. O Clube virou seção do Perfil
+// (a rota /liga continua existindo, só não ocupa a barra: aba morta ensina a ignorar a barra inteira).
 const TABS = {
-  index: { label: 'Aprender', icon: 'home' },
+  index: { label: 'Hoje', icon: 'home' },
   praticar: { label: 'Praticar', icon: 'dumbbell' },
   falar: { label: 'Falar', icon: 'mic' },
-  liga: { label: 'Clube', icon: 'trophy' },
+  ler: { label: 'Ler', icon: 'book' },
   perfil: { label: 'Perfil', icon: 'user' },
 };
 
@@ -41,7 +43,7 @@ function TabItem({ cfg, focused, onPress }) {
           <Icon name={focused ? cfg.icon + '_on' : cfg.icon} size={22} color={color} fill={focused ? color : 'none'} stroke={2.2} />
         </View>
       </View>
-      <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: focused ? fonts.bodyBold : fonts.bodySemi, fontSize: 12, lineHeight: 16, letterSpacing: 0.1, color: focused ? t.text : t.text3 }}>{cfg.label}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.3} style={{ fontFamily: focused ? fonts.bodyBold : fonts.bodySemi, fontSize: fs.xs, lineHeight: 16, letterSpacing: 0.1, color: focused ? t.text : t.text3 }}>{cfg.label}</Text>
     </Pressable>
   );
 }
@@ -52,7 +54,7 @@ function TabBar({ state, navigation, emitter, navigateToTab }) {
   const { desktop } = useDesktop();
   if (desktop) return null; // no computador a navegação fica na barra lateral
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: t.tabBar, borderTopWidth: 1, borderTopColor: t.hairline, paddingBottom: Math.max(insets.bottom, 10), paddingTop: 10, paddingHorizontal: 6, boxShadow: t.mode === 'light' ? `0px -8px 24px -16px rgba(${t.shadowRgb},0.25)` : undefined }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: t.tabBar, borderTopWidth: 1, borderTopColor: t.hairline, paddingBottom: Math.max(insets.bottom, 10), paddingTop: 10, paddingHorizontal: 2, boxShadow: t.mode === 'light' ? `0px -8px 24px -16px rgba(${t.shadowRgb},0.25)` : undefined }}>
       {state.routes.map((route, i) => {
         const cfg = TABS[route.name];
         if (!cfg) return null;
@@ -98,8 +100,9 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" />
       <Tabs.Screen name="praticar" />
       <Tabs.Screen name="falar" />
-      <Tabs.Screen name="liga" />
+      <Tabs.Screen name="ler" />
       <Tabs.Screen name="perfil" />
+      <Tabs.Screen name="liga" />
     </Tabs>
     <StatusShade />
     </View>

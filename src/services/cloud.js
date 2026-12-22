@@ -4,6 +4,7 @@ import { wornOf } from '../store/logic';
 import { CONFIG } from './config';
 import { freshToken } from './auth';
 import { weekKey } from '../store/dates';
+import { sealBackup, openBackup } from './cloudcrypt';
 
 const db = (path, token, query = '') => `${CONFIG.firebaseDbUrl}/${path}.json?auth=${token}${query}`;
 
@@ -60,7 +61,7 @@ export async function pushProgress(auth, state, snapshot) {
   await Promise.all([
     req(db('profiles/' + a.uid, a.idToken), { method: 'PUT', body: JSON.stringify(profile) }),
     req(db('codes/' + profile.code, a.idToken), { method: 'PUT', body: JSON.stringify(a.uid) }).catch(() => {}),
-    snapshot ? req(db('backups/' + a.uid, a.idToken), { method: 'PUT', body: JSON.stringify({ at: Date.now(), data: JSON.stringify(snapshot) }) }) : null,
+    snapshot ? sealBackup(a.uid, snapshot).then((sealed) => req(db('backups/' + a.uid, a.idToken), { method: 'PUT', body: JSON.stringify(sealed) })) : null,
   ]);
   return a;
 }
@@ -68,9 +69,8 @@ export async function pushProgress(auth, state, snapshot) {
 export async function fetchBackup(auth) {
   const a = await withAuth(auth);
   const data = await req(db('backups/' + a.uid, a.idToken)).catch(() => null);
-  let state = null;
-  try { state = data?.data ? JSON.parse(data.data) : null; } catch {}
-  return { auth: a, backup: state ? { at: data.at, state } : null };
+  const backup = await openBackup(a.uid, data);
+  return { auth: a, backup: backup && backup.state ? backup : null };
 }
 
 // Recover XP from app version 1.0 (Firestore users/{uid})

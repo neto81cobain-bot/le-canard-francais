@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Le canard français",
+    "name": "Le Canard",
     "slug": "le-canard-francais",
-    "version": "2.9.0",
+    "version": "2.10.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "com.raimundo.lecanardfrancais",
@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "com.raimundo.lecanardfrancais",
-      "versionCode": 21,
+      "versionCode": 22,
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
@@ -70,7 +70,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "O Le canard français usa o microfone para avaliar sua pronúncia e traduzir sua voz."
+          "microphonePermission": "O Le Canard usa o microfone para avaliar sua pronúncia e traduzir sua voz."
         }
       ],
       [
@@ -86,7 +86,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "O Le canard français usa suas fotos só para você escolher a foto do perfil.",
+          "photosPermission": "O Le Canard usa suas fotos só para você escolher a foto do perfil.",
           "cameraPermission": false
         }
       ],

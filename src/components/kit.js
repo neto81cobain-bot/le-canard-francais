@@ -5,10 +5,14 @@
 // As telas passam a usar estes componentes nas Fases 3 a 5; aqui eles só nascem e são conferidos em /kit.
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useRef, useEffect, useState } from 'react';
-import { View, Text, Animated, ScrollView, Pressable, useColorScheme, useWindowDimensions } from 'react-native';
+import { View, Text, Animated, ScrollView, Pressable, useColorScheme, useWindowDimensions, Image, ActivityIndicator } from 'react-native';
+import * as NativeSplashKit from 'expo-splash-screen';
+const SPLASH_IMG = require('../../assets/splash-icon.png');
+const SplashScreenHide = () => { try { NativeSplashKit.hideAsync().catch(() => {}); } catch {} };
 import Svg, { Circle } from 'react-native-svg';
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, fonts, radius, type, tnum, motion, space, palettes } from '../theme';
+import { useTheme, fonts, radius, type, tnum, motion, space, palettes, fs } from '../theme';
 import { a11y } from '../services/a11y';
 import { fx } from '../services/feedback';
 import { aiAvailable as aiOn } from '../services/ai';
@@ -27,7 +31,8 @@ export function useLargeText() {
 // ─── TactileActionButton ──────────────────────────────────
 // 52 de altura, degrau de 3 embaixo (o "ledge"). Ao apertar o botão desce 3 e o degrau some: retorno em < 100 ms
 // sem depender de animação (Doherty). accent = laranja com tinta escura (8.3:1); primary = canard.
-export function TactileActionButton({ title, onPress, variant = 'accent', icon, disabled, loading, style, accessibilityHint, testID }) {
+// Regra de ação (roadmap 2.6): menta é o padrão; laranja (accent) só para gravação e destaque explícito.
+export function TactileActionButton({ title, onPress, variant = 'primary', icon, disabled, loading, style, accessibilityHint, testID }) {
   const t = useTheme();
   const v = { accent: t.btn.accent, primary: t.btn.primary, secondary: { bg: t.surface, ledge: t.borderStrong, fg: t.text, border: t.borderStrong }, success: t.btn.success, danger: t.btn.danger }[variant] || t.btn.accent;
   const off = disabled || loading;
@@ -84,7 +89,7 @@ export function FrenchDiacriticBar({ onInsert, style }) {
   const key = (label, onPress, a11yLabel, active) => (
     <Pressable key={label} onPress={() => { fx.select(); onPress(); }} accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityState={active != null ? { selected: active } : undefined}
       style={({ pressed }) => ({ minWidth: 40, height: 48, paddingHorizontal: space(1.5), borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? t.primarySoft : pressed ? t.surface3 : t.surface, borderWidth: 1, borderColor: active ? t.primary : t.border })}>
-      <Text maxFontSizeMultiplier={1.4} style={{ fontFamily: fonts.bodyBold, fontSize: 18, color: active ? t.primary : t.text }}>{label}</Text>
+      <Text maxFontSizeMultiplier={1.4} style={{ fontFamily: fonts.bodyBold, fontSize: fs.read, color: active ? t.primary : t.text }}>{label}</Text>
     </Pressable>
   );
   return (
@@ -129,7 +134,7 @@ export function PillProgressBar({ value = 0, color, track, height = 8, label, ac
 // ─── HeroLessonCard ───────────────────────────────────────
 // O único destaque da tela Aprender: unidade, lição, progresso e o botão laranja. A ilustração entra pelo slot `art`
 // (cena no traço do pato, Fase 2). Fundo canard suave: o cartão se destaca por cor, não por sombra.
-export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel, art, cta = 'Continuar', onPress, style }) {
+export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel, segments, art, cta = 'Continuar', onPress, style }) {
   const t = useTheme();
   const large = useLargeText();
   return (
@@ -142,7 +147,19 @@ export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel,
         </View>
         {art && !large ? <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: 96, height: 96 }}>{art}</View> : null}
       </View>
-      <PillProgressBar value={progress} label={progressLabel} track={t.mode === 'dark' ? t.surface3 : t.surface} accessibilityLabel={`Progresso da unidade${progressLabel ? `: ${progressLabel}` : ''}`} />
+      {segments ? (
+        // Mesma barra segmentada do exercício (5.5): um segmento por lição, rótulo "1 de 6".
+        <View accessibilityRole="progressbar" accessibilityLabel={`Progresso da unidade: ${progressLabel}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
+          <View style={{ flex: 1, flexDirection: 'row', gap: 4 }}>
+            {Array.from({ length: segments }, (_, i) => (
+              <View key={i} style={{ flexGrow: 1, flexBasis: 0, height: 6, borderRadius: 3, backgroundColor: i < Math.round(progress * segments) ? t.primary : t.progressTrack }} />
+            ))}
+          </View>
+          <Text style={[type.small, tnum, { color: t.text2 }]}>{progressLabel}</Text>
+        </View>
+      ) : (
+        <PillProgressBar value={progress} label={progressLabel} track={t.mode === 'dark' ? t.surface3 : t.surface} accessibilityLabel={`Progresso da unidade${progressLabel ? `: ${progressLabel}` : ''}`} />
+      )}
       <TactileActionButton title={cta} icon="play" onPress={onPress} accessibilityHint={title} />
     </View>
   );
@@ -150,18 +167,24 @@ export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel,
 
 // ─── DailyGoalRingCard ────────────────────────────────────
 // Meta do dia num anel de 56 + ofensiva. Meta batida: anel verde + check + texto (não só cor).
-export function DailyGoalRingCard({ xp = 0, goal = 20, streak = 0, streakToday = false, onPress, style }) {
+export function DailyGoalRingCard({ xp = 0, goal = 20, streak = 0, streakToday = false, minutes, pace, onAdjust, onPress, style }) {
   const t = useTheme();
   const v = Math.max(0, Math.min(1, goal ? xp / goal : 0));
   const hit = v >= 1;
   const S = 56, SW = 6, R = (S - SW) / 2, C = 2 * Math.PI * R;
+  // O anel anima quando o XP entra (5.5 P0): 600 ms; com "Reduzir animações", pula direto.
+  const ringV = useRef(new Animated.Value(v)).current;
+  useEffect(() => {
+    if (a11y.reduceMotion) ringV.setValue(v);
+    else Animated.timing(ringV, { toValue: v, duration: 600, easing: motion.standard, useNativeDriver: false }).start();
+  }, [v]);
   const ringColor = hit ? t.success : t.xp;
   const large = useLargeText(); // fonte grande: o texto desce para a linha de baixo, o anel e a chama ficam em cima
   const ring = (
     <View style={{ width: S, height: S, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={S} height={S} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
         <Circle cx={S / 2} cy={S / 2} r={R} stroke={t.surface3} strokeWidth={SW} fill="none" />
-        <Circle cx={S / 2} cy={S / 2} r={R} stroke={ringColor} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${C * v} ${C}`} />
+        <AnimatedCircle cx={S / 2} cy={S / 2} r={R} stroke={ringColor} strokeWidth={SW} fill="none" strokeLinecap="round" strokeDasharray={`${C} ${C}`} strokeDashoffset={ringV.interpolate({ inputRange: [0, 1], outputRange: [C, 0] })} />
       </Svg>
       {hit ? <Icon name="check" size={22} color={t.successText} stroke={3} /> : <Text maxFontSizeMultiplier={1.2} style={[type.label, tnum, { color: t.text }]}>{Math.round(v * 100)}%</Text>}
     </View>
@@ -169,7 +192,13 @@ export function DailyGoalRingCard({ xp = 0, goal = 20, streak = 0, streakToday =
   const text = (
     <View style={large ? null : { flex: 1, minWidth: 0 }}>
       <Text style={[type.cardTitle, { color: t.text }]}>{hit ? 'Meta do dia batida' : 'Meta do dia'}</Text>
-      <Text style={[type.small, tnum, { color: t.text2 }]}>{xp} de {goal} XP</Text>
+      <Text style={[type.small, tnum, { color: t.text2 }]}>{xp} de {goal} XP{!hit && minutes ? ` · ~${Math.max(1, Math.round(minutes * (1 - v)))} min` : ''}</Text>
+      {pace ? (
+        <Text style={[type.caption, { color: t.text3 }]}>
+          Seu ritmo: {pace}{onAdjust ? ' · ' : ''}
+          {onAdjust ? <Text onPress={onAdjust} accessibilityRole="link" style={{ color: t.link, fontFamily: fonts.bodyBold }}>Ajustar</Text> : null}
+        </Text>
+      ) : null}
     </View>
   );
   const flame = (
@@ -195,18 +224,25 @@ export function DailyGoalRingCard({ xp = 0, goal = 20, streak = 0, streakToday =
 // ─── IllustrationListRow ──────────────────────────────────
 // Linha de lista com ilustração de 56 à esquerda, título + apoio, e o estado à direita (seta, feito, bloqueado).
 // Altura mínima 72: cabe o dedo e duas linhas de texto em fonte 200% sem cortar.
-export function IllustrationListRow({ art, title, subtitle, status = 'go', onPress, style }) {
+export function IllustrationListRow({ art, title, subtitle, status = 'go', badge, onPress, style }) {
   const t = useTheme();
   const large = useLargeText();
   const right = { go: ['chevron', t.text3, null], done: ['check', t.successText, 'concluída'], locked: ['lock', t.text3, 'bloqueada'], current: ['play', t.accentText, 'atual'] }[status] || ['chevron', t.text3, null];
   return (
-    <Pressable disabled={!onPress || status === 'locked'} onPress={(e) => { fx.tap(); onPress && onPress(e); }} accessibilityRole="button" accessibilityLabel={[title, subtitle, right[2]].filter(Boolean).join(', ')} accessibilityState={{ disabled: status === 'locked' }}
+    // Bloqueada continua tocável: o toque explica o motivo do cadeado (5.5), quem chama decide o texto.
+    <Pressable disabled={!onPress} onPress={(e) => { fx.tap(); onPress && onPress(e); }} accessibilityRole="button" accessibilityLabel={[title, subtitle, right[2], badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} accessibilityState={{ disabled: status === 'locked' }}
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space(4), minHeight: 72, paddingVertical: space(2), paddingHorizontal: space(1), borderRadius: radius.md, backgroundColor: pressed ? t.pressed : 'transparent', opacity: status === 'locked' ? 0.6 : 1 }, style]}>
       {!large ? <View style={{ width: 56, height: 56, borderRadius: radius.md, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{art}</View> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={2} style={[type.cardTitle, { color: t.text }]}>{title}</Text>
         {subtitle ? <Text numberOfLines={2} style={[type.small, { color: t.text2 }]}>{subtitle}</Text> : null}
       </View>
+      {badge ? (
+        // Contagem em rosa só onde pede ação (5.6).
+        <View style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.xs, color: t.btn.error.fg }, tnum]}>{badge > 99 ? '99+' : badge}</Text>
+        </View>
+      ) : null}
       <Icon name={right[0]} size={20} color={right[1]} stroke={2.4} />
     </Pressable>
   );
@@ -230,7 +266,7 @@ export function StoryCoverCard({ art, title, level, minutes, read, onPress, widt
           </View>
         ) : null}
       </View>
-      <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 16, lineHeight: 21, color: t.text, marginTop: space(2) }}>{title}</Text>
+      <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: fs.md, lineHeight: 21, color: t.text, marginTop: space(2) }}>{title}</Text>
       {meta ? <Text numberOfLines={2} style={[type.caption, tnum, { color: t.text2, marginTop: 2 }]}>{meta}</Text> : null}
     </Pressable>
   );
@@ -316,6 +352,25 @@ export function Skeleton({ width = '100%', height = 16, r = radius.sm, color, st
 
 // Esqueleto da abertura: aparece enquanto o progresso salvo é lido do aparelho (antes: tela em branco).
 // Roda antes do tema existir, então lê a paleta direto pelo modo do sistema. Tem o formato da aba Aprender.
+// Splash do app (6.3): mesma cor e desenho da splash nativa; se a abertura passar de 600 ms, aparece um indicador
+// discreto (splash parada sem sinal parece travada). Sem texto: as fontes ainda não carregaram.
+export function BootSplash() {
+  const scheme = useColorScheme();
+  const p = scheme === 'dark' ? palettes.dark : palettes.light;
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    SplashScreenHide();
+    const id = setTimeout(() => setSlow(true), 600);
+    return () => clearTimeout(id);
+  }, []);
+  return (
+    <View accessibilityLabel="Abrindo o Le Canard" style={{ flex: 1, backgroundColor: scheme === 'dark' ? '#0D1415' : '#FBF7F0', alignItems: 'center', justifyContent: 'center' }}>
+      <Image source={SPLASH_IMG} style={{ width: 220, height: 220 }} resizeMode="contain" />
+      <ActivityIndicator color={p.primary} style={{ marginTop: 24, opacity: slow ? 1 : 0 }} />
+    </View>
+  );
+}
+
 export function BootSkeleton() {
   const scheme = useColorScheme();
   const p = scheme === 'dark' ? palettes.dark : palettes.light;

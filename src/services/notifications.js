@@ -60,7 +60,7 @@ function contentFor(r, night, { practicedToday, streakCount, due }) {
       return { title, body: streakCount > 0 ? `${body} Sua ofensiva de ${pl(streakCount, 'dia', 'dias')} continua com uma lição. 🔥` : body };
     }
     case 'custom':
-      return { title: r.label || 'Le canard français 🦆', body: r.text || 'Hora do francês!' };
+      return { title: r.label || 'Le Canard 🦆', body: r.text || 'Hora do francês!' };
     case 'phrase':
       return { title: `${ph.emoji || '💬'} Frase do dia`, body: `“${ph.fr}” — ${ph.meaning}` };
     case 'review':

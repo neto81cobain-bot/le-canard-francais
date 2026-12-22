@@ -2,7 +2,7 @@
 import { View, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts } from '../theme';
+import { useTheme, fonts, fs } from '../theme';
 import { T, ProgressBar } from './ui';
 import { GRAMMAR } from '../content/grammar';
 
@@ -31,18 +31,18 @@ export default function RuleStats({ style, limit = 5, hideEmpty = false }) {
           return (
             <View key={x.id} style={{ gap: 8, paddingVertical: 12, borderBottomWidth: i === list.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-                <Text numberOfLines={2} style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}>{x.g.title}</Text>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: pct < 60 ? t.error : t.text2, fontVariant: ['tabular-nums'] }}>{pct}%</Text>
+                <Text numberOfLines={2} style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: fs.md, color: t.text }}>{x.g.title}</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: pct < 60 ? t.error : t.text2, fontVariant: ['tabular-nums'] }}>{pct}%</Text>
               </View>
               <ProgressBar value={x.rate} />
               <View style={{ flexDirection: 'row', gap: 20 }}>
                 <T v="caption" style={{ flex: 1, fontVariant: ['tabular-nums'] }}>{x.ok} acertos · {x.wrong} erros</T>
                 <Pressable hitSlop={10} accessibilityRole="button" onPress={() => router.push({ pathname: '/grammar', params: { open: x.id } })}>
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.text, textDecorationLine: 'underline' }}>Rever regra</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.meta, color: t.text, textDecorationLine: 'underline' }}>Rever regra</Text>
                 </Pressable>
                 {x.g.bank || x.g.verbs ? (
                   <Pressable hitSlop={10} accessibilityRole="button" onPress={() => router.push({ pathname: '/practice/[mode]', params: x.g.verbs ? { mode: 'verbs' } : { mode: 'bank', key: x.g.bank } })}>
-                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: t.text, textDecorationLine: 'underline' }}>Treinar</Text>
+                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.meta, color: t.text, textDecorationLine: 'underline' }}>Treinar</Text>
                   </Pressable>
                 ) : null}
               </View>

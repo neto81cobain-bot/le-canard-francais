@@ -4,7 +4,7 @@ import { View, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
 import { useTheme, radius, elevation } from '../theme';
-import { T, Screen, Button, Chip, Empty } from '../components/ui';
+import { T, Screen, Button, Empty } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck from '../components/Duck';
 import { Alert } from '../services/dialog';
@@ -26,7 +26,7 @@ export default function Mistakes() {
 
   if (!state.mistakes.length) {
     return (
-      <Screen title="Caderno de erros">
+      <Screen title="Meus erros">
         <Empty emoji="🎉" title="Nenhum erro guardado" text="Quando você errar algo, ele entra aqui, separado por tipo, para você treinar depois." action="Fazer o treino de 5 min" onAction={() => router.replace({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} />
         <RuleStats style={{ marginTop: 10 }} limit={3} />
       </Screen>
@@ -34,12 +34,12 @@ export default function Mistakes() {
   }
 
   return (
-    <Screen title="Caderno de erros">
+    <Screen title="Meus erros">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 }}>
         <Duck mood="comfort" size={78} />
         <View style={{ flex: 1 }}>
-          <T v="bodyBold">{state.mistakes.length} erros guardados</T>
-          <T v="small">Acertou no treino? O erro sai do caderno sozinho.</T>
+          <T v="bodyBold">{pl(state.mistakes.length, 'erro guardado', 'erros guardados')}</T>
+          <T v="small">Acertou no treino? O erro sai daqui sozinho.</T>
         </View>
       </View>
       <Button title="Treinar todos" icon="target" onPress={() => train(null)} />
@@ -49,21 +49,27 @@ export default function Mistakes() {
           const isOpen = open === g.id;
           return (
             <View key={g.id} style={{ ...elevation(t, 1), backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, overflow: 'hidden' }}>
-              <Pressable onPress={() => setOpen(isOpen ? null : g.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
-                <T v="bodyBold" style={{ flex: 1 }}>{g.title}</T>
-                <Chip label={String(g.items.length)} color={t.error} bg={'transparent'} />
-                <Icon name={isOpen ? 'down' : 'chevron'} size={18} color={t.text3} />
+              {/* 5.6: categoria com contagem e barra de proporção (quanto do total é deste tipo). */}
+              <Pressable onPress={() => setOpen(isOpen ? null : g.id)} accessibilityRole="button" accessibilityState={{ expanded: isOpen }} accessibilityLabel={`${g.title}: ${pl(g.items.length, 'erro', 'erros')}`} style={{ padding: 14, gap: 8, minHeight: 64 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  <T v="bodyBold" style={{ flex: 1 }}>{g.title}</T>
+                  <T v="bodyBold" color={t.text2}>{g.items.length}</T>
+                  <Icon name={isOpen ? 'down' : 'chevron'} size={18} color={t.text3} />
+                </View>
+                <View style={{ height: 6, borderRadius: 3, backgroundColor: t.progressTrack, overflow: 'hidden' }}>
+                  <View style={{ width: `${Math.round((g.items.length / state.mistakes.length) * 100)}%`, height: 6, backgroundColor: t.error }} />
+                </View>
               </Pressable>
               {isOpen ? (
                 <View style={{ paddingHorizontal: 14, paddingBottom: 14, gap: 8 }}>
                   {g.items.slice(0, 15).map((m) => (
-                    <View key={m.id} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 10, borderRadius: 12, backgroundColor: t.bg }}>
+                    <View key={m.id} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 10, borderRadius: radius.md, backgroundColor: t.bg }}>
                       <View style={{ flex: 1 }}>
                         <T v="small" numberOfLines={2}>{String(m.prompt || '').replace(/\n/g, ' ')}</T>
                         <T v="bodyBold" color={t.success} numberOfLines={2}>✓ {String(m.answer || '')}</T>
                       </View>
                       <T v="caption">{ago(m.at)}</T>
-                      <Pressable hitSlop={14} accessibilityRole="button" accessibilityLabel="Tirar do caderno de erros" onPress={() => actions.clearMistake(m.id)}><Icon name="close" size={16} color={t.text3} /></Pressable>
+                      <Pressable hitSlop={14} accessibilityRole="button" accessibilityLabel="Tirar de Meus erros" onPress={() => actions.clearMistake(m.id)}><Icon name="close" size={16} color={t.text3} /></Pressable>
                     </View>
                   ))}
                   {g.items.length > 15 ? <T v="caption">+ {g.items.length - 15} outros</T> : null}
@@ -74,16 +80,17 @@ export default function Mistakes() {
           );
         })}
       </View>
-      <Button
-        title="Limpar caderno"
-        variant="secondary"
-        small
-        style={{ marginTop: 16 }}
-        onPress={() => Alert.alert('Limpar todos os erros?', 'Eles não voltarão para o treino.', [
-          { text: 'Cancelar', style: 'cancel' },
-          { text: 'Limpar', style: 'destructive', onPress: () => actions.set({ mistakes: [] }) },
+      {/* Destrutivo como texto, com confirmação (5.6). */}
+      <Pressable
+        accessibilityRole="button"
+        style={{ alignSelf: 'center', minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, marginTop: 16 }}
+        onPress={() => Alert.alert(`Apagar ${pl(state.mistakes.length, 'erro', 'erros')}?`, 'Eles não voltam para o treino.', [
+          { text: 'Manter', style: 'cancel' },
+          { text: 'Apagar todos', style: 'destructive', onPress: () => actions.set({ mistakes: [] }) },
         ])}
-      />
+      >
+        <T v="bodyBold" color={t.error}>Apagar todos os erros</T>
+      </Pressable>
     </Screen>
   );
 }

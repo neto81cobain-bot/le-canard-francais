@@ -6,7 +6,7 @@ import React, { useState } from 'react';
 import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, tnum } from '../theme';
+import { useTheme, fonts, radius, tnum, fs } from '../theme';
 import { T, Screen, Button, ProgressBar, Tap } from '../components/ui';
 import Duck from '../components/Duck';
 import { PLACEMENT_BANK, PLACEMENT_LEVELS } from '../content/placement2';
@@ -143,7 +143,7 @@ export default function Placement() {
       <Screen title="Seu resultado">
         <View style={{ gap: 8 }}>
           <Duck mood={reached ? 'celebrate' : 'happy'} size={96} />
-          <Text style={{ fontFamily: fonts.display, fontSize: 48, lineHeight: 54, color: t.text }}>{reached || 'A1'}</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: fs.stat, lineHeight: 54, color: t.text }}>{reached || 'A1'}</Text>
           <T v="bodyBold">{reached ? `${LEVEL_NAME[reached]}: você domina o ${reached}` : 'Iniciante: vamos construir a base juntos'}</T>
           {!r.passedAll ? <T v="small">Agora você está trabalhando o nível <T v="small" style={{ fontFamily: fonts.bodyHeavy }}>{r.working}</T>.</T> : <T v="small">Você passou em todos os blocos. Impressionante!</T>}
         </View>
@@ -159,7 +159,7 @@ export default function Placement() {
                 <View style={{ flex: 1 }}>
                   <ProgressBar value={sc != null ? sc / BLOCK : 0} height={6} />
                 </View>
-                <Text style={[{ width: 72, textAlign: 'right', fontFamily: fonts.bodyBold, fontSize: 13, color: sc == null ? t.text3 : ok ? t.text : t.text2 }, tnum]}>{sc == null ? 'não feito' : `${sc}/${BLOCK}${ok ? ' ✓' : ''}`}</Text>
+                <Text style={[{ width: 72, textAlign: 'right', fontFamily: fonts.bodyBold, fontSize: fs.meta, color: sc == null ? t.text3 : ok ? t.text : t.text2 }, tnum]}>{sc == null ? 'não feito' : `${sc}/${BLOCK}${ok ? ' ✓' : ''}`}</Text>
               </View>
             );
           })}
@@ -221,7 +221,7 @@ export default function Placement() {
       {/* documento */}
       {q.skill === 'reading' && q.text ? (
         <View style={{ marginTop: 12, backgroundColor: t.surface, borderRadius: radius.md, padding: 16 }}>
-          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 24, color: t.text }}>{q.text}</Text>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.md, lineHeight: 24, color: t.text }}>{q.text}</Text>
         </View>
       ) : null}
       {q.skill === 'listening' ? (
@@ -240,11 +240,11 @@ export default function Placement() {
       {q.skill === 'structure' ? (
         <View style={{ marginTop: 16, marginBottom: 4 }}>
           <T v="caption" style={{ marginBottom: 6 }}>Complete a frase:</T>
-          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 24, lineHeight: 32, color: t.text }}>{q.q}</Text>
+          <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.xl, lineHeight: 32, color: t.text }}>{q.q}</Text>
         </View>
       ) : (
         <View style={{ marginTop: 16, marginBottom: 4, flexDirection: 'row', gap: 8 }}>
-          <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 20, lineHeight: 26, color: t.text }}>{q.q}</Text>
+          <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: fs.lg, lineHeight: 26, color: t.text }}>{q.q}</Text>
         </View>
       )}
 
@@ -254,9 +254,9 @@ export default function Placement() {
           return (
             <Tap testID="kb-opt" key={o} onPress={() => { setSel(o); fx.select(); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: on ? 1.5 : 1, borderColor: on ? t.text : t.border, backgroundColor: on ? t.surface2 : t.surface }}>
               <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: on ? t.ink : 'transparent', borderWidth: on ? 0 : 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: on ? t.onInk : t.text2 }}>{letters[k]}</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.meta, color: on ? t.onInk : t.text2 }}>{letters[k]}</Text>
               </View>
-              <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 22, color: t.text }}>{o}</Text>
+              <Text style={{ flex: 1, fontFamily: fonts.bodySemi, fontSize: fs.md, lineHeight: 22, color: t.text }}>{o}</Text>
             </Tap>
           );
         })}

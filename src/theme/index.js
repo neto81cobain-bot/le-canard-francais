@@ -120,7 +120,7 @@ const dark = {
   inputBorder: '#6E8382',
   text: '#EEF1EC',
   text2: '#B5C2C0',
-  text3: '#8C9B99',
+  text3: '#9FB3AB',
   link: '#8EDCD8',
   icon: '#74CFCB',
   successText: '#5FD69A',
@@ -234,6 +234,11 @@ export const PLAQUE = { bg: '#1F3A5F', frame: '#2F5D46', line: 'rgba(255,255,255
 
 // Botões e campos usam `btn` (14): retângulo macio, não pílula. Destaques usam `xl` (28).
 // Escala única 8 · 12 · 16 · 24 · pílula (Le Canard 3.0). Chaves antigas mantidas como apelidos.
+// Tamanhos de fonte (roadmap 2.5/2.7): nenhuma tela escreve número solto; usa um destes nomes.
+// A escala base é 12 · 14 · 16 · 20 · 24 · 32; os intermediários existem por motivo registrado (13 metadado,
+// 15 rótulo de botão pequeno, 17/18 francês corrido, 22 opção de exercício, 28 enunciado, 36+ arte/números grandes).
+export const fs = { x11: 11, xs: 12, meta: 13, sm: 14, btn: 15, md: 16, fr: 17, read: 18, lg: 20, opt: 22, xl: 24, frq: 26, prompt: 28, num: 30, xxl: 32, intro: 34, hero: 36, big: 40, huge: 46, stat: 48, giant: 56, max: 60 };
+
 export const radius = { xs: 8, sm: 8, md: 12, btn: 12, lg: 16, xl: 24, pill: 999, full: 999 };
 // Números alinhados (XP, dias, placar, %): use em qualquer Text que mostre número.
 export const tnum = { fontVariant: ['tabular-nums'] };

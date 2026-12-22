@@ -12,6 +12,12 @@ const MUSIC_MOTIFS = ['note', 'guitar', 'mic'];
 // Músicas não têm assunto: alternam 3 cores calmas para a prateleira não virar um bloco de uma cor só.
 const MUSIC_THEMES = ['cidade', 'viagem', 'casa'];
 
+// Tempo de leitura: ~110 palavras por minuto para quem está aprendendo, mínimo 1.
+function readMinutes(s) {
+  const words = (s.lines || []).reduce((n, l) => n + String(l).split('|')[0].split(/\s+/).length, 0);
+  return Math.max(1, Math.round(words / 110));
+}
+
 export function storyItems(state) {
   return STORY_LIST.map((s) => {
     const art = artFor(s);
@@ -19,8 +25,9 @@ export function storyItems(state) {
     const done = !!state.stories?.[s.id];
     return {
       id: s.id, kind: 'stories', title: s.title, ...art, done, locked, unit: s.unit, level: s.level,
-      sub: locked ? `Unidade ${s.unit}` : `${s.level} · Unidade ${s.unit}`,
-      lockText: `Libera na unidade ${s.unit}`,
+      // 5.8: nível + tempo de leitura ("A1 · 3 min"); bloqueada diz o motivo.
+      sub: locked ? `Termine a Unidade ${s.unit - 1}` : `${s.level} · ${readMinutes(s)} min`,
+      lockText: `Libera quando você terminar a Unidade ${s.unit - 1}`,
       open: () => router.push({ pathname: '/story/[id]', params: { id: s.id } }),
     };
   });

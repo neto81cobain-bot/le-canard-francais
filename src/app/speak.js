@@ -1,21 +1,21 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react';
-import { View, Text, Pressable, ActivityIndicator, ScrollView } from 'react-native';
+import { View, Text, Pressable, ScrollView } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { createAudioPlayer } from 'expo-audio';
 import { useStore } from '../store';
-import { useTheme, fonts, tnum } from '../theme';
-import { Screen, T, Button, Chip, Card, Ring } from '../components/ui';
+import { useTheme, fonts, tnum, radius, fs } from '../theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { RecordButton, Evaluating, PronunciationResult } from '../components/Pronunciation';
+import { Screen, T, Card, ProgressBar } from '../components/ui';
 import Icon from '../components/Icon';
-import Duck from '../components/Duck';
 import { AudioButton, SpeakableText, SpeedChip } from '../components/extras';
-import { Waveform } from '../components/Exercises';
 import { SPEAK_PHRASES, SOUNDS } from '../content/extras';
 import { SPEAK_CATEGORIES } from '../content/speakbank';
 import { useRecorder } from '../services/recorder';
 import MicGate from '../components/MicGate';
 import AiOffBanner from '../components/AiOffBanner';
+import { useHoldCelebrations } from '../components/Celebration';
 import { evaluatePronunciation, aiAvailable } from '../services/ai';
-import { speak } from '../services/speech';
 import { isOnline } from '../services/net';
 import { fx } from '../services/feedback';
 
@@ -39,10 +39,13 @@ export default function SpeakScreen() {
   const [myUri, setMyUri] = useState(null);
   const player = useRef(null);
   const ai = aiAvailable();
+  useHoldCelebrations();
 
   const rec = useRecorder({
     onDone: async ({ uri }) => {
       setMyUri(uri);
+      // Gravou: o microfone voltou. As lições voltam a ter exercícios de fala.
+      if (state.settings.micDenied) actions.setSettings({ micDenied: false });
       actions.addSpoken(1);
       if (!ai || !isOnline()) { setRes({ selfCheck: true, offline: ai }); return; }
       setBusy(true);
@@ -81,104 +84,71 @@ export default function SpeakScreen() {
     setI(n);
   };
 
-  const score = res?.score;
+  const pct = pool.length ? mastered / pool.length : 0;
   return (
     <Screen title="Avaliação de fala" right={<SpeedChip />}>
       {!sound ? (
-        <View style={{ marginBottom: 24, marginHorizontal: -20 }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
-            {[...SPEAK_CATEGORIES.map((c) => [c.id, c.title, c.level]), ['classic', 'Clássicas', '']].map(([id, label, lv]) => (
-              <Pressable key={id} onPress={() => { setCat(id); setI(0); setRes(null); setMyUri(null); }}>
-                <Chip label={lv ? `${label} · ${lv}` : label} big bg={cat === id ? t.primary : t.surface2} color={cat === id ? t.onPrimary : t.text2} />
-              </Pressable>
-            ))}
-          </ScrollView>
-          <T v="caption" style={[{ marginTop: 8, marginHorizontal: 20 }, tnum]}>{mastered}/{pool.length} dominadas (nota 80+) · as que você erra voltam mais vezes</T>
+        <View style={{ marginBottom: 20, marginHorizontal: -20 }}>
+          {/* Chips roláveis com fade na borda (não corta seco); selecionado = menta + check (5.7). */}
+          <View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
+              {[...SPEAK_CATEGORIES.map((c) => [c.id, c.title, c.level]), ['classic', 'Clássicas', '']].map(([id, label, lv]) => {
+                const on = cat === id;
+                return (
+                  <Pressable key={id} onPress={() => { setCat(id); setI(0); setRes(null); setMyUri(null); }} accessibilityRole="button" accessibilityState={{ selected: on }}
+                    style={{ minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: on ? t.primarySoft : t.surface, borderWidth: on ? 2 : 1, borderColor: on ? t.primary : t.border }}>
+                    {on ? <Icon name="check" size={14} color={t.primary} stroke={2.6} /> : null}
+                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: on ? t.primary : t.text2 }}>{lv ? `${label} · ${lv}` : label}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+            <LinearGradient pointerEvents="none" colors={[t.bg + '00', t.bg]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 32 }} />
+          </View>
+          <View style={{ marginTop: 10, marginHorizontal: 20, gap: 6 }}>
+            <ProgressBar value={pct} height={6} color={t.primary} />
+            <T v="caption" style={tnum}>{mastered}/{pool.length} dominadas (nota 80+)</T>
+          </View>
         </View>
       ) : null}
 
       <AiOffBanner what="A nota da sua pronúncia" style={{ marginBottom: 16 }} />
-      <Card style={{ gap: 10, padding: 20 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <AudioButton text={phrase.fr} size={52} />
-          <AudioButton text={phrase.fr} size={40} slow />
-          <View style={{ flex: 1 }} />
-          <Text style={[{ fontFamily: fonts.bodyBold, color: t.text3, fontSize: 13 }, tnum]}>{(i % pool.length) + 1}/{pool.length}</Text>
-        </View>
-        <SpeakableText text={phrase.fr} style={{ fontSize: 28, lineHeight: 38 }} />
-        {phrase.read ? <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text2 }}>Leia: {phrase.read}</Text> : null}
-        <T v="small">{phrase.pt}</T>
-      </Card>
+      {/* O card da palavra cumpre o papel antes de gravar; no resultado ele sai (5.14) e a palavra aparece uma vez. */}
+      {!res ? (
+        <Card style={{ gap: 10, padding: 20 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+            <AudioButton text={phrase.fr} size={56} />
+            <AudioButton text={phrase.fr} size={44} slow />
+            <View style={{ flex: 1 }} />
+            <Text style={[{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: fs.meta }, tnum]}>{(i % pool.length) + 1} de {pool.length}</Text>
+          </View>
+          <SpeakableText text={phrase.fr} style={{ fontSize: fs.prompt, lineHeight: 38 }} />
+          {phrase.read ? <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn, color: t.text2 }}>Leia: {phrase.read}</Text> : null}
+          <T v="small">{phrase.pt}</T>
+        </Card>
+      ) : null}
 
       <View style={{ alignItems: 'center', marginTop: 24, gap: 14 }}>
         {busy ? (
-          <View style={{ alignItems: 'center', gap: 10, padding: 30 }}>
-            <ActivityIndicator size="large" color={t.text} />
-            <T v="small">Analisando sua pronúncia…</T>
-          </View>
+          <Evaluating />
         ) : res ? (
-          <View style={{ alignSelf: 'stretch', alignItems: 'center', gap: 12 }}>
-            {res.error ? (
-              <>
-                <Duck mood="think" size={80} />
-                <T v="bodyBold" center color={t.error}>{res.error}</T>
-              </>
-            ) : res.silent ? (
-              <>
-                <Duck mood="listen" size={80} />
-                <T v="bodyBold" center>{res.tip}</T>
-              </>
-            ) : res.selfCheck ? (
-              <>
-                <Duck mood={res.offline ? 'offline' : 'listen'} size={80} />
-                {res.offline ? <Chip icon="cloud" label="Sem internet: modo comparar" /> : null}
-                <T v="body" center>Ouça o modelo e depois a sua voz. Compare o ritmo e os sons, e repita até ficar parecido!</T>
-                <Button title="Ouvir o modelo" icon="volume" small variant="secondary" onPress={() => speak(phrase.fr)} style={{ alignSelf: 'stretch' }} />
-              </>
-            ) : (
-              <>
-                <Ring value={score / 100} size={110} stroke={4} color={score < 50 ? t.error : undefined}>
-                  <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 32, color: t.text }, tnum]}>{score}</Text>
-                </Ring>
-                <T v="h3" center>{score >= 90 ? 'Parfait !' : score >= 70 ? 'Très bien !' : score >= 50 ? 'Pas mal !' : 'Continue tentando!'}</T>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 6, justifyContent: 'center' }}>
-                  {res.words.map((w, k) => (
-                    <Pressable key={k} onPress={() => speak(w.display)} hitSlop={4} accessibilityLabel={`Ouvir ${w.display}`}>
-                      <Text style={{ fontFamily: fonts.displayItalic, fontSize: 20, lineHeight: 28, color: w.status === 'good' ? t.text : w.status === 'close' ? t.text2 : t.error, textDecorationLine: w.status === 'good' ? 'none' : 'underline', textDecorationStyle: w.status === 'close' ? 'dotted' : 'solid' }}>{w.display}</Text>
-                    </Pressable>
-                  ))}
-                </View>
-                <T v="caption" center>Sublinhado pontilhado = quase · sublinhado vermelho = treinar. Toque numa palavra para ouvir.</T>
-                {res.heard ? <T v="small" center>Ouvi: “{res.heard}”</T> : null}
-                {res.tip ? (
-                  <View style={{ alignSelf: 'stretch', borderLeftWidth: 2, borderLeftColor: t.text, paddingLeft: 12 }}>
-                    <T v="small" color={t.text}>{res.tip}</T>
-                  </View>
-                ) : null}
-              </>
-            )}
-            {myUri ? <Button title="Ouvir minha voz" icon="play" variant="secondary" small onPress={playMine} style={{ alignSelf: 'stretch' }} /> : null}
-          </View>
+          <PronunciationResult
+            res={res}
+            fr={phrase.fr}
+            myUri={myUri}
+            onPlayMine={playMine}
+            onRetry={() => { setRes(null); rec.setPhase('idle'); }}
+            onNext={nextPhrase}
+            onSkipNoScore={nextPhrase}
+            nextLabel="Próxima"
+          />
         ) : (
           <>
-            {rec.recording ? <Waveform level={rec.level} active color={t.text} /> : <View style={{ height: 50 }} />}
-            <Pressable onPress={() => (rec.recording ? rec.stop() : rec.start())} accessibilityRole="button" accessibilityLabel={rec.recording ? 'Parar gravação' : 'Gravar'}>
-              <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: rec.recording ? t.error : t.hero, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={rec.recording ? 'stop' : 'mic'} size={40} color={rec.recording ? t.btn.error.fg : t.heroText} stroke={2} fill={rec.recording ? t.btn.error.fg : 'none'} />
-              </View>
-            </Pressable>
-            <T v="small">{rec.recording ? 'Gravando… para sozinho quando você terminar' : 'Toque e fale a frase'}</T>
+            <RecordButton rec={rec} idleLabel="Toque para gravar" />
             <MicGate rec={rec} />
           </>
         )}
       </View>
-
-      {res ? (
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 24 }}>
-          <Button title="Tentar de novo" icon="refresh" variant="secondary" style={{ flex: 1 }} onPress={() => { setRes(null); rec.setPhase('idle'); }} />
-          <Button title="Próxima" icon="chevron" style={{ flex: 1 }} onPress={nextPhrase} />
-        </View>
-      ) : null}
     </Screen>
   );
 }

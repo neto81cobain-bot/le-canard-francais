@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import Svg, { Path, Ellipse, Circle, G } from 'react-native-svg';
-import { useTheme, fonts } from '../theme';
+import { useTheme, fonts, fs } from '../theme';
 
 // Simple front-view mouth diagrams to show lip position for each sound family.
 const SHAPES = {
@@ -35,7 +35,7 @@ export default function Mouth({ shape = 'neutral', color = '#E63946' }) {
         <Ellipse cx={90} cy={108} rx={s.rx} ry={s.ry} fill="#5B1A22" />
         {s.tongue ? <Ellipse cx={90} cy={108 + s.ry * 0.45} rx={s.rx * 0.6} ry={Math.max(3, s.ry * 0.45)} fill="#E88B95" /> : null}
       </Svg>
-      <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: 14 }}>{s.label}</Text>
+      <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: fs.sm }}>{s.label}</Text>
     </View>
   );
 }

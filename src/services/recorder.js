@@ -15,7 +15,8 @@ const OPTIONS = {
 // Quem diz "agora não" não queima o pedido do sistema (que no Android só pode ser negado duas vezes).
 let primed = false;
 
-export function useRecorder({ maxMs = 12000, onDone } = {}) {
+// 5.3: teto de 15 s e parada sozinha após 1,2 s de silêncio.
+export function useRecorder({ maxMs = 15000, onDone } = {}) {
   const recorder = useAudioRecorder(OPTIONS);
   const st = useAudioRecorderState(recorder, 100);
   const [phase, setPhase] = useState('idle'); // idle | primer | recording | done | denied | error
@@ -107,7 +108,7 @@ export function useRecorder({ maxMs = 12000, onDone } = {}) {
           const quietLine = Math.max(floor.current + 6, peak.current - 22);
           if (level < quietLine) {
             if (!silentSince.current) silentSince.current = now;
-            if (now - silentSince.current > 750) stop();
+            if (now - silentSince.current > 1200) stop();
           } else {
             silentSince.current = 0;
           }
@@ -118,5 +119,5 @@ export function useRecorder({ maxMs = 12000, onDone } = {}) {
   }, [st.durationMillis, st.metering, phase]);
 
   const level = Math.max(0, Math.min(1, ((st.metering ?? -60) + 60) / 50));
-  return { start, stop, allow, phase, setPhase, level, recording: phase === 'recording' };
+  return { start, stop, allow, phase, setPhase, level, elapsed: phase === 'recording' ? st.durationMillis || 0 : 0, maxMs, recording: phase === 'recording' };
 }

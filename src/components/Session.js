@@ -5,7 +5,7 @@ import { Alert, toast } from '../services/dialog';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
-import { useTheme, fonts, tnum, radius, elevation } from '../theme';
+import { useTheme, fonts, tnum, radius, elevation, fs } from '../theme';
 import { T, Button, ProgressBar, Chip, Sheet } from './ui';
 import { SegmentedProgress } from './Paris';
 import Icon from './Icon';
@@ -26,6 +26,10 @@ import { pl } from '../services/plural';
 
 const PRAISE = ['Magnifique !', 'Très bien !', 'Parfait !', 'Bravo !', 'Excellent !', 'Super !', 'Génial !', 'Bien joué !'];
 const COMFORT = ['Pas de panique !', 'Presque !', 'Courage !', 'On continue !', 'Quase lá!'];
+// Fala → escuta + escrita (mesma frase, sem microfone).
+function toListen(e) {
+  return { ...e, type: 'listen', answer: e.fr, long: String(e.fr || '').split(/\s+/).length > 3 };
+}
 const rand = (a) => a[Math.floor(Math.random() * a.length)];
 // Elogio sem repetir na mesma sessão (5.4): baralho embaralhado, refeito só quando acaba.
 function makeDeck(list) {
@@ -116,7 +120,8 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
   const { state, actions } = useStore();
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const [queue, setQueue] = useState(initial);
+  // Sem microfone (negado antes), as falas viram escuta + escrita desde o começo (5.7).
+  const [queue, setQueue] = useState(() => (state.settings.micDenied ? initial.map((e) => (e.type === 'speak' ? toListen(e) : e)) : initial));
   const [idx, setIdx] = useState(0);
   // O modal de sair é registrado uma vez (BackHandler): lê o progresso atual por ref.
   const idxRef = useRef(0);
@@ -143,6 +148,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
 
   useEffect(() => {
     actions.set({ inLesson: true });
+    actions.startSession();
     return () => {
       stopSpeaking();
       actions.set({ inLesson: false });
@@ -210,25 +216,27 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
     const newCombo = ok ? combo + 1 : 0;
     setCombo(newCombo);
     s.bestCombo = Math.max(s.bestCombo, newCombo);
-    actions.recordAnswer({ item: ex.item, correct: ok, combo: newCombo, kind: ex.type === 'listen' || ex.listen ? 'listen' : ex.type });
+    const speakFirst = ex.type === 'speak' && !isRetry;
+    actions.recordAnswer({ item: ex.item, correct: ok, combo: newCombo, kind: ex.type === 'listen' || ex.listen ? 'listen' : ex.type, noPenalty: speakFirst || extra.noPenalty });
     const rule = ex.rule || (grammarId && RULE_TYPES.includes(ex.type) ? grammarId : null);
     if (rule) actions.ruleTally(rule, ok);
     if (!ok) {
       if (!isRetry) s.wrongList.push(ex);
       if (ex.type !== 'match' && ex.type !== 'speak') actions.addMistake(snapshot(ex));
       // Wrong answers come back once at the end of the session
-      if (!isRetry && ex.type !== 'match' && ex.type !== 'speak' && !timed) {
+      // Fala errada também volta no fim (5.13), sem custar vida na primeira vez.
+      if (!isRetry && ex.type !== 'match' && !timed) {
         setQueue((q) => {
           const nq = [...q, ex];
           s.retried.add(nq.length - 1);
           return nq;
         });
       }
-      if (heartsOn && state.hearts.count - 1 <= 0) setTimeout(() => setNoHearts(true), 600);
+      if (heartsOn && !speakFirst && state.hearts.count - 1 <= 0) setTimeout(() => setNoHearts(true), 600);
     } else if (ex.fromMistake) {
       actions.clearMistake(ex.fromMistake);
     }
-    if (ok) fx.correct();
+    if (ok) { fx.correct(); actions.prepayXP(1); }
     else { fx.wrong(); shake(); }
     const a = audioFor(ex);
     if (a && ok && state.settings.autoAudio && !timed) setTimeout(() => speak(a), 250);
@@ -290,9 +298,22 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
             key={idx}
             ex={ex}
             onSpoken={() => actions.addSpoken(1)}
+            onNoMic={() => {
+              actions.setSettings({ micDenied: true });
+              setQueue((q) => q.map((e, k) => (k === idx ? toListen(e) : e)));
+            }}
             onComplete={(ok, info) => record(ok, ok ? null : 'A pronúncia ainda não chegou lá. Continue treinando na aba Falar!', info)}
             onSkip={() => {
-              stats.current.retried.add(idx); // not counted
+              // "Não posso falar agora" (5.3): sem punição; a questão volta uma vez no fim da sessão.
+              const s = stats.current;
+              if (!s.retried.has(idx)) {
+                setQueue((q) => {
+                  const nq = [...q, ex];
+                  s.retried.add(nq.length - 1);
+                  return nq;
+                });
+              }
+              s.retried.add(idx);
               advance();
             }}
           />
@@ -331,13 +352,13 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
           {stats.current.retried.has(idx) && ex.type !== 'speak' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
               <Icon name="refresh" size={14} color={t.text2} />
-              <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: 14, lineHeight: 20 }}>Segunda chance nesta questão</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, color: t.text2, fontSize: fs.sm, lineHeight: 20 }}>Segunda chance nesta questão</Text>
             </View>
           ) : null}
           {ex.item?.key && !state.srs?.[ex.item.key] && !stats.current.retried.has(idx) && ['image', 'mcq', 'translate', 'build', 'listen', 'write'].includes(ex.type) ? (
             <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10, paddingHorizontal: 10, height: 26, borderRadius: radius.pill, backgroundColor: t.btn.accent.bg }}>
               <Icon name="sparkles" size={13} color={t.btn.accent.fg} />
-              <Text style={{ fontFamily: fonts.bodyBold, color: t.btn.accent.fg, fontSize: 13, lineHeight: 18 }}>Novo para você</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, color: t.btn.accent.fg, fontSize: fs.meta, lineHeight: 18 }}>Novo para você</Text>
             </View>
           ) : null}
           <Appear key={'ap' + idx} from={10} style={{ flexGrow: 1 }}>
@@ -370,23 +391,25 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
               <Icon name={result.ok ? 'check' : 'close'} size={16} color={result.ok ? t.btn.success.fg : t.btn.error.fg} stroke={2.8} />
             </View>
             {result.ok ? (
-              <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: fbColor }}>{result.praise}</Text>
+              <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: fs.opt, lineHeight: 28, color: fbColor }}>{result.praise}</Text>
             ) : (
               <View style={{ flex: 1 }}>
                 <T v="label" color={t.text2}>Resposta certa</T>
-                <Text style={{ fontFamily: fonts.displaySemi, fontSize: 22, lineHeight: 28, color: t.text, marginTop: 2 }}>{correctText(ex)}</Text>
+                <Text style={{ fontFamily: fonts.displaySemi, fontSize: fs.opt, lineHeight: 28, color: t.text, marginTop: 2 }}>{correctText(ex)}</Text>
               </View>
             )}
             <View pointerEvents="none">
               <Duck size={56} noBadge hop={result.ok} mood={result.ok ? (combo >= 5 ? 'celebrate' : combo >= 3 ? 'proud' : 'happy') : 'comfort'} />
             </View>
           </View>
-          {!result.ok ? (
+          {/* Diff por palavra (5.3/7.6): certa em neutro/menta, diferente sublinhada em rosa — antes da resposta inteira. */}
+          {result.words?.length ? (
             <View>
+              <T v="label" color={t.text2}>Sua resposta</T>
               {result.words?.length ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
                   {result.words.map((w, i) => (
-                    <Text key={i} style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: w.status === 'good' ? t.success : w.status === 'close' ? t.text2 : t.error, textDecorationLine: w.status === 'good' ? 'none' : 'underline' }}>{w.display}</Text>
+                    <Text key={i} style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: w.status === 'good' ? t.success : w.status === 'close' ? t.text2 : t.error, textDecorationLine: w.status === 'good' ? 'none' : 'underline' }}>{w.display}</Text>
                   ))}
                 </View>
               ) : null}
@@ -400,7 +423,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
           ) : null}
           {!result.ok && grammarId && GRAMMAR_BY_ID[grammarId] && RULE_TYPES.includes(ex.type) ? (
             <Pressable onPress={() => router.push({ pathname: '/grammar', params: { open: grammarId } })} hitSlop={6} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}>
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.text, textDecorationLine: 'underline' }}>Revisar a regra: {GRAMMAR_BY_ID[grammarId].title}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.text, textDecorationLine: 'underline' }}>Revisar a regra: {GRAMMAR_BY_ID[grammarId].title}</Text>
             </Pressable>
           ) : null}
           {/* Ouvir e Reportar como botões secundários ROTULADOS (cap. 3), não ícones soltos. */}
@@ -409,13 +432,13 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
               <Pressable onPress={() => speak(audio)} accessibilityRole="button" accessibilityLabel="Ouvir a resposta"
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: t.hairline }}>
                 <Icon name="volume" size={18} color={t.text} />
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text }}>Ouvir</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn, color: t.text }}>Ouvir</Text>
               </Pressable>
             ) : null}
             <Pressable onPress={() => setReportOpen(true)} accessibilityRole="button" accessibilityLabel="Reportar problema nesta questão"
               style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: t.hairline }}>
               <Icon name="flag" size={18} color={t.text} />
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.text }}>Reportar</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn, color: t.text }}>Reportar</Text>
             </Pressable>
           </View>
           <Button testID="kb-primary" title={result.ok ? 'Continuar' : 'Entendi'} variant={result.ok ? 'success' : 'primary'} onPress={advance} style={{ marginTop: 4 }} />
@@ -427,7 +450,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
         <Appear from={8} style={{ position: 'absolute', alignSelf: 'center', top: '40%' }}>
           <View pointerEvents="none" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: result.ok ? t.btn.success.bg : t.btn.error.bg, borderRadius: radius.pill, paddingHorizontal: 20, paddingVertical: 12, ...elevation(t, 2), borderWidth: 0 }}>
             <Icon name={result.ok ? 'check' : 'close'} size={20} color={result.ok ? t.btn.success.fg : t.btn.error.fg} stroke={2.6} />
-            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: result.ok ? t.btn.success.fg : t.btn.error.fg }, tnum]}>{result.ok ? '+1' : correctText(ex)}</Text>
+            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.fr, lineHeight: 22, color: result.ok ? t.btn.success.fg : t.btn.error.fg }, tnum]}>{result.ok ? '+1' : correctText(ex)}</Text>
           </View>
         </Appear>
       ) : null}

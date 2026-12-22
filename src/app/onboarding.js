@@ -5,7 +5,7 @@ import { Alert } from '../services/dialog';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, tnum } from '../theme';
+import { useTheme, fonts, radius, tnum, fs } from '../theme';
 import { T, Button, ProgressBar, Tap, Bubble } from '../components/ui';
 import Duck from '../components/Duck';
 import Icon from '../components/Icon';
@@ -16,6 +16,7 @@ import { signInWithGoogle } from '../services/auth';
 import { fetchBackup, fetchLegacy } from '../services/cloud';
 import { fx } from '../services/feedback';
 import { TactileActionButton } from '../components/kit';
+import { OptionCard } from '../components/Exercises';
 import { DuckIllustration } from '../components/art/illustration';
 
 // Onboarding invertido (Le Canard 3.0): primeiro a pessoa APRENDE (60 segundos, 3 frases), depois responde 3 passos
@@ -56,25 +57,22 @@ function MicroLesson({ onDone }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <ProgressBar value={(i + (chosen ? 1 : 0)) / MICRO.length} style={{ flex: 1 }} height={6} />
         <Pressable onPress={onDone} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: t.link }}>Pular</Text>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.link }}>Pular</Text>
         </Pressable>
       </View>
       <T v="label" style={[{ marginTop: 20 }, tnum]}>Sua primeira aula · {i + 1} de {MICRO.length}</T>
       <T v="h2" style={{ marginTop: 6 }}>O que isto significa?</T>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
         <AudioButton key={q.fr} text={q.fr} size={52} autoPlay />
-        <Text accessibilityLanguage="fr-FR" style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: 26, lineHeight: 32, color: t.text }}>{q.fr}</Text>
+        <Text accessibilityLanguage="fr-FR" style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: fs.frq, lineHeight: 32, color: t.text }}>{q.fr}</Text>
       </View>
+      {/* A legenda mora junto do card de áudio, não sozinha no rodapé. */}
+      <T v="caption" color={t.text2} style={{ marginTop: 6 }}>Toque no alto-falante para ouvir de novo</T>
       <View style={{ gap: 10, marginTop: 20 }}>
+        {/* 6.3: mesmas opções da lição (componente único), com o mesmo estado certo/errado. */}
         {q.o.map((o) => {
           const st = chosen ? (o === q.a ? 'ok' : o === chosen ? 'bad' : null) : null;
-          return (
-            <Tap key={o} onPress={() => pick(o)} accessibilityState={{ selected: chosen === o }} accessibilityLabel={[o, st === 'ok' ? 'certa' : st === 'bad' ? 'errada' : null].filter(Boolean).join(', ')}
-              style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, borderRadius: radius.md, borderWidth: st ? 2 : 1, borderColor: st === 'ok' ? t.success : st === 'bad' ? t.error : t.border, backgroundColor: st === 'ok' ? t.successSoft : st === 'bad' ? t.errorSoft : t.surface }}>
-              <T v="bodyBold" style={{ flex: 1 }}>{o}</T>
-              {st ? <Icon name={st === 'ok' ? 'check' : 'close'} size={18} color={st === 'ok' ? t.successText : t.error} stroke={2.6} /> : null}
-            </Tap>
-          );
+          return <OptionCard key={o} label={o} selected={chosen === o} status={st} disabled={!!chosen} onPress={() => pick(o)} />;
         })}
       </View>
       <View style={{ flex: 1 }} />
@@ -83,9 +81,7 @@ function MicroLesson({ onDone }) {
           <T v="bodyBold" color={ok ? t.successText : t.text}>{ok ? 'Isso! ' : 'Quase. '}<Text style={{ fontFamily: fonts.body }}>“{q.fr}” = “{q.a}”</Text></T>
           <TactileActionButton testID="kb-primary" title="Continuar" onPress={next} />
         </View>
-      ) : (
-        <T v="small" center color={t.text2}>Toque no alto-falante para ouvir de novo.</T>
-      )}
+      ) : null}
     </View>
   );
 }
@@ -231,7 +227,8 @@ export default function Onboarding() {
     );
   }
 
-  if (intro) return <MicroLesson onDone={() => setIntro(false)} />;
+  // 6.3: Pular a primeira aula cai direto no nome, com nível "começando" já assumido (não repergunta à toa).
+  if (intro) return <MicroLesson onDone={() => { setIntro(false); if (!level) setLevel('zero'); }} />;
 
   return (
     <KeyboardAwareView style={{ flex: 1, backgroundColor: t.bg }}>
@@ -240,6 +237,8 @@ export default function Onboarding() {
           <Pressable onPress={() => setStep(step - 1)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Voltar"><Icon name="back" size={24} color={t.text2} stroke={2} /></Pressable>
         ) : <View style={{ width: 24 }} />}
         <ProgressBar value={(step + 1) / total} style={{ flex: 1 }} height={6} />
+        {/* 6.4: contador como na primeira aula. */}
+        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.meta, color: t.text2 }, tnum]}>{step + 1} de {total}</Text>
       </View>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 140 }} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginBottom: 24 }}>
@@ -250,22 +249,37 @@ export default function Onboarding() {
         </View>
 
         {step === 0 && (
+          // 6.4/8.4: caminho principal definido — quem entra com Google não digita nome (vem da conta, com a
+          // origem escrita); quem prefere digitar usa o campo. O campo não aceita preenchimento automático do sistema.
           <View style={{ gap: 14 }}>
+            {state.auth ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: radius.md, backgroundColor: t.successSoft }}>
+                <Icon name="check" size={18} color={t.successText} stroke={2.6} />
+                <T v="bodyBold" style={{ flex: 1 }}>Conectado com Google · progresso salvo na nuvem</T>
+              </View>
+            ) : (
+              <>
+                <Button title="Entrar com Google" icon="cloud" onPress={login} loading={loggingIn} />
+                <T v="small" center>Seu progresso fica salvo na nuvem e você entra no ranking.</T>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 }}>
+                  <View style={{ flex: 1, height: 1, backgroundColor: t.border }} />
+                  <T v="caption">ou digite só o seu nome</T>
+                  <View style={{ flex: 1, height: 1, backgroundColor: t.border }} />
+                </View>
+              </>
+            )}
             <TextInput
               value={name}
               onChangeText={setName}
               placeholder="Seu nome"
               placeholderTextColor={t.text3}
-              autoFocus
-              style={{ fontFamily: fonts.bodyBold, fontSize: 20, color: t.text, backgroundColor: t.surface, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 14 }}
+              autoComplete="off"
+              importantForAutofill="no"
+              textContentType="none"
+              accessibilityLabel="Seu nome"
+              style={{ fontFamily: fonts.bodyBold, fontSize: fs.lg, color: t.text, backgroundColor: t.surface, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, paddingHorizontal: 16, minHeight: 56 }}
             />
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 }}>
-              <View style={{ flex: 1, height: 1, backgroundColor: t.border }} />
-              <T v="caption">ou</T>
-              <View style={{ flex: 1, height: 1, backgroundColor: t.border }} />
-            </View>
-            <Button title={state.auth ? 'Conectado: ' + (state.auth.name || '') : 'Entrar com Google'} variant="secondary" icon="cloud" onPress={login} loading={loggingIn} disabled={!!state.auth} />
-            <T v="small" center>Com a conta Google seu progresso fica salvo na nuvem e você entra no ranking.</T>
+            {state.auth && name && name === (state.auth.name || '').split(' ')[0] ? <T v="caption" color={t.text2}>Nome da sua conta Google · pode editar</T> : null}
           </View>
         )}
 
@@ -286,14 +300,20 @@ export default function Onboarding() {
 
         {step === 2 && (
           <View style={{ gap: 14, marginTop: 24 }}>
-            <Option selected={remind} onPress={() => setRemind(!remind)} label="Sim, me lembre" sub="Um lembrete por dia, no horário que você escolher" />
+            {/* 6.4: lembrete é OUTRA decisão, separada do ritmo. O pedido de notificação vem só depois da
+                primeira lição, com este horário guardado ("Te lembro às 19:00, como você pediu"). */}
+            <T v="label" color={t.text2}>Lembrete diário (opcional)</T>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Option selected={remind} onPress={() => setRemind(true)} label="Quero" style={{ flex: 1 }} />
+              <Option selected={!remind} onPress={() => setRemind(false)} label="Agora não" style={{ flex: 1 }} />
+            </View>
             {remind ? (
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 {TIMES.map((tm) => {
                   const on = time.label === tm.label;
                   return (
                     <Tap key={tm.label} onPress={() => setTime(tm)} accessibilityState={{ selected: on }} style={{ flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderWidth: on ? 1.5 : 1, borderColor: on ? t.text : t.border, backgroundColor: on ? t.surface2 : t.surface }}>
-                      <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 16, color: on ? t.text : t.text2 }, tnum]}>{tm.label}</Text>
+                      <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: on ? t.text : t.text2 }, tnum]}>{tm.label}</Text>
                     </Tap>
                   );
                 })}

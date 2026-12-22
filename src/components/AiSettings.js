@@ -1,13 +1,13 @@
 // Inteligência artificial (Le Canard 3, 7.10): usado nas Configurações e na tela /ia (atalho dos banners de IA desligada).
 // A chave mora no cofre do celular (services/secrets): nunca vai para backup, nuvem, diagnóstico ou log.
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Pressable, TextInput, ActivityIndicator, Linking } from 'react-native';
 import { useStore } from '../store';
 import { useTheme, fonts, radius } from '../theme';
 import { T, Button } from './ui';
 import Icon from './Icon';
 import { Alert, toast } from '../services/dialog';
-import { setAiOverride, testAi, loadAiKey } from '../services/ai';
+import { setAiOverride, testAi, loadAiKey, aiUsageThisMonth } from '../services/ai';
 import { setAiKey, maskKey } from '../services/secrets';
 import { CONFIG } from '../services/config';
 
@@ -19,6 +19,8 @@ export default function AiSettingsPanel() {
   const [apiUrl, setApiUrl] = useState(s.apiUrl || '');
   const [aiTest, setAiTest] = useState(null);
   const [urlOpen, setUrlOpen] = useState(false);
+  const [usage, setUsage] = useState(null);
+  useEffect(() => { aiUsageThisMonth().then(setUsage).catch(() => {}); }, []);
   return (
           <View style={{ padding: 16, gap: 10 }}>
             <T v="small">Com IA, o app dá nota à sua pronúncia, traduz por voz e conversa com você. Sem IA, conversas guiadas, sons e lições continuam funcionando.</T>
@@ -29,6 +31,8 @@ export default function AiSettingsPanel() {
                   <T v="bodyBold" style={{ flex: 1 }}>Chave salva: {s.aiKeyHint}</T>
                 </View>
                 <T v="caption">Fica no cofre do celular. Não vai para backup, nuvem nem diagnóstico. As avaliações usam a sua conta Groq.</T>
+                {/* 7.10: consumo aproximado do mês — quem paga é você, então o app mostra. */}
+                {usage ? <T v="caption" color={t.text2}>Este mês, neste celular: {usage.chat || 0} pedidos de texto e {usage.audio || 0} de áudio à IA. No plano grátis da Groq isso costuma caber; o limite aparece no site da Groq.</T> : null}
                 <View style={{ flexDirection: 'row', gap: 10 }}>
                   <Button title="Testar" icon="sparkles" small variant="secondary" style={{ flex: 1 }} onPress={async () => { setAiTest({ busy: true }); try { const r = await testAi(); setAiTest({ ok: true, text: `Funcionando: “bom dia” → ${r}` }); } catch { setAiTest({ ok: false, text: 'Não respondeu. Confira a internet ou se a chave ainda vale no site da Groq.' }); } }} />
                   <Button title="Remover chave" small variant="secondary" style={{ flex: 1 }} onPress={() => Alert.alert('Remover a chave de IA?', 'A avaliação de fala, o tradutor e a conversa param até você colar outra.', [{ text: 'Cancelar', style: 'cancel' }, { text: 'Remover', style: 'destructive', onPress: async () => { await setAiKey(''); setAiOverride({ apiUrl: s.apiUrl, key: '' }); actions.setSettings({ aiKeyHint: '' }); setAiTest(null); } }])} />

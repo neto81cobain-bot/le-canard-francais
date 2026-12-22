@@ -160,7 +160,7 @@ export function StoreProvider({ children, fallback = null }) {
         const raw = await AsyncStorage.getItem(KEY);
         if (raw) saved = JSON.parse(raw);
       } catch {}
-      setState(rollover({ ...deepMerge(initialState, saved || {}), inLesson: false }));
+      setState(rollover({ ...deepMerge(initialState, saved || {}), inLesson: false, holdCelebrations: false }));
     })();
   }, []);
 
@@ -193,7 +193,12 @@ export function StoreProvider({ children, fallback = null }) {
         profile: { ...s.profile, ...profile, joinedAt: s.profile.joinedAt || Date.now() },
       })),
 
-    addXP: (amount) => update((s) => applyXP(s, amount)),
+    // Negativo (custo de dica) nunca leva o XP do dia ou o total abaixo de zero.
+    addXP: (amount) => update((s) => applyXP(s, amount < 0 ? -Math.min(-amount, s.daily.xp || 0, s.xp || 0) : amount)),
+    // 5.5 P0: estudar move a meta NA HORA. Cada acerto adianta 1 XP; o fim da sessão credita só o resto
+    // (xp − adiantado), então o total é o mesmo de antes. Sair no meio mantém o que já foi adiantado.
+    startSession: () => update((s) => (s.sessionPrepaid ? { ...s, sessionPrepaid: 0 } : s)),
+    prepayXP: (n = 1) => update((s) => ({ ...applyXP(s, n), sessionPrepaid: (s.sessionPrepaid || 0) + n })),
     markKind: (kind) => update((s) => ((s.daily.kinds || []).includes(kind) ? s : { ...s, daily: { ...s.daily, kinds: [...(s.daily.kinds || []), kind] } })),
 
     // Called after every answered exercise.
@@ -203,7 +208,7 @@ export function StoreProvider({ children, fallback = null }) {
         const cur = (s.ruleStats || {})[rule] || { ok: 0, wrong: 0 };
         return { ...s, ruleStats: { ...(s.ruleStats || {}), [rule]: { ok: cur.ok + (ok ? 1 : 0), wrong: cur.wrong + (ok ? 0 : 1), last: Date.now() } } };
       }),
-    recordAnswer: ({ item, correct, combo, kind }) =>
+    recordAnswer: ({ item, correct, combo, kind, noPenalty }) =>
       update((s) => {
         let next = {
           ...s,
@@ -238,7 +243,8 @@ export function StoreProvider({ children, fallback = null }) {
             next.words = { ...s.words, [item.fr]: { pt: item.pt, at: Date.now(), lessonId: item.lessonId, emoji: item.emoji || null } };
           }
         }
-        if (!correct && s.settings.hearts) {
+        // 5.13: nota baixa na 1ª tentativa de fala não gasta vida (noPenalty); a questão volta no fim.
+        if (!correct && s.settings.hearts && !noPenalty) {
           const count = Math.max(0, s.hearts.count - 1);
           next.hearts = { count, refillAt: s.hearts.refillAt || Date.now() };
         }
@@ -264,7 +270,8 @@ export function StoreProvider({ children, fallback = null }) {
 
     finishSession: ({ lessonId, unitTestId, correct, total, seconds, xp, perfect, kind, bankKey }) =>
       update((s) => {
-        let next = applyXP(s, xp);
+        let next = applyXP(s, Math.max(0, (xp || 0) - (s.sessionPrepaid || 0)));
+        next.sessionPrepaid = 0;
         const pct = total ? Math.round((correct / total) * 100) : 0;
         const stars = pct >= 95 ? 3 : pct >= 80 ? 2 : pct >= 50 ? 1 : 0;
         next.stats = {

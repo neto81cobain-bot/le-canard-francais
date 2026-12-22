@@ -1,4 +1,25 @@
 import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+// 7.10: quem paga a IA é o usuário (chave própria). Contamos os pedidos do mês, só no aparelho, para mostrar o
+// consumo aproximado nas configurações. Nunca guarda texto, áudio nem a chave.
+const USAGE_KEY = 'lcf_ai_usage';
+async function countAiCall(kind) {
+  try {
+    const m = new Date().toISOString().slice(0, 7);
+    const raw = JSON.parse((await AsyncStorage.getItem(USAGE_KEY)) || 'null');
+    const cur = raw && raw.m === m ? raw : { m, chat: 0, audio: 0 };
+    cur[kind] = (cur[kind] || 0) + 1;
+    await AsyncStorage.setItem(USAGE_KEY, JSON.stringify(cur));
+  } catch {}
+}
+export async function aiUsageThisMonth() {
+  try {
+    const m = new Date().toISOString().slice(0, 7);
+    const raw = JSON.parse((await AsyncStorage.getItem(USAGE_KEY)) || 'null');
+    return raw && raw.m === m ? raw : { m, chat: 0, audio: 0 };
+  } catch { return { chat: 0, audio: 0 }; }
+}
 // AI features (pronunciation, voice translation, conversation).
 // Calls go to the Cloudflare Worker proxy (see /worker) which holds the Groq key.
 // For testing, a personal Groq key can be set in Configurações → Avançado.
@@ -50,6 +71,7 @@ function offlineError() {
 async function transcribe(uri, language = 'fr', prompt) {
   const ep = endpoint();
   if (!ep) throw new AiError('O servidor de IA ainda não foi configurado.');
+  countAiCall('audio');
   const fd = new FormData();
   if (Platform.OS === 'web') {
     // No computador a gravação é um blob (webm/ogg) — mandamos o arquivo de verdade.
@@ -96,6 +118,7 @@ function parseJson(text) {
 async function chat(messages, { json = false, maxTokens = 500 } = {}) {
   const ep = endpoint();
   if (!ep) throw new AiError('O servidor de IA ainda não foi configurado.');
+  countAiCall('chat');
   let lastErr;
   for (const model of CHAT_MODELS) {
     try {

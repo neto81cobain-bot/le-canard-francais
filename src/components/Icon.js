@@ -9,6 +9,7 @@ const P = {
   mic_on: () => (<><Rect x="8.5" y="2" width="7" height="12.5" rx="3.5" /><Path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7" fill="none" /></>),
   trophy_on: () => (<><Path d="M7 3.5h10v5.5a5 5 0 0 1-10 0V3.5Z" /><Path d="M8 21h8M12 15v6M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" fill="none" /></>),
   user_on: () => (<><Circle cx="12" cy="8" r="4.2" /><Path d="M3.8 21a8.2 8.2 0 0 1 16.4 0Z" /></>),
+  book_on: () => (<><Path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14Z" /><Path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" fill="none" /></>),
   home: (c) => (<><Path d="M3 10.5 12 3l9 7.5" /><Path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" /></>),
   map: () => (<><Polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" /><Line x1="9" y1="3" x2="9" y2="18" /><Line x1="15" y1="6" x2="15" y2="21" /></>),
   dumbbell: () => (<><Path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" /></>),
