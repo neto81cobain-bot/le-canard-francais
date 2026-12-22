@@ -21,7 +21,7 @@ import { buildStoryQuiz, buildShadowing } from '../../engine/exercises';
 import { speak, stopSpeaking } from '../../services/speech';
 
 // Uma frase da história com palavras tocáveis. O balão da palavra aparece logo abaixo da frase.
-function ReaderLine({ line, active, showPt, immersion, onPlay, onTogglePt, saved, onSave }) {
+function ReaderLine({ line, active, showPt, immersion, onPlay, onTogglePt, saved, onSave, isNew }) {
   const t = useTheme();
   const [tip, setTip] = React.useState(null);
   const parts = String(line.fr || '').split(/(\s+)/);
@@ -37,7 +37,8 @@ function ReaderLine({ line, active, showPt, immersion, onPlay, onTogglePt, saved
       <View style={{ flexDirection: 'row', gap: space(2), alignItems: 'flex-start' }}>
         <Text accessibilityLanguage="fr-FR" style={[type.reading, { color: t.text, flex: 1 }]}>
           {parts.map((p, i) => (/\s+/.test(p) ? p : (
-            <Text key={i} onPress={() => tapWord(p, i)} suppressHighlighting style={tip?.i === i ? { backgroundColor: t.primarySoft, textDecorationLine: 'underline' } : null}>{p}</Text>
+            // 6.6: destaque só na palavra NOVA (sublinhado pontilhado); as já vistas ficam limpas.
+            <Text key={i} onPress={() => tapWord(p, i)} suppressHighlighting style={tip?.i === i ? { backgroundColor: t.primarySoft, textDecorationLine: 'underline' } : isNew && isNew(p) ? { textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: t.accent } : null}>{p}</Text>
           )))}
         </Text>
         <Pressable onPress={onPlay} accessibilityRole="button" accessibilityLabel="Ouvir a frase" hitSlop={4} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: active ? t.primarySoft : 'transparent' }}>
@@ -46,7 +47,7 @@ function ReaderLine({ line, active, showPt, immersion, onPlay, onTogglePt, saved
       </View>
       {showPt && line.pt ? <Text style={[type.small, { color: t.text2 }]}>{line.pt}</Text> : null}
       {!immersion && line.pt && !showPt ? (
-        <Pressable onPress={onTogglePt} accessibilityRole="button" accessibilityLabel="Ver a tradução desta frase" style={{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }}>
+        <Pressable onPress={onTogglePt} accessibilityRole="button" accessibilityLabel="Ver a tradução desta frase" style={{ alignSelf: 'flex-start', minHeight: 48, justifyContent: 'center' }}>
           <Text style={[type.caption, { color: t.link }]}>Traduzir esta frase</Text>
         </Pressable>
       ) : null}
@@ -59,7 +60,7 @@ function ReaderLine({ line, active, showPt, immersion, onPlay, onTogglePt, saved
           {tip.g ? (
             <Pressable onPress={() => onSave(tip.w, tip.g)} accessibilityRole="button" accessibilityState={{ selected: saved(tip.w) }} accessibilityLabel={saved(tip.w) ? `Tirar ${tip.w} do Carnet` : `Salvar ${tip.w} no Carnet`} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space(3), borderRadius: radius.full, backgroundColor: saved(tip.w) ? t.primarySoft : t.surface2 }}>
               <Icon name="bookmark" size={16} color={t.link} fill={saved(tip.w) ? t.link : 'none'} />
-              <Text style={[type.label, { color: t.link }]}>{saved(tip.w) ? 'No Carnet' : 'Salvar'}</Text>
+              <Text style={[type.label, { color: t.link }]}>{saved(tip.w) ? 'Em Minhas palavras' : 'Salvar em Minhas palavras'}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -71,6 +72,8 @@ export default function StoryScreen() {
   const { id } = useLocalSearchParams();
   const story = getStory(id);
   const { state, actions } = useStore();
+  // Palavras já vistas (sem artigo): o leitor sublinha só as novas.
+  const known = useMemo(() => new Set(Object.keys(state.words || {}).map((w) => w.toLowerCase().replace(/^(le |la |les |l'|un |une )/, ''))), [state.words]);
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const [phase, setPhase] = useState('read');
@@ -197,14 +200,16 @@ export default function StoryScreen() {
             <Text style={[type.label, { color: t.link }]}>{showAll ? 'Esconder todas as traduções' : 'Mostrar todas as traduções'}</Text>
           </Pressable>
         ) : null}
-        <Button title="Repita comigo (shadowing)" icon="mic" small variant="secondary" style={{ marginBottom: 12 }} onPress={() => { playToken.current++; stopSpeaking(); setPlaying(-1); setPhase('shadow'); }} />
-        <T v="caption" style={{ marginBottom: 10 }}>{immersion ? 'Imersão: só francês. Toque numa palavra para ouvir e ver o significado.' : 'Toque numa palavra para ouvir, ver o significado e salvar no Carnet.'}</T>
+        {/* 5.8: "Repita comigo" em destaque (laranja = destaque/gravação), as outras duas ações secundárias. */}
+        <Button title="Repita comigo (shadowing)" icon="mic" variant="accent" style={{ marginBottom: 12 }} onPress={() => { playToken.current++; stopSpeaking(); setPlaying(-1); setPhase('shadow'); }} />
+        <T v="caption" style={{ marginBottom: 10 }}>{immersion ? 'Imersão: só francês. Toque numa palavra para ouvir e ver o significado.' : 'Toque numa palavra para ouvir, ver o significado e salvar em Minhas palavras. Pontilhado = palavra nova.'}</T>
 
         <View style={{ gap: 4 }}>
           {story.lines.map((l, i) => (
             <ReaderLine key={i} line={l} active={playing === i} immersion={immersion} showPt={!immersion && (showAll || open[i])}
               onPlay={() => playLine(i)} onTogglePt={() => setOpen((o) => ({ ...o, [i]: true }))}
-              saved={(w) => !!state.saved.find((c) => c.fr === w)} onSave={(w, g) => actions.toggleSaved({ fr: w, pt: g })} />
+              saved={(w) => !!state.saved.find((c) => c.fr === w)} onSave={(w, g) => actions.toggleSaved({ fr: w, pt: g })}
+              isNew={(p) => { const w = p.replace(/[.,!?;:«»"“”…()]/g, '').toLowerCase(); return w.length > 2 && !known.has(w); }} />
           ))}
         </View>
       </ScrollView>
