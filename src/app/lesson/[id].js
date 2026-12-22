@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, unitColors, tnum, radius } from '../../theme';
-import { T, Button, ProgressBar, Bubble, Tricolore, Hero, Eyebrow } from '../../components/ui';
+import { T, Button, Bubble, Tricolore, Hero, Eyebrow } from '../../components/ui';
 import { TactileActionButton, FullEndScreen } from '../../components/kit';
 import { SceneIllustration, DuckIllustration } from '../../components/art/illustration';
 import { CULTURE } from '../../content/extras';
@@ -21,6 +21,7 @@ import { buildLesson } from '../../engine/exercises';
 import { lessonXP } from '../../store/logic';
 import { speak } from '../../services/speech';
 import { pl } from '../../services/plural';
+import { SegmentedProgress } from '../../components/Paris';
 
 export default function LessonScreen() {
   const { id } = useLocalSearchParams();
@@ -32,6 +33,7 @@ export default function LessonScreen() {
   const color = unit ? unitColors[(unit.number - 1) % unitColors.length] : unitColors[0];
   const already = !!state.lessons[id]?.done;
   const [phase, setPhase] = useState('intro'); // intro | teach | story | practice | result
+  const [showAllWords, setShowAllWords] = useState(false);
   const [card, setCard] = useState(0);
   const [showPt, setShowPt] = useState(false);
   const [result, setResult] = useState(null);
@@ -62,11 +64,12 @@ export default function LessonScreen() {
               <Eyebrow>Unidade {unit.number} · {lesson.story ? 'História' : `Lição ${lesson.index + 1}`}</Eyebrow>
             </View>
             <Text accessibilityRole="header" accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: 36, lineHeight: 42, letterSpacing: -0.6, color: t.text, marginTop: 10 }}>{lesson.title}</Text>
-            <T v="body" color={t.text2} style={{ marginTop: 4 }}>{lesson.goal}</T>
+            {/* 5.1: o objetivo comunicativo em 1 linha, antes das palavras. */}
+            <T v="body" color={t.text2} style={{ marginTop: 4 }}>Ao final, você vai: {String(lesson.goal || '').replace(/^./, (c) => c.toLowerCase())}</T>
           </Appear>
           <Appear delay={150}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, marginTop: 24 }}>
-              <Duck mood="teach" size={110} />
+              <Duck mood="teach" size={72} />
               <Bubble style={{ flex: 1, marginBottom: 24 }}><Rich text={lesson.intro} /></Bubble>
             </View>
           </Appear>
@@ -75,27 +78,25 @@ export default function LessonScreen() {
               <Hero style={{ marginTop: 24 }}>
                 <Eyebrow color={t.heroText2}>Você vai aprender</Eyebrow>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-                  {lesson.vocab.slice(0, 6).map((v) => (
-                    <Pressable key={v.fr} onPress={() => speak(v.fr)} accessibilityLabel={`Ouvir ${v.fr}, ${v.pt}`} style={({ pressed }) => ({ paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.md, backgroundColor: pressed ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.13)' })}>
-                      <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 22, color: t.heroText }}>{v.fr}</Text>
+                  {lesson.vocab.slice(0, showAllWords ? 99 : 6).map((v) => (
+                    <Pressable key={v.fr} onPress={() => speak(v.fr)} accessibilityRole="button" accessibilityLabel={`Ouvir ${v.fr}, ${v.pt}`} style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.md, backgroundColor: pressed ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.13)' })}>
+                      <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: 16, lineHeight: 22, color: t.heroText }}>{v.fr}</Text>
                     </Pressable>
                   ))}
-                  {lesson.vocab.length > 6 ? (
-                    <View style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)' }}>
+                  {lesson.vocab.length > 6 && !showAllWords ? (
+                    // "+N" é tocável e expande a lista (5.1).
+                    <Pressable onPress={() => setShowAllWords(true)} accessibilityRole="button" accessibilityLabel={`Mostrar mais ${lesson.vocab.length - 6} palavras`} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: t.heroLine }}>
                       <Text style={[{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 22, color: t.heroText2 }, tnum]}>+{lesson.vocab.length - 6}</Text>
-                    </View>
+                    </Pressable>
                   ) : null}
                 </View>
-                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.heroText2, marginTop: 12 }}>Toque numa palavra para ouvir</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 }}>
+                  <Icon name="volume" size={16} color={t.heroText2} />
+                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.heroText2 }}>Toque numa palavra para ouvir</Text>
+                </View>
               </Hero>
             </Appear>
           ) : null}
-          <Appear delay={400}>
-            {/* Uma linha em vez da faixa de 3 números: o que importa é quanto tempo leva. */}
-            <Text style={[{ fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: t.text2, marginTop: 12 }, tnum]}>
-              {lesson.story ? '1 diálogo' : `${lesson.teach.length} ${lesson.teach.length === 1 ? 'explicação' : 'explicações'}`} · {lesson.vocab.length} palavras · uns 5 minutos
-            </Text>
-          </Appear>
           {/* NOTE CULTURELLE: um costume francês ligado à unidade, antes de começar (contexto dá sentido à frase). */}
           {(() => {
             const c = CULTURE[(unit.number - 1) % CULTURE.length];
@@ -116,7 +117,11 @@ export default function LessonScreen() {
             <T v="small" style={[{ marginTop: 12 }, tnum]}>Você já fez esta lição ({state.lessons[id].best}% de acerto). Refazer ajuda a fixar.</T>
           ) : null}
         </ScrollView>
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 20, paddingBottom: 20 + insets.bottom, gap: 8, backgroundColor: t.bg }}>
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 20, paddingTop: 12, paddingBottom: 20 + insets.bottom, gap: 8, backgroundColor: t.bg, borderTopWidth: 1, borderTopColor: t.hairline }}>
+          {/* 5.1 P0: metadados em linha própria ACIMA do rodapé, nunca atrás do botão. */}
+          <Text style={[{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: t.text3, textAlign: 'center' }, tnum]}>
+            {lesson.story ? '1 diálogo' : pl(lesson.teach.length, 'explicação', 'explicações')} · {pl(lesson.vocab.length, 'palavra', 'palavras')} · uns 5 minutos
+          </Text>
           <TactileActionButton testID="kb-primary" title={lesson.story ? 'Ler a história' : 'Começar a aula'} onPress={() => setPhase(lesson.story ? 'story' : 'teach')} />
           {already ? <Button title="Pular direto para os exercícios" variant="ghost" small onPress={() => setPhase('practice')} /> : null}
         </View>
@@ -132,7 +137,8 @@ export default function LessonScreen() {
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair da lição"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
-          <ProgressBar value={(card + 1) / (lesson.teach.length + 1)} style={{ flex: 1 }} height={6} />
+          {/* 5.2: "Aula 2 de 3" usa o mesmo progresso segmentado do exercício. */}
+          <SegmentedProgress value={(card + 1) / lesson.teach.length} count={lesson.teach.length} style={{ flex: 1 }} />
         </View>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 160 }}>
           <Appear key={card}>
@@ -143,12 +149,12 @@ export default function LessonScreen() {
                 <T v="h3" style={{ marginBottom: 8 }}>Palavras novas</T>
                 <View>
                   {lesson.vocab.map((v, i) => (
-                    <Pressable key={v.fr} onPress={() => speak(v.fr)} accessibilityLabel={`Ouvir ${v.fr}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.border }}>
+                    <Pressable key={v.fr} onPress={() => speak(v.fr)} accessibilityRole="button" accessibilityLabel={`Ouvir ${v.fr}, ${v.pt}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.border }}>
                       {/* O emoji é a ilustração da palavra (o mesmo desenho do exercício de imagem), não um ícone de botão: mora num quadro tonal. */}
                       {v.emoji ? <View style={{ width: 36, height: 36, borderRadius: radius.sm, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 20, lineHeight: 26 }}>{v.emoji}</Text></View> : null}
                       <Text accessibilityLanguage="fr-FR" style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: 17, color: t.text }}>{v.fr}</Text>
                       <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: 14, color: t.text2 }}>{v.pt}</Text>
-                      <Icon name="volume" size={20} color={t.text3} />
+                      <View style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}><Icon name="volume" size={18} color={t.text2} /></View>
                     </Pressable>
                   ))}
                 </View>
@@ -158,13 +164,14 @@ export default function LessonScreen() {
                     <T v="small" style={{ marginBottom: 12 }}>Ouça antes de praticar. Toque numa palavra para ver o significado.</T>
                     <View>
                       {lesson.sentences.map((x, i) => (
-                        <View key={x.fr} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: t.border }}>
-                          <AudioButton text={x.fr} size={34} />
+                        // 5.2: card de frase — áudio 48 + frase 20 + tradução 14; o card inteiro toca a frase.
+                        <Pressable key={x.fr} onPress={() => speak(x.fr)} accessibilityRole="button" accessibilityLabel={`Ouvir: ${x.fr}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, marginTop: i ? 8 : 0, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+                          <AudioButton text={x.fr} size={48} />
                           <View style={{ flex: 1 }}>
-                            <SpeakableText text={x.fr} style={{ fontSize: 16, lineHeight: 22 }} />
-                            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: t.text2 }}>{x.pt}</Text>
+                            <SpeakableText text={x.fr} style={{ fontSize: 20, lineHeight: 28 }} />
+                            <Text style={{ fontFamily: fonts.body, fontSize: 14, color: t.text2 }}>{x.pt}</Text>
                           </View>
-                        </View>
+                        </Pressable>
                       ))}
                     </View>
                   </View>

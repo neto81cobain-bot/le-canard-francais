@@ -93,8 +93,9 @@ export function TeachCard({ card, color }) {
       {card.tip ? (
         <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
           <Duck mood="teach" size={70} />
-          <View style={{ flex: 1, backgroundColor: t.mode === 'dark' ? t.surface2 : color.soft, borderRadius: 18, borderBottomLeftRadius: 4, padding: 14 }}>
-            <Text style={{ fontFamily: fonts.bodyHeavy, color: t.mode === 'dark' ? t.gold : color.dark, fontSize: 13, marginBottom: 4 }}>Dica do Canard</Text>
+          {/* 5.2: "Dica do Canard" em superfície elevada com borda esquerda laranja de 3 (laranja como destaque, não ação). */}
+          <View style={{ flex: 1, backgroundColor: t.surface2, borderRadius: radius.md, borderLeftWidth: 3, borderLeftColor: t.accent, padding: 14 }}>
+            <Text style={{ fontFamily: fonts.bodyHeavy, color: t.accentText, fontSize: 13, marginBottom: 4 }}>Dica do Canard</Text>
             <Rich text={card.tip} size={15} />
           </View>
         </View>
