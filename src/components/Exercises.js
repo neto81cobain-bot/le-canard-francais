@@ -44,26 +44,29 @@ export function OptionCard({ label, sub, emoji, icon, selected, status, onPress,
 
 // Raiz: ocupa a altura e centraliza o bloco. Os respiros (<Gap/>) crescem por igual até 48: acima do enunciado,
 // entre enunciado e resposta, e antes do rodapé. Nenhuma peça estica: opções de 96 a 120, campo de 120 a 160.
-const EX_ROOT = { flexGrow: 1, justifyContent: 'center' };
+const EX_ROOT = { flexGrow: 1, justifyContent: 'space-between' };
 const EX_GROW = {};
-const Gap = () => <View style={{ flexGrow: 1, minHeight: 16, maxHeight: 48 }} />;
+const Gap = () => <View style={{ flexGrow: 1, minHeight: 24, maxHeight: 48 }} />;
 function ExRoot({ children }) {
-  return <View style={EX_ROOT}><Gap />{children}<Gap /></View>;
+  // Sem respiro no topo: o enunciado começa 24 abaixo do progresso (padding da tela).
+  return <View style={EX_ROOT}>{children}<Gap /></View>;
 }
 
 // Enunciado: a instrução em português é o rótulo (h3); o FRANCÊS é o maior texto da tela e sai de um balão do pato.
 // Antes a instrução (24) era maior que a frase em francês (17 a 22): a hierarquia estava invertida.
 function Prompt({ title, children, mood = 'happy' }) {
   const t = useTheme();
+  // Fragmento: título e balão viram blocos do exercício, com um respiro (24 a 48) entre eles.
   return (
-    <View>
-      {title ? <Text accessibilityRole="header" style={{ fontFamily: fonts.bodySemi, fontSize: 28, lineHeight: 34, color: t.text, marginBottom: 24 }}>{title}</Text> : null}
+    <>
+      {title ? <Text accessibilityRole="header" style={{ fontFamily: fonts.bodySemi, fontSize: 28, lineHeight: 34, color: t.text }}>{title}</Text> : null}
+      {title ? <Gap /> : null}
       {/* Pato de 72 centrado no card (não espremido no canto de baixo). */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={{ width: 112, alignItems: 'center' }}><Duck size={112} mood={mood} noBadge={mood === 'happy'} /></View>
         <View style={{ flex: 1, paddingVertical: 16, paddingHorizontal: 16, borderRadius: radius.lg, borderBottomLeftRadius: radius.xs, backgroundColor: t.surface, ...elevation(t, 1) }}>{children}</View>
       </View>
-    </View>
+    </>
   );
 }
 
@@ -229,7 +232,7 @@ function TypeBox({ value, onChange, locked, placeholder }) {
         autoCapitalize="none"
         {...FRENCH_INPUT}
         multiline
-        style={{ minHeight: 120, maxHeight: 160, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 20, color: t.text, backgroundColor: t.surface2, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, padding: 16 }}
+        style={{ minHeight: 140, maxHeight: 160, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 20, color: t.text, backgroundColor: t.surface2, borderWidth: 1, borderColor: t.inputBorder, borderRadius: radius.md, padding: 16 }}
       />
       {!locked ? <AccentBar onInsert={insert} /> : null}
     </View>
@@ -617,10 +620,10 @@ export function PairsEx({ ex, value, onChange, locked, autoAudio }) {
         </View>
       </Prompt>
       <Gap />
-      {/* Pares mínimos: as duas opções empilhadas, largura toda, 120 de altura (alvo grande para o polegar). */}
-      <View style={{ gap: 12 }}>
+      {/* Pares mínimos lado a lado: comparar dois sons parecidos lê melhor assim. Cartões de 112 a 128. */}
+      <View style={{ flexDirection: 'row', gap: 12 }}>
         {ex.options.map((o) => (
-          <View key={o.fr} style={{ gap: 8, alignSelf: 'stretch' }}>
+          <View key={o.fr} style={{ flex: 1, gap: 8 }}>
             <OptionCard
               label={o.fr}
               sub={locked ? o.pt : null}
@@ -629,12 +632,25 @@ export function PairsEx({ ex, value, onChange, locked, autoAudio }) {
               status={locked ? (o.fr === ex.answer ? 'ok' : value === o.fr ? 'bad' : null) : null}
               disabled={locked}
               onPress={() => { onChange(o.fr); fx.select(); }}
-              style={{ alignItems: 'center', height: 120 }}
+              style={{ alignItems: 'center', minHeight: 112, maxHeight: 128, height: 128 }}
             />
             {locked ? <View style={{ alignItems: 'center' }}><AudioButton text={o.fr} size={40} /></View> : null}
           </View>
         ))}
       </View>
+      {/* Dica de boca antes de responder: ajuda a ouvir a diferença sem entregar qual foi dita. */}
+      {ex.tip && !locked ? (
+        <>
+          <Gap />
+          <View style={{ flexDirection: 'row', gap: 12, padding: 20, borderRadius: radius.md, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+            <Icon name="info" size={20} color={t.primary} />
+            <View style={{ flex: 1 }}>
+              <T v="label" color={t.text2}>Dica de boca</T>
+              <T v="small" color={t.text} style={{ marginTop: 2 }}>{ex.tip}</T>
+            </View>
+          </View>
+        </>
+      ) : null}
     </ExRoot>
   );
 }

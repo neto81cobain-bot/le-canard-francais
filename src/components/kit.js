@@ -3,6 +3,7 @@
 // Regras: tudo vem de tokens (cor, tipo, raio, espaço, movimento); toque ≥ 48; um botão laranja por tela;
 // estado nunca só por cor (ícone ou texto junto); acessibilidade escrita junto do visual.
 // As telas passam a usar estes componentes nas Fases 3 a 5; aqui eles só nascem e são conferidos em /kit.
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useRef, useEffect, useState } from 'react';
 import { View, Text, Animated, ScrollView, Pressable, useColorScheme, useWindowDimensions } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
@@ -82,19 +83,22 @@ export function FrenchDiacriticBar({ onInsert, style }) {
   const [upper, setUpper] = useState(false);
   const key = (label, onPress, a11yLabel, active) => (
     <Pressable key={label} onPress={() => { fx.select(); onPress(); }} accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityState={active != null ? { selected: active } : undefined}
-      style={({ pressed }) => ({ minWidth: 48, height: 48, paddingHorizontal: space(2), borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? t.primarySoft : pressed ? t.surface3 : t.surface, borderWidth: 1, borderColor: active ? t.primary : t.border })}>
+      style={({ pressed }) => ({ minWidth: 40, height: 48, paddingHorizontal: space(1.5), borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? t.primarySoft : pressed ? t.surface3 : t.surface, borderWidth: 1, borderColor: active ? t.primary : t.border })}>
       <Text maxFontSizeMultiplier={1.4} style={{ fontFamily: fonts.bodyBold, fontSize: 18, color: active ? t.primary : t.text }}>{label}</Text>
     </Pressable>
   );
   return (
     <View style={[{ backgroundColor: t.surface2, borderTopWidth: 1, borderTopColor: t.border, paddingVertical: space(2) }, style]}>
       <ScrollView horizontal keyboardShouldPersistTaps="always" showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space(3), gap: space(2) }}>
-        {key('Maiúsculas', () => setUpper(!upper), upper ? 'Acentos em maiúscula, ligado' : 'Acentos em maiúscula, desligado', upper)}
+        {key('Aa', () => setUpper(!upper), upper ? 'Acentos em maiúscula, ligado' : 'Acentos em maiúscula, desligado', upper)}
         {DIACRITICS.map((c) => {
           const ch = upper ? c.toUpperCase() : c;
           return key(ch, () => onInsert && onInsert(ch), `Inserir ${ch}`);
         })}
       </ScrollView>
+      {/* Fade na borda direita: diz que a fileira continua (rolagem lateral), em vez de cortar a tecla seca. */}
+      <LinearGradient pointerEvents="none" colors={[t.surface2 + '00', t.surface2]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+        style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 40, borderTopRightRadius: radius.md, borderBottomRightRadius: radius.md }} />
     </View>
   );
 }

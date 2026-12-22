@@ -91,8 +91,8 @@ const light = {
   raisedBorder: 'transparent',
   scrim: 'rgba(0,0,0,0.6)', // fundo de modal: preto 60% desde o primeiro frame (cap. 3)
   // Botão desabilitado: visível (3:1 contra o fundo) e com texto legível, só sem a cor da ação.
-  disabledBg: '#8E897F',
-  disabledFg: '#0A1415',
+  disabledBg: '#6E6A62', // 4,7:1 contra o fundo
+  disabledFg: '#FFFFFF', // 5,4:1
   progressTrack: '#B8AE9A', // trilho da barra de progresso: visível contra o fundo, sem competir com o preenchimento
   tabBar: '#FFFDF8',
   tabActive: '#0D5E64',
@@ -164,8 +164,8 @@ const dark = {
   raisedBorder: '#33464A',
   scrim: 'rgba(0,0,0,0.6)', // fundo de modal: preto 60% desde o primeiro frame (cap. 3)
   // Botão desabilitado: visível (3:1 contra o fundo) e com texto legível, só sem a cor da ação.
-  disabledBg: '#647070',
-  disabledFg: '#EEF1EC',
+  disabledBg: '#7E8B8A', // 5,3:1 contra o fundo
+  disabledFg: '#0D1415', // 5,3:1
   progressTrack: '#3F5152', // trilho da barra de progresso: visível contra o fundo, sem competir com o preenchimento
   tabBar: '#111A1B',
   tabActive: '#8EDCD8',
