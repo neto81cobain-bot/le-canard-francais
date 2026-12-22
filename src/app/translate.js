@@ -229,7 +229,7 @@ export default function Translate() {
                       <Icon name="info" size={16} color={t.accent} />
                       <View style={{ flex: 1 }}>
                         <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.xs, letterSpacing: 0.6, color: t.heroText2 }}>USO</Text>
-                        <Text numberOfLines={3} style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, lineHeight: 18, color: t.heroText }}>{item.note}</Text>
+                        <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, lineHeight: 18, color: t.heroText }}>{item.note}</Text>
                       </View>
                     </View>
                   ) : null}

@@ -6,10 +6,11 @@ import { useStore } from '../../store';
 import { useTheme, fonts, unitColors, tnum, radius, fs } from '../../theme';
 import { T, Button, Bubble, Tricolore, Hero, Eyebrow } from '../../components/ui';
 import { TactileActionButton, FullEndScreen } from '../../components/kit';
-import { SceneIllustration, DuckIllustration } from '../../components/art/illustration';
+import { MotifIcon, SceneIllustration, DuckIllustration } from '../../components/art/illustration';
 import { CULTURE } from '../../content/extras';
 import { dayKey } from '../../store/dates';
 import Icon from '../../components/Icon';
+import { EmotionIcon, wordArt } from '../../components/art/emotions';
 import Duck from '../../components/Duck';
 import { Appear, AudioButton, SpeakableText } from '../../components/extras';
 import { TeachCard, Rich } from '../../components/Rich';
@@ -150,8 +151,8 @@ export default function LessonScreen() {
                 <View>
                   {lesson.vocab.map((v, i) => (
                     <Pressable key={v.fr} onPress={() => speak(v.fr)} accessibilityRole="button" accessibilityLabel={`Ouvir ${v.fr}, ${v.pt}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.border }}>
-                      {/* O emoji é a ilustração da palavra (o mesmo desenho do exercício de imagem), não um ícone de botão: mora num quadro tonal. */}
-                      {v.emoji ? <View style={{ width: 36, height: 36, borderRadius: radius.sm, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: fs.lg, lineHeight: 26 }}>{v.emoji}</Text></View> : null}
+                      {/* Ilustração própria da palavra (40dp, o mesmo desenho do exercício de imagem); sem desenho, só o texto. */}
+                      {(() => { const a = wordArt(v); return a?.emotion ? <EmotionIcon name={a.emotion} size={40} /> : a?.motif ? <MotifIcon name={a.motif} size={40} /> : null; })()}
                       <Text accessibilityLanguage="fr-FR" style={{ flex: 1, fontFamily: fonts.displayItalic, fontSize: fs.fr, color: t.text }}>{v.fr}</Text>
                       <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: fs.sm, color: t.text2 }}>{v.pt}</Text>
                       <View style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}><Icon name="volume" size={18} color={t.text2} /></View>
@@ -204,7 +205,7 @@ export default function LessonScreen() {
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair da lição"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
-          <T v="h3" style={{ flex: 1 }} numberOfLines={2}>{lesson.title}</T>
+          <T v="h3" style={{ flex: 1 }}>{lesson.title}</T>
           <Pressable onPress={() => setShowPt(!showPt)} accessibilityRole="switch" accessibilityState={{ checked: showPt }} accessibilityLabel="Mostrar tradução em português" style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.sm, borderWidth: 1, borderColor: showPt ? t.text : t.border, backgroundColor: showPt ? t.surface2 : 'transparent' }}>
             <Text style={{ fontFamily: fonts.bodyBold, color: showPt ? t.text : t.text2, fontSize: fs.meta }}>PT</Text>
           </Pressable>

@@ -32,7 +32,7 @@ export default function GuidedList() {
             <Tap key={g.id} scaleTo={0.99} onPress={() => (open ? router.push({ pathname: '/guided/[id]', params: { id: g.id } }) : toast(`🔒 Libera no nível ${unlockAt(g.level)}`))} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderBottomWidth: i === list.length - 1 ? 0 : 1, borderBottomColor: t.border, opacity: open ? 1 : 0.5 }}>
               <View style={{ flex: 1 }}>
                 <T v="bodyBold">{g.title}</T>
-                <T v="small" numberOfLines={2}>{g.setting}</T>
+                <T v="small">{g.setting}</T>
               </View>
               {best != null ? <Chip label={`${best}/${g.turns.length}`} color={best === g.turns.length ? t.success : t.text2} bg={best === g.turns.length ? t.successSoft : t.surface2} /> : <Chip label={g.level} />}
             </Tap>

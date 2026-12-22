@@ -51,8 +51,8 @@ export function CoverCard({ title, sub, motif, theme, done, locked, onPress, wid
           </View>
         ) : null}
       </View>
-      <Text numberOfLines={2} accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displaySemi, fontSize: 16, lineHeight: 20, color: locked ? t.text2 : t.text, marginTop: 6 }}>{title}</Text>
-      {sub ? <Text numberOfLines={2} style={[{ fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: t.text2 }, tnum]}>{sub}</Text> : null}
+      <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displaySemi, fontSize: 16, lineHeight: 20, color: locked ? t.text2 : t.text, marginTop: 6 }}>{title}</Text>
+      {sub ? <Text style={[{ fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: t.text2 }, tnum]}>{sub}</Text> : null}
     </Pressable>
   );
 }

@@ -226,7 +226,7 @@ export default function Diary() {
                     {d.score != null ? <Chip label={`${d.score}`} /> : null}
                   </View>
                   <T v="small" color={t.text2}>{d.prompt}</T>
-                  <T v="body" numberOfLines={isOpen ? undefined : 3}>{d.corrected || d.text}</T>
+                  <T v="body">{isOpen ? d.corrected || d.text : (String(d.corrected || d.text).match(/^[^.!?]*[.!?]/) || [d.corrected || d.text])[0]}</T>
                   {isOpen && d.corrected ? (
                     <View style={{ gap: 6, marginTop: 6 }}>
                       <T v="label">Você escreveu</T>

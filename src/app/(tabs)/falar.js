@@ -150,8 +150,8 @@ export default function Speak() {
               </View>
             </View>
             <View style={{ gap: 4 }}>
-              <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: fs.lg, lineHeight: 24, color: open ? t.text : t.text3 }}>{s.title}</Text>
-              <Text numberOfLines={3} style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, lineHeight: 18, color: t.text3 }}>{s.goal}</Text>
+              <Text style={{ fontFamily: fonts.display, fontSize: fs.lg, lineHeight: 24, color: open ? t.text : t.text3 }}>{s.title}</Text>
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, lineHeight: 18, color: t.text3 }}>{s.goal}</Text>
             </View>
           </Tap>
         );

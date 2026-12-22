@@ -214,7 +214,7 @@ export function UnitDrillsRow({ style }) {
       {/* Selo com rótulo (7.8): "UNIDADE 1" em vez de um "1" solto. */}
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.xs, letterSpacing: 0.8, color: t.text3 }}>UNIDADE {unit.number}</Text>
-        <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn, lineHeight: 20, color: t.text }}>Treinos da unidade · {unit.title}</Text>
+        <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn, lineHeight: 20, color: t.text }}>Treinos da unidade · {unit.title}</Text>
         <Text style={[{ fontFamily: fonts.body, fontSize: fs.meta, color: t.text3 }, tnum]}>{done} de {pl(total, 'rodada', 'rodadas')}</Text>
       </View>
       <Icon name="chevron" size={14} color={t.text3} />

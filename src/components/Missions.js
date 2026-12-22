@@ -50,7 +50,7 @@ export function MissionsCard({ style }) {
                 </View>
                 <View style={{ width: 1, marginVertical: 8, borderLeftWidth: 1.5, borderStyle: 'dashed', borderColor: t.borderStrong }} />
                 <View style={{ flex: 1, gap: 8, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 12 }}>
-                  <T v="bodyBold" color={m.done ? t.text3 : t.text} numberOfLines={2}>{m.title}</T>
+                  <T v="bodyBold" color={m.done ? t.text3 : t.text}>{m.title}</T>
                   {!m.done ? <ProgressBar value={m.value / Math.max(1, m.target)} height={6} color={t.xp} /> : null}
                 </View>
                 <View style={{ justifyContent: 'center', paddingRight: 14 }}>

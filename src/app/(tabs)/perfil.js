@@ -55,7 +55,7 @@ export default function Profile() {
             <DuckAvatar size={40} photo={avatarOf(state)} mood={autoMood('happy', state)} />
           </Pressable>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text accessibilityRole="header" numberOfLines={2} style={{ fontFamily: fonts.displayItalic, fontSize: fs.big, lineHeight: 46, letterSpacing: -0.6, color: t.text }}>{state.profile.name || 'Aluno'}</Text>
+            <Text accessibilityRole="header" style={{ fontFamily: fonts.displayItalic, fontSize: fs.big, lineHeight: 46, letterSpacing: -0.6, color: t.text }}>{state.profile.name || 'Aluno'}</Text>
             <Text style={[{ fontFamily: fonts.body, fontSize: fs.meta, color: t.text3 }, tnum]}>{cefr} · {lvl.name} · Liga {LEAGUES[state.league.tier].name}{joined ? ` · desde ${joined}` : ''}</Text>
           </View>
         </View>
@@ -88,7 +88,7 @@ export default function Profile() {
             ['words', Object.keys(state.words).length, 'palavras'],
           ].filter(([, v]) => v > 0).map(([id, v, l, hot], i) => (
             <Pressable key={id} onPress={() => setExplain(id)} accessibilityRole="button" accessibilityLabel={`${v} ${l}. Toque para entender`} style={{ flex: 1, alignItems: 'center', minHeight: 48, justifyContent: 'center', borderLeftWidth: i ? 1 : 0, borderLeftColor: t.border }}>
-              <Text adjustsFontSizeToFit numberOfLines={1} style={[hot ? { fontFamily: fonts.display, fontSize: fs.xxl, lineHeight: 38, color: t.xpText } : { fontFamily: fonts.bodyBold, fontSize: fs.read, lineHeight: 24, color: t.text }, tnum]}>{Number(v).toLocaleString('pt-BR')}</Text>
+              <Text adjustsFontSizeToFit style={[hot ? { fontFamily: fonts.display, fontSize: fs.xxl, lineHeight: 38, color: t.xpText } : { fontFamily: fonts.bodyBold, fontSize: fs.read, lineHeight: 24, color: t.text }, tnum]}>{Number(v).toLocaleString('pt-BR')}</Text>
               <Text style={{ fontFamily: fonts.body, fontSize: fs.xs, color: t.text2, textAlign: 'center' }}>{l}</Text>
             </Pressable>
           ))}
@@ -159,7 +159,7 @@ export default function Profile() {
               return (
                 <View key={wk} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 44, borderBottomWidth: i === arr.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
                   <Icon name="medal" size={18} color={t.text2} />
-                  <T v="body" style={{ flex: 1 }} numberOfLines={2}>{c.title}</T>
+                  <T v="body" style={{ flex: 1 }}>{c.title}</T>
                   <T v="caption" style={tnum}>{/^\d{4}-W\d+$/.test(wk) ? `Semana ${parseInt(wk.split('-W')[1], 10)} · ${wk.slice(0, 4)}` : wk}</T>
                 </View>
               );
@@ -199,8 +199,7 @@ export default function Profile() {
         {/* MENU */}
         <View style={{ marginTop: 40, borderTopWidth: 1, borderTopColor: t.border, marginHorizontal: -16 }}>
           <Row icon="shop" title="Loja do Canard" subtitle={`Você tem ${state.coins} euros`} onPress={() => router.push('/shop')} />
-          <Row icon="gear" title="Configurações" subtitle="Conta, meta, lembretes, aparência" onPress={() => router.push('/settings')} />
-          <Row icon="heart" title="Apoiar o projeto" subtitle="Ajude com um PIX de qualquer valor" onPress={() => router.push('/support')} last />
+          <Row icon="gear" title="Configurações" subtitle="Conta, meta, lembretes, aparência" onPress={() => router.push('/settings')} last />
         </View>
       </View>
       <PhotoSheet visible={photoOpen} onClose={() => setPhotoOpen(false)} />

@@ -83,7 +83,7 @@ export default function Reminders() {
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <T v="bodyBold">{r.label || kind.label}</T>
-                <T v="small" numberOfLines={2}>{daysLabel(r.days)}{r.kind === 'custom' && r.text ? ` · “${r.text}”` : ''}</T>
+                <T v="small">{daysLabel(r.days)}{r.kind === 'custom' && r.text ? ` · “${r.text}”` : ''}</T>
               </View>
               <Switch value={!!r.enabled} onValueChange={(v) => save(list.map((x) => (x.id === r.id ? { ...x, enabled: v } : x)))} trackColor={{ true: t.accent }} />
             </Pressable>

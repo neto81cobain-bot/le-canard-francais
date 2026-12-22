@@ -10,6 +10,9 @@ import { RecordButton, Evaluating, PronunciationResult } from './Pronunciation';
 import { speak } from '../services/speech';
 import { fx } from '../services/feedback';
 import { a11y } from '../services/a11y';
+import { MotifIcon } from './art/illustration';
+import { wordMotif } from './art/motifs';
+import { EmotionIcon, wordArt } from './art/emotions';
 import { useRecorder } from '../services/recorder';
 import { aiAvailable, evaluatePronunciation } from '../services/ai';
 import { isOnline } from '../services/net';
@@ -19,13 +22,16 @@ import { useLargeText, FRENCH_INPUT } from './kit';
 import MicGate from './MicGate';
 
 // Shared option card
-export function OptionCard({ label, sub, emoji, icon, selected, status, onPress, disabled, big, style, lang }) {
+export function OptionCard({ label, sub, emoji, word, icon, selected, status, onPress, disabled, big, style, lang }) {
   const t = useTheme();
+  // Ilustração da palavra: carinha do conjunto próprio (emotions.js) ou objeto do traço do app; sem desenho, só texto.
+  // Rótulo de 3 linhas não cabe com desenho em 120dp: aí fica só o texto, bem composto.
+  const art = String(label).length > 22 ? null : word ? wordArt(word) : wordMotif(emoji) ? { motif: wordMotif(emoji) } : null;
   // Escolhida = borda e fundo canard (forma + cor), certa = verde, errada = tijolo.
   const border = status === 'ok' ? t.success : status === 'bad' ? t.error : selected ? t.primary : t.border;
   const bg = status === 'ok' ? t.successSoft : status === 'bad' ? t.errorSoft : selected ? t.primarySoft : t.surface;
   return (
-    <Tap testID="kb-opt" onPress={onPress} disabled={disabled} accessibilityLabel={[label, sub, status === 'ok' ? 'certa' : status === 'bad' ? 'errada' : null].filter(Boolean).join(', ')} accessibilityState={{ selected: !!selected, disabled: !!disabled }} style={[{ borderRadius: radius.sm, borderWidth: selected || status ? 2 : 1.5, borderBottomWidth: selected || status ? 2 : 3, borderColor: selected && !status ? t.primary : border, backgroundColor: bg, minHeight: 96, maxHeight: 120, paddingVertical: 12, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', gap: 6 }, style]}>
+    <Tap testID="kb-opt" onPress={onPress} disabled={disabled} accessibilityLabel={[label, sub, status === 'ok' ? 'certa' : status === 'bad' ? 'errada' : null].filter(Boolean).join(', ')} accessibilityState={{ selected: !!selected, disabled: !!disabled }} style={[{ borderRadius: radius.sm, borderWidth: selected || status ? 2 : 1.5, borderBottomWidth: selected || status ? 2 : 3, borderColor: selected && !status ? t.primary : border, backgroundColor: bg, minHeight: 96, maxHeight: 120, paddingVertical: 10, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', gap: 6 }, style]}>
       {status ? (
         // Certa/errada também pela forma (marca no canto), não só pela cor (WCAG 1.4.1)
         <View style={{ position: 'absolute', top: 8, right: 8, width: 22, height: 22, borderRadius: 11, backgroundColor: status === 'ok' ? t.btn.success.bg : t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
@@ -38,10 +44,12 @@ export function OptionCard({ label, sub, emoji, icon, selected, status, onPress,
           <Icon name="check" size={13} color={t.onPrimary} stroke={3} />
         </View>
       ) : null}
-      {emoji ? <Text style={{ fontSize: fs.hero, lineHeight: 44 }}>{emoji}</Text> : null}
+      {/* Ilustração própria (faixa 40–56) no traço do app; sem desenho para a palavra, só o texto. Nunca emoji.
+          Rótulo curto (1 linha): 56dp. Rótulo longo (2 linhas): 40dp → 40 + 6 + 2×26 + 20 = 118, nunca passa de 120. */}
+      {art?.emotion ? <EmotionIcon name={art.emotion} size={String(label).length > 12 ? 40 : 56} /> : art?.motif ? <MotifIcon name={art.motif} size={40} /> : null}
       {icon ? <View style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: selected ? t.surface : t.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={26} color={t.icon} stroke={2.2} /></View> : null}
       {/* 5.3: opção em francês em serifada itálica; português em sans. */}
-      <Text accessibilityLanguage={lang} style={{ fontFamily: lang === 'fr-FR' ? fonts.displayItalic : fonts.bodyBold, fontSize: lang === 'fr-FR' ? 22 : 18, lineHeight: 28, color: selected && !status ? (t.mode === 'dark' ? t.link : t.primaryDark) : t.text, textAlign: 'center', paddingHorizontal: status ? 24 : 0 }}>{label}</Text>
+      <Text accessibilityLanguage={lang} style={{ fontFamily: lang === 'fr-FR' ? fonts.displayItalic : fonts.bodyBold, fontSize: lang === 'fr-FR' ? 22 : (emoji || word) && !art ? 20 : 18, lineHeight: lang === 'fr-FR' ? 28 : 26, color: selected && !status ? (t.mode === 'dark' ? t.link : t.primaryDark) : t.text, textAlign: 'center', paddingHorizontal: status ? 24 : 0 }}>{label}</Text>
       {sub ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, lineHeight: 18, color: t.text2 }}>{sub}</Text> : null}
     </Tap>
   );
@@ -83,7 +91,7 @@ export function ImageEx({ ex, value, onChange, locked, autoAudio }) {
   const large = useLargeText(); // grade 2×2 só até fonte 130%; acima, uma coluna
   return (
     <ExRoot>
-      <Prompt title="Selecione a imagem certa" mood="teach">
+      <Prompt title={ex.options.some((o) => wordArt(o)) ? 'Selecione a imagem certa' : 'Escolha o significado'} mood="teach">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }}>
           <AudioButton text={ex.prompt} size={44} autoPlay={autoAudio} />
           <T v="frBig" style={{ flex: 1 }}>{ex.prompt}</T>
@@ -92,7 +100,7 @@ export function ImageEx({ ex, value, onChange, locked, autoAudio }) {
       <Gap />
       <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, alignContent: 'center' }, EX_GROW]}>
         {ex.options.map((o) => (
-          <OptionCard key={o.fr} emoji={o.emoji} label={o.pt} selected={value === o.fr} disabled={locked} onPress={() => { onChange(o.fr); fx.select(); }} style={{ width: large ? '100%' : '47%', flexGrow: 1 }} />
+          <OptionCard key={o.fr} word={o} label={o.pt} selected={value === o.fr} disabled={locked} onPress={() => { onChange(o.fr); fx.select(); }} style={{ width: large ? '100%' : '47%', flexGrow: 1 }} />
         ))}
       </View>
     </ExRoot>

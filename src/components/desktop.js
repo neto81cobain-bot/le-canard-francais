@@ -102,8 +102,8 @@ export function Sidebar() {
       <Pressable onPress={() => go('/perfil')} style={({ hovered }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: radius.md, backgroundColor: hovered ? t.surface2 : 'transparent', marginTop: 8, cursor: 'pointer' })}>
         <DuckAvatar size={36} photo={avatarOf(state)} mood={autoMood('happy', state)} />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.sm, color: t.text }}>{(state.profile?.name || 'Você').split(' ')[0]}</Text>
-          <Text numberOfLines={1} style={{ fontFamily: fonts.bodySemi, fontSize: fs.xs, color: t.text3 }}>{`${levelInfo(state.xp).pt} · ${state.xp} XP`}</Text>
+          <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.sm, color: t.text }}>{(state.profile?.name || 'Você').split(' ')[0]}</Text>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.xs, color: t.text3 }}>{`${levelInfo(state.xp).pt} · ${state.xp} XP`}</Text>
         </View>
       </Pressable>
     </View>
@@ -147,7 +147,7 @@ export function RightRail() {
       {next ? (
         <Panel t={t}>
           <T v="label">{next.test ? 'Teste da unidade' : `Continuar · Unidade ${next.unit.number}`}</T>
-          <Text style={{ fontFamily: fonts.display, fontSize: fs.lg, lineHeight: 27, color: t.text }} numberOfLines={2}>{next.test ? next.unit.title : next.lesson.title}</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: fs.lg, lineHeight: 27, color: t.text }}>{next.test ? next.unit.title : next.lesson.title}</Text>
           <Button title={next.test ? 'Fazer o teste' : 'Começar lição'} icon="play" onPress={startNext} small />
         </Panel>
       ) : null}
@@ -173,7 +173,7 @@ export function RightRail() {
           <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Icon name={m.done ? 'check' : m.icon} size={18} color={m.done ? t.text : t.text2} stroke={2} />
             <View style={{ flex: 1, gap: 4 }}>
-              <T v="small" color={t.text} numberOfLines={1}>{m.title}</T>
+              <T v="small" color={t.text}>{m.title}</T>
               <ProgressBar value={m.value / m.target} />
             </View>
             <T v="caption" style={tnum}>{m.value}/{m.target}</T>

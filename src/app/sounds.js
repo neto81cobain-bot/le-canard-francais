@@ -39,7 +39,7 @@ export default function Sounds() {
                 <Chip label={`${pl(g.pairs.length, 'par', 'pares')}`} />
               </View>
               {/* 7.5: explicação recolhida em 2 linhas com "mais" (o card estava denso demais). */}
-              <T v="small" color={t.text} numberOfLines={more[g.id] ? undefined : 2}>{g.tip}</T>
+              <T v="small" color={t.text}>{more[g.id] ? g.tip : (String(g.tip).match(/^[^.!?]*[.!?]/) || [g.tip])[0]}</T>
               {!more[g.id] && String(g.tip || '').length > 90 ? (
                 <Pressable onPress={() => setMore((m) => ({ ...m, [g.id]: true }))} accessibilityRole="button" accessibilityLabel={`Ler mais sobre ${g.title}`} style={{ minHeight: 40, justifyContent: 'center', alignSelf: 'flex-start' }}>
                   <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.meta, color: c }}>mais</Text>

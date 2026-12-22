@@ -73,7 +73,7 @@ export default function Flashcards() {
     return (
       <Screen title="Flashcards">
         {filters}
-        <Empty emoji="🦆" title="Nenhum cartão ainda" text={filter === 'saved' ? 'Salve frases tocando no marcador 🔖 da frase do dia ou do tradutor.' : 'Complete lições para ganhar cartões com as palavras novas.'} action="Ir para as lições" onAction={() => router.replace('/(tabs)')} />
+        <Empty emoji="🦆" title="Baralho ainda na gaveta" text={filter === 'saved' ? 'Salve frases no marcador da frase do dia ou do tradutor.' : 'Complete lições para ganhar cartões com as palavras novas.'} action="Ir para as lições" onAction={() => router.replace('/(tabs)')} />
       </Screen>
     );
   }

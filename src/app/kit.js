@@ -12,6 +12,7 @@ import MicGate from '../components/MicGate';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, type, space, radius } from '../theme';
 import { DuckArt } from '../components/Duck';
+import { EmotionIcon, EMOTIONS, EMOTION_NAMES } from '../components/art/emotions';
 import { Art } from '../components/art/Cover';
 import { DuckIllustration, SceneIllustration, MotifIcon, MOTIF_NAMES, SCENE_NAMES, MOODS, WAVE2_NAMES, THEME_SCENE_NAMES } from '../components/art/illustration';
 import { TactileActionButton, FrenchDiacriticBar, PillProgressBar, HeroLessonCard, DailyGoalRingCard, IllustrationListRow, StoryCoverCard, QuickPracticeTile, FullEndScreen } from '../components/kit';
@@ -90,6 +91,17 @@ export default function Kit() {
               <View key={n} style={{ gap: 4 }}>
                 <SceneIllustration name={n} width={176} height={n === 'noite' ? 220 : 176} />
                 <Text style={[type.caption, { color: t.text2 }]}>{n}</Text>
+              </View>
+            ))}
+          </View>
+        </Section>
+
+        <Section title="Carinhas · emoção e cortesia (emotions.js)">
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(3) }}>
+            {EMOTION_NAMES.map((n) => (
+              <View key={n} style={{ alignItems: 'center', gap: 2, width: 72 }}>
+                <EmotionIcon name={n} size={56} />
+                <Text style={[type.caption, { color: t.text2, textAlign: 'center' }]}>{EMOTIONS[n].label}</Text>
               </View>
             ))}
           </View>

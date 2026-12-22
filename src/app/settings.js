@@ -102,7 +102,7 @@ function ThemePreviewChoice({ value, onChange }) {
             <View style={{ flexDirection: 'row', gap: 4, alignSelf: 'stretch' }}>{ps.map((p) => <View key={p.mode} style={{ flex: 1 }}>{mini(p)}</View>)}</View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               {on ? <Icon name="check" size={14} color={t.accentText} stroke={2.6} /> : null}
-              <Text numberOfLines={2} style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: on ? t.text : t.text2, textAlign: 'center' }}>{l}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: on ? t.text : t.text2, textAlign: 'center' }}>{l}</Text>
             </View>
           </Pressable>
         );
@@ -138,6 +138,8 @@ export default function Settings() {
   const { state, actions } = useStore();
   const t = useTheme();
   const online = useOnline();
+  const [syncInfo, setSyncInfo] = useState(false);
+  const [voiceHelp, setVoiceHelp] = useState(false);
   const [name, setName] = useState(state.profile.name);
   const [busy, setBusy] = useState(null);
   const [update, setUpdate] = useState(null);
@@ -238,26 +240,19 @@ export default function Settings() {
               <View style={{ flex: 1 }}>
                 <T v="bodyBold">{state.auth.name}</T>
                 {/* E-mail em até 2 linhas; o status diz quando sincronizou (5.11). */}
-                <T v="small" numberOfLines={2}>{state.auth.email}</T>
+                <T v="small">{state.auth.email}</T>
                 <T v="caption" color={state.lastSyncError ? t.error : t.successText}>{state.lastSyncError ? 'Não sincronizou · toque em Sincronizar agora' : state.lastSyncAt ? `Sincronizado · ${syncWhen(state.lastSyncAt)}` : 'Ainda não sincronizado'}</T>
                 {/* Offline é nota dentro do cartão de sincronização, nunca pílula flutuante. */}
                 {!online ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}><Icon name="cloudOff" size={14} color={t.text3} /><T v="caption" color={t.text2}>Sem internet agora · sincroniza quando a conexão voltar</T></View> : null}
               </View>
             </View>
-            <Row icon="cloud" title="Sincronizar agora" subtitle={state.lastSyncError ? (/trancada/.test(state.lastSyncError) ? 'Nuvem trancada: publique as regras do Firebase' : /internet/.test(state.lastSyncError) ? 'Sem internet na última tentativa. Toque para tentar de novo' : 'Não deu para sincronizar. Toque para tentar de novo') : state.lastSyncAt ? `Última vez: ${new Date(state.lastSyncAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : 'Salva todo o progresso na nuvem'} onPress={syncNow} right={busy === 'sync' ? <ActivityIndicator color={t.link} /> : undefined} />
+            <Row icon="cloud" title="Sincronizar agora" subtitle={state.lastSyncError ? (/internet/.test(state.lastSyncError) ? 'Sem internet. Toque para tentar de novo' : 'Não sincronizou. Toque para tentar de novo') : state.lastSyncAt ? `Última vez: ${new Date(state.lastSyncAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : 'Salva todo o progresso na nuvem'} onPress={syncNow} right={busy === 'sync' ? <ActivityIndicator color={t.link} /> : undefined} />
             <Row icon="logout" iconColor={t.error} title="Sair da conta" onPress={() => Alert.alert('Sair?', 'Seu progresso continua salvo neste aparelho.', [{ text: 'Cancelar' }, { text: 'Sair', style: 'destructive', onPress: () => actions.setAuth(null) }])} last />
           </>
         ) : (
-          <View style={{ padding: 16, gap: 10 }}>
-            {isWeb && !desktopLoginReady() ? (
-              <T v="small">{desktopLogin() ? 'O login com Google no PC ainda não foi ativado nesta versão.' : 'No navegador o login com Google não funciona.'} Para levar seu progresso do celular para cá: no celular, Exportar progresso (mande o texto para você mesmo no WhatsApp); aqui, Importar progresso e cole.</T>
-            ) : (
-              <>
-                <T v="small">Entre para salvar seu progresso na nuvem, e estudar junto com amigos no Clube.{desktopLogin() ? ' O navegador vai abrir para você escolher a conta.' : ''}</T>
-                <Button title="Entrar com Google" icon="cloud" onPress={login} loading={busy === 'login'} />
-              </>
-            )}
-          </View>
+          // Sincronização é uma entrada limpa: título curto e uma linha. O detalhe (e qualquer caminho alternativo)
+          // fica dentro da folha dela, nunca na tela principal.
+          <Row icon="cloud" title="Sincronização" subtitle="Salve o progresso na nuvem" onPress={() => setSyncInfo(true)} last />
         )}
       </Group>
 
@@ -288,23 +283,13 @@ export default function Settings() {
       {/* LEARNING */}
       <Group title="Aprendizado">
         <Toggle icon="volume" title="Áudio automático" subtitle="Toca a frase em francês sozinho" value={s.autoAudio} onChange={(v) => actions.setSettings({ autoAudio: v })} />
-        <Row icon="turtle" title="Velocidade da voz" subtitle="Também dá para trocar no botão de velocidade durante os exercícios" />
+        <Row icon="turtle" title="Velocidade da voz" subtitle="Também muda durante os exercícios" />
         <Choice options={[[0.6, '0.6×'], [0.75, '0.75×'], [0.9, '1×'], [1.05, '1.15×'], [1.2, '1.3×']]} value={s.speechRate} onChange={(v) => actions.setSettings({ speechRate: v })} />
         {isDesktopApp ? <DesktopVoiceRow /> : (
           <>
-        <Row icon="volume" title="Voz francesa do celular" subtitle={voice ? (voice.error ? 'Não consegui verificar' : voice.fr ? `${voice.fr} voz(es) em francês${voice.local ? ' · funciona sem internet' : ' · baixe a voz para usar sem internet'}` : 'Nenhuma voz francesa instalada. Veja abaixo como baixar') : 'Toque para verificar'} onPress={checkVoice} />
-        {voice && (!voice.fr || !voice.local) ? (
-          <View style={{ padding: 16, paddingTop: 0, gap: 8 }}>
-            {isWeb ? (
-              <T v="small">No navegador o áudio usa as vozes do sistema. Se o francês sair com sotaque, instale a voz francesa nas configurações de fala do sistema.</T>
-            ) : (
-              <>
-                <T v="small">O áudio do app usa a voz do próprio celular e funciona sem internet. Instale a voz “Francês (França)” em Configurações → Conversão de texto em voz → Mecanismo do Google → Instalar dados de voz.</T>
-                <Button title="Abrir configurações de voz" small variant="secondary" onPress={openTts} />
-              </>
-            )}
-          </View>
-        ) : null}
+        <Row icon="volume" title="Voz francesa do celular" subtitle={voice ? (voice.error ? 'Não consegui verificar' : voice.fr ? `${voice.fr} voz(es) em francês${voice.local ? ' · funciona sem internet' : ' · baixe a voz para usar sem internet'}` : 'Voz francesa não instalada') : 'Toque para verificar'} onPress={checkVoice} />
+        {/* O passo a passo de instalar a voz mora numa folha, não na tela principal. */}
+        {voice && (!voice.fr || !voice.local) ? <Row icon="info" title="Como instalar a voz francesa" subtitle="Funciona sem internet depois" onPress={() => setVoiceHelp(true)} /> : null}
           </>
         )}
         <Row icon="target" title="Teste de nível" subtitle={state.placement ? `Último: ${state.placement.v === 3 ? (state.placement.level || 'iniciante') : 'unidade ' + state.placement.unit} · refazer` : 'Descubra seu nível por habilidade'} onPress={() => router.push('/placement')} />
@@ -370,7 +355,7 @@ export default function Settings() {
               {update.kind === 'apk' ? (
                 <>
                   <T v="bodyBold">Versão {update.version} disponível</T>
-                  {update.notes ? <T v="small" color={t.text} numberOfLines={6}>{update.notes}</T> : null}
+                  {update.notes ? <T v="small" color={t.text}>{update.notes}</T> : null}
                   <T v="small" color={t.text}>Esta versão traz mudanças maiores: baixe o APK e instale por cima (seu progresso é mantido).</T>
                   <Button title="Baixar APK" small onPress={() => openApk(update.url)} />
                 </>
@@ -383,9 +368,9 @@ export default function Settings() {
 
       {/* DATA (7.10): backup em arquivo, com texto como alternativa. Apagar mora longe daqui, na zona de perigo. */}
       <Group title="Dados">
-        <Row icon="upload" title="Exportar progresso" subtitle="Salva um arquivo .json para guardar no Drive ou mandar para você" onPress={async () => { try { await exportBackupFile(state); } catch (e) { Alert.alert('Não deu para exportar', e.message); } }} />
-        <Row icon="copy" title="Copiar como texto" subtitle="Alternativa ao arquivo; texto longo pode quebrar em apps de mensagem" onPress={async () => { await Clipboard.setStringAsync(await buildBackup(state)); toast('Backup copiado. Cole num lugar seguro.'); }} />
-        <Row icon="download" title="Importar progresso" subtitle="De um arquivo .json ou de um texto colado. Você confere antes" last onPress={() => { setChecked(null); setImportText(''); setImportOpen(true); }} />
+        <Row icon="upload" title="Exportar progresso" subtitle="Um arquivo com todo o seu progresso" onPress={async () => { try { await exportBackupFile(state); } catch (e) { Alert.alert('Não deu para exportar', e.message); } }} />
+        <Row icon="copy" title="Copiar como texto" subtitle="Para guardar num lugar seguro" onPress={async () => { await Clipboard.setStringAsync(await buildBackup(state)); toast('Backup copiado. Cole num lugar seguro.'); }} />
+        <Row icon="download" title="Importar progresso" subtitle="De um arquivo ou de um texto colado" last onPress={() => { setChecked(null); setImportText(''); setImportOpen(true); }} />
       </Group>
 
       {/* INTELIGÊNCIA ARTIFICIAL (7.10): nome honesto, passo a passo da chave, teste com resposta em português.
@@ -413,6 +398,36 @@ export default function Settings() {
         <T v="caption">Le Canard · v{info.version}</T>
         <T v="caption">Feito com 🦆 por patoelho34</T>
       </View>
+
+      <Sheet visible={voiceHelp} onClose={() => setVoiceHelp(false)} title="Voz francesa">
+        <View style={{ gap: 12 }}>
+          {isWeb ? (
+            <T v="body">No navegador o áudio usa as vozes do sistema. Se o francês sair com sotaque, instale a voz francesa nas configurações de fala do sistema.</T>
+          ) : (
+            <>
+              <T v="body">O áudio do app usa a voz do próprio celular e funciona sem internet.</T>
+              <T v="small">Instale a voz “Francês (França)” em Configurações → Conversão de texto em voz → Mecanismo do Google → Instalar dados de voz.</T>
+              <Button title="Abrir configurações de voz" variant="secondary" onPress={openTts} />
+            </>
+          )}
+        </View>
+      </Sheet>
+
+      <Sheet visible={syncInfo} onClose={() => setSyncInfo(false)} title="Sincronização">
+        <View style={{ gap: 12 }}>
+          {isWeb && !desktopLoginReady() ? (
+            <>
+              <T v="body">{desktopLogin() ? 'O login com Google no computador ainda não está disponível nesta versão.' : 'O login com Google não funciona no navegador.'}</T>
+              <T v="small">Para trazer seu progresso do celular: lá, use Exportar progresso; aqui, Importar progresso e cole o texto.</T>
+            </>
+          ) : (
+            <>
+              <T v="body">Entre para salvar seu progresso na nuvem e estudar com amigos no Clube.{desktopLogin() ? ' O navegador vai abrir para você escolher a conta.' : ''}</T>
+              <Button title="Entrar com Google" icon="cloud" onPress={() => { setSyncInfo(false); login(); }} loading={busy === 'login'} />
+            </>
+          )}
+        </View>
+      </Sheet>
 
       <Sheet visible={!!diag} onClose={() => setDiag(null)} title="Diagnóstico">
         <Text selectable style={{ marginTop: 0, fontFamily: fonts.bodySemi, fontSize: fs.xs, lineHeight: 17, color: t.text2 }}>{diag?.text}</Text>

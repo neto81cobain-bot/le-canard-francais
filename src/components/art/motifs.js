@@ -143,6 +143,14 @@ const WORDS = [
   [/parque|campo|montanha|médico|saúde|doente|frio|calor|chuva|neve|jardim|natureza|esporte|ioga/i, 'natureza'],
 ];
 
+// Desenho próprio para a ilustração de uma PALAVRA (opção de exercício, vocabulário da lição). Carinhas e gestos
+// (😊 🙏 🤷 👋…) não viram desenho genérico: a palavra fica só com o texto, sem emoji de reserva.
+const FACE = /[\u{1F600}-\u{1F64F}\u{1F910}-\u{1F9FF}\u{1F440}-\u{1F450}\u{1F590}-\u{1F596}\u{270B}\u{270C}\u{261D}]/u;
+export function wordMotif(emoji) {
+  if (!emoji || FACE.test(emoji)) return null;
+  return EMOJI_MOTIF[emoji] || null;
+}
+
 export function artFor(item) {
   const m = EMOJI_MOTIF[item?.emoji];
   if (m) return { motif: m, theme: MOTIF_THEME[m] };

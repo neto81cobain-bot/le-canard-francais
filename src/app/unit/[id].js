@@ -53,7 +53,7 @@ export default function UnitGuide() {
               <Text style={[{ width: 24, fontFamily: fonts.bodyBold, fontSize: fs.btn, color: t.text3 }, tnum]}>{i + 1}</Text>
               <View style={{ flex: 1, gap: 2 }}>
                 <T v="bodyBold">{l.title}</T>
-                <T v="small" numberOfLines={2}>{l.goal}</T>
+                <T v="small">{l.goal}</T>
               </View>
               {st === 'done' ? (
                 <Icon name="check" size={20} color={t.text} stroke={2.4} />
