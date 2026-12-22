@@ -43,7 +43,7 @@ function TabItem({ cfg, focused, onPress }) {
           <Icon name={focused ? cfg.icon + '_on' : cfg.icon} size={22} color={color} fill={focused ? color : 'none'} stroke={2.2} />
         </View>
       </View>
-      <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: focused ? fonts.bodyBold : fonts.bodySemi, fontSize: fs.xs, lineHeight: 16, letterSpacing: 0.1, color: focused ? t.text : t.text3 }}>{cfg.label}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.3} style={{ fontFamily: focused ? fonts.bodyBold : fonts.bodySemi, fontSize: fs.xs, lineHeight: 16, letterSpacing: 0.1, color: focused ? t.text : t.text3 }}>{cfg.label}</Text>
     </Pressable>
   );
 }
@@ -54,7 +54,7 @@ function TabBar({ state, navigation, emitter, navigateToTab }) {
   const { desktop } = useDesktop();
   if (desktop) return null; // no computador a navegação fica na barra lateral
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: t.tabBar, borderTopWidth: 1, borderTopColor: t.hairline, paddingBottom: Math.max(insets.bottom, 10), paddingTop: 10, paddingHorizontal: 6, boxShadow: t.mode === 'light' ? `0px -8px 24px -16px rgba(${t.shadowRgb},0.25)` : undefined }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: t.tabBar, borderTopWidth: 1, borderTopColor: t.hairline, paddingBottom: Math.max(insets.bottom, 10), paddingTop: 10, paddingHorizontal: 2, boxShadow: t.mode === 'light' ? `0px -8px 24px -16px rgba(${t.shadowRgb},0.25)` : undefined }}>
       {state.routes.map((route, i) => {
         const cfg = TABS[route.name];
         if (!cfg) return null;

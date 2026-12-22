@@ -2,7 +2,7 @@
   "expo": {
     "name": "Le Canard",
     "slug": "le-canard-francais",
-    "version": "2.9.0",
+    "version": "2.10.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "com.raimundo.lecanardfrancais",
@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "com.raimundo.lecanardfrancais",
-      "versionCode": 21,
+      "versionCode": 22,
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
