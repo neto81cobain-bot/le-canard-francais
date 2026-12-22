@@ -55,7 +55,7 @@ export default function VerbScreen() {
           {table.map((c, i) => (
             <Appear key={tense + i} delay={i * 40} from={6}>
               <Pressable onPress={() => speak(c.full.replace(/ !$/, ''))} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 13, paddingHorizontal: 14, gap: 10, backgroundColor: i % 2 ? t.surface : t.surface2 }}>
-                <Text style={{ width: 110, fontFamily: fonts.displayItalic, fontSize: 15, color: t.text2 }}>{c.subject}</Text>
+                <Text style={{ width: 110, fontFamily: fonts.displayItalic, fontSize: 16, color: t.text2 }}>{c.subject}</Text>
                 <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: t.text }}>{c.form}</Text>
                 <Icon name="volume" size={16} color={t.text3} />
               </Pressable>

@@ -31,7 +31,7 @@ export default function FalseFriends() {
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <AudioButton text={exFr} size={30} />
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontFamily: fonts.displayItalic, fontSize: 15, color: t.text }}>{exFr}</Text>
+                    <Text style={{ fontFamily: fonts.displayItalic, fontSize: 16, color: t.text }}>{exFr}</Text>
                     <T v="caption">{exPt}</T>
                   </View>
                 </View>

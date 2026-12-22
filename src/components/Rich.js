@@ -1,12 +1,11 @@
 import React from 'react';
 import { Text, View, Pressable } from 'react-native';
-import { useTheme, fonts, radius, elevation } from '../theme';
+import { useTheme, fonts, radius, elevation, ART } from '../theme';
 import { T } from './ui';
 import Icon from './Icon';
 import { AudioButton, Appear } from './extras';
 import { speak } from '../services/speech';
 import Duck from './Duck';
-import { ART } from '../theme';
 
 // Renders lesson text: *francês em itálico* (tocável) and **negrito**.
 export function Rich({ text, style, size = 16 }) {

@@ -221,7 +221,7 @@ export default function StoryScreen() {
       <Sheet visible={gloss} onClose={() => setGloss(false)} title="Palavras da história">
         <View style={{ gap: 8 }}>
           {story.words.map((w) => (
-            <View key={w.fr} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, backgroundColor: t.bg }}>
+            <View key={w.fr} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: radius.md, backgroundColor: t.bg }}>
               <AudioButton text={w.fr.replace(/\(.*?\)/g, '')} size={34} />
               <View style={{ flex: 1 }}>
                 <T v="bodyBold" color={genderColor(w.fr, t.text)}>{w.fr}</T>

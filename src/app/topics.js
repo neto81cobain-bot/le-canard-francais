@@ -13,7 +13,7 @@ function TopicTile({ b, locked, best }) {
   const t = useTheme();
   return (
     <Tap onPress={() => (locked ? toast(`🔒 Libera na unidade ${b.unit}`) : router.push({ pathname: '/practice/[mode]', params: { mode: 'bank', key: b.key } }))} style={{ width: '48%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.lg, backgroundColor: locked ? t.surface2 : t.surface, borderWidth: 1, borderColor: t.border, opacity: locked ? 0.6 : 1 }}>
-      <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: locked ? t.surface3 : b.color + '33', alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 40, height: 40, borderRadius: radius.md, backgroundColor: locked ? t.surface3 : b.color + '33', alignItems: 'center', justifyContent: 'center' }}>
         {locked ? <Icon name="lock" size={16} color={t.text3} /> : <Text style={{ fontSize: 20 }}>{b.emoji}</Text>}
       </View>
       <View style={{ flex: 1 }}>
@@ -32,7 +32,7 @@ export default function Topics() {
     <Screen title="Treino por tema">
       <View style={{ flexDirection: 'row', gap: 6, padding: 4, borderRadius: radius.lg, backgroundColor: t.surface2, marginBottom: 14 }}>
         {[['temas', `🧩 Temas (${BANK_TOPICS.length})`], ['licoes', `📘 Por lição (${LESSON_TOPICS.length})`]].map(([id, l]) => (
-          <Tap key={id} onPress={() => setTab(id)} style={{ flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 12, backgroundColor: tab === id ? t.surface : 'transparent' }}>
+          <Tap key={id} onPress={() => setTab(id)} style={{ flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: radius.md, backgroundColor: tab === id ? t.surface : 'transparent' }}>
             <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 13, color: tab === id ? t.text : t.text2 }}>{l}</Text>
           </Tap>
         ))}

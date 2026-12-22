@@ -155,7 +155,7 @@ export default function GuidedConversation() {
           </View>
         ) : res ? (
           <View style={{ gap: 8 }}>
-            <View style={{ backgroundColor: res.ok ? t.successSoft : t.errorSoft, borderRadius: 14, padding: 12, gap: 6 }}>
+            <View style={{ backgroundColor: res.ok ? t.successSoft : t.errorSoft, borderRadius: radius.md, padding: 12, gap: 6 }}>
               <T v="bodyBold" color={res.ok ? t.success : t.error}>{res.ok ? (res.note ? 'Quase perfeito!' : 'Perfeito!') : res.revealed ? 'Uma resposta possível:' : 'Ainda não…'}</T>
               {!res.ok && !res.revealed && res.words?.length ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
@@ -193,7 +193,7 @@ export default function GuidedConversation() {
               onSelectionChange={cur_ins.onSelectionChange}
               onSubmitEditing={check}
               returnKeyType="send"
-              style={{ backgroundColor: t.surface, borderRadius: 14, padding: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text, borderWidth: 1.5, borderColor: t.inputBorder }}
+              style={{ backgroundColor: t.surface, borderRadius: radius.md, padding: 12, fontFamily: fonts.bodySemi, fontSize: 16, color: t.text, borderWidth: 1.5, borderColor: t.inputBorder }}
             />
             <AccentBar onInsert={cur_ins.insert} />
             <View style={{ flexDirection: 'row', gap: 10 }}>

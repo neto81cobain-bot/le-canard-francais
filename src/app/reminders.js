@@ -127,7 +127,7 @@ export default function Reminders() {
                 {DAYS.map((d, i) => {
                   const on = edit.days.includes(i);
                   return (
-                    <Pressable key={i} onPress={() => setEdit({ ...edit, days: on ? edit.days.filter((x) => x !== i) : [...edit.days, i] })} style={{ flex: 1, aspectRatio: 1, borderRadius: 99, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.ink : 'transparent', borderWidth: on ? 0 : 1, borderColor: t.border }}>
+                    <Pressable key={i} onPress={() => setEdit({ ...edit, days: on ? edit.days.filter((x) => x !== i) : [...edit.days, i] })} style={{ flex: 1, aspectRatio: 1, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.ink : 'transparent', borderWidth: on ? 0 : 1, borderColor: t.border }}>
                       <Text style={{ fontFamily: fonts.bodyBold, color: on ? t.onInk : t.text2 }}>{d}</Text>
                     </Pressable>
                   );
@@ -143,7 +143,7 @@ export default function Reminders() {
             <View style={{ gap: 8 }}>
               <T v="label">Tipo de mensagem</T>
               {REMINDER_KINDS.map((k) => (
-                <Pressable key={k.id} onPress={() => setEdit({ ...edit, kind: k.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 8, borderWidth: edit.kind === k.id ? 1.5 : 1, borderColor: edit.kind === k.id ? t.text : t.border, backgroundColor: edit.kind === k.id ? t.surface2 : t.surface }}>
+                <Pressable key={k.id} onPress={() => setEdit({ ...edit, kind: k.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: radius.sm, borderWidth: edit.kind === k.id ? 1.5 : 1, borderColor: edit.kind === k.id ? t.text : t.border, backgroundColor: edit.kind === k.id ? t.surface2 : t.surface }}>
                   <View style={{ flex: 1 }}>
                     <T v="bodyBold">{k.label}</T>
                     <T v="caption">{k.desc}</T>
@@ -154,9 +154,9 @@ export default function Reminders() {
 
             <View style={{ gap: 6 }}>
               <T v="label">Nome (opcional)</T>
-              <TextInput value={edit.label} onChangeText={(v) => setEdit({ ...edit, label: v })} placeholder="Ex.: Francês no almoço" placeholderTextColor={t.text3} style={{ backgroundColor: t.bg, borderRadius: 12, padding: 12, fontFamily: fonts.bodyBold, fontSize: 16, color: t.text, borderWidth: 1, borderColor: t.border }} />
+              <TextInput value={edit.label} onChangeText={(v) => setEdit({ ...edit, label: v })} placeholder="Ex.: Francês no almoço" placeholderTextColor={t.text3} style={{ backgroundColor: t.bg, borderRadius: radius.md, padding: 12, fontFamily: fonts.bodyBold, fontSize: 16, color: t.text, borderWidth: 1, borderColor: t.border }} />
               {edit.kind === 'custom' ? (
-                <TextInput value={edit.text} onChangeText={(v) => setEdit({ ...edit, text: v })} placeholder="Ex.: Bora, Raimundo! 10 minutinhos de francês 🇫🇷" placeholderTextColor={t.text3} multiline style={{ backgroundColor: t.bg, borderRadius: 12, padding: 12, minHeight: 70, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 16, color: t.text, borderWidth: 1, borderColor: t.border }} />
+                <TextInput value={edit.text} onChangeText={(v) => setEdit({ ...edit, text: v })} placeholder="Ex.: Bora, Raimundo! 10 minutinhos de francês 🇫🇷" placeholderTextColor={t.text3} multiline style={{ backgroundColor: t.bg, borderRadius: radius.md, padding: 12, minHeight: 70, textAlignVertical: 'top', fontFamily: fonts.bodyBold, fontSize: 16, color: t.text, borderWidth: 1, borderColor: t.border }} />
               ) : null}
             </View>
 

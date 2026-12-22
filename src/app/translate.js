@@ -161,13 +161,13 @@ export default function Translate() {
                     <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: t.text }}>{item.text}</Text>
                   </View>
                   {item.error ? (
-                    <View accessibilityLiveRegion="polite" style={{ gap: 8, padding: 14, borderRadius: 16, backgroundColor: t.errorSoft }}>
+                    <View accessibilityLiveRegion="polite" style={{ gap: 8, padding: 14, borderRadius: radius.lg, backgroundColor: t.errorSoft }}>
                       <T v="bodyBold">Não consegui traduzir agora.</T>
                       <T v="small" color={t.text2}>{item.error}</T>
                       <Button title="Tentar de novo" icon="refresh" small onPress={() => sendText(item.text)} />
                     </View>
                   ) : (
-                    <View accessibilityLiveRegion="polite" style={{ gap: 8, padding: 14, borderRadius: 16, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+                    <View accessibilityLiveRegion="polite" style={{ gap: 8, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
                       <View style={{ height: 14, width: '70%', borderRadius: 7, backgroundColor: t.surface2 }} />
                       <View style={{ height: 14, width: '45%', borderRadius: 7, backgroundColor: t.surface2 }} />
                       <T v="small" color={t.text2}>{slow ? 'Ainda traduzindo… a rede está lenta.' : 'Traduzindo…'}</T>
@@ -251,7 +251,7 @@ export default function Translate() {
       {ai ? (
         <View style={{ padding: 14, paddingBottom: 14 + insets.bottom, borderTopWidth: 1, borderTopColor: t.border, backgroundColor: t.surface, gap: 10 }}>
           {!online ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: t.surface2 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: t.surface2 }}>
               <Text>📡</Text>
               <T v="caption">Offline · digite que eu traduzo quando a conexão voltar</T>
             </View>

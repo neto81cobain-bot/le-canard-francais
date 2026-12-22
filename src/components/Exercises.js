@@ -38,7 +38,7 @@ export function OptionCard({ label, sub, emoji, icon, selected, status, onPress,
         </View>
       ) : null}
       {emoji ? <Text style={{ fontSize: 36, lineHeight: 44 }}>{emoji}</Text> : null}
-      {icon ? <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: selected ? t.surface : t.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={26} color={t.icon} stroke={2.2} /></View> : null}
+      {icon ? <View style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: selected ? t.surface : t.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={26} color={t.icon} stroke={2.2} /></View> : null}
       {/* 5.3: opção em francês em serifada itálica; português em sans. */}
       <Text accessibilityLanguage={lang} style={{ fontFamily: lang === 'fr-FR' ? fonts.displayItalic : fonts.bodyBold, fontSize: lang === 'fr-FR' ? 22 : 18, lineHeight: 28, color: selected && !status ? (t.mode === 'dark' ? t.link : t.primaryDark) : t.text, textAlign: 'center', paddingHorizontal: status ? 24 : 0 }}>{label}</Text>
       {sub ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.text2 }}>{sub}</Text> : null}

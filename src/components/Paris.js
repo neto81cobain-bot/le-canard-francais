@@ -122,7 +122,7 @@ export function MetroProgress({ value = 0, count = 0, line, style }) {
           {Array.from({ length: count }, (_, i) => {
             const passed = i / (count - 1) <= v + 0.001;
             const here = i === cur && v < 1;
-            return <View key={i} style={{ width: here ? 16 : 10, height: here ? 16 : 10, borderRadius: 8, backgroundColor: here ? t.accent : passed ? t.surface : t.surface, borderWidth: here ? 3 : 2.5, borderColor: here ? t.surface : passed ? c : t.surface3 }} />;
+            return <View key={i} style={{ width: here ? 16 : 10, height: here ? 16 : 10, borderRadius: radius.sm, backgroundColor: here ? t.accent : passed ? t.surface : t.surface, borderWidth: here ? 3 : 2.5, borderColor: here ? t.surface : passed ? c : t.surface3 }} />;
           })}
         </View>
       ) : null}
@@ -148,7 +148,7 @@ export function Itinerary({ items, line }) {
               <View style={{ position: 'absolute', top: 0, height: '50%', width: 4, backgroundColor: first ? 'transparent' : items[i - 1].done ? c : grey }} />
               <View style={{ position: 'absolute', bottom: 0, height: '50%', width: 4, backgroundColor: last ? 'transparent' : it.done ? c : grey }} />
               <View style={{ flex: 1, justifyContent: 'center' }}>
-                <View style={{ width: here ? 16 : 12, height: here ? 16 : 12, borderRadius: 8, backgroundColor: here ? t.accent : it.done ? c : t.bg, borderWidth: here || it.done ? 0 : 2, borderColor: grey }} />
+                <View style={{ width: here ? 16 : 12, height: here ? 16 : 12, borderRadius: radius.sm, backgroundColor: here ? t.accent : it.done ? c : t.bg, borderWidth: here || it.done ? 0 : 2, borderColor: grey }} />
               </View>
             </View>
             <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 10 }}>

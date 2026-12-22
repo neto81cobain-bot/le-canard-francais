@@ -32,7 +32,7 @@ export default function Sounds() {
           return (
             <View key={g.id} style={{ ...elevation(t, 1), backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 14, gap: 10 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <View style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, backgroundColor: t.primary }}>
+                <View style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.md, backgroundColor: t.primary }}>
                   <Text style={{ fontFamily: fonts.display, fontSize: 17, color: t.onPrimary }}>{g.title}</Text>
                 </View>
                 <View style={{ flex: 1 }} />
@@ -52,7 +52,7 @@ export default function Sounds() {
               {/* Pares em linha única rolável: todos os pares do som, não só um. */}
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -14 }} contentContainerStyle={{ paddingHorizontal: 14, gap: 10 }}>
                 {g.pairs.flatMap((p) => [[p.a, p.pa], [p.b, p.pb]]).map(([w, pt], k) => (
-                  <View key={w + k} style={{ minWidth: 132, flexDirection: 'row', alignItems: 'center', gap: 8, padding: 8, borderRadius: 12, backgroundColor: t.bg }}>
+                  <View key={w + k} style={{ minWidth: 132, flexDirection: 'row', alignItems: 'center', gap: 8, padding: 8, borderRadius: radius.md, backgroundColor: t.bg }}>
                     <AudioButton text={w} size={40} />
                     <View>
                       <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: 17, color: t.text }}>{w}</Text>
@@ -61,7 +61,7 @@ export default function Sounds() {
                   </View>
                 ))}
               </ScrollView>
-              <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'pairs', group: g.id } })} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 10, borderRadius: 12, backgroundColor: c + '22' }}>
+              <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'pairs', group: g.id } })} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 10, borderRadius: radius.md, backgroundColor: c + '22' }}>
                 <Icon name="headphones" size={18} color={c} />
                 <Text style={{ fontFamily: fonts.bodyHeavy, color: c, fontSize: 14 }}>Treinar este som</Text>
               </Tap>

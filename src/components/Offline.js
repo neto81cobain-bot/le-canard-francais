@@ -104,7 +104,7 @@ export function OfflineBanner() {
   const off = show === 'off';
   return (
     <Animated.View pointerEvents="box-none" style={{ position: 'absolute', bottom: insets.bottom + (inTabs ? 84 : 16), left: 0, right: 0, alignItems: 'center', transform: [{ translateY: y }], zIndex: 50, elevation: 50 }}>
-      <Pressable onPress={() => off && checkOnline({ force: true })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, minHeight: 36, backgroundColor: off ? (t.mode === 'dark' ? t.surface3 : t.text) : t.btn.success.bg, ...elevation(t, 2), borderWidth: 0 }}>
+      <Pressable onPress={() => off && checkOnline({ force: true })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, minHeight: 36, backgroundColor: off ? (t.mode === 'dark' ? t.surface3 : t.text) : t.btn.success.bg, ...elevation(t, 2), borderWidth: 0 }}>
         <Icon name={off ? 'cloudOff' : 'cloud'} size={16} color={off ? (t.mode === 'dark' ? t.text : t.bg) : t.btn.success.fg} stroke={2.2} />
         <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, color: off ? (t.mode === 'dark' ? t.text : t.bg) : t.btn.success.fg }}>{off ? 'Sem internet · seu progresso está salvo' : 'De volta online!'}</Text>
       </Pressable>

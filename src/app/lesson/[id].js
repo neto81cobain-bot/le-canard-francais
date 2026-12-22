@@ -205,7 +205,7 @@ export default function LessonScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair da lição"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
           <T v="h3" style={{ flex: 1 }} numberOfLines={2}>{lesson.title}</T>
-          <Pressable onPress={() => setShowPt(!showPt)} accessibilityRole="switch" accessibilityState={{ checked: showPt }} accessibilityLabel="Mostrar tradução em português" style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: showPt ? t.text : t.border, backgroundColor: showPt ? t.surface2 : 'transparent' }}>
+          <Pressable onPress={() => setShowPt(!showPt)} accessibilityRole="switch" accessibilityState={{ checked: showPt }} accessibilityLabel="Mostrar tradução em português" style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.sm, borderWidth: 1, borderColor: showPt ? t.text : t.border, backgroundColor: showPt ? t.surface2 : 'transparent' }}>
             <Text style={{ fontFamily: fonts.bodyBold, color: showPt ? t.text : t.text2, fontSize: 13 }}>PT</Text>
           </Pressable>
         </View>
@@ -217,7 +217,7 @@ export default function LessonScreen() {
               <Appear key={i} delay={Math.min(i, 8) * 50}>
                 <View style={{ flexDirection: right ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 8 }}>
                   {right ? <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: t.text2 }}>{String(d.who).charAt(0)}</Text></View> : <Duck size={44} head noBadge />}
-                  <View style={{ maxWidth: '78%', backgroundColor: right ? t.surface2 : t.surface, borderRadius: 16, borderBottomLeftRadius: right ? 16 : 4, borderBottomRightRadius: right ? 4 : 16, padding: 12 }}>
+                  <View style={{ maxWidth: '78%', backgroundColor: right ? t.surface2 : t.surface, borderRadius: radius.lg, borderBottomLeftRadius: right ? 16 : 4, borderBottomRightRadius: right ? 4 : 16, padding: 12 }}>
                     <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: 12, color: t.text2 }}>{d.who}</Text>
                     <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 24, color: t.text }}>{d.fr}</Text>
                     {showPt ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: t.text2, marginTop: 4 }}>{d.pt}</Text> : null}

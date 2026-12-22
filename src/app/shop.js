@@ -58,7 +58,7 @@ export default function Shop() {
       <View style={{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: t.primarySoft, borderWidth: 1, borderColor: t.border }}>
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 46, backgroundColor: `rgba(${t.inkRgb},0.12)` }} />
         <View style={{ alignItems: 'center', paddingTop: 12 }}>
-          <View style={{ borderRadius: 24, overflow: 'hidden' }}>
+          <View style={{ borderRadius: radius.xl, overflow: 'hidden' }}>
             <Duck size={180} mood={tryItem ? 'celebrate' : 'happy'} noBadge outfit={preview} scene />
           </View>
         </View>
@@ -72,7 +72,7 @@ export default function Shop() {
           ) : wornItems.length ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
               {wornItems.map((it) => (
-                <Pressable key={it.id} onPress={() => actions.equip(it.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 4, paddingRight: 10, paddingVertical: 3, borderRadius: 99, backgroundColor: t.surface }}>
+                <Pressable key={it.id} onPress={() => actions.equip(it.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 4, paddingRight: 10, paddingVertical: 3, borderRadius: radius.pill, backgroundColor: t.surface }}>
                   {['held', 'ground'].includes(it.slot) ? <Text style={{ marginLeft: 4 }}>{it.emoji}</Text> : <DuckAvatar size={24} outfit={{ [it.slot]: it.id }} />}
                   <Icon name="close" size={12} color={t.text2} stroke={2.6} />
                 </Pressable>

@@ -63,7 +63,7 @@ export default function Mistakes() {
               {isOpen ? (
                 <View style={{ paddingHorizontal: 14, paddingBottom: 14, gap: 8 }}>
                   {g.items.slice(0, 15).map((m) => (
-                    <View key={m.id} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 10, borderRadius: 12, backgroundColor: t.bg }}>
+                    <View key={m.id} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 10, borderRadius: radius.md, backgroundColor: t.bg }}>
                       <View style={{ flex: 1 }}>
                         <T v="small" numberOfLines={2}>{String(m.prompt || '').replace(/\n/g, ' ')}</T>
                         <T v="bodyBold" color={t.success} numberOfLines={2}>✓ {String(m.answer || '')}</T>

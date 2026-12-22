@@ -123,7 +123,7 @@ export default function DialogHost() {
       {content}
       {toastMsg ? (
         <Animated.View pointerEvents={toastMsg.action ? 'box-none' : 'none'} style={[{ position: 'absolute', left: 20, right: 20, bottom: insets.bottom + 96, alignItems: 'center', transform: [{ translateY: toastY }] }]}>
-          <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.hero, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 18 }, shadow(t, 3)]}>
+          <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.hero, borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 18 }, shadow(t, 3)]}>
             <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: kindColor, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={toastMsg.kind === 'error' ? 'close' : toastMsg.kind === 'success' ? 'check' : 'info'} size={15} color={ART.onSolid} stroke={3} />
             </View>

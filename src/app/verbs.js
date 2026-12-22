@@ -50,7 +50,7 @@ export default function Verbs() {
           <Pressable onPress={() => router.push({ pathname: '/verb/[inf]', params: { inf: v.inf } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 1, borderColor: t.border, padding: 14 }}>
             {/* Nível por FORMA, não por cor: selo tonal único com degraus que enchem (A1 = 1 ... C1 = 5).
                 As cinco cores de antes colidiam com os papéis fixos (B2 era vermelho = erro). */}
-            <View accessibilityLabel={`Nível ${v.level}`} style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+            <View accessibilityLabel={`Nível ${v.level}`} style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center', gap: 3 }}>
               <Text style={{ fontFamily: fonts.bodyBold, color: t.mode === 'dark' ? t.link : t.primaryDark, fontSize: 13, lineHeight: 16 }}>{v.level}</Text>
               <View style={{ flexDirection: 'row', gap: 2 }}>
                 {[0, 1, 2, 3, 4].map((i) => <View key={i} style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: i <= VERB_LEVELS.indexOf(v.level) ? t.ink : `rgba(${t.inkRgb},0.25)` }} />)}

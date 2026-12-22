@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, ScrollView, useWindowDimensions } from 'react-native';
 import { router, useSegments } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts, palette, tnum } from '../theme';
+import { useTheme, fonts, palette, tnum, radius } from '../theme';
 import { T, Ring, ProgressBar, Button, Row } from './ui';
 import Icon from './Icon';
 import Duck, { DuckAvatar, autoMood } from './Duck';
@@ -61,7 +61,7 @@ function NavItem({ active, label, icon, emoji, onPress, t }) {
         gap: 14,
         paddingVertical: icon ? 11 : 8,
         paddingHorizontal: 14,
-        borderRadius: 12,
+        borderRadius: radius.md,
         backgroundColor: active ? t.tabPill : hovered ? t.surface2 : 'transparent',
         cursor: 'pointer',
       })}
@@ -100,7 +100,7 @@ export function Sidebar() {
           <NavItem key={it.key} t={t} active={current === it.key} label={it.label} emoji={it.emoji} onPress={() => go(it.href)} />
         ))}
       </ScrollView>
-      <Pressable onPress={() => go('/perfil')} style={({ hovered }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 14, backgroundColor: hovered ? t.surface2 : 'transparent', marginTop: 8, cursor: 'pointer' })}>
+      <Pressable onPress={() => go('/perfil')} style={({ hovered }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: radius.md, backgroundColor: hovered ? t.surface2 : 'transparent', marginTop: 8, cursor: 'pointer' })}>
         <DuckAvatar size={36} photo={avatarOf(state)} mood={autoMood('happy', state)} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={{ fontFamily: fonts.bodyHeavy, fontSize: 14, color: t.text }}>{(state.profile?.name || 'Você').split(' ')[0]}</Text>
