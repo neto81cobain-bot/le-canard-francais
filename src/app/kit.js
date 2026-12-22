@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, type, space, radius } from '../theme';
 import { DuckArt } from '../components/Duck';
 import { EmotionIcon, EMOTIONS, EMOTION_NAMES } from '../components/art/emotions';
+import { TopicIcon, TOPIC_ICON_NAMES, topicPlate } from '../components/art/topicIcons';
 import { Art } from '../components/art/Cover';
 import { DuckIllustration, SceneIllustration, MotifIcon, MOTIF_NAMES, SCENE_NAMES, MOODS, WAVE2_NAMES, THEME_SCENE_NAMES } from '../components/art/illustration';
 import { TactileActionButton, FrenchDiacriticBar, PillProgressBar, HeroLessonCard, DailyGoalRingCard, IllustrationListRow, StoryCoverCard, QuickPracticeTile, FullEndScreen } from '../components/kit';
@@ -102,6 +103,19 @@ export default function Kit() {
               <View key={n} style={{ alignItems: 'center', gap: 2, width: 72 }}>
                 <EmotionIcon name={n} size={56} />
                 <Text style={[type.caption, { color: t.text2, textAlign: 'center' }]}>{EMOTIONS[n].label}</Text>
+              </View>
+            ))}
+          </View>
+        </Section>
+
+        <Section title="Temas de treino · desenho próprio (topicIcons.js)">
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(3) }}>
+            {[...TOPIC_ICON_NAMES, null].map((n) => (
+              <View key={n || 'mono'} style={{ alignItems: 'center', gap: 4, width: 72 }}>
+                <View style={{ width: 56, height: 56, borderRadius: radius.md, backgroundColor: topicPlate('#0F4C5C', t.mode), alignItems: 'center', justifyContent: 'center' }}>
+                  {n ? <TopicIcon name={n} size={36} /> : <TopicIcon topic="liaisons" title="Liaisons" size={36} />}
+                </View>
+                <Text style={[type.caption, { color: t.text2, textAlign: 'center' }]}>{n ? n.replace('topic-', '') : 'monograma'}</Text>
               </View>
             ))}
           </View>

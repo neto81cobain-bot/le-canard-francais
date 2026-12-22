@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { Image } from 'expo-image';
 import Svg, { Path, Circle, Ellipse, Rect, G } from 'react-native-svg';
 import { useStore } from '../store';
@@ -7,7 +7,7 @@ import { SHOP, wornOf } from '../store/logic';
 import { dayKey, diffDays } from '../store/dates';
 import { useTheme, ART } from '../theme';
 import { duckLayers, SCENES, DUCK_TRANSFORM, ANCHORS, signatureWear, MOOD_FACE } from './duckArt';
-import { DuckIllustration, mascotSize } from './art/illustration';
+import { DuckIllustration, mascotSize, ItemArt } from './art/illustration';
 
 // Monsieur Canard: roupa da loja (resolveWear), selo (DuckAvatar) e o desenho cru (DuckArt).
 const TAGS = { path: Path, circle: Circle, ellipse: Ellipse, rect: Rect, g: G };
@@ -38,11 +38,10 @@ function Emoji({ slot, id, size, head }) {
   const a = ANCHORS[slot];
   if (!item || !a || head) return null;
   const p = toBox(a.x, a.y);
-  const fs = ((a.s * 0.88) / 240) * size;
-  const box = fs * 1.3;
+  const box = ((a.s * 0.88) / 240) * size * 1.5;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: p.x * size - box / 2, top: p.y * size - box / 2, width: box, height: box, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: `${a.r}deg` }] }}>
-      <Text style={{ fontSize: fs, lineHeight: fs * 1.18, textAlign: 'center', includeFontPadding: false }}>{item.emoji}</Text>
+      <ItemArt id={item.id} size={box} />
     </View>
   );
 }

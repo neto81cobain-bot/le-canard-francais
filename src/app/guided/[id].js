@@ -179,7 +179,7 @@ export default function GuidedConversation() {
         ) : (
           <>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', borderLeftWidth: 2, borderLeftColor: t.text, paddingLeft: 12, paddingVertical: 2 }}>
-              <Text>💬</Text>
+              <Icon name="chat" size={18} color={t.text2} />
               <T v="small" color={t.text} style={{ flex: 1 }}>{cur.hint}</T>
             </View>
             <TextInput

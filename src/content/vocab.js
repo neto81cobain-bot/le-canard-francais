@@ -145,4 +145,6 @@ export function genderOf(fr = '') {
 
 // Gender colours: masculine blue, feminine red (like many French textbooks).
 export const GENDER_COLORS = { m: '#26407A', f: '#B5442F' };
-export const genderColor = (fr, fallback) => GENDER_COLORS[genderOf(fr)] || fallback;
+// No escuro, os tons do claro somem no azul-noite: masculino vira o link do tema e feminino o rouge do tema.
+export const genderColors = (t) => (t?.mode === 'dark' ? { m: t.link, f: t.accent } : GENDER_COLORS);
+export const genderColor = (fr, fallback, t) => genderColors(t)[genderOf(fr)] || fallback;

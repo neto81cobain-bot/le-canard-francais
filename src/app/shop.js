@@ -1,5 +1,6 @@
 // Shop with a fitting room: tap any item to try it on the duck, then buy or wear it.
 // One item per slot (hat, glasses, neck, wing, scenery) — they combine.
+import { ChipScroll } from '../components/kit';
 import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { Alert, toast } from '../services/dialog';
@@ -7,6 +8,7 @@ import { useStore } from '../store';
 import { useTheme, fonts, radius, elevation, fs, ART, tnum, type } from '../theme';
 import { Screen, T, Button, Chip } from '../components/ui';
 import Duck, { DuckAvatar } from '../components/Duck';
+import { ItemArt, MotifIcon } from '../components/art/illustration';
 import { SHOP, SLOT_NAMES, SLOT_ORDER, wornOf, isOwned } from '../store/logic';
 import { fx } from '../services/feedback';
 import Icon from '../components/Icon';
@@ -65,7 +67,7 @@ export default function Shop() {
         <View style={{ padding: 12, paddingTop: 4, minHeight: 52, justifyContent: 'center' }}>
           {tryItem ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <T v="small" color={t.text} style={{ flex: 1 }}>Provando: <Text style={{ fontFamily: fonts.bodyHeavy }}>{tryItem.emoji} {tryItem.title}</Text></T>
+              <T v="small" color={t.text} style={{ flex: 1 }}>Provando: <Text style={{ fontFamily: fonts.bodyHeavy }}>{tryItem.title}</Text></T>
               <Button title="Tirar" small variant="secondary" onPress={() => setTrying(null)} />
               {tryItem.unlock ? <Chip icon="lock" label={tryItem.unlock.label} /> : <Button title={`Comprar · ${tryItem.price} €`} small disabled={state.coins < tryItem.price} onPress={() => buy(tryItem)} />}
             </View>
@@ -73,7 +75,7 @@ export default function Shop() {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
               {wornItems.map((it) => (
                 <Pressable key={it.id} onPress={() => actions.equip(it.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 4, paddingRight: 10, paddingVertical: 3, borderRadius: radius.pill, backgroundColor: t.surface }}>
-                  {['held', 'ground'].includes(it.slot) ? <Text style={{ marginLeft: 4 }}>{it.emoji}</Text> : <DuckAvatar size={24} outfit={{ [it.slot]: it.id }} />}
+                  {['held', 'ground'].includes(it.slot) ? <ItemArt id={it.id} size={24} style={{ marginLeft: 4 }} /> : <DuckAvatar size={24} outfit={{ [it.slot]: it.id }} />}
                   <Icon name="close" size={12} color={t.text2} stroke={2.6} />
                 </Pressable>
               ))}
@@ -88,7 +90,7 @@ export default function Shop() {
       </View>
 
       {/* CATEGORIES */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginTop: 12 }} contentContainerStyle={{ gap: 6 }}>
+      <ChipScroll style={{ marginTop: 12 }} bleed={20} pad={20}>
         {CATS.map(([k, l]) => (
           <Pressable key={k} onPress={() => setCat(k)} accessibilityRole="button" accessibilityState={{ selected: cat === k }}
             style={{ minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: cat === k ? t.accent : 'transparent', borderWidth: 1, borderColor: cat === k ? t.accent : t.borderStrong }}>
@@ -96,7 +98,7 @@ export default function Shop() {
             <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: cat === k ? t.onAccent : t.text }}>{l}</Text>
           </Pressable>
         ))}
-      </ScrollView>
+      </ChipScroll>
 
       {/* ITEMS */}
       <ScrollView style={{ flex: 1, marginTop: 10 }} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingBottom: 40 }}>
@@ -118,7 +120,7 @@ export default function Shop() {
                   <DuckAvatar size={40} outfit={{ [item.slot]: item.id }} />
                 ) : (
                   <View style={{ width: 56, height: 56, alignItems: 'center', justifyContent: 'center' }}>
-                    <Text style={{ fontSize: fs.num }}>{item.emoji}</Text>
+                    {item.kind === 'freeze' ? <MotifIcon name="croissant" size={48} plate={false} /> : <ItemArt id={item.id} size={48} />}
                   </View>
                 )}
                 {wearing ? <Chip label="Usando" /> : has ? (

@@ -1,6 +1,6 @@
 import { a11y } from '../services/a11y';
 import React, { useRef, useEffect, useState } from 'react';
-import { View, Text, Pressable, Animated, StyleSheet, ScrollView, Modal, ActivityIndicator, Platform, PanResponder } from 'react-native';
+import { View, Text, Pressable, Animated, StyleSheet, ScrollView, Modal, ActivityIndicator, Platform, PanResponder, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -518,14 +518,20 @@ export function Bubble({ children, style, tail = 'left', tone }) {
 const EMPTY_MOOD = { '🎉': 'proud', '📚': 'sleepingChair', '📖': 'think', '🎧': 'listen', '🗣️': 'speak', '🗺️': 'encouraging', '📕': 'encouraging', '🤝': 'wave', '🦆': 'happy' };
 // Estado vazio convida (PDF de identidade): pato de 128dp fora de cartão, título em serifada 24, uma frase do porquê
 // e um botão rouge com a ação que resolve. Título nunca começa com "Nada" nem com "0".
-export function Empty({ emoji, mood, title, text, action, onAction }) {
+// fill: o vazio é a tela inteira → o bloco todo (pato, título, apoio, botão) fica centrado na vertical, com respiro
+// parecido em cima e embaixo. Número = altura já ocupada acima dele na tela (filtros, abas). Espaços de 16 entre as
+// peças e 24 antes do botão (faixa 12–24).
+export function Empty({ emoji, mood, title, text, action, onAction, fill }) {
   const t = useTheme();
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const used = insets.top + 56 + 20 + 40 + insets.bottom + (typeof fill === 'number' ? fill : 0);
   return (
-    <View style={{ alignItems: 'center', paddingVertical: 32, paddingHorizontal: 8, gap: 8 }}>
+    <View style={[{ alignItems: 'center', paddingHorizontal: 8, gap: 16 }, fill ? { minHeight: Math.max(360, height - used), justifyContent: 'center' } : { paddingVertical: 32 }]}>
       <Duck size={128} mood={mood || EMPTY_MOOD[emoji] || 'think'} />
-      <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: fs.xl, lineHeight: 30, color: t.text, textAlign: 'center', marginTop: 4 }}>{title}</Text>
+      <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: fs.xl, lineHeight: 30, color: t.text, textAlign: 'center' }}>{title}</Text>
       {text ? <T v="body" center color={t.text2} style={{ maxWidth: 300 }}>{text}</T> : null}
-      {action ? <Button title={action} onPress={onAction} style={{ marginTop: 12, alignSelf: 'stretch', minHeight: 52 }} /> : null}
+      {action ? <Button title={action} onPress={onAction} style={{ marginTop: 8, alignSelf: 'stretch', minHeight: 52 }} /> : null}
     </View>
   );
 }

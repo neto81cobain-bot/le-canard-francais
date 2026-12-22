@@ -29,7 +29,7 @@ export default function GuidedList() {
           const open = levelOpen(g.level, state);
           const best = state.guided?.[g.id];
           return (
-            <Tap key={g.id} scaleTo={0.99} onPress={() => (open ? router.push({ pathname: '/guided/[id]', params: { id: g.id } }) : toast(`🔒 Libera no nível ${unlockAt(g.level)}`))} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderBottomWidth: i === list.length - 1 ? 0 : 1, borderBottomColor: t.border, opacity: open ? 1 : 0.5 }}>
+            <Tap key={g.id} scaleTo={0.99} onPress={() => (open ? router.push({ pathname: '/guided/[id]', params: { id: g.id } }) : toast(`Libera no nível ${unlockAt(g.level)}`))} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderBottomWidth: i === list.length - 1 ? 0 : 1, borderBottomColor: t.border, opacity: open ? 1 : 0.5 }}>
               <View style={{ flex: 1 }}>
                 <T v="bodyBold">{g.title}</T>
                 <T v="small">{g.setting}</T>

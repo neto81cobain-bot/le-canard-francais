@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, Switch, Pressable, TextInput, Share, ActivityIndicator, Linking, ScrollView } from 'react-native';
+import { View, Text, Switch, Pressable, TextInput, Share, ActivityIndicator, Linking } from 'react-native';
 import { Alert, toast } from '../services/dialog';
 import { router } from 'expo-router';
 import { exportBackupFile, buildBackup, pickBackupFile, parseBackup, summaryText, summarize } from '../services/backup';
-import { TactileActionButton } from '../components/kit';
+import { TactileActionButton, ChipScroll } from '../components/kit';
 import AiSettingsPanel from '../components/AiSettings';
 import { useStore, getStateSnapshotForCloud } from '../store';
 import { useTheme, fonts, radius, ART, fs, palettes } from '../theme';
@@ -126,9 +126,9 @@ function Choice({ options, value, onChange }) {
   };
   if (scroll) {
     return (
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 14, paddingBottom: 14 }}>
+      <ChipScroll pad={14} fade={t.surface} style={{ paddingBottom: 14 }}>
         {options.map(([v, l]) => cell(v, l))}
-      </ScrollView>
+      </ChipScroll>
     );
   }
   return <View style={{ flexDirection: 'row', gap: 8, padding: 14, paddingTop: 0 }}>{options.map(([v, l]) => cell(v, l))}</View>;

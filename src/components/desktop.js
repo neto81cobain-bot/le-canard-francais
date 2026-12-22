@@ -40,17 +40,17 @@ const MAIN = [
   { key: 'perfil', label: 'Perfil', icon: 'user', href: '/perfil' },
 ];
 const MORE = [
-  { key: 'liga', label: 'Clube', emoji: '🏆', href: '/liga' },
-  { key: 'stories', label: 'Histórias', emoji: '📖', href: '/stories' },
-  { key: 'grammar', label: 'Gramática', emoji: '📐', href: '/grammar' },
-  { key: 'verbs', label: 'Verbos', emoji: '🔤', href: '/verbs' },
-  { key: 'dictionary', label: 'Minhas palavras', emoji: '🔎', href: '/dictionary' },
-  { key: 'mistakes', label: 'Meus erros', emoji: '🩹', href: '/mistakes' },
-  { key: 'shop', label: 'Loja', emoji: '🛍️', href: '/shop' },
-  { key: 'settings', label: 'Configurações', emoji: '⚙️', href: '/settings' },
+  { key: 'liga', label: 'Clube', icon: 'trophy', href: '/liga' },
+  { key: 'stories', label: 'Histórias', icon: 'book', href: '/stories' },
+  { key: 'grammar', label: 'Gramática', icon: 'layers', href: '/grammar' },
+  { key: 'verbs', label: 'Verbos', icon: 'list', href: '/verbs' },
+  { key: 'dictionary', label: 'Minhas palavras', icon: 'search', href: '/dictionary' },
+  { key: 'mistakes', label: 'Meus erros', icon: 'target', href: '/mistakes' },
+  { key: 'shop', label: 'Loja', icon: 'shop', href: '/shop' },
+  { key: 'settings', label: 'Configurações', icon: 'gear', href: '/settings' },
 ];
 
-function NavItem({ active, label, icon, emoji, onPress, t }) {
+function NavItem({ active, label, icon, onPress, t }) {
   return (
     <Pressable
       onPress={onPress}
@@ -96,7 +96,7 @@ export function Sidebar() {
         ))}
         <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.xs, color: t.text3, marginTop: 18, marginBottom: 4, paddingHorizontal: 14 }} accessibilityRole="header">Mais</Text>
         {MORE.map((it) => (
-          <NavItem key={it.key} t={t} active={current === it.key} label={it.label} emoji={it.emoji} onPress={() => go(it.href)} />
+          <NavItem key={it.key} t={t} active={current === it.key} label={it.label} icon={it.icon} onPress={() => go(it.href)} />
         ))}
       </ScrollView>
       <Pressable onPress={() => go('/perfil')} style={({ hovered }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: radius.md, backgroundColor: hovered ? t.surface2 : 'transparent', marginTop: 8, cursor: 'pointer' })}>

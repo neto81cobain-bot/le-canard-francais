@@ -11,7 +11,7 @@
 // Tema escuro: cena vira noite em Paris (marinho #14213D→#1B2A4A) com halo âmbar atrás do pato; nada de prato creme
 // flutuando, e o pato não apaga: quem apaga é o fundo.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Animated } from 'react-native';
+import { View, Animated } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { useTheme, radius, motion } from '../../theme';
 import { a11y } from '../../services/a11y';
@@ -103,6 +103,9 @@ const OBJ = {
   eiffel: { plate: '#DDEBF4', box: [64, 90], draw: (x, y, s = 1) => g(x, y, s, `<path d="M32 0 L36 18 L40 40 L46 58 L62 90 H44 Q38 72 32 72 Q26 72 20 90 H2 L18 58 L24 40 L28 18 Z" fill="#B9845A" ${st}/><path d="M32 22 L36 40 L42 58 L50 76 H46 Q40 66 32 66 Z" fill="#9C6B45"/><path d="M32 0 L36 18 L40 40 L46 58 L62 90 H44 Q38 72 32 72 Q26 72 20 90 H2 L18 58 L24 40 L28 18 Z" fill="none" ${st}/><path d="M22 40 H42 M16 58 H48 M27 20 H37" ${st}/>`) },
   house: { plate: '#DEEFEA', box: [80, 76], draw: (x, y, s = 1) => g(x, y, s, `<rect x="10" y="32" width="60" height="42" rx="4" fill="#F7E7DA" ${st}/><path d="M14 54 H66 V70 H14 Z" fill="#EFD2BA"/><rect x="10" y="32" width="60" height="42" rx="4" fill="none" ${st}/><path d="M2 36 L40 4 L78 36 Z" fill="#E0505A" ${st}/><rect x="32" y="48" width="16" height="26" rx="3" fill="#0F4C5C" ${st}/><rect x="52" y="42" width="12" height="12" rx="2" fill="#DDEBF4" ${st}/><rect x="16" y="42" width="12" height="12" rx="2" fill="#DDEBF4" ${st}/>`) },
   medal: { plate: '#F6EDD3', box: [80, 92], oy: 4, draw: (x, y, s = 1) => g(x, y, s, `<path d="M10 -2 L30 -2 L40 26 L22 34 Z" fill="#0F4C5C" ${st}/><path d="M70 -2 L50 -2 L40 26 L58 34 Z" fill="#E0505A" ${st}/><circle cx="40" cy="58" r="30" fill="#F2B84B" ${st}/><circle cx="40" cy="58" r="20" fill="#F7CE6E"/><circle cx="40" cy="58" r="20" fill="none" stroke="#D89A2A" stroke-width="3"/><path d="M40 46 L43.5 53 L51 54 L45.5 59 L47 66.5 L40 63 L33 66.5 L34.5 59 L29 54 L36.5 53 Z" fill="#fff" ${st} stroke-width="2.4"/>`) },
+  // Itens da loja sem desenho na coleção: bandeirinha e foguete.
+  flag: { plate: '#E2ECF4', box: [70, 86], draw: (x, y, s = 1) => g(x, y, s, `<path d="M8 4 V86" ${st}/><path d="M8 6 H24 V46 H8 Z" fill="#2D5BD7"/><path d="M24 6 H44 V46 H24 Z" fill="#FFFFFF"/><path d="M44 6 H66 V46 H44 Z" fill="#C93B2E"/><path d="M8 6 H66 V46 H8 Z" fill="none" ${st}/>`) },
+  rocket: { plate: '#ECE5F3', box: [64, 90], draw: (x, y, s = 1) => g(x, y, s, `<path d="M32 0 Q52 18 50 56 H14 Q12 18 32 0 Z" fill="#FFFFFF" ${st}/><circle cx="32" cy="28" r="8" fill="#7FD1D8" ${st}/><path d="M14 40 L2 62 L14 58 Z M50 40 L62 62 L50 58 Z" fill="#C93B2E" ${st}/><path d="M22 56 Q32 86 42 56 Z" fill="#FFB03A" ${st}/>`) },
   tree: { plate: '#E4F0DC', box: [76, 88], draw: (x, y, s = 1) => g(x, y, s, `<path d="M32 50 H44 V88 H32 Z" fill="#9C6B45" ${st}/><path d="M38 2 Q60 2 64 22 Q76 28 72 44 Q70 58 52 58 H24 Q6 58 4 44 Q0 28 12 22 Q16 2 38 2 Z" fill="#7CBF6A" ${st}/><path d="M12 44 Q20 54 34 52 Q50 56 62 46 Q66 52 56 56 H22 Q12 54 12 44 Z" fill="#5FA351"/><path d="M38 2 Q60 2 64 22 Q76 28 72 44 Q70 58 52 58 H24 Q6 58 4 44 Q0 28 12 22 Q16 2 38 2 Z" fill="none" ${st}/>`) },
 };
 export const MOTIF_NAMES = Object.keys(OBJ);
@@ -191,15 +194,21 @@ export function ScenePlate({ size = 64, tint = '#F3EEE4', shape = 'rounded', sty
 export const mascotSize = (n) => (n > 40 && n < 72 ? (n < 56 ? 40 : 72) : n);
 const HEAD_VB = '58 2 136 136';
 
+// Itens da loja que o pato segura ou põe no chão: desenho no traço do app (nunca emoji de sistema).
+export const ITEM_ART = { rose: 'flower', baguette: 'baguette', croissant: 'croissant', wine: 'wine', palette: 'palette', guitar: 'guitar', camera: 'camera', book: 'book', flag: 'flag', leaf: 'leaf', tower: 'eiffel', bike: 'bike', luggage: 'suitcase', rocket: 'rocket' };
+export function ItemArt({ id, size = 40, style }) {
+  const name = ITEM_ART[id];
+  return name ? <MotifIcon name={name} size={size} plate={false} style={style} /> : null;
+}
 function ItemEmoji({ slot, id, size }) {
   const item = id && SHOP.find((x) => x.id === id);
   const a = ANCHORS[slot];
-  if (!item || !a) return null;
+  if (!item || !a || !ITEM_ART[id]) return null;
   const px = (12 + 0.88 * a.x) / 240, py = (26 + 0.88 * a.y) / 240;
-  const f = ((a.s * 0.88) / 240) * size, box = f * 1.3;
+  const box = ((a.s * 0.88) / 240) * size * 1.5;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: px * size - box / 2, top: py * size - box / 2, width: box, height: box, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: `${a.r}deg` }] }}>
-      <Text style={{ fontSize: f, lineHeight: f * 1.18, textAlign: 'center', includeFontPadding: false }}>{item.emoji}</Text>
+      <ItemArt id={id} size={box} />
     </View>
   );
 }

@@ -3,6 +3,7 @@ import { isEarlyOtaCrash } from '../services/diagnostics';
 import React from 'react';
 import { palettes, radius, fs } from '../theme';
 import { View, Text, Pressable, ScrollView } from 'react-native';
+import { DuckIllustration } from './art/illustration';
 
 // Fora do tema (pode rodar antes dele): usa a paleta clara crua, sem hex próprio.
 const P = palettes.light;
@@ -20,7 +21,7 @@ export class ExerciseBoundary extends React.Component {
     if (!this.state.error) return this.props.children;
     return (
       <View style={{ alignItems: 'center', gap: 12, paddingVertical: 30 }}>
-        <Text style={{ fontSize: fs.huge }}>🦆💦</Text>
+        <DuckIllustration mood="tilt" size={96} />
         <Text style={{ fontSize: fs.read, fontWeight: '800', color: this.props.color || C.navy, textAlign: 'center' }}>Ops, este exercício tropeçou</Text>
         <Text style={{ fontSize: fs.meta, color: C.soft, textAlign: 'center' }}>{String(this.state.error?.message || this.state.error).slice(0, 160)}</Text>
         <Pressable onPress={this.props.onSkip} style={{ backgroundColor: C.navy, paddingHorizontal: 22, paddingVertical: 12, borderRadius: radius.md, marginTop: 6 }}>
@@ -42,7 +43,7 @@ export function RootErrorScreen({ error, retry }) {
   if (early) return null;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 14 }}>
-      <Text style={{ fontSize: fs.max }}>🦆</Text>
+      <DuckIllustration mood="tilt" size={120} />
       <Text style={{ fontSize: fs.opt, fontWeight: '800', color: C.navy, textAlign: 'center' }}>Oups ! Algo deu errado</Text>
       <Text style={{ fontSize: fs.btn, color: C.text, textAlign: 'center' }}>Seu progresso está salvo. Toque abaixo para voltar.</Text>
       <Text selectable style={{ fontSize: fs.xs, color: C.soft, textAlign: 'center' }}>{String(error?.message || error).slice(0, 300)}</Text>

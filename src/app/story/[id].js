@@ -89,7 +89,7 @@ export default function StoryScreen() {
 
   useEffect(() => () => { playToken.current++; stopSpeaking(); }, []);
 
-  if (!story) return <Screen title="História"><Empty emoji="📕" title="História não encontrada" action="Voltar" onAction={() => router.back()} /></Screen>;
+  if (!story) return <Screen title="História"><Empty fill emoji="📕" title="História não encontrada" action="Voltar" onAction={() => router.back()} /></Screen>;
   const color = unitColors[(story.unit - 1) % unitColors.length];
 
   const playLine = (i) => {
@@ -224,7 +224,7 @@ export default function StoryScreen() {
             <View key={w.fr} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: radius.md, backgroundColor: t.bg }}>
               <AudioButton text={w.fr.replace(/\(.*?\)/g, '')} size={34} />
               <View style={{ flex: 1 }}>
-                <T v="bodyBold" color={genderColor(w.fr, t.text)}>{w.fr}</T>
+                <T v="bodyBold" color={genderColor(w.fr, t.text, t)}>{w.fr}</T>
                 <T v="small">{w.pt}</T>
               </View>
               <Pressable onPress={() => actions.toggleSaved({ fr: w.fr, pt: w.pt })} hitSlop={12} accessibilityRole="button" accessibilityLabel={`Salvar ${w.fr}`}>

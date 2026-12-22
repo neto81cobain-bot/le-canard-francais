@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react';
-import { View, Text, Pressable, ScrollView } from 'react-native';
+import { ChipScroll } from '../components/kit';
+import { View, Text, Pressable } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { createAudioPlayer } from 'expo-audio';
 import { useStore } from '../store';
@@ -91,7 +92,7 @@ export default function SpeakScreen() {
         <View style={{ marginBottom: 20, marginHorizontal: -20 }}>
           {/* Chips roláveis com fade na borda (não corta seco); selecionado = menta + check (5.7). */}
           <View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
+            <ChipScroll pad={20}>
               {[...SPEAK_CATEGORIES.map((c) => [c.id, c.title, c.level]), ['classic', 'Clássicas', '']].map(([id, label, lv]) => {
                 const on = cat === id;
                 return (
@@ -102,7 +103,7 @@ export default function SpeakScreen() {
                   </Pressable>
                 );
               })}
-            </ScrollView>
+            </ChipScroll>
             <LinearGradient pointerEvents="none" colors={[t.bg + '00', t.bg]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 32 }} />
           </View>
           <View style={{ marginTop: 10, marginHorizontal: 20, gap: 6 }}>
