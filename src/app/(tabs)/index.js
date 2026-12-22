@@ -12,12 +12,14 @@ import Icon from '../../components/Icon';
 import { DuckAvatar, autoMood } from '../../components/Duck';
 import { Appear } from '../../components/extras';
 import { NightCard } from '../../components/Home';
+import { HostGreeting } from '../../components/Host';
+import Awning from '../../components/Awning';
 import { HeroLessonCard, DailyGoalRingCard, IllustrationListRow } from '../../components/kit';
 import UpdateBanner, { useUpdateState, UpdatePendingBadge } from '../../components/UpdateBanner';
 import NotificationPrimer from '../../components/NotificationPrimer';
 import Shortcuts from '../../components/Shortcuts';
 import { PhraseCard } from '../../components/Phrase';
-import { SceneIllustration, DuckIllustration, MotifIcon } from '../../components/art/illustration';
+import { DuckIllustration, MotifIcon } from '../../components/art/illustration';
 import { artFor } from '../../components/art/motifs';
 import { avatarOf } from '../../services/photo';
 import { UNITS, lessonState, unitProgress, nextLesson } from '../../content';
@@ -87,7 +89,7 @@ export default function Learn() {
           {[
             { id: 'streak', icon: 'flame', label: pl(state.streak.count, 'dia', 'dias'), c: state.streak.lastDay === dayKey() ? t.streak : t.text3, a11y: `Ofensiva: ${pl(state.streak.count, 'dia seguido', 'dias seguidos')}` },
             { id: 'xp', icon: 'bolt', label: `${state.xp.toLocaleString('pt-BR')} XP`, c: t.xp, a11y: `${state.xp} XP` },
-          ].map((p) => (
+          ].filter((p) => (p.id === 'streak' ? state.streak.count > 0 : state.xp > 0)).map((p) => ( // zero nunca vira número de destaque
             <Pressable key={p.id} onPress={() => setExplain(p.id)} accessibilityRole="button" accessibilityLabel={`${p.a11y}. Toque para entender`}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
               <Icon name={p.icon} size={16} color={p.c} fill={p.c} stroke={2} />
@@ -107,16 +109,26 @@ export default function Learn() {
 
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         <UpdateBanner upd={upd} />
-        <View style={{ marginTop: 4, marginBottom: 16 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <Text style={[type.eyebrow, { color: t.text3 }]}>{todayLabel()}</Text>
-            <UpdatePendingBadge upd={upd} />
-          </View>
-          <Text accessibilityRole="header" style={[type.screenTitle, { color: t.text, marginTop: 2 }]}>
-            {duckMood === 'sad' ? 'Que bom te ver,' : duckMood === 'sleep' ? 'Bonne nuit,' : greet + ','}{' '}
-            {firstName}
-          </Text>
-        </View>
+        {/* SAUDAÇÃO + ANFITRIÃO: o pato fora de cartão ao lado do "Bonjour", e a fala que reconhece o progresso real
+            antes de pedir o próximo passo. */}
+        <HostGreeting
+          state={state}
+          goalXP={goal}
+          style={{ marginTop: 4, marginBottom: 20 }}
+          header={(
+            <>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <Text style={[type.eyebrow, { color: t.text3 }]}>{todayLabel()}</Text>
+                <UpdatePendingBadge upd={upd} />
+              </View>
+              {/* Saudação Fraunces 30 (28–34), com o nome em itálico. */}
+              <Text accessibilityRole="header" style={[type.greeting, { color: t.text, marginTop: 2 }]}>
+                <Text accessibilityLanguage="fr-FR">{duckMood === 'sleep' ? 'Bonne nuit,' : greet + ','}</Text>{' '}
+                <Text style={{ fontFamily: fonts.displayItalic }}>{firstName}</Text>
+              </Text>
+            </>
+          )}
+        />
 
         {/* CHEERS & DUEL INVITES */}
         {(state.cheers || []).length ? (() => {
@@ -148,9 +160,9 @@ export default function Learn() {
               title={next.test ? 'Teste da unidade' : next.lesson.title}
               meta={next.test ? 'Passe com 80% para liberar a próxima unidade' : next.lesson.goal}
               progress={up.total ? up.done / up.total : 0}
-              progressLabel={`${up.done} de ${up.total}`}
+              progressLabel={up.done ? `${up.done} de ${up.total}` : `${pl(up.total, 'estação', 'estações')} até o próximo marco`}
               segments={up.total || undefined}
-              art={<SceneIllustration name="aprender" width={96} height={96} decorative />}
+              art={<MotifIcon name={next.test ? 'medal' : lessonObject(next.lesson)} size={88} plate={false} />}
               cta={state.lastLessonId ? 'Continuar' : 'Começar'}
               onPress={startNext}
             />
@@ -188,7 +200,7 @@ export default function Learn() {
             <Tap onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} scaleTo={0.99} style={{ marginTop: 24, flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, borderRadius: radius.lg, backgroundColor: t.warnSoft }}>
               <IconTile icon="flame" size={44} tone="streak" />
               <View style={{ flex: 1, gap: 2 }}>
-                <T v="bodyBold">{state.streak.count > 0 ? `Mantenha seus ${pl(state.streak.count, 'dia', 'dias')} seguidos` : 'Comece sua ofensiva hoje'}</T>
+                <T v="bodyBold">Uma rodada curta fecha o dia</T>
                 <T v="small" color={t.text}>Uma rodada de 5 minutos já conta para hoje.</T>
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, lineHeight: 22, color: t.link, marginTop: 4 }}>Fazer o treino de 5 min</Text>
               </View>
@@ -200,7 +212,9 @@ export default function Learn() {
 
         {/* ATALHOS EDITÁVEIS e FRASE DO DIA (8.5): o que a home antiga tinha de bom, abaixo da lição e da meta.
             "Tela inicial compacta" esconde frase do dia e "Depois desta". */}
-        <Shortcuts style={{ marginTop: 32 }} />
+        {/* Divisor de assinatura: o toldo separa o momento do café (saudação, lição, meta) do resto da home. */}
+        <Awning variant="divider" style={{ marginTop: 32 }} />
+        <Shortcuts style={{ marginTop: 24 }} />
         {!compact ? <PhraseCard style={{ marginTop: 32 }} /> : null}
 
         {/* PRÓXIMAS LIÇÕES: só 3, com o desenho do assunto. A trilha inteira fica a um toque. */}

@@ -6,8 +6,10 @@ import { useStore } from '../../store';
 import { useTheme, fonts, radius, tnum, elevation, fs } from '../../theme';
 import { T, Tap, Section, Eyebrow, TabTitle } from '../../components/ui';
 import Icon from '../../components/Icon';
+import Awning from '../../components/Awning';
+import { useLargeText, FeatureSeal } from '../../components/kit';
 import Duck from '../../components/Duck';
-import { MotifIcon } from '../../components/art/illustration';
+import { MotifIcon, DuckIllustration } from '../../components/art/illustration';
 import { artFor } from '../../components/art/motifs';
 import { SOUNDS, SCENARIOS } from '../../content/extras';
 import { aiAvailable } from '../../services/ai';
@@ -16,7 +18,6 @@ import TierTabs from '../../components/TierTabs';
 import { GUIDED } from '../../content/guided';
 import { TIERS, CEFR, tierOf, userLevel, levelOpen, unlockAt } from '../../content/levels';
 import AiOffBanner from '../../components/AiOffBanner';
-import { FeatureSeal } from '../../components/kit';
 import { toast } from '../../services/dialog';
 
 const SC_TIERS = TIERS.map((x) => ({ ...x, level: x.levels[0] }));
@@ -27,6 +28,7 @@ export default function Speak() {
   const insets = useSafeAreaInsets();
   const ai = aiAvailable();
   const online = useOnline();
+  const large = useLargeText();
   const [soundQ, setSoundQ] = useState('');
   const [scTier, setScTier] = useState(() => tierOf(userLevel(state)).id);
   const scList = SCENARIOS.filter((s) => tierOf(s.level).id === scTier).sort((a, b) => CEFR.indexOf(a.level) - CEFR.indexOf(b.level));
@@ -38,7 +40,7 @@ export default function Speak() {
 
       {ai && !online ? (
         <View style={{ marginTop: 24, flexDirection: 'row', gap: 16, alignItems: 'center' }}>
-          <Duck mood="offline" size={56} />
+          <Duck head mood="think" size={40} />
           <View style={{ flex: 1, gap: 2 }}>
             <T v="bodyBold">Você está offline</T>
             <T v="small">A pronúncia vira modo “comparar” (modelo × sua voz). Conversa e tradução por voz voltam com a internet; texto digitado eu traduzo depois.</T>
@@ -48,21 +50,27 @@ export default function Speak() {
 
       {/* Assinatura do Falar: o próprio microfone é o destaque. Um alvo enorme (120) no centro, na zona do polegar
           (Fitts), com dois anéis suaves que dizem "toque aqui". A frase explica o que acontece depois do toque. */}
-      <View style={{ ...elevation(t, 1), marginTop: 20, borderRadius: radius.xl, backgroundColor: t.surface, paddingVertical: 28, paddingHorizontal: 22, alignItems: 'center' }}>
+      {/* O microfone é o palco: rouge 112 dentro de dois anéis (âmbar 144, bleu canard 176), ao lado do pato ouvindo
+          (96dp, fone encostado, óculos no topo da cabeça). É o ponto quente da tela. */}
+      <View style={{ ...elevation(t, 1), marginTop: 20, borderRadius: radius.xl, backgroundColor: t.surface, paddingBottom: 28, paddingHorizontal: 16, alignItems: 'center', overflow: 'hidden' }}>
+        <Awning style={{ marginHorizontal: -16, marginBottom: 20 }} />
         <Eyebrow color={t.link}>Avaliação de fala</Eyebrow>
         <FeatureSeal needsAi style={{ alignSelf: 'center', marginTop: 8 }} />
-        <Tap
-          onPress={() => router.push('/speak')}
-          scaleTo={0.95}
-          accessibilityLabel="Gravar e avaliar minha pronúncia"
-          style={{ marginTop: 18, width: 160, height: 160, borderRadius: 80, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center' }}
-        >
-          <View style={{ width: 128, height: 128, borderRadius: 64, borderWidth: 2, borderColor: `rgba(${t.inkRgb},0.18)`, alignItems: 'center', justifyContent: 'center' }}>
-            <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: t.btn.primary.bg, alignItems: 'center', justifyContent: 'center', ...(t.mode === 'light' ? { boxShadow: `0px 10px 24px -10px ${t.btn.primary.bg}` } : null) }}>
-              <Icon name="mic_on" size={44} color={t.btn.primary.fg} fill={t.btn.primary.fg} stroke={2.2} />
+        <View style={{ marginTop: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+          <Tap
+            onPress={() => router.push('/speak')}
+            scaleTo={0.95}
+            accessibilityLabel="Gravar e avaliar minha pronúncia"
+            style={{ width: 176, height: 176, borderRadius: 88, borderWidth: 3, borderColor: t.ink, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <View style={{ width: 144, height: 144, borderRadius: 72, borderWidth: 3, borderColor: t.xp, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 112, height: 112, borderRadius: 56, backgroundColor: t.btn.primary.bg, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="mic_on" size={48} color={t.btn.primary.fg} fill={t.btn.primary.fg} stroke={2.2} />
+              </View>
             </View>
-          </View>
-        </Tap>
+          </Tap>
+          {!large ? <DuckIllustration mood="listening" accessory="headphones" size={96} /> : null}
+        </View>
         <Text style={{ fontFamily: fonts.display, fontSize: fs.xl, lineHeight: 30, letterSpacing: -0.4, color: t.text, textAlign: 'center', marginTop: 18 }}>{'Toque e fale.\nO Canard dá a nota.'}</Text>
         <T v="small" center style={{ marginTop: 6, maxWidth: 300 }}>Você vê palavra por palavra o que acertou e como melhorar.</T>
       </View>
@@ -119,7 +127,7 @@ export default function Speak() {
       {/* 7.2: "Conversa com o Canard" como card de destaque com o mascote — é o recurso de IA e precisa se vender. */}
       <Section title="Conversa com o Canard" />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, marginBottom: 16, borderRadius: radius.xl, backgroundColor: t.primarySoft }}>
-        <Duck mood="speak" size={80} />
+        <Duck head mood="speak" size={40} />
         <View style={{ flex: 1, gap: 6 }}>
           <Text style={{ fontFamily: fonts.display, fontSize: fs.lg, lineHeight: 26, color: t.text }}>Converse de verdade</Text>
           <T v="small" color={t.text}>Situações reais: você fala, o Canard responde e corrige com gentileza.</T>

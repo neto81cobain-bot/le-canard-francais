@@ -78,7 +78,7 @@ export default function Adventure() {
         })}
         {node?.end ? (
           <View style={{ alignItems: 'center', gap: 8, paddingVertical: 24, borderTopWidth: 1, borderTopColor: t.border }}>
-            <Duck size={100} mood="celebrate" />
+            <Duck size={160} mood="celebrate" />
             <T v="h3" center>{node.end === 'best' ? 'Final perfeito!' : 'Fim da aventura!'}</T>
             <T v="small" center>{node.end === 'best' ? 'Você escolheu as frases mais naturais e educadas.' : 'Deu certo! Tente de novo e descubra o final perfeito.'}</T>
             <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>

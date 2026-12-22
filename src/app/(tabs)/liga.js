@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useKeyboardOverlap, scrollFocusedIntoView } from '../../components/keyboard';
-import { View, Text, ScrollView, Pressable, TextInput, ActivityIndicator, Share, RefreshControl } from 'react-native';
+import { View, Text, ScrollView, Pressable, TextInput, ActivityIndicator, Share, RefreshControl, Animated } from 'react-native';
 import { Alert } from '../../services/dialog';
 import { isNetworkError, markOffline } from '../../services/net';
 import { avatarOf } from '../../services/photo';
@@ -9,11 +9,14 @@ import { Image } from 'expo-image';
 import { useFocusEffect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, tnum, elevation, type, space, fs } from '../../theme';
+import { useTheme, fonts, radius, tnum, elevation, type, space, fs, motion } from '../../theme';
+import { a11y } from '../../services/a11y';
+import { fx } from '../../services/feedback';
 import { MotifIcon } from '../../components/art/illustration';
-import { useLargeText } from '../../components/kit';
+import { useLargeText, TactileActionButton } from '../../components/kit';
 import { T, Button, Sheet, Empty, ProgressBar, IconTile, TabTitle } from '../../components/ui';
 import Icon from '../../components/Icon';
+import Awning from '../../components/Awning';
 import Duck, { DuckAvatar } from '../../components/Duck';
 import { MissionsCard } from '../../components/Missions';
 import { WeeklyChallengeCard, WeeklyChestCard } from '../../components/Weekly';
@@ -66,9 +69,42 @@ function Segmented({ value, onChange, items }) {
       {items.map(([k, l]) => (
         <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="tab" accessibilityState={{ selected: value === k }} style={{ minHeight: 44, justifyContent: 'center' }}>
           <Text style={{ fontFamily: value === k ? fonts.bodyBold : fonts.bodySemi, fontSize: fs.md, color: value === k ? t.text : t.text3 }}>{l}</Text>
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: 2, backgroundColor: value === k ? t.text : 'transparent' }} />
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: 3, backgroundColor: value === k ? t.accent : 'transparent' }} />
         </Pressable>
       ))}
+    </View>
+  );
+}
+
+// Fim da semana (PDF de identidade, "Subiu de divisão"): cartaz do clube com toldo, nome da divisão em serifada
+// itálica 46 e a escada que acende o degrau novo (1,5 s). Não segura toque nenhum e some sozinho.
+// Desceu ou ficou: o mesmo cartaz, calmo, com texto de incentivo (nunca ameaça).
+function SettlePoster({ settle }) {
+  const t = useTheme();
+  const to = settle.result === 'up' ? Math.min(LEAGUES.length - 1, settle.from + 1) : settle.result === 'down' ? Math.max(0, settle.from - 1) : settle.from;
+  const lit = useRef(new Animated.Value(a11y.reduceMotion ? 1 : 0)).current;
+  useEffect(() => {
+    if (!a11y.reduceMotion) Animated.sequence([Animated.delay(400), Animated.timing(lit, { toValue: 1, duration: 520, easing: motion.enter, useNativeDriver: true })]).start();
+  }, []);
+  const up = settle.result === 'up' || settle.top;
+  const title = settle.result === 'up' ? 'Nova divisão' : settle.top ? 'Meta batida no topo' : settle.result === 'down' ? 'Uma divisão do tamanho desta fase' : 'Semana encerrada';
+  const text = `${settle.xp} de ${settle.target} XP na semana. ` + (up ? '+30 euros.' : settle.result === 'down' ? 'A meta nova é menor: dá para subir de novo já na próxima semana.' : 'A meta da semana nova já está valendo.');
+  return (
+    <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', padding: space(6) }}>
+      <View style={{ width: '100%', maxWidth: 400, borderRadius: radius.xl, backgroundColor: t.raised, borderWidth: 1, borderColor: t.hairline, paddingHorizontal: space(5), paddingBottom: space(5), alignItems: 'center', gap: space(3), overflow: 'hidden', boxShadow: '0px 16px 40px -16px rgba(0,0,0,0.35)' }}>
+        <Awning style={{ marginHorizontal: -space(5) }} />
+        {up ? <Duck mood="celebrate" size={160} /> : null}
+        <Text style={[type.eyebrow, { color: t.text3 }]}>{title}</Text>
+        <Text accessibilityRole="header" accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: fs.huge, lineHeight: 52, color: t.text, textAlign: 'center' }}>{LEAGUES[to].name}</Text>
+        <View style={{ flexDirection: 'row', gap: 4, alignSelf: 'stretch' }} accessibilityLabel={`Divisão ${to + 1} de ${LEAGUES.length}`}>
+          {LEAGUES.map((l, i) => (
+            <View key={l.id} style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: i < to ? t.primary : t.progressTrack, overflow: 'hidden' }}>
+              {i === to ? <Animated.View style={{ flex: 1, backgroundColor: t.accent, opacity: lit }} /> : null}
+            </View>
+          ))}
+        </View>
+        <Text style={[type.small, tnum, { color: t.text2, textAlign: 'center' }]}>{text}</Text>
+      </View>
     </View>
   );
 }
@@ -184,15 +220,18 @@ export default function League() {
     else if (xp < tgt * 0.3) result = 'down';
     if (tier === 0 && result === 'down') result = 'stay';
     if (tier === LEAGUES.length - 1 && result === 'up') result = 'stay';
-    setSettle({ result, xp, target: tgt, top: tier === LEAGUES.length - 1 && xp >= tgt });
+    const s = { result, xp, target: tgt, top: tier === LEAGUES.length - 1 && xp >= tgt, from: tier };
+    // A semana fecha na hora (nada para dispensar): o cartaz aparece por cima e some sozinho.
+    actions.settleLeague(result);
+    if (result === 'up' || s.top) actions.set((st) => ({ coins: (st.coins || 0) + 30 }));
+    setSettle(s);
   }, [state.league.needsResult]);
-
-  const closeSettle = () => {
-    if (!settle) return;
-    actions.settleLeague(settle.result);
-    if (settle.result === 'up' || settle.top) actions.set((s) => ({ coins: (s.coins || 0) + 30 }));
-    setSettle(null);
-  };
+  useEffect(() => {
+    if (!settle) return undefined;
+    if (settle.result === 'up' || settle.top) fx.toast();
+    const id = setTimeout(() => setSettle(null), 3800);
+    return () => clearTimeout(id);
+  }, [settle]);
 
   const login = async () => {
     try {
@@ -221,14 +260,17 @@ export default function League() {
           a escada das divisões vira o elemento visual. Papel, não azul-pato: o azul com ondas é só da lição. */}
       {/* Divisão: cartão liso. Nome em 22, prazo numa linha, e a escada das divisões como uma régua segmentada fina. */}
       {!leagueOn ? (
-        <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, padding: 16, gap: 4 }}>
+        <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, padding: 16, paddingTop: 0, gap: 4, overflow: 'hidden' }}>
+          <Awning style={{ marginHorizontal: -16, marginBottom: 12 }} />
           <Text style={[type.cardTitle, { color: t.text }]}>Divisões desligadas</Text>
           <Text style={[type.small, { color: t.text2 }]}>Você estuda no seu ritmo: sem ranking, sem subir nem descer. A meta da semana continua.</Text>
         </View>
       ) : (
-      <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, padding: 16 }}>
+      <View style={{ ...elevation(t, 1), marginTop: 16, borderRadius: radius.lg, backgroundColor: t.surface, padding: 16, paddingTop: 0, overflow: 'hidden' }}>
+        <Awning style={{ marginHorizontal: -16, marginBottom: 12 }} />
         <Text style={[{ fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.text2 }, tnum]}>Divisão {tier + 1} de {LEAGUES.length} · termina em {days}d {hours}h</Text>
-        <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: fs.opt, lineHeight: 28, letterSpacing: -0.3, color: t.text, marginTop: 2 }}>{league.name}</Text>
+        {/* Cartaz da divisão: nome em Fraunces itálico 46 (40–52). */}
+        <Text numberOfLines={2} accessibilityRole="header" style={{ fontFamily: fonts.displayItalic, fontSize: fs.huge, lineHeight: 54, letterSpacing: -0.8, color: t.text, marginTop: 2 }}>{league.name}</Text>
         <View style={{ flexDirection: 'row', gap: 3, marginTop: 12 }} accessibilityLabel={`Divisão ${tier + 1} de ${LEAGUES.length}`}>
           {LEAGUES.map((l, i) => (
             <View key={l.id} style={{ flex: 1, height: i === tier ? 8 : 6, borderRadius: 4, backgroundColor: i < tier ? t.primary : i === tier ? t.accent : t.progressTrack }} />
@@ -255,17 +297,24 @@ export default function League() {
         <View style={{ ...elevation(t, 1), padding: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.text3 }}>Meta da semana</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-          <Text style={[{ fontFamily: fonts.display, fontSize: fs.xl, lineHeight: 30, letterSpacing: -0.3, color: t.text }, tnum]}>{weekXP}</Text>
-          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text3 }, tnum]}>/ {target} XP</Text>
+          {/* Número âmbar 36 (32–40); com zero, o convite fala no lugar do número. */}
+          {weekXP ? <Text style={[{ fontFamily: fonts.display, fontSize: fs.hero, lineHeight: 42, letterSpacing: -0.4, color: t.xpText }, tnum]}>{weekXP}</Text> : <Text style={[type.cardTitle, { color: t.text }]}>Semana nova em folha</Text>}
+          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text3 }, tnum]}>{weekXP ? `/ ${target} XP` : `meta: ${target} XP`}</Text>
         </View>
-        <ProgressBar value={pct} style={{ marginTop: 8 }} />
+        {/* Barra com marcos: a linha de manter (30%) e a meta. */}
+        <View style={{ marginTop: 8 }}>
+          <ProgressBar value={pct} color={t.xp} />
+          {leagueOn ? <View pointerEvents="none" style={{ position: 'absolute', left: '30%', top: -3, width: 2, height: 14, borderRadius: 1, backgroundColor: t.text3 }} /> : null}
+        </View>
         <T v="small" style={[{ marginTop: 8 }, tnum]}>
           {!leagueOn
             ? (pct >= 1 ? 'Meta da semana batida. Bom ritmo!' : `Faltam ${target - weekXP} XP para a meta da semana.`)
             : (pct >= 1
             ? tier === LEAGUES.length - 1 ? 'Meta batida. Você está na divisão máxima: +30 euros no fim da semana.' : `Meta batida. Você sobe para ${LEAGUES[tier + 1].name} na segunda-feira.`
-            : `Faltam ${target - weekXP} XP para subir de divisão. Abaixo de ${Math.round(target * 0.3)} XP você desce.`)}
+            : weekXP >= target * 0.3 ? `Faltam ${target - weekXP} XP para subir de divisão.` : `Faltam ${target - weekXP} XP para subir. Cada lição conta, e ${Math.round(target * 0.3)} XP já seguram a divisão.`)}
         </T>
+        {/* O ponto rouge do Clube: a ação da semana, uma só. */}
+        <TactileActionButton title="Ganhar XP agora" icon="bolt" onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} style={{ marginTop: 12 }} />
         </View>
 
         {/* Todas as metas e recompensas moram no Clube (como a aba Missões do Duolingo): missões do dia com o baú,
@@ -518,19 +567,7 @@ export default function League() {
         <Segmented value={tab} onChange={setTab} items={[['semana', 'Semana'], ['amigos', 'Amigos'], ['conquistas', 'Conquistas']]} />
         {tab === 'semana' ? renderWeek() : tab === 'amigos' ? renderFriends() : renderAchievements()}
       </ScrollView>
-      <Sheet visible={!!settle} onClose={closeSettle} title="Fim da semana no Clube">
-        {settle ? (
-          <View style={{ alignItems: 'center', gap: 10 }}>
-            <Duck mood={settle.result === 'up' || settle.top ? 'celebrate' : settle.result === 'down' ? 'comfort' : 'happy'} size={100} />
-            <T v="h2" center>{settle.result === 'up' ? 'Você subiu de divisão!' : settle.top ? 'Meta batida no topo!' : settle.result === 'down' ? 'Você desceu de divisão' : 'Semana encerrada'}</T>
-            <T v="body" center color={t.text2}>
-              {`Você fez ${settle.xp} de ${settle.target} XP. `}
-              {settle.result === 'up' ? `Boas-vindas à divisão ${LEAGUES[Math.min(LEAGUES.length - 1, tier + 1)].name}! +30 euros.` : settle.top ? '+30 euros pela semana perfeita.' : settle.result === 'down' ? 'A meta nova é menor, do tamanho desta fase. Dá para subir de novo já na próxima semana.' : 'Continua na mesma divisão. Bora bater a meta essa semana?'}
-            </T>
-            <Button title="Continuar" onPress={closeSettle} style={{ alignSelf: 'stretch', marginTop: 6 }} />
-          </View>
-        ) : null}
-      </Sheet>
+      {settle ? <SettlePoster settle={settle} /> : null}
     </View>
   );
 }

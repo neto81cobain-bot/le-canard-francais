@@ -153,9 +153,10 @@ export function WeeklyPlanCard({ style }) {
         <View key={p.field} style={{ gap: 8, paddingVertical: 12, borderBottomWidth: i === plan.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
             <T v="body" color={p.done ? t.text3 : t.text} style={{ flex: 1 }}>{p.label.charAt(0).toUpperCase() + p.label.slice(1)}{p.boost ? ' · seu foco' : ''}</T>
-            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.text2 }, tnum]}>{Math.min(p.value, p.target)}/{p.target}</Text>
+            {/* Feito: check âmbar. Barra em bleu canard (progresso secundário). */}
+            {p.done ? <Icon name="check" size={18} color={t.xpText} stroke={3} /> : <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.text2 }, tnum]}>{Math.min(p.value, p.target)}/{p.target}</Text>}
           </View>
-          <ProgressBar value={Math.min(1, p.value / p.target)} />
+          <ProgressBar value={Math.min(1, p.value / p.target)} color={t.primary} />
         </View>
       ))}
       {!state.placement ? <T v="caption" style={{ marginTop: 4 }}>Faça o teste de nível para o plano focar no seu ponto fraco.</T> : null}

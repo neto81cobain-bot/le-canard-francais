@@ -11,6 +11,7 @@ import RuleStats from '../../components/RuleStats';
 import Certificates from '../../components/Certificates';
 import { avatarOf } from '../../services/photo';
 import Icon from '../../components/Icon';
+import { TactileActionButton } from '../../components/kit';
 import { MilestoneCard, SundayCard } from '../../components/Home';
 import { WeeklySummaryCard, WeeklyPlanCard } from '../../components/Weekly';
 import Duck, { DuckAvatar, autoMood } from '../../components/Duck';
@@ -47,44 +48,47 @@ export default function Profile() {
             <Icon name="gear" size={22} color={t.text2} />
           </Pressable>
         </View>
-        {/* Perfil minimalista: foto, nome e nível numa linha; a barra até o próximo nível logo abaixo. */}
+        {/* Topo como passe do café: selo do pato de óculos (40dp), nome em Fraunces itálico 40, título do nível e
+            barra âmbar até o próximo. */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <Pressable onPress={() => setPhotoOpen(true)} accessibilityRole="button" accessibilityLabel="Trocar foto">
-            <DuckAvatar size={64} photo={avatarOf(state)} mood={autoMood('happy', state)} />
+            <DuckAvatar size={40} photo={avatarOf(state)} mood={autoMood('happy', state)} />
           </Pressable>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text accessibilityRole="header" numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: fs.opt, lineHeight: 28, letterSpacing: -0.3, color: t.text }}>{state.profile.name || 'Aluno'}</Text>
+            <Text accessibilityRole="header" numberOfLines={2} style={{ fontFamily: fonts.displayItalic, fontSize: fs.big, lineHeight: 46, letterSpacing: -0.6, color: t.text }}>{state.profile.name || 'Aluno'}</Text>
             <Text style={[{ fontFamily: fonts.body, fontSize: fs.meta, color: t.text3 }, tnum]}>{cefr} · {lvl.name} · Liga {LEAGUES[state.league.tier].name}{joined ? ` · desde ${joined}` : ''}</Text>
           </View>
         </View>
-        <ProgressBar value={lvl.progress} height={8} color={t.primary} style={{ marginTop: 14 }} />
+        <ProgressBar value={lvl.progress} height={8} color={t.xp} style={{ marginTop: 14 }} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
           <Text style={[{ fontFamily: fonts.body, fontSize: fs.xs, color: t.text3 }, tnum]}>{lvl.next ? `${lvl.toNext} XP para ${lvl.next.name}` : 'Nível máximo'}</Text>
-          <Text style={[{ fontFamily: fonts.bodySemi, fontSize: fs.xs, color: t.text2 }, tnum]}>{state.xp} XP</Text>
+          {state.xp ? <Text style={[{ fontFamily: fonts.bodySemi, fontSize: fs.xs, color: t.xpText }, tnum]}>{state.xp.toLocaleString('pt-BR')} XP</Text> : null}
         </View>
       </View>
 
       <View style={{ paddingHorizontal: 20 }}>
         {fresh ? (
           // 6.5: perfil zerado não é relatório de zeros — mascote, convite e uma ação. Números aparecem depois da 1ª lição.
-          <View style={{ marginTop: 24, alignItems: 'center', gap: 12, padding: 24, borderRadius: radius.xl, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
-            <Duck mood="happy" size={96} />
-            <Text style={{ fontFamily: fonts.display, fontSize: fs.opt, lineHeight: 28, color: t.text, textAlign: 'center' }}>Sua primeira lição te espera</Text>
+          // Vazio convida: pato fora de cartão (128dp), título serifado, um porquê e o botão rouge.
+          <View style={{ marginTop: 24, alignItems: 'center', gap: 12, paddingHorizontal: 8 }}>
+            <Duck mood="host" size={128} />
+            <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: fs.xl, lineHeight: 30, color: t.text, textAlign: 'center' }}>Sua primeira lição te espera</Text>
             <T v="small" center>Seus dias seguidos, palavras e conquistas aparecem aqui assim que você terminar a primeira lição.</T>
             <Button title="Começar a primeira lição" onPress={() => router.push('/(tabs)')} style={{ alignSelf: 'stretch' }} />
           </View>
         ) : (
         <>
-        {/* Quatro números com rótulo; o toque explica cada um (5.10). Euros abre a loja. */}
+        {/* Régua de conquistas: ofensiva e XP em destaque âmbar (32), lições e palavras em tinta. Zero sai da régua
+            até existir. O toque explica cada número. */}
         <View style={{ marginTop: 20, flexDirection: 'row', paddingVertical: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.border }}>
           {[
-            ['streak', `${state.streak.count}`, state.streak.count === 1 ? 'dia seguido' : 'dias seguidos'],
-            ['euros', `${state.coins}`, 'euros'],
-            ['lessons', `${doneLessons}`, `de ${pl(totalLessons, 'lição', 'lições')}`],
-            ['words', `${Object.keys(state.words).length}`, 'palavras'],
-          ].map(([id, v, l], i) => (
+            ['streak', state.streak.count, state.streak.count === 1 ? 'dia seguido' : 'dias seguidos', true],
+            ['xp', state.xp, 'XP', true],
+            ['lessons', doneLessons, `de ${pl(totalLessons, 'lição', 'lições')}`],
+            ['words', Object.keys(state.words).length, 'palavras'],
+          ].filter(([, v]) => v > 0).map(([id, v, l, hot], i) => (
             <Pressable key={id} onPress={() => setExplain(id)} accessibilityRole="button" accessibilityLabel={`${v} ${l}. Toque para entender`} style={{ flex: 1, alignItems: 'center', minHeight: 48, justifyContent: 'center', borderLeftWidth: i ? 1 : 0, borderLeftColor: t.border }}>
-              <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.read, lineHeight: 24, color: t.text }, tnum]}>{v}</Text>
+              <Text adjustsFontSizeToFit numberOfLines={1} style={[hot ? { fontFamily: fonts.display, fontSize: fs.xxl, lineHeight: 38, color: t.xpText } : { fontFamily: fonts.bodyBold, fontSize: fs.read, lineHeight: 24, color: t.text }, tnum]}>{Number(v).toLocaleString('pt-BR')}</Text>
               <Text style={{ fontFamily: fonts.body, fontSize: fs.xs, color: t.text2, textAlign: 'center' }}>{l}</Text>
             </Pressable>
           ))}
@@ -92,9 +96,10 @@ export default function Profile() {
         <Text style={[{ fontFamily: fonts.body, fontSize: fs.xs, color: t.text2, marginTop: 6 }, tnum]}>Recorde de ofensiva: {pl(state.streak.best || 0, 'dia', 'dias')}</Text>
         </>
         )}
-        <Sheet visible={!!explain} onClose={() => setExplain(null)} title={{ streak: 'Dias seguidos', euros: 'Euros', lessons: 'Lições', words: 'Palavras' }[explain] || ''}>
+        <Sheet visible={!!explain} onClose={() => setExplain(null)} title={{ streak: 'Dias seguidos', xp: 'XP', euros: 'Euros', lessons: 'Lições', words: 'Palavras' }[explain] || ''}>
           <T v="body">{{
             streak: 'Dias seguidos com pelo menos uma lição ou treino que bate a meta. Um croissant da loja protege um dia sem estudo.',
+            xp: 'Seus pontos de progresso. Só sobem: cada lição e treino rende XP, que move a meta do dia, o nível e a divisão no Clube.',
             euros: 'A moeda do app. Você ganha euros em missões, baús e conquistas, e gasta na Loja do Canard: croissant para proteger a ofensiva e roupinhas para o pato.',
             lessons: 'Lições concluídas na trilha. Cada unidade termina com um teste; com 80% você libera a próxima.',
             words: 'Palavras que você já viu nas lições. Elas ficam em Minhas palavras, com áudio, e voltam na revisão na hora certa.',
@@ -106,6 +111,8 @@ export default function Profile() {
         {!fresh ? (
         <>
         {/* A jornada mora no Perfil: o próximo marco, o plano e o resumo da semana (vieram da aba Aprender). */}
+        {/* O ponto rouge do Perfil: a ação principal da tela (continuar a jornada), uma só. */}
+        <TactileActionButton title="Continuar de onde parei" icon="play" onPress={() => router.push('/(tabs)')} style={{ marginTop: 20 }} />
         <MilestoneCard style={{ marginTop: 24 }} />
         <SundayCard style={{ marginTop: 16 }} />
         <WeeklyPlanCard style={{ marginTop: 24 }} />
@@ -184,7 +191,7 @@ export default function Profile() {
           ))
         ) : (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-            <Duck mood="think" size={56} />
+            <Duck head mood="think" size={40} />
             <T v="small" style={{ flex: 1 }}>Complete sua primeira lição para ganhar a primeira conquista.</T>
           </View>
         )}

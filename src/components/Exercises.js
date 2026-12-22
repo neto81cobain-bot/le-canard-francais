@@ -9,6 +9,7 @@ import { useStore } from '../store';
 import { RecordButton, Evaluating, PronunciationResult } from './Pronunciation';
 import { speak } from '../services/speech';
 import { fx } from '../services/feedback';
+import { a11y } from '../services/a11y';
 import { useRecorder } from '../services/recorder';
 import { aiAvailable, evaluatePronunciation } from '../services/ai';
 import { isOnline } from '../services/net';
@@ -63,12 +64,13 @@ function Prompt({ title, children, mood = 'happy' }) {
   // Fragmento: título e balão viram blocos do exercício, com um respiro (24 a 48) entre eles.
   return (
     <>
-      {title ? <Text accessibilityRole="header" style={{ fontFamily: fonts.bodySemi, fontSize: fs.prompt, lineHeight: 34, color: t.text }}>{title}</Text> : null}
+      {/* Instrução em português 16 acima; o francês (Fraunces itálico 28) é o maior texto da tela. */}
+      {title ? <Text accessibilityRole="header" style={{ fontFamily: fonts.bodySemi, fontSize: fs.md, lineHeight: 22, color: t.text2 }}>{title}</Text> : null}
       {title ? <Gap /> : null}
-      {/* Pato de 72 centrado no card (não espremido no canto de baixo). */}
+      {/* Pato de 80 (faixa do exercício 72–96), de óculos e lenço, alinhado pelo centro com o balão.
+          Na escuta, o fone é desenhado encostado na cabeça. */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        {/* Pato de 80 (teto da faixa 64–80), centrado no card. */}
-        <View style={{ width: 80, alignItems: 'center', justifyContent: 'center' }}><Duck size={80} mood={mood} noBadge={mood === 'happy'} /></View>
+        <View style={{ width: 80, alignItems: 'center', justifyContent: 'center' }}><Duck size={80} mood={mood === 'listen' ? 'happy' : mood} accessory={mood === 'listen' ? 'headphones' : undefined} /></View>
         <View style={{ flex: 1, paddingVertical: 16, paddingHorizontal: 16, borderRadius: radius.lg, borderBottomLeftRadius: radius.xs, backgroundColor: t.surface, ...elevation(t, 1) }}>{children}</View>
       </View>
     </>
@@ -460,7 +462,7 @@ export function SpeakEx({ ex, onComplete, onSkip, onSpoken, onNoMic }) {
   });
   const pulse = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    if (!rec.recording) return;
+    if (!rec.recording || a11y.reduceMotion) return;
     const l = Animated.loop(Animated.sequence([
       Animated.timing(pulse, { toValue: 1, duration: 600, useNativeDriver: true }),
       Animated.timing(pulse, { toValue: 0, duration: 600, useNativeDriver: true }),

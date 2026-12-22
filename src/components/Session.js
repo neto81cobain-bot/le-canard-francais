@@ -5,7 +5,8 @@ import { Alert, toast } from '../services/dialog';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../store';
-import { useTheme, fonts, tnum, radius, elevation, fs } from '../theme';
+import { useTheme, fonts, tnum, radius, elevation, fs, motion } from '../theme';
+import { a11y } from '../services/a11y';
 import { T, Button, ProgressBar, Chip, Sheet } from './ui';
 import { SegmentedProgress } from './Paris';
 import Icon from './Icon';
@@ -116,6 +117,20 @@ function audioFor(ex) {
   return null;
 }
 
+// "+1 XP" em âmbar que sobe 20dp e some em 600 ms, sem bloquear o próximo toque (PDF: celebração de acerto).
+// Com "reduzir movimento", fica parado no estado final legível.
+function XpPop() {
+  const t = useTheme();
+  const v = useRef(new Animated.Value(a11y.reduceMotion ? 1 : 0)).current;
+  useEffect(() => {
+    if (a11y.reduceMotion) return;
+    Animated.timing(v, { toValue: 1, duration: 600, easing: motion.enter, useNativeDriver: true }).start();
+  }, []);
+  return (
+    <Animated.Text accessibilityElementsHidden importantForAccessibility="no" style={[{ position: 'absolute', top: -14, alignSelf: 'center', fontFamily: fonts.stat, fontSize: fs.md, color: t.xpText }, tnum, a11y.reduceMotion ? null : { opacity: v.interpolate({ inputRange: [0, 0.6, 1], outputRange: [1, 1, 0] }), transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -20] }) }] }]}>+1 XP</Animated.Text>
+  );
+}
+
 export default function Session({ exercises: initial, title, kind = 'lesson', timed = false, onFinish, color, grammarId }) {
   const { state, actions } = useStore();
   const t = useTheme();
@@ -130,6 +145,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
   const [sheetH, setSheetH] = useState(300);
   const totalRef = useRef(initial.length);
   idxRef.current = idx;
+  useEffect(() => { fx.newScreen(); }, [idx]); // cada questão é uma tela nova para o teto de vibrações
   totalRef.current = queue.length;
   const [value, setValue] = useState(null);
   const [result, setResult] = useState(null); // { ok, note }
@@ -367,13 +383,13 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
         </Animated.View>
       </ScrollView>
 
-      {/* Rodapé fixo: Verificar de 60 com 16 de respiro. Com o painel de resposta aberto, vira um espaço da altura
+      {/* Rodapé fixo: Verificar de 56 (52–56) com 16 de respiro. Com o painel de resposta aberto, vira um espaço da altura
           do painel, para o exercício encolher acima dele em vez de ficar escondido. */}
       {result && !result.flash ? (
         <View style={{ height: Math.max(0, sheetH - kb) }} />
       ) : !selfGraded && !timed ? (
         <View style={{ padding: 16, paddingBottom: kb ? 12 : 16 + insets.bottom, marginBottom: kb }}>
-          <Button testID="kb-primary" title="Verificar" disabled={!hasValue(ex, value)} onPress={check} style={{ minHeight: 60, borderRadius: radius.btn }} />
+          <Button testID="kb-primary" title="Verificar" disabled={!hasValue(ex, value)} onPress={check} style={{ minHeight: 56, borderRadius: radius.btn }} />
         </View>
       ) : (
         <View style={{ height: insets.bottom + kb }} />
@@ -399,7 +415,9 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
               </View>
             )}
             <View pointerEvents="none">
-              <Duck size={56} noBadge hop={result.ok} mood={result.ok ? (combo >= 5 ? 'celebrate' : combo >= 3 ? 'proud' : 'happy') : 'comfort'} />
+              {/* Acerto: pulinho de 8dp com a asa para cima. Erro: cabeça inclinada, torcendo junto (nunca triste). */}
+              <Duck size={72} hop={result.ok} mood={result.ok ? 'cheer' : 'comfort'} />
+              {result.ok ? <XpPop /> : null}
             </View>
           </View>
           {/* Diff por palavra (5.3/7.6): certa em neutro/menta, diferente sublinhada em rosa — antes da resposta inteira. */}
@@ -450,7 +468,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
         <Appear from={8} style={{ position: 'absolute', alignSelf: 'center', top: '40%' }}>
           <View pointerEvents="none" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: result.ok ? t.btn.success.bg : t.btn.error.bg, borderRadius: radius.pill, paddingHorizontal: 20, paddingVertical: 12, ...elevation(t, 2), borderWidth: 0 }}>
             <Icon name={result.ok ? 'check' : 'close'} size={20} color={result.ok ? t.btn.success.fg : t.btn.error.fg} stroke={2.6} />
-            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.fr, lineHeight: 22, color: result.ok ? t.btn.success.fg : t.btn.error.fg }, tnum]}>{result.ok ? '+1' : correctText(ex)}</Text>
+            <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.fr, lineHeight: 22, color: result.ok ? t.btn.success.fg : t.btn.error.fg }, tnum]}>{result.ok ? '+1 XP' : correctText(ex)}</Text>
           </View>
         </Appear>
       ) : null}
@@ -468,7 +486,7 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
       </Sheet>
       <Sheet visible={noHearts} onClose={() => router.back()} title="Suas vidas acabaram">
         <View style={{ alignItems: 'center', gap: 10 }}>
-          <Duck mood="comfort" size={100} />
+          <Duck mood="comfort" size={112} />
           <T v="body" center color={t.text2}>Faça uma revisão rápida para recuperar as 5 vidas, ou espere: uma volta a cada 30 minutos.</T>
           <Button title="Revisar e recuperar" onPress={() => { setNoHearts(false); router.replace({ pathname: '/practice/[mode]', params: { mode: 'review' } }); }} style={{ alignSelf: 'stretch' }} />
           <Button title="Sair" variant="ghost" onPress={() => { setNoHearts(false); router.back(); }} style={{ alignSelf: 'stretch' }} />

@@ -95,11 +95,11 @@ export default function Kit() {
           </View>
         </Section>
 
-        <Section title="Fase 2 · 6 humores × acessórios">
+        <Section title="Mascote · humores do anfitrião (óculos e lenço por padrão)">
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
             {Object.keys(MOODS).map((m, i) => (
               <View key={m} style={{ alignItems: 'center', gap: 2 }}>
-                <DuckIllustration mood={m} accessory={[null, 'beret', 'scarf', 'headphones', 'sunglasses', null][i]} size={84} />
+                <DuckIllustration mood={m} size={96} />
                 <Text style={[type.caption, { color: t.text2 }]}>{m}</Text>
               </View>
             ))}

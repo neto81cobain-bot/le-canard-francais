@@ -60,7 +60,7 @@ export default function HandsFree() {
   };
 
   if (!items.length) {
-    return <Screen title="Revisão mãos-livres"><Empty emoji="🎧" title="Nada para revisar ainda" text="Faça algumas lições ou salve frases. Depois volte aqui para revisar só ouvindo." action="Voltar" onAction={() => router.back()} /></Screen>;
+    return <Screen title="Revisão mãos-livres"><Empty mood="sleepingChair" title="A mesa está livre" text="Faça lições ou salve frases e revise aqui só ouvindo." action="Voltar" onAction={() => router.back()} /></Screen>;
   }
   const it = items[i];
   const running = phase === 'pt' || phase === 'think' || phase === 'fr';

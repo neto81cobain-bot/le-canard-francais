@@ -216,7 +216,7 @@ export default function LessonScreen() {
             return (
               <Appear key={i} delay={Math.min(i, 8) * 50}>
                 <View style={{ flexDirection: right ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 8 }}>
-                  {right ? <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text2 }}>{String(d.who).charAt(0)}</Text></View> : <Duck size={44} head noBadge />}
+                  {right ? <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text2 }}>{String(d.who).charAt(0)}</Text></View> : <Duck size={40} head />}
                   <View style={{ maxWidth: '78%', backgroundColor: right ? t.surface2 : t.surface, borderRadius: radius.lg, borderBottomLeftRadius: right ? 16 : 4, borderBottomRightRadius: right ? 4 : 16, padding: 12 }}>
                     <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.xs, color: t.text2 }}>{d.who}</Text>
                     <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: fs.fr, lineHeight: 24, color: t.text }}>{d.fr}</Text>
@@ -263,14 +263,15 @@ export default function LessonScreen() {
     const milestone = [7, 30, 100, 365].includes(n);
     return (
       <FullEndScreen
-        art={night ? <SceneIllustration name="noite" width={180} height={225} decorative /> : <DuckIllustration mood="proud" accessory="scarf" sceneTheme="paris" size={200} />}
+        art={night ? <SceneIllustration name="noite" width={180} height={200} decorative /> : <DuckIllustration mood="streak" sceneTheme="paris" size={200} />}
+        line={[{ t: 'Dia novo na conta. ' }, { t: 'On continue !', fr: true }]}
+        hero={{ from: Math.max(0, n - 1), to: n, label: `Ofensiva de ${pl(n, 'dia', 'dias')}` }}
         eyebrow={milestone ? 'Marco atingido' : night ? 'Bonne nuit' : 'Ofensiva'}
         title={n === 1 ? '1 dia de ofensiva' : `${pl(n, 'dia', 'dias')} seguidos`}
         subtitle={night ? 'Você fechou o dia antes de dormir. Amanhã, uma lição já mantém a sequência.' : 'Amanhã, uma lição já mantém a sequência.'}
         stats={state.streak.best > n ? [{ label: 'Recorde', value: String(state.streak.best) }] : []}
         cta="Continuar"
         onPress={() => router.back()}
-        sound={false}
       />
     );
   }

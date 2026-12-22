@@ -22,10 +22,10 @@ try { FS = require('expo-file-system'); } catch { FS = null; }
 
 const W = 1080;
 const H = 1920;
-const NAVY = '#0B4A50';
+const NAVY = '#14213D';
 const GOLD = '#E3AC3F';
-const RED = '#B5442F';
-const CREAM = '#F6F2EA';
+const RED = '#C93B2E';
+const CREAM = '#FBF3E4';
 const DISPLAY = fonts.display;
 const HEAVY = fonts.bodyHeavy;
 const BOLD = fonts.bodyBold;

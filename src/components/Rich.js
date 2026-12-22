@@ -91,7 +91,7 @@ export function TeachCard({ card, color }) {
       ) : null}
       {card.tip ? (
         <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
-          <Duck mood="teach" size={70} />
+          <Duck mood="teach" size={72} />
           {/* 5.2: "Dica do Canard" em superfície elevada com borda esquerda laranja de 3 (laranja como destaque, não ação). */}
           <View style={{ flex: 1, backgroundColor: t.surface2, borderRadius: radius.md, borderLeftWidth: 3, borderLeftColor: t.accent, padding: 14 }}>
             <Text style={{ fontFamily: fonts.bodyHeavy, color: t.accentText, fontSize: fs.meta, marginBottom: 4 }}>Dica do Canard</Text>

@@ -9,6 +9,7 @@ import { useTheme, fonts, radius, tnum, fs } from '../theme';
 import { T, Button, ProgressBar, Tap, Bubble } from '../components/ui';
 import Duck from '../components/Duck';
 import Icon from '../components/Icon';
+import Awning from '../components/Awning';
 import { Appear, AudioButton } from '../components/extras';
 import { PLACEMENT } from '../content/extras';
 import { shuffle } from '../engine/exercises';
@@ -41,7 +42,8 @@ function MicroLesson({ onDone }) {
   const next = () => { setChosen(null); setI(i + 1); };
   if (done) {
     return (
-      <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top + 32, paddingHorizontal: 20, paddingBottom: insets.bottom + 20 }}>
+      <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top, paddingHorizontal: 20, paddingBottom: insets.bottom + 20 }}>
+        <Awning style={{ marginHorizontal: -20 }} />
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
           <DuckIllustration mood="proud" accessory="beret" sceneTheme="paris" size={180} />
           <T v="h1" center>Você já entendeu francês!</T>
@@ -232,7 +234,9 @@ export default function Onboarding() {
 
   return (
     <KeyboardAwareView style={{ flex: 1, backgroundColor: t.bg }}>
-      <View style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      {/* Chegada ao café: o toldo no topo do onboarding. */}
+      <Awning style={{ marginTop: insets.top }} />
+      <View style={{ paddingTop: 8, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         {step > 0 ? (
           <Pressable onPress={() => setStep(step - 1)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Voltar"><Icon name="back" size={24} color={t.text2} stroke={2} /></Pressable>
         ) : <View style={{ width: 24 }} />}

@@ -31,7 +31,8 @@ export function themeBg(t, theme) {
 }
 
 // Cartão-capa. width: número (prateleira) ou undefined (grade: ocupa a coluna).
-export function CoverCard({ title, sub, motif, theme, done, locked, onPress, width = 136, label }) {
+// Capa de 112 (104–120) com lombada colorida pelo tema (6dp), como livro na prateleira.
+export function CoverCard({ title, sub, motif, theme, done, locked, onPress, width = 112, label }) {
   const t = useTheme();
   return (
     <Pressable
@@ -42,7 +43,8 @@ export function CoverCard({ title, sub, motif, theme, done, locked, onPress, wid
       {/* 5.8/6.2: no escuro a capa vira "versão noturna" — fundo de superfície com moldura, sem o pastel
           claro que gritava em grade. No claro mantém o tom do tema. 4:3, raio 16, título fora da imagem. */}
       <View style={{ aspectRatio: 4 / 3, borderRadius: radius.lg, backgroundColor: t.mode === 'dark' ? t.surface2 : themeBg(t, theme), borderWidth: t.mode === 'dark' ? 1 : 0, borderColor: t.hairline, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-        <Art motif={motif} theme={theme} size={64} dim={locked} />
+        <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 6, backgroundColor: (THEMES[theme] || THEMES.cidade).light.acc, opacity: locked ? 0.4 : 1 }} />
+        <Art motif={motif} theme={theme} size={56} dim={locked} />
         {done || locked ? (
           <View style={{ position: 'absolute', top: 6, right: 6, width: 20, height: 20, borderRadius: 10, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={locked ? 'lock' : 'check'} size={11} color={locked ? t.text3 : t.successText} stroke={2.8} />
@@ -70,7 +72,7 @@ export function Shelf({ title, count, onSeeAll, children, style, bleed = 20 }) {
           </Pressable>
         ) : null}
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={148} snapToAlignment="start"
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={124} snapToAlignment="start"
         style={{ marginHorizontal: -bleed }} contentContainerStyle={{ paddingHorizontal: bleed, gap: 12 }}>
         {children}
       </ScrollView>

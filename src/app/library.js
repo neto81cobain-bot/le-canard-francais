@@ -4,17 +4,18 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts, type, radius, space, fs } from '../theme';
+import { useTheme, fonts, type, radius, space, fs, tnum } from '../theme';
 import { SceneIllustration } from '../components/art/illustration';
 import { TactileActionButton } from '../components/kit';
 import { weekKey } from '../store/dates';
-import { T, Screen, Tap } from '../components/ui';
+import { T, Screen, Tap, TabTitle } from '../components/ui';
 import { storiesRead, STORY_LIST } from '../content/stories';
 import { userLevel } from '../content/levels';
 import { Shelf, ItemCard } from '../components/art/Cover';
 import { itemsOf, shelvesByTheme, shelvesByTier, readNext } from '../components/art/collections';
 import { SongSheet } from '../components/SongList';
 import Icon from '../components/Icon';
+import Awning from '../components/Awning';
 import { pl } from '../services/plural';
 
 const TABS = [
@@ -44,31 +45,36 @@ export default function Library({ asTab }) {
   const seeAll = (shelf) => router.push({ pathname: '/colecao', params: { kind: tab, shelf } });
 
   return (
-    <Screen title={asTab ? 'Ler' : 'Biblioteca'} back={!asTab}>
-      {/* 5.8: progresso de leitura em barra fina + o humor de "espiar um nível acima". */}
+    <Screen title={asTab ? null : 'Biblioteca'} back={!asTab} headerless={asTab}>
+      {asTab ? <TabTitle title="Ler" fr="Lire" style={{ marginBottom: 16 }} /> : null}
+      {/* Progresso de leitura em barra fina; com zero lidas não há número-herói, só o convite. */}
       <View style={{ marginBottom: 16, gap: 6 }}>
-        <T v="small">{`Seu nível: ${userLevel(state)} · ${storiesRead(state)} de ${pl(STORY_LIST.length, 'história lida', 'histórias lidas')}`}</T>
-        <View style={{ height: 6, borderRadius: 3, backgroundColor: t.progressTrack, overflow: 'hidden' }}>
-          <View style={{ width: `${Math.round((storiesRead(state) / Math.max(1, STORY_LIST.length)) * 100)}%`, height: 6, backgroundColor: t.primary }} />
-        </View>
+        <T v="small">{storiesRead(state) ? `Seu nível: ${userLevel(state)} · ${storiesRead(state)} de ${pl(STORY_LIST.length, 'história lida', 'histórias lidas')}` : `Seu nível: ${userLevel(state)} · ${STORY_LIST.length} histórias esperando por você`}</T>
+        {storiesRead(state) ? (
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: t.progressTrack, overflow: 'hidden' }}>
+            <View style={{ width: `${Math.round((storiesRead(state) / Math.max(1, STORY_LIST.length)) * 100)}%`, height: 6, backgroundColor: t.primary }} />
+          </View>
+        ) : null}
         <T v="caption" color={t.text3}>Pode espiar um nível acima: o Canard não conta pra ninguém.</T>
       </View>
       {/* Abas em texto com sublinhado (padrão da plataforma) */}
       {/* Abas com sublinhado menta e contagem (5.8); rolam se a fonte estiver grande. */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" style={{ flexGrow: 0, borderBottomWidth: 1, borderBottomColor: t.border }} contentContainerStyle={{ gap: 20 }}>
         {TABS.map(([id, l]) => (
-          <Tap key={id} onPress={() => setTab(id)} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} style={{ minHeight: 44, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: tab === id ? t.primary : 'transparent', marginBottom: -1 }}>
-            <Text style={{ fontFamily: tab === id ? fonts.bodyBold : fonts.bodySemi, fontSize: fs.btn, color: tab === id ? t.text : t.text3 }}>{l} <Text style={{ color: t.text3 }}>{counts[id]}</Text></Text>
+          <Tap key={id} onPress={() => setTab(id)} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} style={{ minHeight: 44, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: tab === id ? t.accent : 'transparent', marginBottom: -1 }}>
+            <Text style={{ fontFamily: tab === id ? fonts.bodyBold : fonts.bodySemi, fontSize: fs.btn, color: tab === id ? t.text : t.text3 }}>{l} <Text style={[{ color: t.xpText, fontFamily: fonts.bodyBold }, tnum]}>{counts[id]}</Text></Text>
           </Tap>
         ))}
       </ScrollView>
 
       {week ? (
         <View style={{ marginTop: 24, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
-          <SceneIllustration name={`${week.theme || 'viagem'}-${(week.title.length % 3) + 1}`} width={400} height={160} rounded={false} decorative fit="contain" style={{ width: '100%' }} />
+          {/* Capa de livro: toldo fino no topo da capa. */}
+          <Awning height={14} style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1 }} />
+          <SceneIllustration name={`${week.theme || 'viagem'}-${(week.title.length % 3) + 1}`} width={400} height={176} rounded={false} decorative fit="contain" style={{ width: '100%' }} />
           <View style={{ padding: space(5), gap: space(2) }}>
             <Text style={[type.eyebrow, { color: t.accentText }]}>História da semana</Text>
-            <Text accessibilityRole="header" accessibilityLanguage="fr-FR" style={[type.sectionTitle, { color: t.text }]}>{week.title}</Text>
+            <Text accessibilityRole="header" accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.display, fontSize: fs.frq, lineHeight: 32, letterSpacing: -0.3, color: t.text }}>{week.title}</Text>
             <Text style={[type.small, { color: t.text2 }]}>{week.sub}</Text>
             <TactileActionButton title="Ler agora" icon="book" onPress={week.open} style={{ marginTop: space(2) }} />
           </View>
@@ -79,9 +85,9 @@ export default function Library({ asTab }) {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 20, marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: space(2) }}>
           {['all', ...levels].map((l) => (
             <Pressable key={l} onPress={() => setLevel(l)} accessibilityRole="button" accessibilityState={{ selected: level === l }} accessibilityLabel={l === 'all' ? 'Todos os níveis' : `Nível ${l}`}
-              style={{ minHeight: 40, minWidth: 48, paddingHorizontal: space(4), borderRadius: radius.full, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: level === l ? t.primarySoft : t.surface, borderWidth: level === l ? 2 : 1, borderColor: level === l ? t.primary : t.border }}>
-              {level === l ? <Icon name="check" size={14} color={t.primary} stroke={2.6} /> : null}
-              <Text style={[type.label, { color: level === l ? t.primary : t.text2 }]}>{l === 'all' ? 'Todos' : l}</Text>
+              style={{ minHeight: 40, minWidth: 48, paddingHorizontal: space(4), borderRadius: radius.full, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: level === l ? t.accent : 'transparent', borderWidth: 1, borderColor: level === l ? t.accent : t.borderStrong }}>
+              {level === l ? <Icon name="check" size={14} color={t.onAccent} stroke={2.6} /> : null}
+              <Text style={[type.label, { color: level === l ? t.onAccent : t.text }]}>{l === 'all' ? 'Todos' : l}</Text>
             </Pressable>
           ))}
         </ScrollView>

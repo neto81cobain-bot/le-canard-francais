@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { Alert, toast } from '../services/dialog';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, elevation, fs } from '../theme';
+import { useTheme, fonts, radius, elevation, fs, ART, tnum, type } from '../theme';
 import { Screen, T, Button, Chip } from '../components/ui';
 import Duck, { DuckAvatar } from '../components/Duck';
 import { SHOP, SLOT_NAMES, SLOT_ORDER, wornOf, isOwned } from '../store/logic';
@@ -54,12 +54,12 @@ export default function Shop() {
 
   return (
     <Screen title="Loja do Canard" scroll={false} right={<Chip icon="euro" label={`${state.coins} euros`} />}>
-      {/* FITTING ROOM */}
-      <View style={{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: t.primarySoft, borderWidth: 1, borderColor: t.border }}>
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 46, backgroundColor: `rgba(${t.inkRgb},0.12)` }} />
+      {/* PROVADOR: o pato grande (180) de óculos por padrão; o item provado entra na hora. Vitrine creme no claro,
+          marinho com halo âmbar no escuro (sem prato claro). */}
+      <View style={{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: t.mode === 'dark' ? t.sceneBg : t.surface2, borderWidth: 1, borderColor: t.hairline }}>
         <View style={{ alignItems: 'center', paddingTop: 12 }}>
           <View style={{ borderRadius: radius.xl, overflow: 'hidden' }}>
-            <Duck size={180} mood={tryItem ? 'celebrate' : 'happy'} noBadge outfit={preview} scene />
+            <Duck size={180} mood={tryItem ? 'celebrate' : 'happy'} outfit={preview} scene />
           </View>
         </View>
         <View style={{ padding: 12, paddingTop: 4, minHeight: 52, justifyContent: 'center' }}>
@@ -67,7 +67,7 @@ export default function Shop() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <T v="small" color={t.text} style={{ flex: 1 }}>Provando: <Text style={{ fontFamily: fonts.bodyHeavy }}>{tryItem.emoji} {tryItem.title}</Text></T>
               <Button title="Tirar" small variant="secondary" onPress={() => setTrying(null)} />
-              {tryItem.unlock ? <Chip icon="lock" label={tryItem.unlock.label} /> : <Button title={`${tryItem.price} euros`} small disabled={state.coins < tryItem.price} onPress={() => buy(tryItem)} />}
+              {tryItem.unlock ? <Chip icon="lock" label={tryItem.unlock.label} /> : <Button title={`Comprar · ${tryItem.price} €`} small disabled={state.coins < tryItem.price} onPress={() => buy(tryItem)} />}
             </View>
           ) : wornItems.length ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
@@ -91,37 +91,48 @@ export default function Shop() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginTop: 12 }} contentContainerStyle={{ gap: 6 }}>
         {CATS.map(([k, l]) => (
           <Pressable key={k} onPress={() => setCat(k)} accessibilityRole="button" accessibilityState={{ selected: cat === k }}
-            style={{ minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: cat === k ? t.primarySoft : t.surface, borderWidth: cat === k ? 2 : 1, borderColor: cat === k ? t.primary : t.border }}>
-            {cat === k ? <Icon name="check" size={14} color={t.primary} stroke={2.6} /> : null}
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: cat === k ? t.primary : t.text2 }}>{l}</Text>
+            style={{ minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: cat === k ? t.accent : 'transparent', borderWidth: 1, borderColor: cat === k ? t.accent : t.borderStrong }}>
+            {cat === k ? <Icon name="check" size={14} color={t.onAccent} stroke={2.6} /> : null}
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: cat === k ? t.onAccent : t.text }}>{l}</Text>
           </Pressable>
         ))}
       </ScrollView>
 
       {/* ITEMS */}
       <ScrollView style={{ flex: 1, marginTop: 10 }} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingBottom: 40 }}>
-        {list.map((item) => {
+        {/* Reserva da ofensiva (croissant) em destaque âmbar, separada dos cosméticos. */}
+        {list.some((i) => i.kind === 'freeze') && list.some((i) => i.kind !== 'freeze') ? <Text style={[type.eyebrow, { width: '100%', color: t.xpText }]}>Reserva da ofensiva</Text> : null}
+        {[...list.filter((i) => i.kind === 'freeze'), ...list.filter((i) => i.kind !== 'freeze')].map((item, idx, arr) => {
+          const firstCosmetic = item.kind !== 'freeze' && idx > 0 && arr[idx - 1].kind === 'freeze';
           const has = isOwned(state, item);
           const drawn = ['head', 'eyes', 'face', 'neck', 'scene'].includes(item.slot);
           const wearing = item.slot && worn[item.slot] === item.id;
           const isTry = trying === item.id;
           const missing = Math.max(0, item.price - state.coins);
           return (
-            <Pressable key={item.id} onPress={() => tap(item)} style={{ ...elevation(t, 1), width: '48%', flexGrow: 1, borderRadius: radius.lg, padding: 12, gap: 6, backgroundColor: t.surface, borderWidth: wearing || isTry ? 1.5 : 0, borderColor: t.text }}>
+            <React.Fragment key={item.id}>
+            {firstCosmetic ? <Text style={[type.eyebrow, { width: '100%', color: t.text3, marginTop: 8 }]}>Visual do pato</Text> : null}
+            <Pressable onPress={() => tap(item)} style={{ ...elevation(t, 1), width: '48%', flexGrow: 1, borderRadius: radius.lg, padding: 12, gap: 6, backgroundColor: item.kind === 'freeze' ? t.goldSoft : t.surface, borderWidth: item.kind === 'freeze' ? 1.5 : wearing || isTry ? 1.5 : 0, borderColor: item.kind === 'freeze' ? t.xp : t.text }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 {drawn ? (
-                  <DuckAvatar size={56} outfit={{ [item.slot]: item.id }} />
+                  <DuckAvatar size={40} outfit={{ [item.slot]: item.id }} />
                 ) : (
                   <View style={{ width: 56, height: 56, alignItems: 'center', justifyContent: 'center' }}>
                     <Text style={{ fontSize: fs.num }}>{item.emoji}</Text>
                   </View>
                 )}
-                {wearing ? <Chip label="Usando" /> : has ? <Chip label="Seu" /> : item.unlock ? <Chip label="Exclusivo" /> : null}
+                {wearing ? <Chip label="Usando" /> : has ? (
+                  // Item comprado ganha o selo VALIDÉ (carimbo rouge).
+                  <View style={{ paddingHorizontal: 6, paddingVertical: 2, borderWidth: 2, borderColor: ART.stamp[t.mode], borderRadius: radius.xs, transform: [{ rotate: '-6deg' }] }}>
+                    <Text style={{ fontFamily: fonts.stat, fontSize: fs.xs, letterSpacing: 0.6, color: ART.stamp[t.mode] }}>VALIDÉ</Text>
+                  </View>
+                ) : item.unlock ? <Chip label="Exclusivo" /> : null}
               </View>
               <T v="bodyBold">{item.title}</T>
               <T v="caption">{item.kind === 'freeze' ? `${item.desc} · você tem ${state.streak.freezes || 0}` : item.desc}</T>
+              {!has && !item.unlock || item.kind === 'freeze' ? <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.fr, color: t.xpText }, tnum]}>{item.price} €</Text> : null}
               {item.kind === 'freeze' ? (
-                <Button title={`${item.price} euros`} small variant="secondary" disabled={state.coins < item.price} onPress={() => buy(item)} />
+                <Button title="Comprar" small disabled={state.coins < item.price} onPress={() => buy(item)} />
               ) : has ? (
                 <Button title={wearing ? 'Tirar' : 'Vestir'} small variant={wearing ? 'ghost' : 'secondary'} onPress={() => actions.equip(item.id)} />
               ) : item.unlock ? (
@@ -130,11 +141,12 @@ export default function Shop() {
                 </View>
               ) : (
                 <View style={{ gap: 4 }}>
-                  <Button title={`${item.price} euros`} small variant="secondary" disabled={!!missing} onPress={() => buy(item)} />
+                  <Button title="Comprar" small disabled={!!missing} onPress={() => buy(item)} />
                   {missing ? <T v="caption" center>Faltam {missing} euros · ganhe em missões e conquistas</T> : null}
                 </View>
               )}
             </Pressable>
+            </React.Fragment>
           );
         })}
       </ScrollView>

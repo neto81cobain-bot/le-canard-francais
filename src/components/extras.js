@@ -145,13 +145,14 @@ export function SpeakableText({ text, style, color, gloss }) {
 // ─── CONFETTI ─────────────────────────────────────────────
 // Confete na paleta do app (canard, bico, ouro, sálvia, tijolo e creme), não no arco-íris genérico.
 const COLORS = ART.confetti;
-export function Confetti({ count = 40, run: runProp = true }) {
+// Confete de faixas rouge/creme/âmbar (ART.confetti), 24 a 40 peças, tudo em até 1,5 s. Some com "reduzir movimento".
+export function Confetti({ count = 32, run: runProp = true }) {
   const run = runProp && !a11y.reduceMotion;
   const { width, height } = Dimensions.get('window');
   const pieces = useMemo(
-    () => Array.from({ length: count }, (_, i) => ({
+    () => Array.from({ length: Math.max(24, Math.min(40, count)) }, (_, i) => ({
       x: Math.random() * width,
-      delay: Math.random() * 400,
+      delay: Math.random() * 300,
       size: 6 + Math.random() * 7,
       color: COLORS[i % COLORS.length],
       rot: Math.random() * 360,
@@ -163,7 +164,7 @@ export function Confetti({ count = 40, run: runProp = true }) {
   useEffect(() => {
     if (!run) return;
     pieces.forEach((p) =>
-      Animated.timing(p.v, { toValue: 1, duration: 1800 + Math.random() * 900, delay: p.delay, easing: Easing.out(Easing.quad), useNativeDriver: true }).start()
+      Animated.timing(p.v, { toValue: 1, duration: 900 + Math.random() * 300, delay: p.delay, easing: Easing.out(Easing.quad), useNativeDriver: true }).start()
     );
   }, [run]);
   if (!run) return null;
@@ -194,14 +195,16 @@ export function Confetti({ count = 40, run: runProp = true }) {
 }
 
 // ─── COUNT UP NUMBER ──────────────────────────────────────
-export function CountUp({ to, duration = 900, style, prefix = '', suffix = '' }) {
-  const [v, setV] = useState(0);
+// Número que conta (de `from` até `to`). Com "reduzir movimento" já nasce no número final.
+export function CountUp({ to, from = 0, duration = 600, style, prefix = '', suffix = '' }) {
+  const [v, setV] = useState(a11y.reduceMotion ? to : from);
   useEffect(() => {
+    if (a11y.reduceMotion) { setV(to); return undefined; }
     let raf;
     const start = Date.now();
     const tick = () => {
       const p = Math.min(1, (Date.now() - start) / duration);
-      setV(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      setV(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))));
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     tick();
@@ -228,7 +231,7 @@ export function Appear({ delay = 0, i, children, style, from = 12 }) {
   const wait = Math.min(300, i != null ? i * motion.stagger : delay);
   useEffect(() => {
     if (!animate) return;
-    Animated.timing(a, { toValue: 1, duration: motion.slow, delay: wait, easing: motion.enter, useNativeDriver: true }).start();
+    Animated.timing(a, { toValue: 1, duration: motion.base, delay: wait, easing: motion.enter, useNativeDriver: true }).start();
   }, []);
   return (
     <Animated.View style={[{ opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [from, 0] }) }] }, style]}>
