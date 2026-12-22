@@ -4,7 +4,8 @@ import { useTheme, fonts, radius, elevation } from '../theme';
 import { T, Tap, Button } from './ui';
 import Icon from './Icon';
 import Duck from './Duck';
-import { AudioButton, AudioPair, SpeakableText, AccentBar } from './extras';
+import { AudioButton, AudioPair, SpeakableText, AccentBar, Appear } from './extras';
+import { useStore } from '../store';
 import { speak } from '../services/speech';
 import { fx } from '../services/feedback';
 import { useRecorder } from '../services/recorder';
@@ -23,7 +24,7 @@ export function OptionCard({ label, sub, emoji, icon, selected, status, onPress,
   const border = status === 'ok' ? t.success : status === 'bad' ? t.error : selected ? t.primary : t.border;
   const bg = status === 'ok' ? t.successSoft : status === 'bad' ? t.errorSoft : selected ? t.primarySoft : t.surface;
   return (
-    <Tap testID="kb-opt" onPress={onPress} disabled={disabled} accessibilityLabel={[label, sub, status === 'ok' ? 'certa' : status === 'bad' ? 'errada' : null].filter(Boolean).join(', ')} accessibilityState={{ selected: !!selected, disabled: !!disabled }} style={[{ borderRadius: radius.sm, borderWidth: selected || status ? 2.5 : 1.5, borderBottomWidth: selected || status ? 2.5 : 3, borderColor: selected && !status ? t.ink : border, backgroundColor: bg, minHeight: 96, maxHeight: 120, paddingVertical: 12, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', gap: 6 }, style]}>
+    <Tap testID="kb-opt" onPress={onPress} disabled={disabled} accessibilityLabel={[label, sub, status === 'ok' ? 'certa' : status === 'bad' ? 'errada' : null].filter(Boolean).join(', ')} accessibilityState={{ selected: !!selected, disabled: !!disabled }} style={[{ borderRadius: radius.sm, borderWidth: selected || status ? 2 : 1.5, borderBottomWidth: selected || status ? 2 : 3, borderColor: selected && !status ? t.primary : border, backgroundColor: bg, minHeight: 96, maxHeight: 120, paddingVertical: 12, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', gap: 6 }, style]}>
       {status ? (
         // Certa/errada também pela forma (marca no canto), não só pela cor (WCAG 1.4.1)
         <View style={{ position: 'absolute', top: 8, right: 8, width: 22, height: 22, borderRadius: 11, backgroundColor: status === 'ok' ? t.btn.success.bg : t.btn.error.bg, alignItems: 'center', justifyContent: 'center' }}>
@@ -31,12 +32,15 @@ export function OptionCard({ label, sub, emoji, icon, selected, status, onPress,
         </View>
       ) : null}
       {selected && !status ? (
-        // Escolhida = "composté": um furo de picotador no canto, como o bilhete que passou no validador.
-        <View pointerEvents="none" style={{ position: 'absolute', top: 8, right: 8, width: 14, height: 14, borderRadius: 7, backgroundColor: t.bg, borderWidth: 2, borderColor: t.ink }} />
+        // 5.3: selecionada = borda menta 2 + check PREENCHIDO no canto (nada de círculo vazio).
+        <View pointerEvents="none" style={{ position: 'absolute', top: 8, right: 8, width: 22, height: 22, borderRadius: 11, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="check" size={13} color={t.onPrimary} stroke={3} />
+        </View>
       ) : null}
       {emoji ? <Text style={{ fontSize: 36, lineHeight: 44 }}>{emoji}</Text> : null}
       {icon ? <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: selected ? t.surface : t.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={26} color={t.icon} stroke={2.2} /></View> : null}
-      <Text accessibilityLanguage={lang} style={{ fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 28, color: selected && !status ? (t.mode === 'dark' ? t.link : t.primaryDark) : t.text, textAlign: 'center', paddingHorizontal: status ? 24 : 0 }}>{label}</Text>
+      {/* 5.3: opção em francês em serifada itálica; português em sans. */}
+      <Text accessibilityLanguage={lang} style={{ fontFamily: lang === 'fr-FR' ? fonts.displayItalic : fonts.bodyBold, fontSize: lang === 'fr-FR' ? 22 : 18, lineHeight: 28, color: selected && !status ? (t.mode === 'dark' ? t.link : t.primaryDark) : t.text, textAlign: 'center', paddingHorizontal: status ? 24 : 0 }}>{label}</Text>
       {sub ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: t.text2 }}>{sub}</Text> : null}
     </Tap>
   );
@@ -178,7 +182,7 @@ export function BuildEx({ ex, value: rawValue, onChange, locked, autoAudio }) {
   };
   const Tile = ({ tile, onPress, ghost }) => (
     <Pressable onPress={onPress} disabled={ghost} accessibilityElementsHidden={ghost} importantForAccessibility={ghost ? 'no-hide-descendants' : 'auto'} accessibilityRole="button" accessibilityLabel={tile.w} style={({ pressed }) => ({ minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1.5, borderBottomWidth: ghost || pressed ? 1.5 : 3, marginTop: pressed && !ghost ? 1.5 : 0, borderColor: ghost ? 'transparent' : t.border, backgroundColor: ghost ? t.surface2 : t.surface })}>
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22, color: ghost ? 'transparent' : t.text }}>{tile.w}</Text>
+      <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: 18, lineHeight: 24, color: ghost ? 'transparent' : t.text }}>{tile.w}</Text>
     </Pressable>
   );
   return (
@@ -197,8 +201,13 @@ export function BuildEx({ ex, value: rawValue, onChange, locked, autoAudio }) {
         </Prompt>
       )}
       <Gap />
-      <View style={{ minHeight: 120, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.border, paddingVertical: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignContent: 'flex-start' }}>
-        {value.map((tile) => <Tile key={tile.id} tile={tile} onPress={() => remove(tile)} />)}
+      {/* 5.3: área de resposta com altura fixa de 2 linhas e linha-guia; a palavra entra com animação (200 ms). */}
+      <View style={{ height: 120, justifyContent: 'center' }}>
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 56, height: 1, backgroundColor: t.border }} />
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 112, height: 1, backgroundColor: t.border }} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignContent: 'flex-start', paddingTop: 4 }}>
+          {value.map((tile) => <Appear key={tile.id} from={8}><Tile tile={tile} onPress={() => remove(tile)} /></Appear>)}
+        </View>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 24 }}>
         {ex.tokens.map((tile) => <Tile key={tile.id} tile={tile} ghost={chosenIds.includes(tile.id)} onPress={() => add(tile)} />)}
@@ -583,6 +592,7 @@ export function ConjugateEx({ ex, value, onChange, locked }) {
 // ─── WRITE IN FRENCH (PT → FR, typed) ─────────────────────
 export function WriteEx({ ex, value, onChange, locked }) {
   const t = useTheme();
+  const { actions } = useStore();
   const [hint, setHint] = useState(false);
   const hintText = ex.answer
     .split(/\s+/)
@@ -596,9 +606,10 @@ export function WriteEx({ ex, value, onChange, locked }) {
           {hint ? (
             <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, letterSpacing: 1, color: t.link }}>{hintText}</Text>
           ) : !locked ? (
-            <Pressable onPress={() => setHint(true)} accessibilityRole="button" style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
+            // 5.3: dica com custo claro (dica grátis ensina a chutar).
+            <Pressable onPress={() => { setHint(true); actions.addXP(-2); }} accessibilityRole="button" accessibilityLabel="Mostrar dica, custa 2 XP" style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: t.border }}>
               <Icon name="sparkles" size={16} color={t.link} />
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.link }}>Mostrar dica</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: t.link }}>Dica · −2 XP</Text>
             </Pressable>
           ) : null}
         </View>
@@ -627,6 +638,7 @@ export function PairsEx({ ex, value, onChange, locked, autoAudio }) {
         {ex.options.map((o) => (
           <View key={o.fr} style={{ flex: 1, gap: 8 }}>
             <OptionCard
+              lang="fr-FR"
               label={o.fr}
               sub={locked ? o.pt : null}
               big

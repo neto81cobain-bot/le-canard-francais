@@ -193,7 +193,8 @@ export function StoreProvider({ children, fallback = null }) {
         profile: { ...s.profile, ...profile, joinedAt: s.profile.joinedAt || Date.now() },
       })),
 
-    addXP: (amount) => update((s) => applyXP(s, amount)),
+    // Negativo (custo de dica) nunca leva o XP do dia ou o total abaixo de zero.
+    addXP: (amount) => update((s) => applyXP(s, amount < 0 ? -Math.min(-amount, s.daily.xp || 0, s.xp || 0) : amount)),
     // 5.5 P0: estudar move a meta NA HORA. Cada acerto adianta 1 XP; o fim da sessão credita só o resto
     // (xp − adiantado), então o total é o mesmo de antes. Sair no meio mantém o que já foi adiantado.
     startSession: () => update((s) => (s.sessionPrepaid ? { ...s, sessionPrepaid: 0 } : s)),

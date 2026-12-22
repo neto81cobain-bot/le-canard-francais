@@ -382,8 +382,10 @@ export default function Session({ exercises: initial, title, kind = 'lesson', ti
               <Duck size={56} noBadge hop={result.ok} mood={result.ok ? (combo >= 5 ? 'celebrate' : combo >= 3 ? 'proud' : 'happy') : 'comfort'} />
             </View>
           </View>
-          {!result.ok ? (
+          {/* Diff por palavra (5.3/7.6): certa em neutro/menta, diferente sublinhada em rosa — antes da resposta inteira. */}
+          {result.words?.length ? (
             <View>
+              <T v="label" color={t.text2}>Sua resposta</T>
               {result.words?.length ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
                   {result.words.map((w, i) => (
