@@ -53,7 +53,8 @@
     "build:apk": "eas build -p android --profile production",
     "update": "eas update --branch production --auto",
     "lint": "expo lint",
-    "checar": "node scripts/checar.mjs"
+    "checar": "node scripts/checar.mjs",
+    "test": "node --test scripts/numeros.test.mjs"
   },
   "private": true,
   "devDependencies": {

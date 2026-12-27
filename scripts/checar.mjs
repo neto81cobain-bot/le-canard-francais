@@ -52,5 +52,9 @@ for (const nome of ['light', 'dark']) {
   if (falhas === antesTema) console.log(`  ${nome}: ${ruins.length} pares ok`);
 }
 
+titulo('5. Nota da fala: números');
+const num = spawnSync(process.execPath, ['--test', 'scripts/numeros.test.mjs'], { encoding: 'utf8' });
+if (num.status) { falha('teste de números'); console.log(num.stdout); } else console.log(`  ${num.stdout.match(/pass (\d+)/)?.[1]} testes ok`);
+
 console.log(falhas ? `\n${falhas} falha(s).` : '\nTudo limpo.');
 process.exit(falhas ? 1 : 0);

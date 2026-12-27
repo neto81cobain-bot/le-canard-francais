@@ -25,7 +25,7 @@ export async function aiUsageThisMonth() {
 // For testing, a personal Groq key can be set in Configurações → Avançado.
 import { CONFIG } from './config';
 import { getAiKey } from './secrets';
-import { compareWords } from '../engine/exercises';
+import { compareSpoken, hasSpeech } from '../engine/spoken';
 import { markOffline, markOnline, isNetworkError } from './net';
 
 const STT_MODEL = 'whisper-large-v3-turbo';
@@ -145,10 +145,10 @@ async function chat(messages, { json = false, maxTokens = 500 } = {}) {
 // ─── PRONUNCIATION ────────────────────────────────────────
 export async function evaluatePronunciation(uri, phrase) {
   const heard = await transcribe(uri, 'fr');
-  if (!heard || heard.replace(/[^a-zA-ZÀ-ÿ]/g, '').length < 1) {
+  if (!heard || !hasSpeech(heard)) {
     return { silent: true, heard: '', score: 0, words: [], tip: 'Não ouvi nada. Fale mais perto do microfone e um pouco mais alto.' };
   }
-  const cmp = compareWords(phrase.fr, heard);
+  const cmp = compareSpoken(phrase.fr, heard);
   let tip = '';
   try {
     const res = await chat(

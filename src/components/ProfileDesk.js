@@ -55,12 +55,18 @@ export function StampCard({ items, onPress, style }) {
   return (
     <View style={[{ ...elevation(t, 1), flexDirection: 'row', justifyContent: 'space-evenly', paddingVertical: 14, paddingHorizontal: 8, borderRadius: radius.lg, backgroundColor: t.surface }, style]}>
       {items.map((s, i) => {
-        const long = String(s.value).length > 4;
+        const two = s.label.includes('\n');
+        const len = String(s.value).length;
+        const size = len > 6 ? fs.md : len > 5 ? fs.read : len > 4 ? fs.lg : two && len > 2 ? fs.xl : fs.prompt;
         return (
           <Pressable key={s.id} onPress={() => onPress(s.id)} accessibilityRole="button" accessibilityLabel={`${s.value} ${s.label.replace('\n', ' ')}. Toque para entender`} style={{ width: 92, height: 92, padding: 3, borderRadius: 46, borderWidth: 2, borderColor: s.color, transform: [{ rotate: tilt[i % 3] }] }}>
             <View style={{ flex: 1, borderRadius: 43, borderWidth: 1, borderColor: s.color, alignItems: 'center', justifyContent: 'center' }}>
-              <Text maxFontSizeMultiplier={1.2} style={[{ fontFamily: fonts.display, fontSize: long ? fs.lg : fs.prompt, lineHeight: long ? 26 : 32, color: s.color }, tnum]}>{s.value}</Text>
-              <Text maxFontSizeMultiplier={1.2} style={{ fontFamily: fonts.bodySemi, fontSize: fs.xs, lineHeight: 14, color: t.text2, textAlign: 'center' }}>{s.label}</Text>
+              {/* O carimbo tem tamanho fixo: o texto cresce só até onde o anel deixa. Rótulo de duas linhas sobe um pouco,
+                  porque embaixo o círculo estreita. O valor inteiro é lido em voz alta e no toque. */}
+              <View style={{ alignItems: 'center', marginTop: two ? -7 : 0 }}>
+                <Text maxFontSizeMultiplier={1.05} style={[{ fontFamily: fonts.display, fontSize: size, lineHeight: size + (two ? 0 : 4), color: s.color }, tnum]}>{s.value}</Text>
+                <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: fonts.bodySemi, fontSize: fs.xs, lineHeight: 13, color: t.text2, textAlign: 'center' }}>{s.label}</Text>
+              </View>
             </View>
           </Pressable>
         );

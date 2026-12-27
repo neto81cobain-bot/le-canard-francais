@@ -9,7 +9,7 @@ import { Image } from 'expo-image';
 import { useFocusEffect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
-import { useTheme, fonts, radius, tnum, elevation, type, space, fs, motion } from '../../theme';
+import { useTheme, fonts, radius, tnum, elevation, type, space, fs, motion, ART } from '../../theme';
 import { a11y } from '../../services/a11y';
 import { fx } from '../../services/feedback';
 import { MotifIcon } from '../../components/art/illustration';
@@ -372,8 +372,8 @@ export default function League() {
             <Text style={[type.cardTitle, { color: t.text }]}>Divisões e ranking</Text>
             <Text style={[type.small, { color: t.text2 }]}>{leagueOn ? 'Ligado: sua meta semanal sobe ou desce de divisão.' : 'Desligado: só a sua meta, sem comparação.'}</Text>
           </View>
-          <View style={{ width: 52, height: 32, borderRadius: 16, padding: 3, backgroundColor: leagueOn ? t.primary : t.surface3, alignItems: leagueOn ? 'flex-end' : 'flex-start' }}>
-            <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: leagueOn ? t.onPrimary : t.surface }} />
+          <View style={{ width: 52, height: 32, borderRadius: 16, padding: 3, backgroundColor: leagueOn ? t.accent : t.inputBorder, alignItems: leagueOn ? 'flex-end' : 'flex-start' }}>
+            <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: ART.onSolid }} />
           </View>
         </Pressable>
 
