@@ -87,7 +87,7 @@ export default function Speak() {
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.fr, lineHeight: 22, color: t.text }}>{c.title}</Text>
               <Text style={{ fontFamily: fonts.body, fontSize: fs.sm, lineHeight: 19, color: t.text2 }}>{c.sub}</Text>
-              <FeatureSeal needsAi={!!c.ai} style={{ alignSelf: 'flex-start', marginTop: 2 }} />
+              {ai || !c.ai ? <FeatureSeal needsAi={!!c.ai} style={{ alignSelf: 'flex-start', marginTop: 2 }} /> : null}
             </View>
             <Icon name="chevron" size={18} color={t.text3} />
           </Tap>
@@ -102,9 +102,9 @@ export default function Speak() {
         const unitN = state.unlockedUnit || 1;
         return first ? <T v="small" style={{ marginBottom: 10 }}>Você está na Unidade {unitN}: comece por <Text style={{ fontFamily: fonts.bodyBold, color: t.text }}>{first.title}</Text>.</T> : <T v="small" style={{ marginBottom: 10 }}>Todos os sons treinados. Refaça os de nota mais baixa.</T>;
       })()}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, marginBottom: 12, borderRadius: radius.md, borderWidth: 1, borderColor: t.border, backgroundColor: t.surface }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, marginBottom: 12, borderRadius: radius.md, borderWidth: 1, borderColor: t.border, backgroundColor: t.surface }}>
         <Icon name="search" size={18} color={t.text3} />
-        <TextInput value={soundQ} onChangeText={setSoundQ} placeholder="Buscar um som (ex.: nasais)" placeholderTextColor={t.text3} accessibilityLabel="Buscar um som" style={{ flex: 1, minWidth: 0, fontFamily: fonts.bodySemi, fontSize: fs.md, color: t.text, paddingVertical: 10 }} />
+        <TextInput value={soundQ} onChangeText={setSoundQ} placeholder="Buscar um som (ex.: nasais)" placeholderTextColor={t.text3} accessibilityLabel="Buscar um som" style={{ flex: 1, minWidth: 0, fontFamily: fonts.bodySemi, fontSize: fs.md, color: t.text, minHeight: 48, paddingVertical: 10 }} />
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {SOUNDS.filter((x) => !soundQ || x.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(soundQ.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))).map((x) => {
@@ -131,7 +131,7 @@ export default function Speak() {
         <View style={{ flex: 1, gap: 6 }}>
           <Text style={{ fontFamily: fonts.display, fontSize: fs.lg, lineHeight: 26, color: t.text }}>Converse de verdade</Text>
           <T v="small" color={t.text}>Situações reais: você fala, o Canard responde e corrige com gentileza.</T>
-          <FeatureSeal needsAi style={{ alignSelf: 'flex-start' }} />
+          {ai ? <FeatureSeal needsAi style={{ alignSelf: 'flex-start' }} /> : null}
         </View>
       </View>
       <TierTabs tiers={SC_TIERS} value={scTier} onChange={setScTier} counts={Object.fromEntries(SC_TIERS.map((x) => [x.id, SCENARIOS.filter((s) => tierOf(s.level).id === x.id).length]))} />
@@ -141,9 +141,9 @@ export default function Speak() {
       {scList.map((s) => {
         const open = levelOpen(s.level, state);
         return (
-          <Tap key={s.id} scaleTo={0.97} accessibilityLabel={`${s.title}, nível ${s.level}${open ? '' : ', bloqueada'}`} onPress={() => (!open ? toast(`Libera no nível ${unlockAt(s.level)}`) : !ai ? router.push('/ia') : router.push({ pathname: '/conversation/[id]', params: { id: s.id } }))} style={{ ...elevation(t, 1), width: 196, minHeight: 196, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, gap: 12 }}>
+          <Tap key={s.id} scaleTo={0.97} accessibilityLabel={`${s.title}, nível ${s.level}${open ? '' : ', bloqueada'}`} onPress={() => (!open ? toast(`Libera no nível ${unlockAt(s.level)}`) : !ai ? router.push('/ia') : router.push({ pathname: '/conversation/[id]', params: { id: s.id } }))} style={{ ...elevation(t, 1), width: 196, minHeight: 180, padding: 12, borderRadius: radius.lg, backgroundColor: t.surface, gap: 6 }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-              <View style={{ opacity: open ? 1 : 0.45 }}><MotifIcon name={artFor(s).motif} size={56} plate /></View>
+              <View style={{ opacity: open ? 1 : 0.45 }}><MotifIcon name={artFor(s).motif} size={44} plate /></View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, height: 26, borderRadius: 13, backgroundColor: open ? t.skySoft : t.surface2 }}>
                 {open ? null : <Icon name="lock" size={12} color={t.text3} />}
                 <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.xs, color: open ? t.link : t.text3 }}>{s.level}</Text>
@@ -151,7 +151,7 @@ export default function Speak() {
             </View>
             <View style={{ gap: 4 }}>
               <Text style={{ fontFamily: fonts.display, fontSize: fs.lg, lineHeight: 24, color: open ? t.text : t.text3 }}>{s.title}</Text>
-              <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, lineHeight: 18, color: t.text3 }}>{s.goal}</Text>
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, lineHeight: 17, color: t.text3 }}>{s.goal}</Text>
             </View>
           </Tap>
         );

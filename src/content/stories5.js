@@ -75,7 +75,7 @@ export const STORIES_5 = [
     words: ["rendre|devolver", "le lui|o … para ele", "en avoir besoin|precisar disso", "un exemplaire|um exemplar"],
     q: ["Por que Julien precisa do livro?|Para a prova de segunda|Para uma viagem;Para dar de presente;Para vender", "Quando Léo vai devolver?|Amanhã|Hoje;Segunda;Na semana que vem"],
     tf: ["Em “je le lui apporte”, le = o livro e lui = Julien.|V|Ordem: le antes de lui.", "Léo já terminou o livro.|F|“Je ne l'ai pas fini.”"] },
-  { id: "s96", unit: 16, level: "B2", emoji: "🌍", title: "Pourquoi j'apprends le français", pt: "Por que aprendo francês",
+  { id: "s96", unit: 16, level: "B2", emoji: "🌍", title: "Pourquoi le français ?", pt: "Por que aprendo francês",
     lines: ["J'ai commencé le français parce que je rêvais de visiter Paris.|Comecei o francês porque sonhava em visitar Paris.", "Cependant, j'ai vite découvert qu'on le parlait sur cinq continents.|No entanto, logo descobri que ele é falado em cinco continentes.", "Par ailleurs, c'est une langue très utile dans les organisations internationales.|Além disso, é uma língua muito útil nas organizações internacionais.", "Même si la prononciation me donne du fil à retordre, je progresse chaque jour.|Mesmo que a pronúncia me dê trabalho, progrido a cada dia.", "Bref, apprendre le français m'a ouvert l'esprit… et beaucoup de portes.|Enfim, aprender francês abriu minha mente… e muitas portas."],
     words: ["cependant|no entanto", "par ailleurs|além disso", "donner du fil à retordre|dar trabalho", "bref|enfim / em resumo"],
     q: ["Qual era o sonho inicial?|Visitar Paris|Morar no Canadá;Ser professor;Trabalhar na ONU", "O que é difícil para ele?|A pronúncia|A gramática;O vocabulário;A escrita"],

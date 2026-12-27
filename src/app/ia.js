@@ -4,6 +4,7 @@ import { View, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
 import { Header } from '../components/ui';
+import { SceneIllustration } from '../components/art/illustration';
 import AiSettingsPanel from '../components/AiSettings';
 
 export default function IaScreen() {
@@ -12,7 +13,8 @@ export default function IaScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
       <Header title="Inteligência artificial" />
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-evenly', paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
+        <SceneIllustration name="escola-1" width={400} height={200} fit="contain" decorative style={{ marginHorizontal: 20, width: 'auto' }} />
         <AiSettingsPanel />
       </ScrollView>
     </View>

@@ -5,6 +5,9 @@ import { useStore } from '../../store';
 import { useTheme, fonts, unitColors, tnum, fs } from '../../theme';
 import { Screen, T, Button, ProgressBar } from '../../components/ui';
 import Icon from '../../components/Icon';
+import { ArtRow } from '../../components/kit';
+import SubjectIcon from '../../components/art/SubjectIcon';
+import { toast } from '../../services/dialog';
 import { TeachCard } from '../../components/Rich';
 import { getUnit, lessonState, unitProgress, LEVEL_INFO } from '../../content';
 import { PRACTICE_FOCUS, PRACTICE_ROUNDS, unitBank } from '../../engine/exercises';
@@ -43,26 +46,11 @@ export default function UnitGuide() {
           const st = lessonState(state, unit, l);
           const locked = st === 'locked';
           return (
-            <Pressable
-              key={l.id}
-              disabled={locked}
-              onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: l.id } })}
-              accessibilityLabel={l.title}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: t.border, opacity: locked ? 0.5 : pressed ? 0.7 : 1 })}
-            >
-              <Text style={[{ width: 24, fontFamily: fonts.bodyBold, fontSize: fs.btn, color: t.text3 }, tnum]}>{i + 1}</Text>
-              <View style={{ flex: 1, gap: 2 }}>
-                <T v="bodyBold">{l.title}</T>
-                <T v="small">{l.goal}</T>
-              </View>
-              {st === 'done' ? (
-                <Icon name="check" size={20} color={t.text} stroke={2.4} />
-              ) : locked ? (
-                <Icon name="lock" size={18} color={t.text3} />
-              ) : (
-                <Icon name="chevron" size={20} color={t.text2} />
-              )}
-            </Pressable>
+            // Bloqueada: um tom abaixo e cadeado discreto, sem apagar o texto (contraste ≥ 4,5:1).
+            <ArtRow key={l.id} divider={!!i} locked={locked} title={l.title} titleFr subtitle={l.goal} art={<SubjectIcon item={l.story ? { emoji: '📖' } : l} />}
+              accessibilityLabel={`Lição ${i + 1}, ${l.title}${locked ? ', bloqueada' : st === 'done' ? ', concluída' : ''}`}
+              right={st === 'done' ? <Icon name="check" size={20} color={t.successText} stroke={2.6} /> : 'chevron'}
+              onPress={() => (locked ? toast('Termine a lição anterior para abrir esta.', 'info') : router.push({ pathname: '/lesson/[id]', params: { id: l.id } }))} />
           );
         })}
       </View>

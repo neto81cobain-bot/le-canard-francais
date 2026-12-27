@@ -3,8 +3,10 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../../store';
-import { useTheme, fonts } from '../../theme';
-import { T, Screen, Card, Chip, Tap } from '../../components/ui';
+import { fonts } from '../../theme';
+import { T, Screen, Card } from '../../components/ui';
+import { ArtRow } from '../../components/kit';
+import SubjectIcon from '../../components/art/SubjectIcon';
 import Duck from '../../components/Duck';
 import TierTabs from '../../components/TierTabs';
 import { GUIDED } from '../../content/guided';
@@ -13,7 +15,6 @@ import { toast } from '../../services/dialog';
 
 export default function GuidedList() {
   const { state } = useStore();
-  const t = useTheme();
   const [tier, setTier] = useState(tierOf(CEFR[0]).id);
   const list = GUIDED.filter((g) => tierOf(g.level).id === tier);
   return (
@@ -29,13 +30,10 @@ export default function GuidedList() {
           const open = levelOpen(g.level, state);
           const best = state.guided?.[g.id];
           return (
-            <Tap key={g.id} scaleTo={0.99} onPress={() => (open ? router.push({ pathname: '/guided/[id]', params: { id: g.id } }) : toast(`Libera no nível ${unlockAt(g.level)}`))} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderBottomWidth: i === list.length - 1 ? 0 : 1, borderBottomColor: t.border, opacity: open ? 1 : 0.5 }}>
-              <View style={{ flex: 1 }}>
-                <T v="bodyBold">{g.title}</T>
-                <T v="small">{g.setting}</T>
-              </View>
-              {best != null ? <Chip label={`${best}/${g.turns.length}`} color={best === g.turns.length ? t.success : t.text2} bg={best === g.turns.length ? t.successSoft : t.surface2} /> : <Chip label={g.level} />}
-            </Tap>
+            <ArtRow key={g.id} divider={!!i} locked={!open} style={{ paddingHorizontal: 12 }} title={g.title}
+              subtitle={best != null ? `${best} de ${g.turns.length} certas · ${g.level}` : g.setting} progress={best != null ? best / g.turns.length : 0}
+              art={<SubjectIcon item={g} />}
+              onPress={() => (open ? router.push({ pathname: '/guided/[id]', params: { id: g.id } }) : toast(`Libera no nível ${unlockAt(g.level)}`))} />
           );
         })}
       </Card>

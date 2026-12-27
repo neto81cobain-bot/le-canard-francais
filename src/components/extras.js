@@ -56,7 +56,7 @@ export function AudioButton({ text, size = 52, slow, autoPlay, color, style }) {
 
   const bg = color || (slow ? 'transparent' : t.ink);
   return (
-    <Tap onPress={run} style={[{ alignItems: 'center' }, style]} scaleTo={0.94} accessibilityLabel={slow ? 'Ouvir devagar' : 'Ouvir'} accessibilityState={{ busy: playing }}>
+    <Tap onPress={run} hitSlop={size < 44 ? Math.ceil((44 - size) / 2) : 0} style={[{ alignItems: 'center' }, style]} scaleTo={0.94} accessibilityLabel={slow ? 'Ouvir devagar' : 'Ouvir'} accessibilityState={{ busy: playing }}>
       {playing && !slow ? (
         <Animated.View
           pointerEvents="none"
@@ -261,5 +261,5 @@ export function useShake() {
 // Le Canard 3.0: a barra de acentos fica sempre à mostra embaixo do campo (antes vinha escondida atrás de um link).
 // Sem ela, quem não tem teclado francês erra por falta de tecla, não por falta de saber (Tesler).
 export function AccentBar({ onInsert }) {
-  return <FrenchDiacriticBar onInsert={onInsert} style={{ marginTop: 10, borderRadius: radius.md }} />;
+  return <FrenchDiacriticBar onInsert={onInsert} style={{ marginTop: 2, borderRadius: radius.md }} />;
 }

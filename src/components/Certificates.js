@@ -49,8 +49,8 @@ export default function Certificates() {
         <View style={{ padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline, gap: 8 }}>
           <T v="label" color={t.text2}>Próximo certificado</T>
           <T v="bodyBold">{nextLv.level} · termine a Unidade {lastUnit}</T>
-          <ProgressBar value={nextUnits.length ? doneUnits / nextUnits.length : 0} height={8} color={t.primary} />
-          <T v="caption" color={t.text2}>{doneUnits} de {pl(nextUnits.length, 'unidade', 'unidades')} do {nextLv.level} · vira um PDF para guardar ou compartilhar</T>
+          {doneUnits ? <ProgressBar value={doneUnits / nextUnits.length} height={8} color={t.primary} /> : null}
+          <T v="caption" color={t.text2}>{doneUnits ? `${doneUnits} de ` : 'São '}{pl(nextUnits.length, 'unidade', 'unidades')} do {nextLv.level} · vira um PDF para guardar ou compartilhar</T>
         </View>
       ) : null}
       {later.length ? <T v="caption" color={t.text3}>Depois: {later.map((l) => l.level).join(', ')}</T> : null}

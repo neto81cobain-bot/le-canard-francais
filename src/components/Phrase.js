@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
-import { useTheme, fonts, radius } from '../theme';
+import { useTheme, fonts, radius, fs } from '../theme';
 import { T, Eyebrow } from './ui';
 import Icon from './Icon';
 import { AudioButton } from './extras';
@@ -22,7 +22,7 @@ export function PhraseCard({ style }) {
   return (
     <View style={style}>
           {/* Cartão liso: as aspas francesas « » já estão no rótulo; o » gigante de enfeite saiu. */}
-          <View style={{ padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+          <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Eyebrow style={{ flex: 1 }} color={t.mode === 'dark' ? t.link : t.primaryDark}>« Frase do dia »</Eyebrow>
               <Pressable
@@ -36,7 +36,7 @@ export function PhraseCard({ style }) {
             </View>
             <View style={{ paddingTop: 8, flexDirection: 'row', gap: 16, alignItems: 'center' }}>
               <View style={{ flex: 1 }}>
-                <T v="frBig">{phrase.fr}</T>
+                <T v="frBig" style={phrase.fr.length > 22 ? { fontSize: fs.opt, lineHeight: 28 } : null}>{phrase.fr}</T>
                 {reveal ? (
                   <>
                     <T v="small" style={{ marginTop: 8 }}>Literal: {phrase.pt}</T>
@@ -50,7 +50,7 @@ export function PhraseCard({ style }) {
               </View>
               <AudioButton text={phrase.fr} size={48} />
             </View>
-            <Pressable onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'wordquiz' } })} accessibilityRole="button" style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.hairline, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Pressable onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'wordquiz' } })} accessibilityRole="button" style={{ marginTop: 4, borderTopWidth: 1, borderTopColor: t.hairline, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Icon name={state.daily.wordQuiz ? 'check' : 'sparkles'} size={18} color={state.daily.wordQuiz ? t.success : t.icon} />
               <Text style={{ flex: 1, fontFamily: fonts.bodyBold, color: state.daily.wordQuiz ? t.text3 : t.text }}>{state.daily.wordQuiz ? 'Mini-quiz feito' : 'Fazer o mini-quiz · 3 perguntas'}</Text>
               {!state.daily.wordQuiz ? <Icon name="chevron" size={18} color={t.text3} /> : null}

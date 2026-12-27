@@ -10,6 +10,7 @@ import Icon from './Icon';
 import { fx } from '../services/feedback';
 import { useKeyboardOverlap, scrollFocusedIntoView } from './keyboard';
 import Duck from './Duck';
+import { SceneIllustration } from './art/illustration';
 
 // ─── TEXT ─────────────────────────────────────────────────
 export function T({ v = 'body', color, style, children, center, ...rest }) {
@@ -131,7 +132,7 @@ export function IconTile({ icon, size = 40, tone = 'brand', done, style }) {
     streak: { fg: t.streak, bg: t.warnSoft },
     error: { fg: t.error, bg: t.errorSoft },
     neutral: { fg: t.text2, bg: t.surface2 },
-    hero: { fg: t.heroText, bg: 'rgba(255,255,255,0.14)' },
+    hero: { fg: t.heroText, bg: t.heroChip },
   };
   const c = done ? tones.success : typeof tone === 'object' ? tone : tones[tone] || tones.brand;
   // Identidade Paris: os papéis fixos viram o canhoto de bilhete (quadrado cheio, cantos de 6, ícone branco).
@@ -174,7 +175,7 @@ export function Hero({ children, style, waves = true, padding = 24 }) {
   return (
     <View style={[{ borderRadius: radius.xl, backgroundColor: t.hero, padding, overflow: 'hidden' }, tinted && t.mode === 'light' ? { boxShadow: `0px 2px 4px rgba(${t.shadowRgb},0.08), 0px 18px 36px -18px ${t.hero}` } : null, !tinted ? elevation(t, 1) : null, style]}>
       {tinted ? (
-        <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.10)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 0.9 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient pointerEvents="none" colors={t.heroGlow} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 0.9 }} style={StyleSheet.absoluteFill} />
       ) : null}
       {waves ? <Waves /> : null}
       {children}
@@ -229,7 +230,7 @@ export function surface(t, level = 1) {
 
 // ─── CHIP ─────────────────────────────────────────────────
 // Metadado em texto, sem pílula colorida. Só a cor de erro passa adiante (é estado, não enfeite).
-// Com `big` e `bg` é um filtro tocável: contorno fino; selecionado = borda de tinta e fundo levemente mais escuro.
+// Com `big` e `bg` é um filtro tocável de 44: contorno fino; selecionado = rouge cheio com check ("você está aqui").
 export function Chip({ label, color, icon, style, big, bg, a11yLabel }) {
   const t = useTheme();
   if (big && bg !== undefined) {
@@ -237,10 +238,10 @@ export function Chip({ label, color, icon, style, big, bg, a11yLabel }) {
     return (
       <View
         accessibilityState={{ selected: on }}
-        style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: on ? 1.5 : 1, borderColor: on ? t.ink : t.borderStrong, backgroundColor: on ? t.skySoft : 'transparent' }, style]}
+        style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: on ? t.accent : t.borderStrong, backgroundColor: on ? t.accent : 'transparent' }, style]}
       >
-        {on ? <Icon name="check" size={14} color={t.link} stroke={2.6} /> : icon ? <Icon name={icon} size={16} color={t.text2} stroke={2} /> : null}
-        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: on ? t.link : t.text2 }, tnum]}>{label}</Text>
+        {on ? <Icon name="check" size={14} color={t.onAccent} stroke={2.6} /> : icon ? <Icon name={icon} size={16} color={t.text2} stroke={2} /> : null}
+        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: on ? t.onAccent : t.text }, tnum]}>{label}</Text>
       </View>
     );
   }
@@ -279,7 +280,7 @@ export function ProgressBar({ value = 0, color, height = 6, track, style }) {
           transform: [{ translateX: w.interpolate({ inputRange: [0, 1], outputRange: [-W, 0] }) }],
         }}
       >
-        {height >= 8 ? <View style={{ position: 'absolute', left: height / 2, right: height / 2, top: Math.round(height * 0.22), height: Math.max(2, Math.round(height * 0.22)), borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.28)' }} /> : null}
+        {height >= 8 ? <View style={{ position: 'absolute', left: height / 2, right: height / 2, top: Math.round(height * 0.22), height: Math.max(2, Math.round(height * 0.22)), borderRadius: 2, backgroundColor: t.barShine }} /> : null}
       </Animated.View>
     </View>
   );
@@ -321,7 +322,8 @@ export function Ring({ value = 0, size = 64, stroke = 6, color, track, children 
 }
 
 // ─── SCREEN + HEADER ──────────────────────────────────────
-export function Screen({ children, scroll = true, title, back = true, right, padded = true, bg, contentStyle, onBack, headerless }) {
+// footer = a ação da tela, fixa na zona do polegar. fill = tela curta: o respiro se divide entre os blocos.
+export function Screen({ children, footer, fill, scroll = true, title, back = true, right, padded = true, bg, contentStyle, onBack, headerless }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const wrap = useRef(null);
@@ -333,20 +335,29 @@ export function Screen({ children, scroll = true, title, back = true, right, pad
       ref={sv}
       onScroll={(e) => { offset.current = e.nativeEvent.contentOffset.y; }}
       scrollEventThrottle={32}
-      contentContainerStyle={[{ padding: padded ? 20 : 0, paddingBottom: 40 + insets.bottom + overlap }, contentStyle]}
+      contentContainerStyle={[{ padding: padded ? 20 : 0, paddingBottom: (footer ? 24 : 40 + insets.bottom) + overlap }, fill && { flexGrow: 1, justifyContent: 'space-evenly' }, contentStyle]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
       {children}
     </ScrollView>
   ) : (
-    <View style={[{ flex: 1, padding: padded ? 20 : 0, paddingBottom: (padded ? 20 : 0) + insets.bottom + overlap }, contentStyle]}>{children}</View>
+    <View style={[{ flex: 1, padding: padded ? 20 : 0, paddingBottom: (padded ? 20 : 0) + (footer ? 0 : insets.bottom) + overlap }, contentStyle]}>{children}</View>
   );
   return (
     <View ref={wrap} style={{ flex: 1, backgroundColor: bg || t.bg, paddingTop: insets.top }}>
       {!headerless && (title || back) ? <Header title={title} back={back} right={right} onBack={onBack} /> : null}
       {body}
+      {footer ? <ActionBar>{footer}</ActionBar> : null}
     </View>
+  );
+}
+
+export function ActionBar({ children }) {
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 + insets.bottom, gap: 8, backgroundColor: t.bg, borderTopWidth: 1, borderTopColor: t.hairline }}>{children}</View>
   );
 }
 
@@ -376,7 +387,7 @@ export function Section({ title, action, onAction, style }) {
     <View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 32, marginBottom: 12, gap: 12 }, style]}>
       <T v="h3" style={{ flex: 1 }}>{title}</T>
       {action ? (
-        <Pressable onPress={onAction} hitSlop={10} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 32, opacity: pressed ? 0.6 : 1 })}>
+        <Pressable onPress={onAction} hitSlop={10} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44, opacity: pressed ? 0.6 : 1 })}>
           <Text style={{ fontFamily: fonts.bodyBold, color: t.link, fontSize: fs.sm }}>{action}</Text>
           <Icon name="chevron" size={14} color={t.link} stroke={2.6} />
         </Pressable>
@@ -386,12 +397,13 @@ export function Section({ title, action, onAction, style }) {
 }
 
 // ─── LIST ROW ─────────────────────────────────────────────
-export function Row({ icon, iconBg, iconColor, title, subtitle, right, onPress, last, emoji }) {
+// art = desenho próprio no traço do pato (24–28), sem quadrado por trás.
+export function Row({ art, icon, iconBg, iconColor, title, subtitle, right, onPress, last, emoji }) {
   const t = useTheme();
   const inner = (
     // Linha de lista: ícone no azulejo de 36, texto em dois níveis, separador que começa depois do ícone (padrão iOS).
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingVertical: 12, paddingHorizontal: 16, gap: 14 }}>
-      {icon || emoji ? (
+      {art ? <View style={{ width: 28, alignItems: 'center' }}>{art}</View> : icon || emoji ? (
         emoji ? <View style={{ width: 36, alignItems: 'center' }}><Text style={{ fontSize: fs.lg }}>{emoji}</Text></View> : <IconTile icon={icon} size={36} tone={iconColor ? { fg: iconColor, bg: iconBg || t.surface2 } : 'brand'} />
       ) : null}
       <View style={{ flex: 1, gap: 1 }}>
@@ -399,7 +411,7 @@ export function Row({ icon, iconBg, iconColor, title, subtitle, right, onPress, 
         {subtitle ? <T v="small">{subtitle}</T> : null}
       </View>
       {right !== undefined ? right : onPress ? <Icon name="chevron" size={18} color={t.text3} stroke={2.4} /> : null}
-      {!last ? <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, right: 0, left: icon || emoji ? 66 : 16, height: StyleSheet.hairlineWidth * 2, backgroundColor: t.border }} /> : null}
+      {!last ? <View pointerEvents="none" style={{ position: 'absolute', bottom: 0, right: 0, left: art ? 58 : icon || emoji ? 66 : 16, height: StyleSheet.hairlineWidth * 2, backgroundColor: t.border }} /> : null}
     </View>
   );
   // Retorno ao toque em todas as plataformas (o ripple só existe no Android).
@@ -518,19 +530,21 @@ export function Bubble({ children, style, tail = 'left', tone }) {
 const EMPTY_MOOD = { '🎉': 'proud', '📚': 'sleepingChair', '📖': 'think', '🎧': 'listen', '🗣️': 'speak', '🗺️': 'encouraging', '📕': 'encouraging', '🤝': 'wave', '🦆': 'happy' };
 // Estado vazio convida (PDF de identidade): pato de 128dp fora de cartão, título em serifada 24, uma frase do porquê
 // e um botão rouge com a ação que resolve. Título nunca começa com "Nada" nem com "0".
-// fill: o vazio é a tela inteira → o bloco todo (pato, título, apoio, botão) fica centrado na vertical, com respiro
-// parecido em cima e embaixo. Número = altura já ocupada acima dele na tela (filtros, abas). Espaços de 16 entre as
+// fill: o vazio é a tela inteira → pato, texto e botão se espalham com o mesmo respiro entre eles (nenhum vão > 15%). Número = altura já ocupada acima dele na tela (filtros, abas). Espaços de 16 entre as
 // peças e 24 antes do botão (faixa 12–24).
-export function Empty({ emoji, mood, title, text, action, onAction, fill }) {
+// scene: cena do pato (200dp, 25% da tela) no lugar do pato solto, para a tela curta não virar um vão.
+export function Empty({ emoji, mood, scene, title, text, action, onAction, fill }) {
   const t = useTheme();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const used = insets.top + 56 + 20 + 40 + insets.bottom + (typeof fill === 'number' ? fill : 0);
   return (
-    <View style={[{ alignItems: 'center', paddingHorizontal: 8, gap: 16 }, fill ? { minHeight: Math.max(360, height - used), justifyContent: 'center' } : { paddingVertical: 32 }]}>
-      <Duck size={128} mood={mood || EMPTY_MOOD[emoji] || 'think'} />
+    <View style={[{ alignItems: 'center', gap: 16 }, fill ? { minHeight: Math.max(360, height - used), justifyContent: 'space-evenly' } : { paddingVertical: 32 }]}>
+      {scene ? <SceneIllustration name={scene} width={400} height={200} fit="contain" decorative style={{ width: '100%', marginTop: fill ? -12 : 0 }} /> : <Duck size={fill ? 144 : 128} mood={mood || EMPTY_MOOD[emoji] || 'think'} />}
+      <View style={{ alignItems: 'center', gap: 16 }}>
       <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: fs.xl, lineHeight: 30, color: t.text, textAlign: 'center' }}>{title}</Text>
       {text ? <T v="body" center color={t.text2} style={{ maxWidth: 300 }}>{text}</T> : null}
+      </View>
       {action ? <Button title={action} onPress={onAction} style={{ marginTop: 8, alignSelf: 'stretch', minHeight: 52 }} /> : null}
     </View>
   );

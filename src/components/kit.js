@@ -89,12 +89,12 @@ export function FrenchDiacriticBar({ onInsert, style }) {
   const [upper, setUpper] = useState(false);
   const key = (label, onPress, a11yLabel, active) => (
     <Pressable key={label} onPress={() => { fx.select(); onPress(); }} accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityState={active != null ? { selected: active } : undefined}
-      style={({ pressed }) => ({ minWidth: 40, height: 48, paddingHorizontal: space(1.5), borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? t.primarySoft : pressed ? t.surface3 : t.surface, borderWidth: 1, borderColor: active ? t.primary : t.border })}>
+      style={({ pressed }) => ({ minWidth: 44, height: 48, paddingHorizontal: space(1.5), borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? t.primarySoft : pressed ? t.surface3 : t.surface, borderWidth: 1, borderColor: active ? t.primary : t.border })}>
       <Text maxFontSizeMultiplier={1.4} style={{ fontFamily: fonts.bodyBold, fontSize: fs.read, color: active ? t.primary : t.text }}>{label}</Text>
     </Pressable>
   );
   return (
-    <View style={[{ backgroundColor: t.surface2, borderTopWidth: 1, borderTopColor: t.border, paddingVertical: space(2) }, style]}>
+    <View style={[{ backgroundColor: t.surface2, borderTopWidth: 1, borderTopColor: t.border, paddingVertical: space(1) }, style]}>
       <ScrollView horizontal keyboardShouldPersistTaps="always" showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space(3), gap: space(2) }}>
         {key('Aa', () => setUpper(!upper), upper ? 'Acentos em maiúscula, ligado' : 'Acentos em maiúscula, desligado', upper)}
         {DIACRITICS.map((c) => {
@@ -112,7 +112,7 @@ export function FrenchDiacriticBar({ onInsert, style }) {
 // ─── PillProgressBar ──────────────────────────────────────
 // Trilho em pílula de 8. Anima por transform (nunca largura) em 360 ms; com redução de movimento, pula direto.
 // Opcional: texto à direita ("3/5") para o progresso não depender só da barra.
-export function PillProgressBar({ value = 0, color, track, height = 8, label, accessibilityLabel, style }) {
+export function PillProgressBar({ value = 0, color, track, height = 8, label, labelColor, accessibilityLabel, style }) {
   const t = useTheme();
   const v = Math.max(0, Math.min(1, value || 0));
   const a = useRef(new Animated.Value(v)).current;
@@ -127,7 +127,7 @@ export function PillProgressBar({ value = 0, color, track, height = 8, label, ac
         style={{ flex: 1, height, borderRadius: radius.full, backgroundColor: track || t.surface3, overflow: 'hidden' }}>
         <Animated.View style={{ height, width: '100%', borderRadius: radius.full, backgroundColor: color || t.primary, opacity: W ? 1 : 0, transform: [{ translateX: a.interpolate({ inputRange: [0, 1], outputRange: [-W, 0] }) }] }} />
       </View>
-      {label ? <Text style={[type.label, tnum, { color: t.text2 }]}>{label}</Text> : null}
+      {label ? <Text style={[type.label, tnum, { color: labelColor || t.text2 }]}>{label}</Text> : null}
     </View>
   );
 }
@@ -163,7 +163,7 @@ export function HeroLessonCard({ unit, title, meta, progress = 0, progressLabel,
       ) : null}
       {segments && String(progressLabel || '').length > 8 ? <Text style={[type.small, { color: t.heroText2, marginTop: -space(2) }]}>{progressLabel}</Text> : null}
       {segments ? null : (
-        <PillProgressBar value={progress} label={progressLabel} track={t.heroTrack} accessibilityLabel={`Progresso da unidade${progressLabel ? `: ${progressLabel}` : ''}`} />
+        <PillProgressBar value={progress} label={progressLabel} labelColor={t.heroText2} track={t.heroTrack} accessibilityLabel={`Progresso da unidade${progressLabel ? `: ${progressLabel}` : ''}`} />
       )}
       <TactileActionButton title={cta} icon="play" onPress={onPress} accessibilityHint={title} />
     </View>
@@ -201,10 +201,14 @@ export function DailyGoalRingCard({ xp = 0, goal = 20, streak = 0, streakToday =
       <Text style={[type.cardTitle, { color: t.text }]}>{hit ? 'Meta do dia batida' : 'Meta do dia'}</Text>
       <Text style={[type.small, tnum, { color: t.text2 }]}>{zero ? 'Uma rodada de 5 minutos já conta' : `${xp} de ${goal} XP${!hit && minutes ? ` · ~${Math.max(1, Math.round(minutes * (1 - v)))} min` : ''}`}</Text>
       {pace ? (
-        <Text style={[type.caption, { color: t.text3 }]}>
-          Seu ritmo: {pace}{onAdjust ? ' · ' : ''}
-          {onAdjust ? <Text onPress={onAdjust} accessibilityRole="link" style={{ color: t.link, fontFamily: fonts.bodyBold }}>Ajustar</Text> : null}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: space(1) }}>
+          <Text style={[type.caption, { color: t.text3 }]}>Seu ritmo: {pace}</Text>
+          {onAdjust ? (
+            <Pressable onPress={onAdjust} accessibilityRole="link" accessibilityLabel="Ajustar o ritmo" style={{ minHeight: 44, minWidth: 56, justifyContent: 'center' }}>
+              <Text style={[type.caption, { color: t.link, fontFamily: fonts.bodyBold }]}>Ajustar</Text>
+            </Pressable>
+          ) : null}
+        </View>
       ) : null}
     </View>
   );
@@ -238,10 +242,11 @@ export function IllustrationListRow({ art, title, subtitle, status = 'go', badge
   return (
     // Bloqueada continua tocável: o toque explica o motivo do cadeado (5.5), quem chama decide o texto.
     <Pressable disabled={!onPress} onPress={(e) => { fx.tap(); onPress && onPress(e); }} accessibilityRole="button" accessibilityLabel={[title, subtitle, right[2], badge ? `${badge} pendentes` : null].filter(Boolean).join(', ')} accessibilityState={{ disabled: status === 'locked' }}
-      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space(4), minHeight: 72, paddingVertical: space(2), paddingHorizontal: space(1), borderRadius: radius.md, backgroundColor: pressed ? t.pressed : 'transparent', opacity: status === 'locked' ? 0.6 : 1 }, style]}>
-      {!large ? <View style={{ width: 56, height: 56, borderRadius: radius.md, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{art}</View> : null}
+      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space(4), minHeight: 72, paddingVertical: space(2), paddingHorizontal: space(1), borderRadius: radius.md, backgroundColor: pressed ? t.pressed : 'transparent' }, style]}>
+      {!large ? <View style={{ width: 56, height: 56, borderRadius: radius.md, backgroundColor: t.surface2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}><View style={{ opacity: status === 'locked' ? 0.45 : 1 }}>{art}</View></View> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={[type.title, { fontSize: fs.fr, color: t.text }]}>{title}</Text>
+        {/* Bloqueada apaga o desenho, nunca o texto: opacidade em texto derruba o contraste. */}
+        <Text style={[type.title, { fontSize: fs.fr, color: status === 'locked' ? t.text2 : t.text }]}>{title}</Text>
         {subtitle ? <Text style={[type.small, { color: t.text2 }]}>{subtitle}</Text> : null}
       </View>
       {badge ? (
@@ -251,6 +256,26 @@ export function IllustrationListRow({ art, title, subtitle, status = 'go', badge
         </View>
       ) : null}
       <Icon name={right[0]} size={20} color={right[1]} stroke={2.4} />
+    </Pressable>
+  );
+}
+
+// ─── ArtRow ───────────────────────────────────────────────
+// Linha de lista de conteúdo (vocabulário, gramática, música, conversa, verbo, lição): desenho no traço do pato em 44,
+// título 16 em tinta, apoio 14 um tom abaixo e, só quando há progresso de verdade, barra fina. Altura 60–72.
+export function ArtRow({ art, title, titleFr, subtitle, right = 'chevron', progress, locked, onPress, accessibilityLabel, expanded, divider, style }) {
+  const t = useTheme();
+  const large = useLargeText();
+  return (
+    <Pressable onPress={(e) => { fx.tap(); onPress && onPress(e); }} accessibilityRole="button" accessibilityLabel={accessibilityLabel || [title, subtitle, locked ? 'bloqueada' : null].filter(Boolean).join(', ')} accessibilityState={expanded != null ? { expanded } : { disabled: !!locked }}
+      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space(3), minHeight: 64, paddingVertical: space(2), borderTopWidth: divider ? 1 : 0, borderTopColor: t.border, backgroundColor: pressed ? t.pressed : 'transparent' }, style]}>
+      {!large ? <View style={{ opacity: locked ? 0.5 : 1 }}>{art}</View> : null}
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text accessibilityLanguage={titleFr ? 'fr-FR' : undefined} style={[titleFr ? { fontFamily: fonts.displayItalic, fontSize: fs.fr, lineHeight: 22 } : { ...type.title, lineHeight: 20 }, { color: locked ? t.text3 : t.text }]}>{title}</Text>
+        {subtitle ? <Text style={[type.small, tnum, { lineHeight: 18, color: locked ? t.text3 : t.text2 }]}>{subtitle}</Text> : null}
+        {progress > 0 ? <PillProgressBar value={progress} height={4} style={{ marginTop: 6 }} /> : null}
+      </View>
+      {locked ? <Icon name="lock" size={16} color={t.text3} /> : typeof right === 'string' ? <Icon name={right} size={18} color={t.text3} /> : right}
     </Pressable>
   );
 }
@@ -455,13 +480,13 @@ export function ChipScroll({ children, gap = 8, pad = 0, bleed = 0, fade, style 
     const total = pad * 2 + ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1);
     fits = total <= W;
     if (!fits) {
-      // procura o chip k que fica na borda com 40–75% à mostra (25–60% cortado); o espaço entre chips fica entre 6 e 24
+      // procura o chip k que fica na borda com 40–75% à mostra (25–60% cortado) e pelo menos 24dp; o espaço entre chips fica entre 6 e 24
       let best = null;
       for (let k = 1; k < ws.length; k++) {
         const base = W - pad - ws.slice(0, k).reduce((a, b) => a + b, 0);
         const gk = Math.min(24, Math.max(6, (base - 0.55 * ws[k]) / k));
         const v = (base - k * gk) / ws[k];
-        const score = (v >= 0.4 && v <= 0.75 ? 0 : 10) + Math.abs(v - 0.55) + Math.abs(gk - gap) / 100;
+        const score = (v >= 0.4 && v <= 0.75 && v * ws[k] >= 24 ? 0 : 10) + Math.abs(v - 0.55) + Math.abs(gk - gap) / 100;
         if (!best || score < best.score) best = { g: gk, score };
       }
       best = best && best.g;

@@ -3,27 +3,20 @@
 // Regras (DESIGN.md, "Organização"):
 // - Coleção visual (histórias, aventuras, notícias, músicas) = PRATELEIRA: título + "Ver tudo", cartões que
 //   rolam para o lado. "Ver tudo" abre a coleção inteira em grade, numa tela cheia (não numa gaveta).
-// - Cartão-capa: desenho do assunto sobre a cor do tema, título em até 2 linhas, uma linha de contexto.
+// - Cartão-capa: cena do pato no tema do assunto, título em até 2 linhas, uma linha de contexto.
 //   Feito = selo de check no canto; bloqueado = desenho apagado + cadeado e o motivo na linha de contexto.
-// - Um tamanho de cartão só (112, quadrado): na prateleira e na grade de 3 colunas. Nada de cartões de alturas
+// - Um tamanho de cartão só (140 × 105): na prateleira e na grade de 2 colunas. Nada de cartões de alturas
 //   diferentes lado a lado.
 import React from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { useTheme, fonts, radius, tnum, solidFor } from '../../theme';
 import Icon from '../Icon';
 import { THEMES } from './motifs';
-import { MotifIcon } from './illustration';
+import { SceneIllustration } from './illustration';
 import { toast } from '../../services/dialog';
 
-// O desenho sozinho (sem fundo). size em px; tema decide a cor de acento.
-// Le Canard 3.0 (Onda 2): a capa usa o desenho no traço do pato (MotifIcon), sobre o prato claro do tema.
-export function Art({ motif, theme = 'cidade', size = 88, dim }) {
-  return (
-    <View style={{ opacity: dim ? 0.4 : 1 }} accessible={false} importantForAccessibility="no-hide-descendants">
-      <MotifIcon name={motif} size={size} plate={false} />
-    </View>
-  );
-}
+// Cena do pato por assunto: 3 composições por tema, escolhidas pelo título (a mesma história tem sempre a mesma capa).
+const sceneFor = (theme, title) => `${THEMES[theme] ? theme : 'cidade'}-${([...String(title)].reduce((n, c) => n + c.charCodeAt(0), 0) % 3) + 1}`;
 
 // Fundo da capa: o tom claro do tema nos dois modos; no escuro, escurecido 18% (o contorno marrom segue ≥ 8:1).
 export function themeBg(t, theme) {
@@ -31,8 +24,8 @@ export function themeBg(t, theme) {
 }
 
 // Cartão-capa. width: número (prateleira) ou undefined (grade: ocupa a coluna).
-// Capa de 112 (104–120) com lombada colorida pelo tema (6dp), como livro na prateleira.
-export function CoverCard({ title, sub, motif, theme, done, locked, onPress, width = 112, label }) {
+// Capa de 140 × 105 com a cena do pato no tema; o próximo cartão aparece mais de 24dp na borda.
+export function CoverCard({ title, sub, motif, theme, done, locked, onPress, width = 140, label }) {
   const t = useTheme();
   return (
     <Pressable
@@ -43,8 +36,9 @@ export function CoverCard({ title, sub, motif, theme, done, locked, onPress, wid
       {/* 5.8/6.2: no escuro a capa vira "versão noturna" — fundo de superfície com moldura, sem o pastel
           claro que gritava em grade. No claro mantém o tom do tema. 4:3, raio 16, título fora da imagem. */}
       <View style={{ aspectRatio: 4 / 3, borderRadius: radius.lg, backgroundColor: t.mode === 'dark' ? t.surface2 : themeBg(t, theme), borderWidth: t.mode === 'dark' ? 1 : 0, borderColor: t.hairline, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-        <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 6, backgroundColor: (THEMES[theme] || THEMES.cidade).light.acc, opacity: locked ? 0.4 : 1 }} />
-        <Art motif={motif} theme={theme} size={56} dim={locked} />
+        <View style={{ opacity: locked ? 0.5 : 1 }}>
+          <SceneIllustration name={sceneFor(theme, title)} width={(width || 152) + 20} height={((width || 152) * 3) / 4} rounded={false} decorative />
+        </View>
         {done || locked ? (
           <View style={{ position: 'absolute', top: 6, right: 6, width: 20, height: 20, borderRadius: 10, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={locked ? 'lock' : 'check'} size={11} color={locked ? t.text3 : t.successText} stroke={2.8} />
@@ -52,7 +46,7 @@ export function CoverCard({ title, sub, motif, theme, done, locked, onPress, wid
         ) : null}
       </View>
       <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displaySemi, fontSize: 16, lineHeight: 20, color: locked ? t.text2 : t.text, marginTop: 6 }}>{title}</Text>
-      {sub ? <Text style={[{ fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: t.text2 }, tnum]}>{sub}</Text> : null}
+      {sub ? <Text style={[{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: t.text2 }, tnum]}>{sub}</Text> : null}
     </Pressable>
   );
 }
@@ -63,36 +57,19 @@ export function Shelf({ title, count, onSeeAll, children, style, bleed = 20 }) {
   const t = useTheme();
   return (
     <View style={style}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', marginBottom: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, marginBottom: 4 }}>
         <Text accessibilityRole="header" style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 21, color: t.text }}>{title}</Text>
         {onSeeAll ? (
-          <Pressable onPress={onSeeAll} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Ver tudo: ${title}${count ? `, ${count}` : ''}`} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 2, opacity: pressed ? 0.5 : 1 })}>
+          <Pressable onPress={onSeeAll} accessibilityRole="button" accessibilityLabel={`Ver tudo: ${title}${count ? `, ${count}` : ''}`} style={({ pressed }) => ({ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 2, opacity: pressed ? 0.5 : 1 })}>
             <Text style={[{ fontFamily: fonts.bodySemi, fontSize: 14, color: t.link }, tnum]}>Ver tudo{count ? ` (${count})` : ''}</Text>
             <Icon name="chevron" size={14} color={t.link} />
           </Pressable>
         ) : null}
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={124} snapToAlignment="start"
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={152} snapToAlignment="start"
         style={{ marginHorizontal: -bleed }} contentContainerStyle={{ paddingHorizontal: bleed, gap: 12 }}>
         {children}
       </ScrollView>
-    </View>
-  );
-}
-
-// Grade de 3 colunas para "Ver tudo": o mesmo tamanho de cartão da prateleira (cartões da mesma altura em cada linha).
-export function CoverGrid({ children }) {
-  const items = React.Children.toArray(children).filter(Boolean);
-  const rows = [];
-  for (let i = 0; i < items.length; i += 3) rows.push(items.slice(i, i + 3));
-  return (
-    <View style={{ gap: 18 }}>
-      {rows.map((r, i) => (
-        <View key={i} style={{ flexDirection: 'row', gap: 12 }}>
-          {r}
-          {Array.from({ length: 3 - r.length }, (_, k) => <View key={k} style={{ flex: 1 }} />)}
-        </View>
-      ))}
     </View>
   );
 }

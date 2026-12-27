@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,9 +14,10 @@ import Icon from '../../components/Icon';
 import { TactileActionButton } from '../../components/kit';
 import { MilestoneCard, SundayCard } from '../../components/Home';
 import { WeeklySummaryCard, WeeklyPlanCard } from '../../components/Weekly';
-import Duck, { DuckAvatar, autoMood } from '../../components/Duck';
-import { levelInfo, ACHIEVEMENTS, LEAGUES, goalXP, weeklyChallenge } from '../../store/logic';
-import { lastNDays } from '../../store/dates';
+import { DuckAvatar } from '../../components/Duck';
+import { DeskHost, Seals, StampCard, WeekStrip } from '../../components/ProfileDesk';
+import { MotifIcon } from '../../components/art/illustration';
+import { levelInfo, ACHIEVEMENTS, LEAGUES, weeklyChallenge } from '../../store/logic';
 import { UNITS } from '../../content';
 import { pl } from '../../services/plural';
 
@@ -26,74 +27,55 @@ export default function Profile() {
   const insets = useSafeAreaInsets();
   const lvl = levelInfo(state.xp);
   const cefr = UNITS[Math.min(UNITS.length, state.unlockedUnit) - 1]?.level || 'A1';
-  const days84 = useMemo(() => lastNDays(84), [state.history]);
-  const active84 = days84.filter((d) => (state.history[d] || 0) > 0).length;
   const [photoOpen, setPhotoOpen] = useState(false);
-  const goal = goalXP(state.profile.dailyMinutes);
   const recent = Object.entries(state.achievements).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([id]) => ACHIEVEMENTS.find((a) => a.id === id)).filter(Boolean);
   // Metadado nunca trunca (6.5): data curta "dez/2026".
   const joined = state.profile.joinedAt ? (() => { const d = new Date(state.profile.joinedAt); return `${d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}/${d.getFullYear()}`; })() : '';
   const [explain, setExplain] = useState(null);
   const fresh = !state.xp && !Object.values(state.lessons).some((l) => l.done);
-  const totalLessons = UNITS.reduce((s, u) => s + u.lessons.length, 0);
   const doneLessons = Object.values(state.lessons).filter((l) => l.done).length;
 
-  const inkAt = (o) => `rgba(${t.inkRgb},${o})`;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ paddingBottom: 50 }}>
-      {/* CABEÇALHO: sem faixa colorida, a foto e o nome bastam */}
-      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 20 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-          <Pressable onPress={() => router.push('/settings')} hitSlop={6} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', marginRight: -12 }} accessibilityRole="button" accessibilityLabel="Configurações">
-            <Icon name="gear" size={22} color={t.text2} />
-          </Pressable>
-        </View>
-        {/* Topo como passe do café: selo do pato de óculos (40dp), nome em Fraunces itálico 40, título do nível e
-            barra âmbar até o próximo. */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Pressable onPress={() => setPhotoOpen(true)} accessibilityRole="button" accessibilityLabel="Trocar foto">
-            <DuckAvatar size={40} photo={avatarOf(state)} mood={autoMood('happy', state)} />
-          </Pressable>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text accessibilityRole="header" style={{ fontFamily: fonts.displayItalic, fontSize: fs.big, lineHeight: 46, letterSpacing: -0.6, color: t.text }}>{state.profile.name || 'Aluno'}</Text>
-            <Text style={[{ fontFamily: fonts.body, fontSize: fs.meta, color: t.text3 }, tnum]}>{cefr} · {lvl.name} · Liga {LEAGUES[state.league.tier].name}{joined ? ` · desde ${joined}` : ''}</Text>
+      {/* A MESA DO ALUNO: o pato recebe pelo nome; nível, liga e data são selos, não metadado espremido. */}
+      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 20, gap: 14 }}>
+        <DeskHost name={state.profile.name || 'mon ami'} right={(
+          <View style={{ marginRight: -12 }}>
+            <Pressable onPress={() => router.push('/settings')} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="button" accessibilityLabel="Configurações">
+              <Icon name="gear" size={22} color={t.text2} />
+            </Pressable>
+            {avatarOf(state) ? (
+              <Pressable onPress={() => setPhotoOpen(true)} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="button" accessibilityLabel="Trocar foto">
+                <DuckAvatar size={40} photo={avatarOf(state)} />
+              </Pressable>
+            ) : null}
           </View>
-        </View>
-        <ProgressBar value={lvl.progress} height={8} color={t.xp} style={{ marginTop: 14 }} />
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
-          <Text style={[{ fontFamily: fonts.body, fontSize: fs.xs, color: t.text3 }, tnum]}>{lvl.next ? `${lvl.toNext} XP para ${lvl.next.name}` : 'Nível máximo'}</Text>
-          {state.xp ? <Text style={[{ fontFamily: fonts.bodySemi, fontSize: fs.xs, color: t.xpText }, tnum]}>{state.xp.toLocaleString('pt-BR')} XP</Text> : null}
-        </View>
+        )} />
+        <Seals items={[`${cefr} · ${lvl.name}`, `Liga ${LEAGUES[state.league.tier].name}`, joined ? `Desde ${joined}` : null].filter(Boolean)} />
+        {fresh ? null : (
+          <View style={{ gap: 6 }}>
+            <ProgressBar value={lvl.progress} height={8} color={t.xp} />
+            <Text style={[{ fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.text2 }, tnum]}>{lvl.next ? `Faltam ${lvl.toNext.toLocaleString('pt-BR')} XP para ${lvl.next.name}` : 'Nível máximo'}</Text>
+          </View>
+        )}
       </View>
 
       <View style={{ paddingHorizontal: 20 }}>
         {fresh ? (
           // 6.5: perfil zerado não é relatório de zeros — mascote, convite e uma ação. Números aparecem depois da 1ª lição.
           // Vazio convida: pato fora de cartão (128dp), título serifado, um porquê e o botão rouge.
-          <View style={{ marginTop: 24, alignItems: 'center', gap: 12, paddingHorizontal: 8 }}>
-            <Duck mood="host" size={128} />
-            <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: fs.xl, lineHeight: 30, color: t.text, textAlign: 'center' }}>Sua primeira lição te espera</Text>
-            <T v="small" center>Seus dias seguidos, palavras e conquistas aparecem aqui assim que você terminar a primeira lição.</T>
-            <Button title="Começar a primeira lição" onPress={() => router.push('/(tabs)')} style={{ alignSelf: 'stretch' }} />
+          <View style={{ marginTop: 24, gap: 12 }}>
+            <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: fs.xl, lineHeight: 30, color: t.text }}>Sua primeira lição te espera</Text>
+            <T v="body" color={t.text2}>Os carimbos de dias, XP e lições entram nesta mesa quando você terminar.</T>
+            <TactileActionButton title="Começar a primeira lição" icon="play" onPress={() => router.push('/(tabs)')} style={{ marginTop: 4 }} />
           </View>
         ) : (
         <>
-        {/* Régua de conquistas: ofensiva e XP em destaque âmbar (32), lições e palavras em tinta. Zero sai da régua
-            até existir. O toque explica cada número. */}
-        <View style={{ marginTop: 20, flexDirection: 'row', paddingVertical: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.border }}>
-          {[
-            ['streak', state.streak.count, state.streak.count === 1 ? 'dia seguido' : 'dias seguidos', true],
-            ['xp', state.xp, 'XP', true],
-            ['lessons', doneLessons, `de ${pl(totalLessons, 'lição', 'lições')}`],
-            ['words', Object.keys(state.words).length, 'palavras'],
-          ].filter(([, v]) => v > 0).map(([id, v, l, hot], i) => (
-            <Pressable key={id} onPress={() => setExplain(id)} accessibilityRole="button" accessibilityLabel={`${v} ${l}. Toque para entender`} style={{ flex: 1, alignItems: 'center', minHeight: 48, justifyContent: 'center', borderLeftWidth: i ? 1 : 0, borderLeftColor: t.border }}>
-              <Text adjustsFontSizeToFit style={[hot ? { fontFamily: fonts.display, fontSize: fs.xxl, lineHeight: 38, color: t.xpText } : { fontFamily: fonts.bodyBold, fontSize: fs.read, lineHeight: 24, color: t.text }, tnum]}>{Number(v).toLocaleString('pt-BR')}</Text>
-              <Text style={{ fontFamily: fonts.body, fontSize: fs.xs, color: t.text2, textAlign: 'center' }}>{l}</Text>
-            </Pressable>
-          ))}
-        </View>
-        <Text style={[{ fontFamily: fonts.body, fontSize: fs.xs, color: t.text2, marginTop: 6 }, tnum]}>Recorde de ofensiva: {pl(state.streak.best || 0, 'dia', 'dias')}</Text>
+        <StampCard style={{ marginTop: 16 }} onPress={setExplain} items={[
+          { id: 'streak', value: state.streak.count, label: state.streak.count === 1 ? 'dia\nseguido' : 'dias\nseguidos', color: t.xpText },
+          { id: 'xp', value: state.xp.toLocaleString('pt-BR'), label: 'XP', color: t.xpText },
+          { id: 'lessons', value: doneLessons, label: doneLessons === 1 ? 'lição' : 'lições', color: t.link },
+        ].filter((x) => x.value && x.value !== '0')} />
         </>
         )}
         <Sheet visible={!!explain} onClose={() => setExplain(null)} title={{ streak: 'Dias seguidos', xp: 'XP', euros: 'Euros', lessons: 'Lições', words: 'Palavras' }[explain] || ''}>
@@ -113,25 +95,10 @@ export default function Profile() {
         {/* A jornada mora no Perfil: o próximo marco, o plano e o resumo da semana (vieram da aba Aprender). */}
         {/* O ponto rouge do Perfil: a ação principal da tela (continuar a jornada), uma só. */}
         <TactileActionButton title="Continuar de onde parei" icon="play" onPress={() => router.push('/(tabs)')} style={{ marginTop: 20 }} />
+        <WeekStrip history={state.history} style={{ marginTop: 24 }} />
         <MilestoneCard style={{ marginTop: 24 }} />
         <SundayCard style={{ marginTop: 16 }} />
         <WeeklyPlanCard style={{ marginTop: 24 }} />
-
-        {/* 5.10: fica a grade de 12 semanas (compacta, estilo contribuições); o calendário mensal saiu. */}
-        <T v="label" style={[{ marginTop: 24 }, tnum]}>{pl(active84, 'dia ativo', 'dias ativos')} nas últimas 12 semanas</T>
-        <View style={{ flexDirection: 'row', gap: 3, marginTop: 8 }}>
-          {Array.from({ length: 12 }).map((_, w) => (
-            <View key={w} style={{ flex: 1, gap: 3 }}>
-              {days84.slice(w * 7, w * 7 + 7).map((d) => {
-                const xp = state.history[d] || 0;
-                const lv = xp <= 0 ? 0 : xp < goal / 2 ? 1 : xp < goal ? 2 : xp < goal * 2 ? 3 : 4;
-                const bg = [t.surface2, inkAt(0.2), inkAt(0.4), inkAt(0.65), inkAt(0.9)][lv];
-                return <View key={d} style={{ aspectRatio: 1, borderRadius: 2, backgroundColor: bg }} />;
-              })}
-            </View>
-          ))}
-        </View>
-        <T v="caption" style={{ marginTop: 8 }}>Mais escuro = mais XP no dia · cada quadrado é um dia</T>
         </>
         ) : null}
 
@@ -139,7 +106,7 @@ export default function Profile() {
         <Section title="Clube" />
         <Pressable onPress={() => router.push('/(tabs)/liga')} accessibilityRole="button" accessibilityLabel={`Clube: Liga ${LEAGUES[state.league.tier].name}, ${state.week?.xp || 0} XP nesta semana. Abrir`}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
-          <Icon name="trophy" size={24} color={t.primary} />
+          <MotifIcon name="medal" size={44} plate />
           <View style={{ flex: 1 }}>
             <T v="bodyBold">Liga {LEAGUES[state.league.tier].name}</T>
             <T v="small" color={t.text2}>{state.week?.xp ? `${state.week.xp} XP nesta semana · ranking, amigos e conquistas` : 'Ranking da semana, amigos e conquistas'}</T>
@@ -149,7 +116,7 @@ export default function Profile() {
 
         {/* SEMANA + MEDALHAS */}
         {state.week?.xp || state.week?.correct ? (
-          <WeeklySummaryCard week={state.week} title="Sua semana até agora" style={{ marginTop: 40 }} />
+          <WeeklySummaryCard week={state.week} title="Resumo da semana" style={{ marginTop: 40 }} />
         ) : null}
         {Object.keys(state.medals || {}).length ? (
           <View style={{ marginTop: 32 }}>
@@ -191,15 +158,15 @@ export default function Profile() {
           ))
         ) : (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-            <Duck head mood="think" size={40} />
-            <T v="small" style={{ flex: 1 }}>Complete sua primeira lição para ganhar a primeira conquista.</T>
+            <MotifIcon name="medal" size={44} plate />
+            <T v="body" color={t.text2} style={{ flex: 1 }}>A primeira medalha sai com a sua primeira lição.</T>
           </View>
         )}
 
         {/* MENU */}
         <View style={{ marginTop: 40, borderTopWidth: 1, borderTopColor: t.border, marginHorizontal: -16 }}>
-          <Row icon="shop" title="Loja do Canard" subtitle={`Você tem ${state.coins} euros`} onPress={() => router.push('/shop')} />
-          <Row icon="gear" title="Configurações" subtitle="Conta, meta, lembretes, aparência" onPress={() => router.push('/settings')} last />
+          <Row art={<MotifIcon name="bag" size={28} plate={false} />} title="Loja do Canard" subtitle={`Você tem ${state.coins} euros`} onPress={() => router.push('/shop')} />
+          <Row art={<MotifIcon name="key" size={28} plate={false} />} title="Configurações" subtitle="Conta, meta, lembretes, aparência" onPress={() => router.push('/settings')} last />
         </View>
       </View>
       <PhotoSheet visible={photoOpen} onClose={() => setPhotoOpen(false)} />

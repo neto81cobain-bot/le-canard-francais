@@ -44,7 +44,7 @@ export default function Travel() {
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text }}>{fr}</Text>
                 <T v="small">{pt}</T>
               </View>
-              <Pressable onPress={() => setShow({ fr, pt })} hitSlop={8} accessibilityRole="button" accessibilityLabel="Mostrar em letra grande"><Icon name="search" size={22} color={t.text2} /></Pressable>
+              <Pressable onPress={() => setShow({ fr, pt })} hitSlop={11} accessibilityRole="button" accessibilityLabel="Mostrar em letra grande"><Icon name="search" size={22} color={t.text2} /></Pressable>
               <Pressable onPress={() => actions.toggleSaved({ fr, pt })} hitSlop={12} accessibilityRole="button" accessibilityLabel={saved ? 'Remover dos salvos' : 'Salvar frase'}>
                 <Icon name="bookmark" size={20} color={t.text} fill={saved ? t.text : 'none'} />
               </Pressable>

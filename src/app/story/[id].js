@@ -200,8 +200,8 @@ export default function StoryScreen() {
             <Text style={[type.label, { color: t.link }]}>{showAll ? 'Esconder todas as traduções' : 'Mostrar todas as traduções'}</Text>
           </Pressable>
         ) : null}
-        {/* 5.8: "Repita comigo" em destaque (laranja = destaque/gravação), as outras duas ações secundárias. */}
-        <Button title="Repita comigo (shadowing)" icon="mic" variant="accent" style={{ marginBottom: 12 }} onPress={() => { playToken.current++; stopSpeaking(); setPlaying(-1); setPhase('shadow'); }} />
+        {/* "Repita comigo" em contorno: o único rouge cheio da tela é "Responder perguntas". */}
+        <Button title="Repita comigo (shadowing)" icon="mic" variant="outline" style={{ marginBottom: 12 }} onPress={() => { playToken.current++; stopSpeaking(); setPlaying(-1); setPhase('shadow'); }} />
         <T v="caption" style={{ marginBottom: 10 }}>{immersion ? 'Imersão: só francês. Toque numa palavra para ouvir e ver o significado.' : 'Toque numa palavra para ouvir, ver o significado e salvar em Minhas palavras. Pontilhado = palavra nova.'}</T>
 
         <View style={{ gap: 4 }}>

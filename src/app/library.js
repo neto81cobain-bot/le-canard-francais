@@ -59,10 +59,10 @@ export default function Library({ asTab }) {
       </View>
       {/* Abas em texto com sublinhado (padrão da plataforma) */}
       {/* Abas com sublinhado menta e contagem (5.8); rolam se a fonte estiver grande. */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" style={{ flexGrow: 0, borderBottomWidth: 1, borderBottomColor: t.border }} contentContainerStyle={{ gap: 20 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" style={{ flexGrow: 0, borderBottomWidth: 1, borderBottomColor: t.border }} contentContainerStyle={{ gap: 16 }}>
         {TABS.map(([id, l]) => (
           <Tap key={id} onPress={() => setTab(id)} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} style={{ minHeight: 44, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: tab === id ? t.accent : 'transparent', marginBottom: -1 }}>
-            <Text style={{ fontFamily: tab === id ? fonts.bodyBold : fonts.bodySemi, fontSize: fs.btn, color: tab === id ? t.text : t.text3 }}>{l} <Text style={[{ color: t.xpText, fontFamily: fonts.bodyBold }, tnum]}>{counts[id]}</Text></Text>
+            <Text maxFontSizeMultiplier={1.15} style={{ fontFamily: tab === id ? fonts.bodyBold : fonts.bodySemi, fontSize: fs.btn, color: tab === id ? t.text : t.text3 }}>{l} <Text style={[{ color: t.xpText, fontFamily: fonts.bodyBold }, tnum]}>{counts[id]}</Text></Text>
           </Tap>
         ))}
       </ScrollView>
@@ -85,7 +85,7 @@ export default function Library({ asTab }) {
         <ChipScroll style={{ marginTop: 20 }} bleed={20} pad={20}>
           {['all', ...levels].map((l) => (
             <Pressable key={l} onPress={() => setLevel(l)} accessibilityRole="button" accessibilityState={{ selected: level === l }} accessibilityLabel={l === 'all' ? 'Todos os níveis' : `Nível ${l}`}
-              style={{ minHeight: 40, minWidth: 48, paddingHorizontal: space(4), borderRadius: radius.full, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: level === l ? t.accent : 'transparent', borderWidth: 1, borderColor: level === l ? t.accent : t.borderStrong }}>
+              style={{ minHeight: 44, minWidth: 48, paddingHorizontal: space(4), borderRadius: radius.full, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: level === l ? t.accent : 'transparent', borderWidth: 1, borderColor: level === l ? t.accent : t.borderStrong }}>
               {level === l ? <Icon name="check" size={14} color={t.onAccent} stroke={2.6} /> : null}
               <Text style={[type.label, { color: level === l ? t.onAccent : t.text }]}>{l === 'all' ? 'Todos' : l}</Text>
             </Pressable>
@@ -100,7 +100,7 @@ export default function Library({ asTab }) {
       ) : null}
       {shelves.map((sh) => (
         <Shelf key={sh.id} title={sh.title} count={sh.items.length} onSeeAll={sh.items.length > 4 ? () => seeAll(sh.id) : null} style={{ marginTop: 28 }}>
-          {sh.items.slice(0, 10).map((it) => <ItemCard key={it.id} it={it} />)}
+          {sh.items.slice(0, 6).map((it) => <ItemCard key={it.id} it={it} />)}
         </Shelf>
       ))}
       {tab === 'music' ? <T v="caption" center style={{ marginTop: 20 }}>As letras não ficam no app. Ouça e leia no serviço de música de sua preferência.</T> : null}

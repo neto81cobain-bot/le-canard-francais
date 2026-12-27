@@ -60,7 +60,7 @@ export const STORIES_7 = [
     words: ["supprimer|suprimir / acabar com", "être pour / contre|ser a favor / contra", "réviser|revisar", "le compromis|o meio-termo"],
     q: ["Quantas horas o aluno já estuda por dia?|Sete|Cinco;Três;Oito", "Qual é a proposta final?|Um pouco de lição|Nenhuma lição;Mais lição;Lição só no fim de semana"],
     tf: ["A mãe quer acabar com a lição.|F|Ela não concorda.", "O professor propõe um meio-termo.|V|“Le bon compromis.”"] },
-  { id: "s133", unit: 13, level: "B2", emoji: "⏳", title: "Si je pouvais voyager dans le temps", pt: "Se eu pudesse viajar no tempo",
+  { id: "s133", unit: 13, level: "B2", emoji: "⏳", title: "Voyager dans le temps", pt: "Se eu pudesse viajar no tempo",
     lines: ["Si je pouvais voyager dans le temps, j'irais à Paris en 1889.|Se eu pudesse viajar no tempo, iria a Paris em 1889.", "J'assisterais à l'inauguration de la tour Eiffel.|Eu assistiria à inauguração da Torre Eiffel.", "Je discuterais avec des passants qui la trouveraient horrible !|Eu conversaria com passantes que a achariam horrível!", "Ensuite, je reviendrais au présent pour comparer.|Depois, eu voltaria ao presente para comparar.", "Ce serait fascinant de voir comment les opinions changent.|Seria fascinante ver como as opiniões mudam."],
     words: ["assister à|assistir a / presenciar", "le passant|o passante", "comparer|comparar", "fascinant|fascinante"],
     q: ["A que ano ele iria?|1889|1789;1900;1989", "O que os passantes achariam da torre?|Horrível|Linda;Pequena;Inútil"],

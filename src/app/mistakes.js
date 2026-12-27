@@ -7,6 +7,7 @@ import { useTheme, radius, elevation } from '../theme';
 import { T, Screen, Button, Empty } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck from '../components/Duck';
+import { SceneIllustration } from '../components/art/illustration';
 import { Alert } from '../services/dialog';
 import RuleStats from '../components/RuleStats';
 import { MISTAKE_GROUPS, mistakeGroupOf } from '../engine/exercises';
@@ -20,33 +21,34 @@ const ago = (ts) => {
 export default function Mistakes() {
   const { state, actions } = useStore();
   const t = useTheme();
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState(undefined);
   const groups = useMemo(() => MISTAKE_GROUPS.map((g) => ({ ...g, items: state.mistakes.filter((m) => mistakeGroupOf(m) === g.id) })).filter((g) => g.items.length), [state.mistakes]);
   const train = (group) => router.push({ pathname: '/practice/[mode]', params: group ? { mode: 'mistakes', group } : { mode: 'mistakes' } });
 
   if (!state.mistakes.length) {
     return (
       <Screen title="Meus erros">
-        <Empty emoji="🎉" title="Conta zerada de erros" text="O que escapar entra aqui, por tipo, para treinar depois." action="Fazer o treino de 5 min" onAction={() => router.replace({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} />
-        <RuleStats style={{ marginTop: 10 }} limit={3} />
+        <Empty fill scene="praticar" emoji="🎉" title="Conta zerada de erros" text="O que escapar entra aqui, por tipo, para treinar depois." action="Fazer o treino de 5 min" onAction={() => router.replace({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} />
       </Screen>
     );
   }
 
   return (
     <Screen title="Meus erros">
+      {groups.length < 3 ? <SceneIllustration name="praticar" width={400} height={200} fit="contain" decorative style={{ width: '100%', marginBottom: 12 }} /> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-        <Duck mood="comfort" size={78} />
+        {groups.length < 3 ? null : <Duck mood="comfort" size={80} />}
         <View style={{ flex: 1 }}>
           <T v="bodyBold">{pl(state.mistakes.length, 'erro guardado', 'erros guardados')}</T>
           <T v="small">Acertou no treino? O erro sai daqui sozinho.</T>
         </View>
       </View>
       <Button title="Treinar todos" icon="target" onPress={() => train(null)} />
-      <RuleStats style={{ marginTop: 14 }} limit={3} />
+      <RuleStats style={{ marginTop: 14 }} limit={3} hideEmpty />
       <View style={{ gap: 10, marginTop: 14 }}>
         {groups.map((g) => {
-          const isOpen = open === g.id;
+          // Com um ou dois tipos, o primeiro já vem aberto (a tela mostra os erros, não só títulos).
+          const isOpen = open === undefined ? groups.length < 3 && g === groups[0] : open === g.id;
           return (
             <View key={g.id} style={{ ...elevation(t, 1), backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, overflow: 'hidden' }}>
               {/* 5.6: categoria com contagem e barra de proporção (quanto do total é deste tipo). */}
@@ -73,7 +75,7 @@ export default function Mistakes() {
                     </View>
                   ))}
                   {g.items.length > 15 ? <T v="caption">+ {g.items.length - 15} outros</T> : null}
-                  <Button title={`Treinar ${g.title.toLowerCase()}`} small onPress={() => train(g.id)} />
+                  <Button title={`Treinar ${g.title.toLowerCase()}`} variant="outline" small onPress={() => train(g.id)} />
                 </View>
               ) : null}
             </View>

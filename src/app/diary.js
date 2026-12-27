@@ -119,7 +119,7 @@ export default function Diary() {
         <T v="h3">{prompt.pt}</T>
         <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.md, color: t.text2 }}>{prompt.fr}</Text>
         {!res ? (
-          <Pressable onPress={() => reset(true)} hitSlop={8} style={{ marginTop: 4 }}>
+          <Pressable onPress={() => reset(true)} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
             <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.text, textDecorationLine: 'underline' }}>Outro tema</Text>
           </Pressable>
         ) : null}
@@ -148,7 +148,7 @@ export default function Diary() {
           ) : null}
           <Button title={busy ? 'Corrigindo…' : ai && !online ? 'Guardar e corrigir depois' : ai ? 'Corrigir meu texto' : 'Terminei, comparar'} icon="check" loading={busy} disabled={busy} style={{ marginTop: 14 }} onPress={submit} />
           <Pressable onPress={() => setShowModel((x) => !x)} style={{ alignSelf: 'center', marginTop: 12 }}>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.text2, textDecorationLine: 'underline' }}>{showModel ? 'Esconder exemplo' : 'Travou? Ver um exemplo'}</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.text2, textDecorationLine: 'underline', lineHeight: 44 }}>{showModel ? 'Esconder exemplo' : 'Travou? Ver um exemplo'}</Text>
           </Pressable>
           {showModel ? <ModelCard prompt={prompt} /> : null}
         </>

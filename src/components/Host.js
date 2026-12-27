@@ -28,16 +28,19 @@ export function hostLine(state, goalXP, now = new Date()) {
 
 // Balão de papel com cauda. tail="left" aponta para o pato ao lado; "bottom" aponta para o pato embaixo.
 // A fala cabe numa linha (máx. 8 palavras); com fonte grande ela reduz um pouco em vez de quebrar.
-export function SpeechBalloon({ parts, tail = 'left', style }) {
+// large: a fala é o título da tela (Perfil).
+export function SpeechBalloon({ parts, tail = 'left', large, style }) {
   const t = useTheme();
   const label = parts.map((p) => p.t).join('');
+  // Nome comprido desce um tamanho: quebra entre palavras, nunca no meio do nome.
+  const lg = Math.max(...label.split(/\s+/).map((w) => w.length)) > 10 ? fs.lg : fs.xl;
   return (
     <View accessible accessibilityRole="text" accessibilityLabel={label} style={[{ flexShrink: 1, justifyContent: 'center' }, style]}>
       <View style={[{ position: 'absolute', width: 14, height: 14, backgroundColor: t.surface, borderLeftWidth: 1, borderBottomWidth: 1, borderColor: t.hairline }, tail === 'top' ? { left: 72, top: -7, transform: [{ rotate: '135deg' }] } : tail === 'bottom' ? { left: 56, bottom: -6, transform: [{ rotate: '-45deg' }] } : { left: -6, top: '50%', marginTop: -7, transform: [{ rotate: '45deg' }] }]} />
       <View style={{ backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.hairline, paddingVertical: 12, paddingHorizontal: 14 }}>
-        <Text style={{ fontFamily: fonts.body, fontSize: fs.btn, lineHeight: 24, color: t.text }}>
+        <Text maxFontSizeMultiplier={large ? 1.1 : undefined} style={{ fontFamily: fonts.body, fontSize: fs.btn, lineHeight: 24, color: t.text }}>
           {parts.map((p, i) => (p.fr
-            ? <Text key={i} accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: fs.fr, color: t.text }}>{p.t}</Text>
+            ? <Text key={i} accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: large ? lg : fs.fr, lineHeight: large ? 30 : undefined, color: t.text }}>{p.t}</Text>
             : <Text key={i} style={tnum}>{p.t}</Text>))}
         </Text>
       </View>

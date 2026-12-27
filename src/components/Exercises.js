@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TextInput, Pressable, Animated } from 'react-native';
+import { View, Text, TextInput, Pressable, Animated, useWindowDimensions } from 'react-native';
 import { useTheme, fonts, radius, elevation, fs } from '../theme';
 import { T, Tap } from './ui';
 import Icon from './Icon';
@@ -340,6 +340,9 @@ export function MatchEx({ ex, onComplete }) {
   const [done, setDone] = useState([]);
   const [wrong, setWrong] = useState(null);
   const mistakes = useRef(0);
+  // As peças dividem a altura livre (72 a 112dp): sem vão grande embaixo da mesa.
+  const { height: winH } = useWindowDimensions();
+  const cellH = Math.min(112, Math.max(72, Math.floor((winH - 212) / ex.pairs.length) - 14));
 
   useEffect(() => {
     if (selL === null || selR === null) return;
@@ -371,7 +374,7 @@ export function MatchEx({ ex, onComplete }) {
         onPress={() => {
           if (side === 'L') { setSelL(item.id); speak(item.text); } else setSelR(item.id);
         }}
-        style={{ minHeight: 72, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.md, opacity: isDone ? 0.6 : 1, borderColor: isWrong ? t.error : isDone ? t.success : sel ? t.primary : t.border, borderWidth: sel || isWrong || isDone ? 2 : 1.5, backgroundColor: isWrong ? t.errorSoft : isDone ? t.successSoft : sel ? t.primarySoft : t.surface }}
+        style={{ minHeight: cellH, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.md, opacity: isDone ? 0.6 : 1, borderColor: isWrong ? t.error : isDone ? t.success : sel ? t.primary : t.border, borderWidth: sel || isWrong || isDone ? 2 : 1.5, backgroundColor: isWrong ? t.errorSoft : isDone ? t.successSoft : sel ? t.primarySoft : t.surface }}
       >
         <Text style={{ fontFamily: side === 'L' ? fonts.displayItalic : fonts.bodyBold, fontSize: fs.md, lineHeight: 22, color: t.text, textAlign: 'center' }}>{item.text}</Text>
       </Tap>
@@ -381,8 +384,8 @@ export function MatchEx({ ex, onComplete }) {
     <View>
       <T v="h3" style={{ marginBottom: 18 }}>Toque nos pares</T>
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        <View style={{ flex: 1, gap: 10 }}>{left.map((x) => cell(x, 'L'))}</View>
-        <View style={{ flex: 1, gap: 10 }}>{right.map((x) => cell(x, 'R'))}</View>
+        <View style={{ flex: 1, gap: 14 }}>{left.map((x) => cell(x, 'L'))}</View>
+        <View style={{ flex: 1, gap: 14 }}>{right.map((x) => cell(x, 'R'))}</View>
       </View>
     </View>
   );

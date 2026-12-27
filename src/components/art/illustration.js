@@ -170,12 +170,43 @@ const SCENES = {
   // Estado vazio: o pato descansando ao lado da mala fechada.
   vazio: { bg: 'rest', w: 240, h: 240, alt: 'Pato cochilando ao lado de uma mala', draw: () => duckStr({ x: -4, y: 40, s: 0.82, mood: 'resting' }) + OBJ.suitcase.draw(152, 166, 0.8) + `<path d="M176 60 H194 L176 80 H194 M200 40 H212 L200 54 H212" fill="none" stroke="#8A8478" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>` },
 };
+// Entrada de cada treino: a mesma cozinha (pato + objeto do traço + fundo), uma pose e um objeto por tipo.
+// Sem a sombrinha do ícone solto: na cena o chão já é o do fundo.
+const motifAt = (name, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${restyle(name).replace(/^<ellipse[^>]*\/>/, '')}</g>`;
+const TW = 320, TH = 304; // proporção do cartão-herói de entrada (38% da altura numa tela de 800)
+const trainScene = (bg, alt, duck, prop) => ({ bg, w: TW, h: TH, alt, draw: () => prop() + duckStr({ x: 62, y: 146, s: 0.52, ...duck }) });
+Object.assign(SCENES, {
+  'treino-listening': trainScene('studio', 'Pato de fone, ouvindo de olhos fechados', { mood: 'listening', accessory: 'headphones' }, () => motifAt('note', 196, 96, 1.1) + motifAt('note', 232, 58, 0.8) + motifAt('note', 178, 52, 0.6)),
+  'treino-writing': trainScene('classe', 'Pato escrevendo num caderno', { mood: 'teaching' }, () => OBJ.book.draw(200, 204, 0.95) + motifAt('pen', 206, 142, 1.1)),
+  'treino-speaking': trainScene('studio', 'Pato falando ao microfone', { x: 132, mood: 'speaking', flip: true }, () => OBJ.mic.draw(64, 168, 1.15) + motifAt('chat', 46, 86, 1)),
+  'treino-verbs': trainScene('classe', 'Pato professor na porta da escola', { mood: 'teaching', accessory: 'beret' }, () => motifAt('school', 178, 156, 1.85)),
+  'treino-marathon': trainScene('parque', 'Pato comemorando ao lado da bandeira', { mood: 'cheer' }, () => OBJ.flag.draw(212, 150, 1.3)),
+  'treino-test': trainScene('cafe', 'Pato carimbando a prova', { mood: 'stamping' }, () => OBJ.medal.draw(200, 176, 1.1)),
+  'treino-dictation': trainScene('home', 'Pato de fone com carta e lápis', { mood: 'listening', accessory: 'headphones' }, () => motifAt('letter', 184, 190, 1.4) + motifAt('pen', 206, 124, 1.1)),
+  'treino-pairs': trainScene('studio', 'Pato comparando dois sons', { mood: 'speaking' }, () => motifAt('chat', 184, 82, 1.4) + motifAt('note', 198, 190, 1.2)),
+  'treino-timed': trainScene('home', 'Pato torcendo ao lado do despertador', { mood: 'encouraging' }, () => motifAt('clock', 178, 168, 1.8)),
+  'treino-daily': trainScene('parque', 'Pato orgulhoso com um raio', { mood: 'proud' }, () => OBJ.bolt.draw(202, 158, 1.35)),
+  'treino-tcf': trainScene('classe', 'Pato pensando diante dos livros', { mood: 'thinking' }, () => motifAt('books', 180, 172, 1.7)),
+  'treino-song': trainScene('cafe', 'Pato de fone com violão', { mood: 'listening', accessory: 'headphones' }, () => motifAt('guitar', 180, 156, 1.85)),
+  'treino-weekly': trainScene('paris', 'Pato com a mala da semana', { mood: 'proud', accessory: 'beret' }, () => OBJ.suitcase.draw(196, 196, 1.05)),
+  'treino-unit': trainScene('home', 'Pato torcendo ao lado do alvo', { mood: 'encouraging' }, () => OBJ.target.draw(192, 172, 1.25)),
+  'treino-wordquiz': trainScene('cafe', 'Pato com a frase do dia', { mood: 'speaking' }, () => OBJ.cup.draw(192, 186, 1.05) + motifAt('chat', 186, 92, 1.2)),
+});
 export const SCENE_NAMES = Object.keys(SCENES);
 
 // Escuro: a cena vira noite em Paris (marinho #14213D→#1B2A4A, algumas luzes) com halo âmbar atrás do pato.
 const NAVY = (w, h) => `<defs><linearGradient id="lcNavy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14213D"/><stop offset="1" stop-color="#1B2A4A"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#lcNavy)"/>${[[0.12, 0.14], [0.34, 0.08], [0.62, 0.16], [0.86, 0.1]].map(([a, b]) => `<circle cx="${w * a}" cy="${h * b}" r="1.8" fill="#FFF3D6" opacity="0.7"/>`).join('')}<rect x="0" y="${h * 0.82}" width="${w}" height="${h * 0.18}" fill="#22325A"/>`;
 export const HALO = (cx, cy, r) => `<defs><radialGradient id="lcHalo"><stop offset="0" stop-color="#FFC24D" stop-opacity="0.42"/><stop offset="0.6" stop-color="#FFC24D" stop-opacity="0.14"/><stop offset="1" stop-color="#FFC24D" stop-opacity="0"/></radialGradient></defs><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#lcHalo)"/>`;
 const sceneBgStr = (bg, w, h, dark) => (dark && bg !== 'night' ? NAVY(w, h) : BG[bg](w, h));
+// Faixa larga (fit="contain"): céu e chão seguem para os dois lados, senão a cena termina num corte reto.
+// [cor do chão, altura à esquerda, altura à direita] em fração da altura da cena.
+const GROUND = { paris: [['#CFE3C4', 0.82, 0.8]], cafe: [['#EFD2BA', 0.74, 0.74]], home: [['#C2E1D7', 0.78, 0.78]], studio: [['#DDD2EA', 0.78, 0.78]], rest: [['#E8DFCC', 0.8, 0.8]], classe: [['#C2E1D7', 0.78, 0.78]], parque: [['#CBE2BA', 0.7, 0.64], ['#B8D7A3', 0.82, 0.84]] };
+const sidesStr = (bg, w, h, dark) => {
+  if (bg === 'night') return '';
+  const band = (x, y, fill) => `<rect x="${x}" y="${h * y}" width="${w + 1}" height="${h * (1 - y)}" fill="${fill}"/>`;
+  if (dark) return `<defs><linearGradient id="lcNavySide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14213D"/><stop offset="1" stop-color="#1B2A4A"/></linearGradient></defs><rect x="${-w}" y="0" width="${w * 3}" height="${h}" fill="url(#lcNavySide)"/>${band(-w, 0.82, '#22325A')}${band(w - 1, 0.82, '#22325A')}`;
+  return GROUND[bg].map(([c, l, rr]) => band(-w, l, c) + band(w - 1, rr, c)).join('');
+};
 const svgWrap = (w, h, inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${inner}</svg>`;
 
 // ─── COMPONENTES ──────────────────────────────────────────
@@ -263,17 +294,19 @@ export function SceneIllustration({ name, width = 200, height, rounded = true, d
   const dark = t.mode === 'dark';
   const sc = SCENES[name] || SCENES.aprender;
   const h = height || Math.round((width * sc.h) / sc.w);
-  const xml = useMemo(() => svgWrap(sc.w, sc.h, sceneBgStr(sc.bg, sc.w, sc.h, dark) + (dark || sc.bg === 'night' ? HALO(sc.w * 0.5, sc.h * 0.62, sc.w * 0.46) : '') + sc.draw(sc.w, sc.h)), [name, dark]);
+  const xml = useMemo(() => svgWrap(sc.w, sc.h, (fit === 'contain' ? sidesStr(sc.bg, sc.w, sc.h, dark) : '') + sceneBgStr(sc.bg, sc.w, sc.h, dark) + (dark || sc.bg === 'night' ? HALO(sc.w * 0.5, sc.h * 0.62, sc.w * 0.46) : '') + sc.draw(sc.w, sc.h)), [name, dark, fit]);
   const a11yProps = decorative ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' } : { accessible: true, accessibilityRole: 'image', accessibilityLabel: sc.alt };
   return (
     <View {...a11yProps} style={[{ width, height: h, borderRadius: rounded ? radius.lg : 0, overflow: 'hidden', backgroundColor: dark ? t.sceneBg : BG_PLATE[sc.bg] }, style]}>
-      {fit === 'contain' ? <View style={{ alignItems: 'center' }}><SvgXml xml={xml} width={h * (sc.w / sc.h)} height={h} /></View> : <SvgXml xml={xml} width={width} height={h} preserveAspectRatio="xMidYMid slice" />}
+      {fit === 'contain' ? <SvgXml xml={xml} width="100%" height={h} /> : <SvgXml xml={xml} width={width} height={h} preserveAspectRatio="xMidYMid slice" />}
     </View>
   );
 }
 
 // Objeto isolado no traço do pato, centralizado numa grade de 100. `plate` põe o prato de cor por trás
 // (obrigatório no tema escuro, para o contorno não sumir; no claro é opcional).
+// Ícone de lista (≤ 48) no escuro: contorno creme e papel marinho, senão o traço marrom some no fundo.
+export const nightInk = (xml) => xml.replace(/#2E2723/gi, '#F4EFE6').replace(/#FFFFFF|#fff(?=")/gi, '#263453');
 export function MotifIcon({ name, size = 48, plate, accessibilityLabel, style }) {
   const t = useTheme();
   const key = OBJ[name] ? name : ALIAS[name] && OBJ[ALIAS[name]] ? ALIAS[name] : null;
@@ -291,7 +324,8 @@ export function MotifIcon({ name, size = 48, plate, accessibilityLabel, style })
     return svgWrap(100, 100, o.draw(x, y, k));
   }, [name]);
   const a11y = accessibilityLabel ? { accessible: true, accessibilityRole: 'image', accessibilityLabel } : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' };
-  const art = <SvgXml xml={xml} width={withPlate ? size * 0.82 : size} height={withPlate ? size * 0.82 : size} />;
+  const night = size <= 48 && t.mode === 'dark';
+  const art = <SvgXml xml={night ? nightInk(xml) : xml} width={withPlate ? size * 0.82 : size} height={withPlate ? size * 0.82 : size} />;
   if (!withPlate) return <View {...a11y} style={[{ width: size, height: size }, style]}>{art}</View>;
   return <ScenePlate size={size} tint={plateOf(name)} style={style}><View {...a11y}>{art}</View></ScenePlate>;
 }
@@ -314,4 +348,4 @@ Object.entries(THEME_OBJS).forEach(([th, objs]) => {
     SCENES[`${th}-${i + 1}`] = { bg: THEME_BG[th], w: 240, h: 240, alt: `Pato num cenário de ${th}`, draw: () => lay(objAt(objs[i % objs.length]), objAt(objs[(i + 1) % objs.length])) };
   });
 });
-export const THEME_SCENE_NAMES = Object.keys(SCENES).filter((n) => n.includes('-'));
+export const THEME_SCENE_NAMES = Object.keys(SCENES).filter((n) => n.includes('-') && !n.startsWith('treino-'));

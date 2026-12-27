@@ -45,10 +45,13 @@ export default function Dictionary() {
     const bare = (x) => x.fr.replace(/^(le |la |les |l'|un |une )/i, '');
     return f.sort((a, b) => (b.due - a.due) || bare(a).localeCompare(bare(b), 'fr'));
   }, [q, force, state.words, state.srs]);
+  const total = Object.keys(state.words).length;
   const dueN = list.filter((w) => w.due).length;
 
   return (
-    <Screen title="Minhas palavras" scroll={false} padded={false} right={<Pressable onPress={doExport} accessibilityRole="button" accessibilityLabel="Exportar minhas palavras" style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><Icon name="upload" size={22} color={t.text2} /></Pressable>}>
+    <Screen title="Minhas palavras" scroll={false} padded={false} right={!total ? null : <Pressable onPress={doExport} accessibilityRole="button" accessibilityLabel="Exportar minhas palavras" style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><Icon name="upload" size={22} color={t.text2} /></Pressable>}>
+      {/* Busca e filtros só existem quando há palavra para procurar. */}
+      {total ? (
       <View style={{ paddingHorizontal: 20, paddingBottom: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.surface, borderRadius: radius.md, borderWidth: 1, borderColor: t.border, paddingHorizontal: 14 }}>
           <Icon name="search" size={20} color={t.text3} />
@@ -57,16 +60,17 @@ export default function Dictionary() {
         <ChipScroll style={{ paddingTop: 10 }}>
           {[['all', 'Todas'], ['nova', 'Novas'], ['fraca', 'Fracas'], ['forte', 'Fortes']].map(([k, l]) => (
             <Pressable key={k} onPress={() => setForce(k)} accessibilityRole="button" accessibilityState={{ selected: force === k }}
-              style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: force === k ? t.primarySoft : t.surface, borderWidth: force === k ? 2 : 1, borderColor: force === k ? t.primary : t.border }}>
-              {force === k ? <Icon name="check" size={14} color={t.primary} stroke={2.6} /> : null}
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: force === k ? t.primary : t.text }}>{l}</Text>
+              style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: force === k ? t.accent : 'transparent', borderWidth: 1, borderColor: force === k ? t.accent : t.borderStrong }}>
+              {force === k ? <Icon name="check" size={14} color={t.onAccent} stroke={2.6} /> : null}
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: force === k ? t.onAccent : t.text }}>{l}</Text>
             </Pressable>
           ))}
         </ChipScroll>
         <T v="caption" style={{ marginTop: 8 }}>{pl(list.length, 'palavra', 'palavras')}{dueN ? ` · ${dueN} para revisar hoje (no topo)` : ''}</T>
       </View>
+      ) : null}
       {!list.length ? (
-        <Empty emoji="📖" title={q || force !== 'all' ? 'Essa palavra não está aqui' : 'Sua primeira palavra vem na lição'} text={q ? '' : 'Cada palavra que você aprende nas lições aparece aqui, com áudio.'} action={q ? null : 'Começar uma lição'} onAction={() => router.replace('/(tabs)')} />
+        <View style={{ paddingHorizontal: 20 }}><Empty fill={total ? 150 : true} scene={total ? null : 'historia'} emoji="📖" title={q || force !== 'all' ? 'Essa palavra não está aqui' : 'Sua primeira palavra vem na lição'} text={total ? 'Tente outra palavra ou troque o filtro.' : 'Cada palavra que você aprende nas lições aparece aqui, com áudio.'} action={total ? null : 'Começar uma lição'} onAction={() => router.replace('/(tabs)')} /></View>
       ) : (
         <FlatList
           data={list}

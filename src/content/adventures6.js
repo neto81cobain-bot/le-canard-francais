@@ -31,7 +31,7 @@ export const ADVENTURES_6 = [
     end_ok: { end: "good", lines: ["Théo se calme un peu… mais il trouve l'école de plus en plus ennuyeuse.|Théo se acalma um pouco… mas acha a escola cada vez mais chata."] },
     end_best: { end: "best", lines: ["Un mois plus tard, Théo présente son projet sur les volcans à toute l'école !|Um mês depois, Théo apresenta seu projeto sobre vulcões para a escola toda!"] },
   }),
-  A("brocante", "Negociando na feira de antiguidades", "🏺", "B2", "Você encontrou um relógio antigo lindo, mas caro demais.", {
+  A("brocante", "Na feira de antiguidades", "🏺", "B2", "Você encontrou um relógio antigo lindo, mas caro demais.", {
     a: { lines: ["Le brocanteur : « Belle pièce, hein ? Horloge de 1920. Deux cents euros. »|O antiquário: “Bela peça, hein? Relógio de 1920. Duzentos euros.”"], choices: [
       c("Elle est superbe. Mais le cadran est un peu abîmé, et elle ne fonctionne pas, si je ne m'abuse ?", "É linda. Mas o mostrador está um pouco danificado, e ele não funciona, se não me engano?", "b"),
       c("Cent euros, c'est mon dernier prix !", "Cem euros, é meu último preço!", "b2", "Começar com ultimato fecha a negociação. Aponte os defeitos com elegância.") ] },

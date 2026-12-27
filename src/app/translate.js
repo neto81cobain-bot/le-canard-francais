@@ -135,14 +135,14 @@ export default function Translate() {
       {/* direction */}
       <View style={{ ...elevation(t, 1), flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 20, marginBottom: 10, backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.border, padding: 10 }}>
         <Text style={{ flex: 1, textAlign: 'center', fontFamily: fonts.bodyHeavy, color: t.text }}>{from}</Text>
-        <Pressable onPress={() => setDir(dir === 'pt-fr' ? 'fr-pt' : 'pt-fr')} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Inverter idiomas">
+        <Pressable onPress={() => setDir(dir === 'pt-fr' ? 'fr-pt' : 'pt-fr')} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: t.hero, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Inverter idiomas">
           <Icon name="swap" size={20} color={t.heroText} />
         </Pressable>
         <Text style={{ flex: 1, textAlign: 'center', fontFamily: fonts.bodyHeavy, color: t.text }}>{to}</Text>
       </View>
 
       {!ai ? (
-        <AiSetup feature="O tradutor por voz" alt={{ title: 'Enquanto isso: modo viagem (frases prontas) →', onPress: () => router.push('/travel') }} />
+        <AiSetup scene="viagem-2" feature="O tradutor por voz" alt={{ title: 'Usar frases prontas de viagem', onPress: () => router.push('/travel') }} />
       ) : !history.length && !pending.length ? (
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <Empty emoji="🗣️" title="Fale ou digite algo" text="Ex.: “Onde fica a estação de trem?” O Canard traduz e você ouve a pronúncia." />
@@ -217,7 +217,7 @@ export default function Translate() {
                       <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.link, flexShrink: 1 }}>Ouvi “{s.wrong}”. É “{s.right}”?</Text>
                     </Pressable>
                   ))}
-                  <Pressable onPress={() => editAgain(item)} accessibilityRole="button" accessibilityLabel="Editar a frase e traduzir de novo" style={{ alignSelf: 'flex-end', minHeight: 36, justifyContent: 'center' }}>
+                  <Pressable onPress={() => editAgain(item)} accessibilityRole="button" accessibilityLabel="Editar a frase e traduzir de novo" style={{ alignSelf: 'flex-end', minHeight: 44, justifyContent: 'center' }}>
                     <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.meta, color: t.link }}>Editar</Text>
                   </Pressable>
                 </View>
@@ -234,10 +234,10 @@ export default function Translate() {
                     </View>
                   ) : null}
                   <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-                    <AudioButton text={item.fr} size={36} color="rgba(255,255,255,0.25)" />
+                    <AudioButton text={item.fr} size={36} color={t.heroChipPressed} />
                     <AudioButton text={item.fr} size={30} slow />
                     <View style={{ flex: 1 }} />
-                    <Pressable onPress={() => { actions.toggleSaved({ fr: item.fr, pt: item.pt }); toast(saved ? 'Tirei de Minhas palavras' : 'Salvo em Minhas palavras', 'success', { label: 'Desfazer', onPress: () => actions.toggleSaved({ fr: item.fr, pt: item.pt }) }); }} accessibilityRole="button" accessibilityLabel={saved ? 'Tirar de Minhas palavras' : 'Salvar em Minhas palavras'} hitSlop={12} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="button" accessibilityLabel={saved ? 'Tirar de Minhas palavras' : 'Salvar em Minhas palavras'}>
+                    <Pressable onPress={() => { actions.toggleSaved({ fr: item.fr, pt: item.pt }); toast(saved ? 'Tirei de Minhas palavras' : 'Salvo em Minhas palavras', 'success', { label: 'Desfazer', onPress: () => actions.toggleSaved({ fr: item.fr, pt: item.pt }) }); }} accessibilityRole="button" accessibilityLabel={saved ? 'Tirar de Minhas palavras' : 'Salvar em Minhas palavras'} hitSlop={12} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
                       <Icon name="bookmark" size={22} color={t.heroText} fill={saved ? t.heroText : 'none'} />
                     </Pressable>
                   </View>

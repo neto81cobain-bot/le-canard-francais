@@ -87,7 +87,7 @@ export default function SpeakScreen() {
 
   const pct = pool.length ? mastered / pool.length : 0;
   return (
-    <Screen title="Avaliação de fala" right={<SpeedChip />}>
+    <Screen fill={!res && !busy} title="Avaliação de fala" right={<SpeedChip />}>
       {!sound ? (
         <View style={{ marginBottom: 20, marginHorizontal: -20 }}>
           {/* Chips roláveis com fade na borda (não corta seco); selecionado = menta + check (5.7). */}
@@ -97,9 +97,9 @@ export default function SpeakScreen() {
                 const on = cat === id;
                 return (
                   <Pressable key={id} onPress={() => { setCat(id); setI(0); setRes(null); setMyUri(null); }} accessibilityRole="button" accessibilityState={{ selected: on }}
-                    style={{ minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: on ? t.primarySoft : t.surface, borderWidth: on ? 2 : 1, borderColor: on ? t.primary : t.border }}>
-                    {on ? <Icon name="check" size={14} color={t.primary} stroke={2.6} /> : null}
-                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: on ? t.primary : t.text2 }}>{lv ? `${label} · ${lv}` : label}</Text>
+                    style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: on ? t.accent : 'transparent', borderWidth: 1, borderColor: on ? t.accent : t.borderStrong }}>
+                    {on ? <Icon name="check" size={14} color={t.onAccent} stroke={2.6} /> : null}
+                    <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: on ? t.onAccent : t.text }}>{lv ? `${label} · ${lv}` : label}</Text>
                   </Pressable>
                 );
               })}
@@ -116,7 +116,7 @@ export default function SpeakScreen() {
       <AiOffBanner what="A nota da sua pronúncia" style={{ marginBottom: 16 }} />
       {/* O card da palavra cumpre o papel antes de gravar; no resultado ele sai (5.14) e a palavra aparece uma vez. */}
       {!res ? (
-        <Card style={{ gap: 10, padding: 20 }}>
+        <Card style={{ gap: 6, padding: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
             <AudioButton text={phrase.fr} size={56} />
             <AudioButton text={phrase.fr} size={44} slow />

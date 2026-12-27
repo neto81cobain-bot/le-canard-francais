@@ -7,11 +7,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const [dir = 'dist-web', out = 'snapshots'] = process.argv.slice(2);
-const ROUTES = ['/', '/praticar', '/falar', '/ler', '/perfil', '/liga', '/settings', '/trilha', '/unit/u1', '/mistakes', '/dictionary', '/shop', '/kit', '/practice/dictation', '/practice/pairs?group=u-ou', '/onboarding'];
+const ROUTES = ['/', '/praticar', '/falar', '/ler', '/perfil', '/liga', '/settings', '/reminders', '/ia', '/placement', '/trilha', '/unit/u1', '/lesson/u1l1', '/mistakes', '/dictionary', '/shop', '/colecao?kind=stories', '/culture', '/diary', '/false-friends', '/flashcards', '/grammar', '/guided', '/guided/g-cafe', '/handsfree', '/library', '/library?tab=adventures', '/library?tab=news', '/music', '/story/s1', '/adventure/perdu', '/conversation/boulangerie', '/sounds', '/sound/finales', '/speak', '/topics', '/translate', '/travel', '/verbs', '/verb/avoir', '/vocab', '/practice/dictation', '/practice/pairs?group=u-ou', '/practice/quick', '/practice/listening', '/practice/writing', '/practice/speaking', '/practice/verbs', '/practice/marathon', '/practice/timed', '/practice/test?unit=u1', '/onboarding', '/kit'];
 const SEED = {
   onboarded: true, xp: 340, coins: 80, unlockedUnit: 1,
   profile: { name: 'Raimundo', dailyMinutes: 10, joinedAt: Date.now() - 20 * 86400000 },
-  streak: { count: 4, best: 6, lastDay: null, freezes: 1 },
+  streak: { count: 2, best: 2, lastDay: null, freezes: 1 },
   settings: { theme: 'light' }, pendingCelebrations: [],
 };
 
@@ -33,13 +33,14 @@ for (const theme of ['light', 'dark']) {
     if (scale !== 1) {
       await ctx.addInitScript((k) => {
         window.__lcFontScale = k;
-        const fix = (el) => { if (!el.style) return; const fs0 = parseFloat(el.style.fontSize); if (!fs0 || (el.dataset.fs && parseFloat(el.dataset.fs) === fs0)) return; const nf = fs0 * k; el.dataset.fs = String(nf); el.style.fontSize = nf + 'px'; const lh = parseFloat(el.style.lineHeight); if (lh) el.style.lineHeight = lh * k + 'px'; };
+        const fix = (el) => { if (!el.style) return; const fs0 = parseFloat(el.style.fontSize); if (!fs0 || (el.dataset.fs && Math.abs(parseFloat(el.dataset.fs) - fs0) < 0.05)) return; const nf = fs0 * k; el.dataset.fs = String(nf); el.style.fontSize = nf + 'px'; const lh = parseFloat(el.style.lineHeight); if (lh) el.style.lineHeight = lh * k + 'px'; };
         new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'attributes') fix(m.target); m.addedNodes.forEach((n) => { if (n.nodeType === 1) { fix(n); n.querySelectorAll('*').forEach(fix); } }); } }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
       }, scale);
     }
     const pg = await ctx.newPage();
     await pg.goto(`http://localhost:${port}/`);
     await pg.evaluate((s) => localStorage.setItem('lcf2_state_v1', JSON.stringify(s)), { ...SEED, settings: { theme } });
+    await pg.evaluate(() => localStorage.setItem('lcf_notif_primer', JSON.stringify({ no: 9 }))); // sem a gaveta de lembrete por cima
     for (const r of ROUTES) {
       await pg.goto(`http://localhost:${port}${r}`, { waitUntil: 'networkidle' }).catch(() => {});
       await pg.waitForTimeout(r === ROUTES[0] ? 3500 : 1200);

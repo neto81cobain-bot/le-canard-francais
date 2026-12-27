@@ -1,13 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, ScrollView, Pressable } from 'react-native';
+import { View, Text, ScrollView, Pressable, useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store';
 import { useTheme, fonts, tnum, radius, fs } from '../../theme';
 import { T, Button, Empty, Screen } from '../../components/ui';
 import Icon from '../../components/Icon';
-import Duck from '../../components/Duck';
-import { Appear } from '../../components/extras';
+import Awning from '../../components/Awning';
+import { SceneIllustration } from '../../components/art/illustration';
 import Session from '../../components/Session';
 import ResultView from '../../components/ResultView';
 import { UNITS, LESSONS, getUnit, bankQuestions, BANK_TOPICS, LESSON_TOPICS } from '../../content';
@@ -29,8 +29,6 @@ import { dueItems, weakestItems } from '../../store/logic';
 import { pl } from '../../services/plural';
 import { exportBackupFile } from '../../services/backup';
 
-// Ícone da família do app para cada metadado da intro (emoji não é ícone).
-const META_ICON = { '📝': 'edit', '🐢': 'turtle', '🔍': 'search', '⏱️': 'clock', '🔥': 'flame', '🏅': 'medal', '🧠': 'refresh', '👂': 'headphones', '✍️': 'edit', '🎲': 'swap', '🏃': 'flag', '💬': 'chat', '🔊': 'volume', '⚡': 'bolt', '🗓️': 'calendar', '💶': 'euro', '🎧': 'headphones', '💡': 'info', '🧩': 'layers', '🔤': 'list', '🎤': 'mic', '📊': 'chart', '🎯': 'target', '✅': 'check', '📅': 'calendar', '🔓': 'lock', '⌨️': 'keyboard' };
 
 const MODES = {
   review: { title: 'Revisão inteligente', emoji: '🧠', mood: 'think', intro: 'Vou te mostrar o que você está quase esquecendo. Revisar na hora certa é o segredo para lembrar para sempre!' },
@@ -56,6 +54,62 @@ const MODES = {
   bank: { title: 'Treino por tema', emoji: '✍️', mood: 'teach', intro: 'Questões rápidas para fixar o conteúdo, com explicação em cada erro.' },
 };
 
+// Cenas: modos parecidos dividem a cena.
+const INTRO_SCENE = { unitbank: 'unit', bank: 'writing', vocab: 'writing', quick: 'daily' };
+// Uma frase por treino: o que acontece ali. O óbvio ("digite", "3 perguntas") saiu.
+const INTRO_SHORT = {
+  listening: 'Sons parecidos, ditados e frases para montar de ouvido. Com fone fica melhor.',
+  writing: 'Traduza, complete lacunas e escreva ditados. Se travar, use a dica.',
+  speaking: 'Ouça o modelo, grave sua voz e veja o que saiu bem.',
+  verbs: 'Escolha os tempos e digite a forma certa, com ou sem o pronome.',
+  marathon: 'Tudo o que você já liberou, misturado. Vá até onde aguentar.',
+  test: 'Com 80% de acerto você conclui a unidade e libera a próxima.',
+  dictation: 'Ouça a frase inteira e escreva. A tartaruga repete devagar.',
+  pairs: 'Ouça e escolha qual das duas palavras foi dita.',
+  timed: 'Responda o máximo que der em 90 segundos.',
+  daily: 'Questões mais difíceis, misturando o que você já estudou.',
+  unit: 'Exercícios novos desta unidade. Cada rodada sorteia questões diferentes.',
+  unitbank: 'Uma combinação diferente do banco da unidade a cada vez.',
+  wordquiz: 'Para a frase de hoje grudar na memória.',
+  weekly: 'Tudo o que você viu na semana. Vale um baú no final.',
+  tcf: 'Estruturas, leitura e escuta, tudo em francês, com correção comentada.',
+  song: 'Treine antes de ouvir e reconheça na hora.',
+};
+// O dado real do treino (recorde, última nota, quanto já fez). Sem dado, um convite curto, diferente em cada um.
+function introData(mode, state, { unit, key, n }) {
+  const w = state.week || {};
+  const real = (text) => ({ real: true, text });
+  const best = unit && state.unitTestBest?.[unit.id];
+  if (mode === 'listening' && w.listen) return real(`${pl(w.listen, 'acerto de escuta', 'acertos de escuta')} nesta semana`);
+  if ((mode === 'writing' || mode === 'dictation') && w.written) return real(`${pl(w.written, 'frase escrita', 'frases escritas')} nesta semana`);
+  if (mode === 'speaking' && state.stats.spoken) return real(`${pl(state.stats.spoken, 'frase falada', 'frases faladas')} até hoje`);
+  if (mode === 'marathon' && state.stats.marathonBest) return real(`Seu recorde: ${pl(state.stats.marathonBest, 'acerto', 'acertos')}`);
+  if (mode === 'timed' && state.stats.timedBest) return real(`Seu recorde: ${pl(state.stats.timedBest, 'acerto', 'acertos')}`);
+  if (mode === 'test' && best != null) return real(best >= 80 ? `Sua melhor nota: ${best}%` : `Última melhor nota: ${best}%. Faltam ${80 - best} pontos.`);
+  if (mode === 'tcf' && state.tcfBest?.[key || 'A1'] != null) return real(`Sua melhor nota: ${state.tcfBest[key || 'A1']}%`);
+  if (mode === 'song' && state.songsTrained?.[key] != null) return real(`Sua última nota: ${state.songsTrained[key]}%`);
+  if (mode === 'weekly' && w.xp) return real(`${w.xp} XP nesta semana`);
+  if (mode === 'daily' && !state.daily.challengeDone) return real('XP em dobro hoje');
+  const invite = {
+    listening: 'Primeira escuta da semana?', writing: 'Que tal a primeira frase da semana?', dictation: 'Papel e lápis na mesa.',
+    speaking: 'Solte a voz, ninguém está olhando.', verbs: `${n} formas para aquecer`, marathon: 'Vamos marcar o primeiro recorde?',
+    timed: 'O relógio ainda não tem dono.', test: 'Primeira tentativa', pairs: `${pl(n, 'par', 'pares')} para afinar o ouvido`,
+  };
+  return { text: invite[mode] || pl(n, 'questão', 'questões') };
+}
+// No máximo 2 linhas, e só o que não é óbvio.
+function introFacts(mode, state, { unit, n }) {
+  if (mode === 'test' && unit) return [
+    ['clock', `${pl(n, 'questão', 'questões')}, uns ${Math.max(3, Math.round(n / 3))} minutos`],
+    ['refresh', 'Não passou? Revise e tente de novo, sem perder a ofensiva.'],
+  ];
+  if (mode === 'marathon') return [['flag', `Até ${pl(n, 'questão', 'questões')}, uns 10 minutos`]];
+  if (mode === 'timed') return [['flame', 'Acertos seguidos multiplicam o XP.']];
+  if (mode === 'weekly') return state.weeklyReview === state.week?.key ? [['check', 'Baú desta semana já aberto.']] : [['euro', '50 euros ao terminar']];
+  if (['listening', 'writing', 'speaking', 'dictation', 'tcf'].includes(mode)) return [['clock', `${pl(n, mode === 'dictation' || mode === 'speaking' ? 'frase' : 'questão', mode === 'dictation' || mode === 'speaking' ? 'frases' : 'questões')}, uns ${Math.max(2, Math.round(n / 2.5))} minutos`]];
+  return [];
+}
+
 function learnedLessons(state) {
   return LESSONS.filter((l) => state.lessons[l.id]?.done || getUnit(l.unitId).number < state.unlockedUnit);
 }
@@ -65,6 +119,10 @@ export default function Practice() {
   const { state, actions } = useStore();
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  // Cartão-herói da entrada: 30% a 38% da altura (240 a 320dp); em tela larga não passa de 480.
+  const win = useWindowDimensions();
+  const sceneW = Math.min(480, win.width - 40);
+  const sceneH = Math.round(Math.max(240, Math.min(320, win.height * (mode === 'verbs' ? 0.3 : 0.38))));
   const [phase, setPhase] = useState(mode === 'review' || mode === 'mistakes' || mode === 'bank' || mode === 'quick' || mode === 'vocab' ? 'practice' : 'intro');
   const [result, setResult] = useState(null);
   const myLevel = UNITS[Math.min(UNITS.length, state.unlockedUnit) - 1]?.level || 'A1';
@@ -147,9 +205,9 @@ export default function Practice() {
     return (
       <Screen title={cfg.title}>
         {mode === 'mistakes' ? (
-          <Empty fill emoji="🎉" title="Mesa limpa, sem erros" text="O que escapar eu guardo aqui para você treinar." action="Voltar" onAction={() => router.back()} />
+          <Empty fill scene="praticar" emoji="🎉" title="Mesa limpa, sem erros" text="O que escapar eu guardo aqui para você treinar." action="Voltar" onAction={() => router.back()} />
         ) : (
-          <Empty fill mood="sleepingChair" title="Café em dia, revisão também" text="Faça uma lição e eu volto na hora certa de lembrar." action="Ir para as lições" onAction={() => router.replace('/(tabs)')} />
+          <Empty fill scene="vazio" title="Café em dia, revisão também" text="Faça uma lição e eu volto na hora certa de lembrar." action="Ir para as lições" onAction={() => router.replace('/(tabs)')} />
         )}
       </Screen>
     );
@@ -163,26 +221,21 @@ export default function Practice() {
         <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
         </View>
-        {/* Intro: pato de 96 ao lado do título (34), card de texto 20 com 24 de respiro, metadados logo abaixo.
-            Tudo de cima para baixo; o Começar fica fixo no rodapé. */}
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24 }}>
-          <Appear>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Duck mood={cfg.mood} size={96} />
-              <View style={{ flex: 1 }}>
-                <T v="label">{mode === 'test' ? 'Teste' : 'Treino'}</T>
-                <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: fs.intro, lineHeight: 40, color: t.text, marginTop: 4 }}>{title}</Text>
-              </View>
-            </View>
-            {unit ? <T v="body" color={t.text2} style={{ marginTop: 8 }}>{unit.title} · {unit.pt}</T> : null}
-          </Appear>
-          <Appear delay={150} style={{ alignSelf: 'stretch' }}>
-            <View style={{ marginTop: 24, padding: 24, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
-              <Text style={{ fontFamily: fonts.body, fontSize: fs.lg, lineHeight: 28, color: t.text }}>{mode === 'song' && SONGS.find((x) => x.id === key) ? `${SONGS.find((x) => x.id === key).focus} ${cfg.intro}` : cfg.intro}</Text>
-            </View>
-          </Appear>
+        {/* Cada treino tem a sua cena (pato e objeto próprios), um dado real quando existe e o Começar colado no conteúdo. */}
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 20, paddingBottom: 24 }}>
+          <View style={{ width: sceneW, height: sceneH, borderRadius: radius.lg, overflow: 'hidden' }}>
+            <SceneIllustration name={`treino-${INTRO_SCENE[mode] || mode}`} width={sceneW} height={sceneH} rounded={false} />
+            <Awning style={{ position: 'absolute', top: 0, left: 0, right: 0 }} />
+          </View>
+          <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: fs.xxl, lineHeight: 38, letterSpacing: -0.5, color: t.text, marginTop: 20 }}>{title}</Text>
+          {unit ? <T v="small" color={t.text2}>{unit.title} · {unit.pt}</T> : null}
+          {(() => {
+            const line = introData(mode, state, { unit, key, n: exercises.length });
+            return <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.md, lineHeight: 22, color: line.real ? t.xpText : t.text2, marginTop: 8 }, tnum]}>{line.text}</Text>;
+          })()}
+          <T v="body" color={t.text} style={{ marginTop: 8 }}>{mode === 'song' && SONGS.find((x) => x.id === key) ? `${SONGS.find((x) => x.id === key).focus} ${INTRO_SHORT.song}` : INTRO_SHORT[mode] || cfg.intro}</T>
           {mode === 'verbs' ? (
-            <View style={{ alignSelf: 'stretch', marginTop: 32, gap: 8 }}>
+            <View style={{ alignSelf: 'stretch', marginTop: 20, gap: 8 }}>
               <T v="label">Tempos verbais</T>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {TENSES.map((x) => {
@@ -207,58 +260,22 @@ export default function Practice() {
               )}
             </View>
           ) : null}
-          <Appear delay={300} style={{ alignSelf: 'stretch' }}>
-            {/* Metadados como lista com ícone, logo abaixo do card: dizem o que esperar e preenchem a tela com informação. */}
-            <View style={{ marginTop: 16, gap: 12 }}>
-              {(mode === 'verbs'
-                ? [{ e: '📝', l: '15 formas' }, { e: '⌨️', l: 'Digitar + escolher' }, { e: '🧠', l: 'Entra na revisão' }]
-                : mode === 'timed'
-                ? [{ e: '⏱️', l: '90 segundos' }, { e: '🔥', l: 'Combo x2' }, { e: '🏅', l: `Recorde: ${state.stats.timedBest}` }]
-                : mode === 'quick'
-                ? [{ e: '🧠', l: 'Revisão' }, { e: '👂', l: 'Escuta' }, { e: '✍️', l: 'Escrita' }]
-                : mode === 'unit' || mode === 'unitbank'
-                ? [{ e: '📝', l: `${pl(exercises.length, 'questão', 'questões')}` }, { e: '🎲', l: 'Sorteio novo' }, { e: '🧠', l: 'Entra na revisão' }]
-                : mode === 'marathon'
-                ? [{ e: '🏃', l: `${pl(exercises.length, 'questão', 'questões')}` }, { e: '🔥', l: 'Combo conta' }, { e: '🏅', l: `Recorde: ${state.stats.marathonBest || 0}` }]
-                : mode === 'wordquiz'
-                ? [{ e: '💬', l: '3 perguntas' }, { e: '🔊', l: 'Com áudio' }, { e: '⚡', l: '1 minuto' }]
-                : mode === 'weekly'
-                ? [{ e: '🗓️', l: `${pl(exercises.length, 'questão', 'questões')}` }, { e: '💶', l: state.weeklyReview === state.week?.key ? 'Já ganhou' : '+50 euros' }, { e: '⭐', l: 'XP triplo' }]
-                : mode === 'pairs'
-                ? [{ e: '🎧', l: `${pl(exercises.length, 'par', 'pares')}` }, { e: '🐢', l: 'Ouça devagar' }, { e: '💡', l: 'Dica de boca' }]
-                : mode === 'dictation'
-                ? [{ e: '📝', l: `${pl(exercises.length, 'frase', 'frases')}` }, { e: '🐢', l: 'Modo devagar' }, { e: '🔍', l: 'Correção por palavra' }]
-                : mode === 'listening'
-                ? [{ e: '🎧', l: 'Pares de sons' }, { e: '📝', l: 'Ditado' }, { e: '🧩', l: 'Montar de ouvido' }]
-                : mode === 'writing'
-                ? [{ e: '✍️', l: 'PT → FR' }, { e: '🔤', l: 'Lacunas' }, { e: '💡', l: 'Dicas' }]
-                : mode === 'speaking'
-                ? [{ e: '🎤', l: `${pl(exercises.length, 'frase', 'frases')}` }, { e: '📊', l: 'Nota por palavra' }, { e: '👂', l: 'Pares de sons' }]
-                : mode === 'daily'
-                  ? [{ e: '🎯', l: '15 questões' }, { e: '⚡', l: 'XP em dobro' }, { e: state.daily.challengeDone ? '✅' : '📅', l: state.daily.challengeDone ? 'Feito hoje' : '1x por dia' }]
-                  : mode === 'test' && unit
-                  // 7.8: o que cai, quanto tempo leva, o que acontece se não passar e a melhor nota.
-                  ? [
-                      { e: '📝', l: `${pl(exercises.length, 'questão', 'questões')} · ~${Math.max(3, Math.round(exercises.length / 3))} min` },
-                      { e: '🧩', l: `Cai: ${unit.lessons.filter((l) => !l.story).flatMap((l) => (l.teach || []).map((c) => c.title || l.title)).slice(0, 4).join(', ')}` },
-                      { e: '🎯', l: 'Meta: 80%. Abaixo disso, revise e tente de novo, sem perder a ofensiva' },
-                      { e: '🏅', l: state.unitTestBest?.[unit.id] != null ? `Sua melhor nota: ${state.unitTestBest[unit.id]}%` : 'Primeira tentativa' },
-                    ]
-                  : [{ e: '📝', l: `${pl(exercises.length, 'questão', 'questões')}` }, { e: '🎯', l: 'Meta: 80%' }, { e: '🔓', l: 'Libera a próxima' }]
-              ).map((x) => (
-                <View key={x.l} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 16, borderRadius: radius.md, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
-                  <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon name={META_ICON[x.e] || 'check'} size={18} color={t.primary} />
-                  </View>
-                  <Text style={[{ flex: 1, fontFamily: fonts.bodySemi, fontSize: fs.fr, lineHeight: 22, color: t.text }, tnum]}>{x.l}</Text>
-                </View>
-              ))}
-            </View>
-          </Appear>
+          <View style={{ marginTop: 12, gap: 6 }}>
+            {introFacts(mode, state, { unit, n: exercises.length }).map(([icon, l]) => (
+              <View key={l} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+                <Icon name={icon} size={16} color={t.icon} style={{ marginTop: 2 }} />
+                <T v="small" color={t.text2} style={{ flex: 1 }}>{l}</T>
+              </View>
+            ))}
+          </View>
+          {mode !== 'verbs' ? <Button testID="kb-primary" title="Começar" onPress={() => setPhase('practice')} style={{ minHeight: 56, marginTop: 24 }} /> : null}
         </ScrollView>
-        <View style={{ padding: 16, paddingBottom: 16 + insets.bottom }}>
-          <Button testID="kb-primary" title="Começar" onPress={() => setPhase('practice')} style={{ minHeight: 56 }} />
-        </View>
+        {/* Verbos tem escolhas que rolam: aqui o Começar fica no rodapé, sempre encostado no conteúdo. */}
+        {mode === 'verbs' ? (
+          <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 + insets.bottom, borderTopWidth: 1, borderTopColor: t.hairline }}>
+            <Button testID="kb-primary" title="Começar" onPress={() => setPhase('practice')} style={{ minHeight: 56 }} />
+          </View>
+        ) : null}
       </View>
     );
   }
@@ -355,8 +372,8 @@ export default function Practice() {
 function Toggle({ on, label, onPress }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: radius.sm, borderWidth: 1, borderColor: on ? t.text : t.border, backgroundColor: on ? t.surface2 : 'transparent' }}>
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: on ? t.text : t.text2 }}>{label}</Text>
+    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: on ? t.accent : t.borderStrong, backgroundColor: on ? t.accent : 'transparent' }}>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: on ? t.onAccent : t.text }}>{label}</Text>
     </Pressable>
   );
 }

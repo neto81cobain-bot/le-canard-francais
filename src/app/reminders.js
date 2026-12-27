@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, Switch, TextInput, Linking } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, elevation, fs } from '../theme';
+import { useTheme, fonts, radius, elevation, fs, ART, WEB_THUMB } from '../theme';
 import { T, Screen, Button, Sheet, Chip } from '../components/ui';
 import Duck from '../components/Duck';
 import { REMINDER_KINDS, defaultReminders, testReminder, ensurePermission, notifPermission } from '../services/notifications';
@@ -66,9 +66,9 @@ export default function Reminders() {
   };
 
   return (
-    <Screen title="Lembretes">
+    <Screen title="Lembretes" fill footer={<Button title="Novo lembrete" icon="plus" style={{ minHeight: 52 }} onPress={openNew} />}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-        <Duck size={72} mood="wave" />
+        <Duck size={112} mood="wave" />
         <T v="bodyBold" style={{ flex: 1 }}>Monte seus lembretes do seu jeito: horário, dias da semana e o tipo de mensagem.</T>
       </View>
 
@@ -76,16 +76,16 @@ export default function Reminders() {
         {list.map((r) => {
           const kind = REMINDER_KINDS.find((k) => k.id === r.kind) || REMINDER_KINDS[0];
           return (
-            <Pressable key={r.id} onPress={() => setEdit({ ...r })} style={{ ...elevation(t, 1), flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, opacity: r.enabled ? 1 : 0.6 }}>
-              <View style={{ alignItems: 'center', width: 70 }}>
-                {r.auto ? <Icon name="sparkles" size={24} color={t.primary} /> : <Text style={{ fontFamily: fonts.display, fontSize: fs.xl, color: t.text }}>{`${pad(r.hour)}:${pad(r.minute)}`}</Text>}
+            <Pressable key={r.id} onPress={() => setEdit({ ...r })} style={{ ...elevation(t, 1), flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border }}>
+              <View style={{ alignItems: 'center', minWidth: 70 }}>
+                {r.auto ? <Icon name="sparkles" size={24} color={t.primary} /> : <Text style={{ fontFamily: fonts.display, fontSize: fs.xl, color: r.enabled ? t.text : t.text3 }}>{`${pad(r.hour)}:${pad(r.minute)}`}</Text>}
                 {r.auto ? <T v="caption">{usual != null ? `~${usual}h` : 'auto'}</T> : null}
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <T v="bodyBold">{r.label || kind.label}</T>
                 <T v="small">{daysLabel(r.days)}{r.kind === 'custom' && r.text ? ` · “${r.text}”` : ''}</T>
               </View>
-              <Switch value={!!r.enabled} onValueChange={(v) => save(list.map((x) => (x.id === r.id ? { ...x, enabled: v } : x)))} trackColor={{ true: t.accent }} />
+              <Switch value={!!r.enabled} onValueChange={(v) => save(list.map((x) => (x.id === r.id ? { ...x, enabled: v } : x)))} trackColor={{ true: t.accent, false: t.inputBorder }} thumbColor={ART.onSolid} {...WEB_THUMB} />
             </Pressable>
           );
         })}
@@ -97,10 +97,9 @@ export default function Reminders() {
           <T v="bodyBold">Último lembrete · 23h</T>
           <T v="small">Às 23h, se você ainda não estudou hoje, chega um convite calmo para uma rodada curta.</T>
         </View>
-        <Switch value={state.settings.worriedPing !== false} onValueChange={(v) => actions.setSettings({ worriedPing: v })} trackColor={{ true: t.accent }} />
+        <Switch value={state.settings.worriedPing !== false} onValueChange={(v) => actions.setSettings({ worriedPing: v })} trackColor={{ true: t.accent, false: t.inputBorder }} thumbColor={ART.onSolid} {...WEB_THUMB} />
       </View>
 
-      <Button title="Novo lembrete" icon="plus" style={{ marginTop: 16 }} onPress={openNew} />
       <T v="caption" center style={{ marginTop: 10 }}>Dica: o “Proteger a ofensiva” só toca nos dias em que você ainda não estudou.</T>
 
       <Sheet visible={!!edit} onClose={() => setEdit(null)} title={edit?.isNew ? 'Novo lembrete' : 'Editar lembrete'}>
@@ -135,7 +134,7 @@ export default function Reminders() {
               </View>
               <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
                 {[['Todo dia', [0, 1, 2, 3, 4, 5, 6]], ['Seg a sex', [1, 2, 3, 4, 5]], ['Fim de semana', [0, 6]]].map(([l, ds]) => (
-                  <Pressable key={l} onPress={() => setEdit({ ...edit, days: ds })}><Chip label={l} /></Pressable>
+                  <Pressable key={l} onPress={() => setEdit({ ...edit, days: ds })} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 }}><Chip label={l} /></Pressable>
                 ))}
               </View>
             </View>

@@ -72,9 +72,9 @@ export default function SoundScreen() {
   const s = SOUNDS.find((x) => x.id === id);
   if (!s) return null;
   return (
-    <Screen title={s.title}>
+    <Screen title={s.title} footer={<Button title="Treinar falando" icon="mic" style={{ minHeight: 52 }} onPress={() => router.push({ pathname: '/speak', params: { sound: s.id } })} />}>
       <Appear>
-        <Card style={{ alignItems: 'center', gap: 10 }}>
+        <Card style={{ alignItems: 'center', gap: 4, padding: 8 }}>
           <Mouth shape={s.mouth} color={s.color} />
         </Card>
       </Appear>
@@ -107,7 +107,7 @@ export default function SoundScreen() {
             <Icon name="volume" size={18} color={s.color} />
             <View>
               <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.read, color: t.text }}>{e.w}</Text>
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.meta, color: s.color }}>[{e.r}]</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.meta, color: t.accentText }}>[{e.r}]</Text>
             </View>
           </Pressable>
         ))}
@@ -129,7 +129,6 @@ export default function SoundScreen() {
       <Card style={{ marginTop: 18 }}>
         <PairGame sound={s} onScore={(pct) => actions.set((st) => ({ soundBest: { ...(st.soundBest || {}), [s.id]: Math.max(st.soundBest?.[s.id] || 0, pct) } }))} />
       </Card>
-      <Button title="Treinar falando" icon="mic" variant="secondary" style={{ marginTop: 18 }} onPress={() => router.push({ pathname: '/speak', params: { sound: s.id } })} />
     </Screen>
   );
 }

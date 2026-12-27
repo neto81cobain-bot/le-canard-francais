@@ -91,7 +91,7 @@ export default function Learn() {
             { id: 'xp', icon: 'bolt', label: `${state.xp.toLocaleString('pt-BR')} XP`, c: t.xp, a11y: `${state.xp} XP` },
           ].filter((p) => (p.id === 'streak' ? state.streak.count > 0 : state.xp > 0)).map((p) => ( // zero nunca vira número de destaque
             <Pressable key={p.id} onPress={() => setExplain(p.id)} accessibilityRole="button" accessibilityLabel={`${p.a11y}. Toque para entender`}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
               <Icon name={p.icon} size={16} color={p.c} fill={p.c} stroke={2} />
               <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.btn, lineHeight: 20, color: t.text }, tnum]}>{p.label}</Text>
             </Pressable>

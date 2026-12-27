@@ -102,7 +102,7 @@ export default function Conversation() {
     return (
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
         <Header title={sc.title} />
-        <ScrollView><AiSetup feature="A conversa com o Canard" alt={{ title: 'Enquanto isso: conversas guiadas (sem IA) →', onPress: () => router.push('/guided') }} /></ScrollView>
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }}><AiSetup feature="A conversa com o Canard" alt={{ title: 'Conversar sem IA, com roteiro', onPress: () => router.push('/guided') }} /></ScrollView>
       </View>
     );
   }

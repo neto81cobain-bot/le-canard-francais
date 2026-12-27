@@ -5,6 +5,7 @@ import { useStore } from '../store';
 import { useTheme, radius, elevation, ART } from '../theme';
 import { T, Chip, Button, Sheet } from './ui';
 import Icon from './Icon';
+import { MotifIcon } from './art/illustration';
 import { AudioButton } from './extras';
 import { SONGS } from '../content/music';
 import { TIERS, tierOf, levelOpen, unlockAt } from '../content/levels';
@@ -12,6 +13,8 @@ import { toast } from '../services/dialog';
 import { router } from 'expo-router';
 
 export const SONG_TIERS = TIERS.map((t) => ({ ...t, level: t.levels[0] }));
+
+const SONG_ART = ['note', 'guitar', 'headphones', 'mic'];
 
 export function SongList({ tier }) {
   const { state, actions } = useStore();
@@ -30,16 +33,15 @@ export function SongList({ tier }) {
         const isOpen = open === s.id && !locked;
         const heard = state.songs?.[s.id];
         return (
-          <View key={s.id} style={{ ...elevation(t, 1), backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: isOpen ? t.primary : t.border, overflow: 'hidden', opacity: locked ? 0.6 : 1 }}>
-            <Pressable onPress={() => (locked ? toast(`Libera quando você chegar ao nível ${unlockAt(s.level)}`) : setOpen(isOpen ? null : s.id))} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
-              <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: locked ? t.surface3 : heard ? t.ink : t.text2, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={locked ? 'lock' : heard ? 'check' : 'music'} size={20} color={locked ? t.text3 : heard ? t.onInk : t.surface} />
-              </View>
+          <View key={s.id} style={{ ...elevation(t, 1), backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: isOpen ? t.primary : t.border, overflow: 'hidden' }}>
+            <Pressable onPress={() => (locked ? toast(`Libera quando você chegar ao nível ${unlockAt(s.level)}`) : setOpen(isOpen ? null : s.id))} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 8, paddingHorizontal: 12 }}>
+              <View style={{ opacity: locked ? 0.5 : 1 }}><MotifIcon name={SONG_ART[SONGS.indexOf(s) % SONG_ART.length]} size={44} plate /></View>
               <View style={{ flex: 1 }}>
-                <T v="bodyBold">{s.title}</T>
-                <T v="small">{s.artist}{s.year ? ` · ${s.year}` : ''}{state.songsTrained?.[s.id] != null ? ` · treino ${state.songsTrained[s.id]}%` : ''}</T>
+                <T v="bodyBold" color={locked ? t.text3 : t.text}>{s.title}</T>
+                <T v="small" color={locked ? t.text3 : t.text2}>{s.artist}{s.year ? ` · ${s.year}` : ''}{state.songsTrained?.[s.id] != null ? ` · treino ${state.songsTrained[s.id]}%` : ''}</T>
               </View>
-              <Chip label={s.level} color={t.link} bg={t.primarySoft} />
+              {locked ? <Icon name="lock" size={16} color={t.text3} /> : heard ? <Icon name="check" size={18} color={t.successText} stroke={2.6} /> : null}
+              <Chip label={s.level} />
             </Pressable>
             {isOpen ? (
               <View style={{ paddingHorizontal: 14, paddingBottom: 14, gap: 10 }}>

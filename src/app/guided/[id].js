@@ -9,6 +9,8 @@ import { useTheme, fonts, radius, elevation, fs } from '../../theme';
 import { T, Button, Header } from '../../components/ui';
 import Duck from '../../components/Duck';
 import Icon from '../../components/Icon';
+import { SceneIllustration } from '../../components/art/illustration';
+import { artFor } from '../../components/art/motifs';
 import { AudioButton, AccentBar, SpeakableText } from '../../components/extras';
 import { FRENCH_INPUT, useCursorInsert } from '../../components/kit';
 import { KeyboardAwareView } from '../../components/keyboard';
@@ -110,9 +112,8 @@ export default function GuidedConversation() {
         <T v="caption">{Math.min(turn + 1, g.turns.length)} de {g.turns.length}</T>
       </View>
       <ScrollView ref={scroll} contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: 30 }} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })} keyboardShouldPersistTaps="handled">
-        <View style={{ backgroundColor: t.surface2, borderRadius: radius.md, padding: 10 }}>
-          <T v="small">🎬 {g.setting}</T>
-        </View>
+        {turn === 0 && !done ? <SceneIllustration name={`${artFor(g).theme}-2`} width={400} height={240} fit="contain" decorative style={{ width: '100%' }} /> : null}
+        <T v="small" center color={t.text2}>{g.setting}</T>
         {msgs.map((m, i) =>
           m.from === 'bot' ? (
             <View key={i} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
@@ -147,7 +148,7 @@ export default function GuidedConversation() {
         ) : null}
       </ScrollView>
 
-      <View style={{ padding: 16, paddingBottom: 16 + insets.bottom, borderTopWidth: 1, borderTopColor: t.border, backgroundColor: t.bg, gap: 10 }}>
+      <View style={{ paddingHorizontal: 20, paddingTop: 6, paddingBottom: 8 + insets.bottom, borderTopWidth: 1, borderTopColor: t.border, backgroundColor: t.bg, gap: 6 }}>
         {done ? (
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <Button title="Outra conversa" variant="secondary" style={{ flex: 1 }} onPress={() => router.back()} />
@@ -193,7 +194,7 @@ export default function GuidedConversation() {
               onSelectionChange={cur_ins.onSelectionChange}
               onSubmitEditing={check}
               returnKeyType="send"
-              style={{ backgroundColor: t.surface, borderRadius: radius.md, padding: 12, fontFamily: fonts.bodySemi, fontSize: fs.md, color: t.text, borderWidth: 1.5, borderColor: t.inputBorder }}
+              style={{ backgroundColor: t.surface, borderRadius: radius.md, minHeight: 44, paddingVertical: 8, paddingHorizontal: 12, fontFamily: fonts.bodySemi, fontSize: fs.md, color: t.text, borderWidth: 1.5, borderColor: t.inputBorder }}
             />
             <AccentBar onInsert={cur_ins.insert} />
             <View style={{ flexDirection: 'row', gap: 10 }}>

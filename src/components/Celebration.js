@@ -112,7 +112,7 @@ export default function Celebration() {
   return (
     <Animated.View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', padding: space(6), opacity: fade, zIndex: 60 }}>
       <Confetti run={item.type === 'streak'} count={32} />
-      <View style={{ width: '100%', maxWidth: 400, borderRadius: radius.xl, backgroundColor: sceneBg ? t.sceneBg : t.raised, borderWidth: 1, borderColor: sceneBg ? 'transparent' : t.hairline, padding: space(5), alignItems: 'center', gap: space(3), boxShadow: '0px 16px 40px -16px rgba(0,0,0,0.35)' }}>
+      <View style={{ width: '100%', maxWidth: 400, borderRadius: radius.xl, backgroundColor: sceneBg ? t.sceneBg : t.raised, borderWidth: 1, borderColor: sceneBg ? 'transparent' : t.hairline, padding: space(5), alignItems: 'center', gap: space(3), boxShadow: t.liftShadow }}>
         <SpeechBalloon parts={line} tail="bottom" />
         <DuckIllustration mood={mood} size={160} halo={sceneBg} accessibilityLabel="O Canard brindando" />
         {title ? <Text accessibilityRole="header" style={[type.sectionTitle, { color: sceneBg ? t.heroText : t.text, textAlign: 'center' }]}>{title}</Text> : null}

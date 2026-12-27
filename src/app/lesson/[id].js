@@ -24,6 +24,8 @@ import { speak } from '../../services/speech';
 import { pl } from '../../services/plural';
 import { SegmentedProgress } from '../../components/Paris';
 
+const firstSentence = (x) => (String(x).match(/^[\s\S]*?[.!?](?=\s|$)/) || [String(x)])[0];
+
 export default function LessonScreen() {
   const { id } = useLocalSearchParams();
   const { state, actions } = useStore();
@@ -39,6 +41,7 @@ export default function LessonScreen() {
   const [showPt, setShowPt] = useState(false);
   const [result, setResult] = useState(null);
   const [round, setRound] = useState(0);
+  const [noteOpen, setNoteOpen] = useState(false);
   const [retry, setRetry] = useState(null);
   const [streakUp, setStreakUp] = useState(false); // esta lição abriu a ofensiva de hoje?
 
@@ -76,22 +79,22 @@ export default function LessonScreen() {
           </Appear>
           {lesson.vocab.length ? (
             <Appear delay={300}>
-              <Hero style={{ marginTop: 24 }}>
+              <Hero style={{ marginTop: 24 }} padding={16}>
                 <Eyebrow color={t.heroText2}>Você vai aprender</Eyebrow>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-                  {lesson.vocab.slice(0, showAllWords ? 99 : 6).map((v) => (
-                    <Pressable key={v.fr} onPress={() => speak(v.fr)} accessibilityRole="button" accessibilityLabel={`Ouvir ${v.fr}, ${v.pt}`} style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.md, backgroundColor: pressed ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.13)' })}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                  {lesson.vocab.slice(0, showAllWords ? 99 : 4).map((v) => (
+                    <Pressable key={v.fr} onPress={() => speak(v.fr)} accessibilityRole="button" accessibilityLabel={`Ouvir ${v.fr}, ${v.pt}`} style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.md, backgroundColor: pressed ? t.heroChipPressed : t.heroChip })}>
                       <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: fs.md, lineHeight: 22, color: t.heroText }}>{v.fr}</Text>
                     </Pressable>
                   ))}
-                  {lesson.vocab.length > 6 && !showAllWords ? (
+                  {lesson.vocab.length > 4 && !showAllWords ? (
                     // "+N" é tocável e expande a lista (5.1).
-                    <Pressable onPress={() => setShowAllWords(true)} accessibilityRole="button" accessibilityLabel={`Mostrar mais ${lesson.vocab.length - 6} palavras`} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: t.heroLine }}>
-                      <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.btn, lineHeight: 22, color: t.heroText2 }, tnum]}>+{lesson.vocab.length - 6}</Text>
+                    <Pressable onPress={() => setShowAllWords(true)} accessibilityRole="button" accessibilityLabel={`Mostrar mais ${lesson.vocab.length - 4} palavras`} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: t.heroLine }}>
+                      <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.btn, lineHeight: 22, color: t.heroText2 }, tnum]}>+{lesson.vocab.length - 4}</Text>
                     </Pressable>
                   ) : null}
                 </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
                   <Icon name="volume" size={16} color={t.heroText2} />
                   <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.heroText2 }}>Toque numa palavra para ouvir</Text>
                 </View>
@@ -103,12 +106,18 @@ export default function LessonScreen() {
             const c = CULTURE[(unit.number - 1) % CULTURE.length];
             return c ? (
               <Appear delay={500}>
-                <View style={{ marginTop: 24, flexDirection: 'row', gap: 14, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
+                <View style={{ marginTop: 24, flexDirection: 'row', gap: 14, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8, borderRadius: radius.lg, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline }}>
                   <SceneIllustration name="historia" width={64} height={64} decorative />
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.xs, lineHeight: 16, letterSpacing: 0.8, textTransform: 'uppercase', color: t.accentText }}>Note culturelle</Text>
                     <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.md, lineHeight: 22, color: t.text, marginTop: 2 }}>{c.title}</Text>
-                    <Rich text={c.text} />
+                    {/* Recolhida em uma frase (o cartão fica em 25% da tela); "Ler tudo" abre o resto. */}
+                    <Rich text={noteOpen ? c.text : firstSentence(c.text)} />
+                    {!noteOpen && firstSentence(c.text) !== c.text ? (
+                      <Pressable onPress={() => setNoteOpen(true)} accessibilityRole="button" accessibilityLabel={`Ler tudo: ${c.title}`} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
+                        <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.link }}>Ler tudo</Text>
+                      </Pressable>
+                    ) : null}
                   </View>
                 </View>
               </Appear>

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useStore } from '../store';
-import { useTheme, fonts, radius, tnum, fs, ART, palettes } from '../theme';
+import { useTheme, fonts, radius, tnum, fs, ART } from '../theme';
 import { T, Chip, Button, Sheet, ProgressBar, IconTile } from './ui';
 import Icon from './Icon';
 import { missionProgress } from '../store/logic';
@@ -19,7 +19,7 @@ export function MissionsCard({ style }) {
   return (
     <View style={style}>
           <View>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', marginBottom: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
               <View style={{ flex: 1 }}>
                 <T v="h3">Missões do dia</T>
               </View>
@@ -34,22 +34,21 @@ export function MissionsCard({ style }) {
                 hitSlop={12}
                 accessibilityRole="button"
                 accessibilityLabel={state.daily.chestOpened ? 'Baú das missões já aberto' : allMissions ? 'Abrir baú das missões' : 'Baú das missões, complete as missões para abrir'}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 }}
               >
                 {/* Baú âmbar (recompensa). */}
                 <Icon name="gift" size={18} color={state.daily.chestOpened ? t.text3 : t.xp} fill={allMissions && !state.daily.chestOpened ? t.xp : 'none'} stroke={2} />
                 <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: allMissions && !state.daily.chestOpened ? t.xpText : t.text3 }}>{state.daily.chestOpened ? 'Baú aberto' : allMissions ? 'Abrir o baú' : 'Baú'}</Text>
               </Pressable>
             </View>
-            {/* Missões como bilhetes: canhoto âmbar com o ícone, picote tracejado; missão feita ganha o carimbo VALIDÉ. */}
+            {/* Lista neutra: âmbar só no ícone e na barra (é recompensa, não parede); feita ganha o carimbo VALIDÉ. */}
             <View style={{ gap: 8 }}>
             {missions.map((m) => (
               <View key={m.id} accessible accessibilityLabel={`${m.title}, ${m.value} de ${m.target}${m.done ? ', concluída' : ''}`} style={{ flexDirection: 'row', minHeight: 68, borderRadius: radius.md, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline, overflow: 'hidden' }}>
-                <View style={{ width: 48, backgroundColor: m.done ? t.surface2 : t.xp, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name={m.icon} size={22} color={m.done ? t.text3 : palettes.light.text} stroke={2.4} />
+                <View style={{ width: 48, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name={m.icon} size={22} color={m.done ? t.text3 : t.xp} stroke={2.4} />
                 </View>
-                <View style={{ width: 1, marginVertical: 8, borderLeftWidth: 1.5, borderStyle: 'dashed', borderColor: t.borderStrong }} />
-                <View style={{ flex: 1, gap: 8, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 12 }}>
+                <View style={{ flex: 1, gap: 8, justifyContent: 'center', paddingRight: 14, paddingVertical: 12 }}>
                   <T v="bodyBold" color={m.done ? t.text3 : t.text}>{m.title}</T>
                   {!m.done ? <ProgressBar value={m.value / Math.max(1, m.target)} height={6} color={t.xp} /> : null}
                 </View>

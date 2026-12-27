@@ -27,12 +27,12 @@ pelo rouge ou pelo pato de óculos. Se "podia ser qualquer app de estudo", a tel
 | Cartão | `surface` | `#FFFDF7` | `#182238` |
 | Campo, trilho, prato | `surface2` | `#F1E4CC` | `#222F4A` |
 | Gaveta, diálogo, celebração | `raised` | `#FFFDF7` | `#263453` |
-| Texto 1 / 2 / 3 | `text` `text2` `text3` | `#1D1A16` `#5A5148` `#756A5C` | `#F4EFE6` `#B9C2D6` `#8B96B0` |
+| Texto 1 / 2 / 3 | `text` `text2` `text3` | `#1D1A16` `#5A5148` `#6C6153` | `#F4EFE6` `#B9C2D6` `#97A2BC` |
 | **Rouge (assinatura)** | `accent` / `onAccent` | `#C93B2E` / `#FFF6E9` | `#FF7A59` / `#1D1206` |
 | Rouge como texto pequeno | `accentText` | `#B02E22` | `#FF7A59` |
 | Bleu canard (tinta) | `primary` `link` `icon` `ink` | `#0F4C5C` | `#7FD1D8` |
 | Âmbar (recompensa) | `xp` `gold` / `xpText` | `#FFB03A` / `#8A5A00` | `#FFC24D` |
-| Acerto / erro | `success` / `error` | `#1F7A4D` / `#B42A38` | `#3DCB82` / `#FF6B76` |
+| Acerto / erro | `success` / `error` | `#1F7A4D` / `#B42A38` | `#3DCB82` / `#FF7580` |
 | Hero da lição (marinho) | `hero` / `heroText` | `#14213D` / `#FFF6E9` | `#14213D` / `#F4EFE6` |
 | Barra de abas | `tabBar` / `tabActive` / `tabPill` | `#FFFDF7` / `#B02E22` / `#F9E3DC` | `#0B1120` / `#FF7A59` / `#2A1E22` |
 | Fundo de cena | `sceneBg` / `halo` | `#F1E4CC` / — | `#1B2A4A` / âmbar 22% |
@@ -46,9 +46,10 @@ com texto `#1D1206`). **secondary = tonal rouge suave** (`#F9E3DC` com texto `#B
   passo atual, aba ativa), lenço do pato, carimbo, selo de marco.
 - **Rouge não pode**: texto corrido, parágrafo, lista inteira, fundo de tela ou de cartão comum, erro (erro tem o
   vermelho dele, mais fechado), acerto, ícone de lista repetido (ícone de lista é tinta ou bleu canard).
-- **Proporção**: rouge entre 4% e 12% da área visível de cada tela; até 25% só no fim de lição e em celebração.
-- **Um ponto quente por tela, no mínimo**: botão rouge, toldo, cena com lenço ou número âmbar.
-- **Âmbar é recompensa**: XP, ofensiva, baú, marco. Nunca botão de ação comum. XP ganho sempre com sinal e âmbar ("+20 XP").
+- **Proporção**: teto de 12% da área visível de cada tela; até 25% só no fim de lição e em celebração. **Sem piso**: tela com
+  menos de 4% está certa. Não se inventa botão nem faixa rouge para bater número.
+- **Filtro selecionado** é "você está aqui": rouge cheio com check, 44dp. Chave ligada também.
+- **Âmbar é recompensa**: XP, ofensiva, baú, marco. Em lista (missões), só no ícone e na barra, nunca no fundo. Nunca botão de ação comum. XP ganho sempre com sinal e âmbar ("+20 XP").
 - **Bleu canard é tinta**: link, ícone informativo, placa de unidade, linha de progresso secundária. Nunca fundo de bloco
   grande no claro; no escuro, nunca fundo.
 - **Escuro = noite em Paris, sem verde**: em todo token escuro de fundo, o canal azul é maior que o verde. Verde só em
@@ -58,8 +59,9 @@ com texto `#1D1206`). **secondary = tonal rouge suave** (`#F9E3DC` com texto `#B
 - **Hex solto em tela é proibido**: tudo entra por token. Arte (motifs, cenas, `ART`) mora em arquivos de arte.
 
 ### Contraste (WCAG 2.2 AA, conferido)
-Claro: `text` 15,7 · `text2` 7,0 · `text3` 4,8 · rouge/`onAccent` 4,7 · `accentText` 5,8 · bleu 8,6 · `xpText` 5,4 · hero 14,9.
-Escuro: `text` 15,9 · `text2` 10,2 · `text3` 6,1 · rouge 7,1 nos dois sentidos · link 10,4 · âmbar 11,3 · hero 14,0.
+`npm run checar` recalcula todos os pares, inclusive `text3` sobre `surface2` e `raised`.
+Claro: `text` 15,7 · `text2` 7,0 · `text3` 5,5 (4,8 no prato) · rouge/`onAccent` 4,7 · `accentText` 5,8 · bleu 8,6 · `xpText` 5,4 · hero 14,9.
+Escuro: `text` 15,9 · `text2` 10,2 · `text3` 7,0 (4,8 na gaveta) · rouge 7,1 nos dois sentidos · link 10,4 · âmbar 11,3 · hero 14,0.
 
 ## Mascote: o anfitrião, não o enfeite
 Um pato só: `DuckIllustration` (`art/illustration.js`). `Duck.js` fica no máximo como selo (≤ 40dp).
@@ -75,6 +77,8 @@ ele inclina a cabeça e torce junto.
 | Fim de lição / celebração | 160–220dp | Centro da tela; maior elemento depois do título |
 | Estado vazio | 112–144dp | Ele convida; nunca menor |
 | Avatar / selo / aba | 28–40dp | Só a cabeça, de óculos |
+| Topo do Perfil | 96dp | Recebe pelo nome ("Bonjour, Nome !"), nome inteiro |
+| Entrada de treino | 96–128dp | Cena própria por treino (`treino-*` em `art/illustration.js`), sob o toldo |
 
 **Proibido pato entre 41 e 71dp.** Lenço rouge sempre presente a partir de 72dp. Contorno `#2E2723` fica.
 
@@ -91,7 +95,7 @@ Componente único em `src/components/Awning.js`, variantes `hero` e `divider`. N
 - Faixas verticais alternadas rouge/creme de 18–24dp (claro `#C93B2E`/`#FFF6E9`; escuro `#B23A2C`/`#E8DCC4`).
 - Altura: `hero` 14–20dp; `divider` 10–14dp; fim de lição até 32dp. Nunca acima de 24dp fora do fim de lição.
 - Borda inferior ondulada: um semicírculo de raio 6–8dp por faixa, contorno de tinta 1,5dp só na onda. Sem sombra, sem gradiente.
-- **Aparece**: topo do destaque de Hoje, Praticar, Falar e Ler; divisor antes da seção principal da home; topo do fim de
+- **Aparece**: topo do destaque de Hoje, Praticar, Falar e Ler; topo da cena de entrada de treino; divisor antes da seção principal da home; topo do fim de
   lição e do onboarding; ícone do app e splash (pato de óculos sob o toldo); cartaz do Clube.
 - **Não aparece**: Configurações, listas, formulários, dentro de exercício, como fundo de cartão comum. **Máximo 2 por tela.**
 
@@ -153,7 +157,15 @@ contam, carimbo, anel da meta. Nunca anima texto corrido, lista longa, ícone de
 respira no máximo 3 vezes. Motor: `Animated` (sem Reanimated). Redução de movimento: estado final imediato em tudo.
 
 ## Sistema (não muda com a identidade)
-- **Medidas**: todo componente dentro do mínimo e do máximo; nada esticado para preencher tela. Espaço que sobra vira
+- **Medidas**: componente comum até 25% da altura da tela; nenhum vão acima de 15%; toque mínimo 44dp; texto 4,5:1 nos dois
+  temas. **Exceção, cartão-herói**: 30% a 55% da altura, um por tela. Aprovados: Falar 55% (microfone), Ler 47% (história da
+  semana), Hoje 36% (lição do dia), entrada de treino 38%. Lista agrupada, gaveta e tabela não contam como componente.
+- **Lista de conteúdo** (`ArtRow`): linha de 64 (60–72dp), desenho no traço do pato em 44, título em tinta, apoio um tom abaixo,
+  barra só com progresso real. Bloqueado = um tom abaixo + cadeado; nunca opacidade em cima de texto.
+- **Zero não aparece**: sem dado, uma frase de convite, e nenhuma frase de vazio se repete entre telas.
+- **IA desligada**: convite curto que abre `/ia`; o passo a passo da chave é um só (`AiSteps`). "Precisa de chave" uma vez por tela.
+- **Antes de todo push**: `npm run checar` (lint, cor fora de token, contraste e escuro sem verde).
+- Nada esticado para preencher tela. Espaço que sobra vira
   respiro distribuído, no máximo 48dp entre blocos.
 - **Espaço e raio**: grade de 4; margem lateral 20. Raios `radius` 8 · 12 · 16 · 24 · pílula; aninhado = externo − espaço (`inner()`).
 - **Relevo** (`elevation(t, n)`): nível 1 = fio de contorno `hairline`; nível 2 (gaveta, diálogo, flutuante) = sombra suave

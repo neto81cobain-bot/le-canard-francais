@@ -10,11 +10,10 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import ResultView from '../components/ResultView';
 import MicGate from '../components/MicGate';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, type, space, radius } from '../theme';
+import { ART, useTheme, type, space, radius } from '../theme';
 import { DuckArt } from '../components/Duck';
 import { EmotionIcon, EMOTIONS, EMOTION_NAMES } from '../components/art/emotions';
 import { TopicIcon, TOPIC_ICON_NAMES, topicPlate } from '../components/art/topicIcons';
-import { Art } from '../components/art/Cover';
 import { DuckIllustration, SceneIllustration, MotifIcon, MOTIF_NAMES, SCENE_NAMES, MOODS, WAVE2_NAMES, THEME_SCENE_NAMES } from '../components/art/illustration';
 import { TactileActionButton, FrenchDiacriticBar, PillProgressBar, HeroLessonCard, DailyGoalRingCard, IllustrationListRow, StoryCoverCard, QuickPracticeTile, FullEndScreen } from '../components/kit';
 
@@ -112,7 +111,7 @@ export default function Kit() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(3) }}>
             {[...TOPIC_ICON_NAMES, null].map((n) => (
               <View key={n || 'mono'} style={{ alignItems: 'center', gap: 4, width: 72 }}>
-                <View style={{ width: 56, height: 56, borderRadius: radius.md, backgroundColor: topicPlate('#0F4C5C', t.mode), alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 56, height: 56, borderRadius: radius.md, backgroundColor: topicPlate(ART.solid.brand, t.mode), alignItems: 'center', justifyContent: 'center' }}>
                   {n ? <TopicIcon name={n} size={36} /> : <TopicIcon topic="liaisons" title="Liaisons" size={36} />}
                 </View>
                 <Text style={[type.caption, { color: t.text2, textAlign: 'center' }]}>{n ? n.replace('topic-', '') : 'monograma'}</Text>
@@ -154,23 +153,23 @@ export default function Kit() {
 
         <Section title="QuickPracticeTile (grade 2×2)">
           <View style={{ flexDirection: 'row', gap: space(3) }}>
-            <QuickPracticeTile art={<Art motif="train" theme="viagem" size={56} />} title="Revisão rápida" subtitle="12 palavras" badge={4} onPress={() => {}} />
-            <QuickPracticeTile art={<Art motif="map" theme="viagem" size={56} />} title="Escuta" subtitle="5 min" onPress={() => {}} />
+            <QuickPracticeTile art={<MotifIcon name="train" size={56} plate={false} />} title="Revisão rápida" subtitle="12 palavras" badge={4} onPress={() => {}} />
+            <QuickPracticeTile art={<MotifIcon name="map" size={56} plate={false} />} title="Escuta" subtitle="5 min" onPress={() => {}} />
           </View>
         </Section>
 
         <Section title="IllustrationListRow">
           <View>
-            <IllustrationListRow art={<Art motif="suitcase" theme="viagem" size={48} />} title="Na estação" subtitle="Comprar um bilhete" status="done" onPress={() => {}} />
-            <IllustrationListRow art={<Art motif="train" theme="viagem" size={48} />} title="No trem" subtitle="Perguntar a plataforma" status="current" onPress={() => {}} />
-            <IllustrationListRow art={<Art motif="plane" theme="viagem" size={48} />} title="No aeroporto" subtitle="Despachar a mala" status="locked" />
+            <IllustrationListRow art={<MotifIcon name="suitcase" size={48} plate={false} />} title="Na estação" subtitle="Comprar um bilhete" status="done" onPress={() => {}} />
+            <IllustrationListRow art={<MotifIcon name="train" size={48} plate={false} />} title="No trem" subtitle="Perguntar a plataforma" status="current" onPress={() => {}} />
+            <IllustrationListRow art={<MotifIcon name="plane" size={48} plate={false} />} title="No aeroporto" subtitle="Despachar a mala" status="locked" />
           </View>
         </Section>
 
         <Section title="StoryCoverCard">
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space(3) }}>
-            <StoryCoverCard art={<Art motif="bike" theme="viagem" size={88} />} title="Le vélo de Margot" level="A1" minutes={4} read onPress={() => {}} />
-            <StoryCoverCard art={<Art motif="car" theme="viagem" size={88} />} title="Un dimanche à Lyon, sous la pluie" level="A2" minutes={7} onPress={() => {}} />
+            <StoryCoverCard art={<MotifIcon name="bike" size={88} plate={false} />} title="Le vélo de Margot" level="A1" minutes={4} read onPress={() => {}} />
+            <StoryCoverCard art={<MotifIcon name="car" size={88} plate={false} />} title="Un dimanche à Lyon, sous la pluie" level="A2" minutes={7} onPress={() => {}} />
           </ScrollView>
         </Section>
 

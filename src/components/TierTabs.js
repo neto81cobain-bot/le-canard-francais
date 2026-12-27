@@ -30,7 +30,7 @@ export default function TierTabs({ tiers, value, onChange, counts = {}, allLabel
             <Text style={{ fontFamily: on ? fonts.bodyBold : fonts.bodySemi, fontSize: fs.btn, color: on ? t.text : open ? t.text2 : t.text3 }}>{o.label}</Text>
             {/* Bloqueado = cadeado, não um ponto solto: o estado não pode depender de um sinal ambíguo */}
             {!open ? <Icon name="lock" size={13} color={t.text3} stroke={2.2} /> : counts[o.id] != null ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.text3, fontVariant: ['tabular-nums'] }}>{counts[o.id]}</Text> : null}
-            <View style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: 2, backgroundColor: on ? t.text : 'transparent' }} />
+            <View style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: 2, backgroundColor: on ? t.accent : 'transparent' }} />
           </Pressable>
         );
       })}

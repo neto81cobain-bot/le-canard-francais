@@ -4,9 +4,9 @@ import { Alert, toast } from '../services/dialog';
 import { router } from 'expo-router';
 import { exportBackupFile, buildBackup, pickBackupFile, parseBackup, summaryText, summarize } from '../services/backup';
 import { TactileActionButton, ChipScroll } from '../components/kit';
-import AiSettingsPanel from '../components/AiSettings';
+import { MotifIcon } from '../components/art/illustration';
 import { useStore, getStateSnapshotForCloud } from '../store';
-import { useTheme, fonts, radius, ART, fs, palettes } from '../theme';
+import { useTheme, fonts, radius, ART, fs, palettes, WEB_THUMB } from '../theme';
 import { Screen, T, Card, Button, Row, Sheet } from '../components/ui';
 import Icon from '../components/Icon';
 import Duck, { DuckAvatar } from '../components/Duck';
@@ -52,25 +52,25 @@ function HoldToConfirm({ label, onConfirm }) {
   );
 }
 
-function Group({ title, children }) {
+function Group({ title, first, children }) {
   return (
-    <View style={{ marginTop: 32 }}>
+    <View style={{ marginTop: first ? 0 : 32 }}>
       <T v="label" accessibilityRole="header" style={{ marginBottom: 8 }}>{title}</T>
       <Card padded={false}>{children}</Card>
     </View>
   );
 }
 
-function Toggle({ icon, title, subtitle, value, onChange, last }) {
+function Toggle({ art, title, subtitle, value, onChange, last }) {
   const t = useTheme();
   return (
-    <Row icon={icon} title={title} subtitle={subtitle} last={last} onPress={() => onChange(!value)} right={<Switch value={!!value} onValueChange={onChange} accessibilityLabel={title} trackColor={{ true: t.accent, false: t.inputBorder }} thumbColor={ART.onSolid} />} />
+    <Row art={art} title={title} subtitle={subtitle} last={last} onPress={() => onChange(!value)} right={<Switch value={!!value} onValueChange={onChange} accessibilityLabel={title} trackColor={{ true: t.accent, false: t.inputBorder }} thumbColor={ART.onSolid} {...WEB_THUMB} />} />
   );
 }
 
 // Segmentado único (5.11/6.8): meta, velocidade, tema e tamanho de fonte usam o MESMO componente.
 // Colunas de largura igual, sem órfão: até 3 opções numa linha; 4 ou 5 viram linha rolável de células iguais
-// (a 1,3× de fonte nada quebra para uma segunda linha sozinho). Selecionado = menta + check.
+// (a 1,3× de fonte nada quebra para uma segunda linha sozinho). Selecionado = rouge + check.
 function syncWhen(ts) {
   const d = new Date(ts);
   const hm = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -93,7 +93,7 @@ function ThemePreviewChoice({ value, onChange }) {
   );
   const opts = [['light', 'Claro', [palettes.light]], ['dark', 'Escuro', [palettes.dark]], ['system', 'Igual ao celular', [palettes.light, palettes.dark]]];
   return (
-    <View style={{ flexDirection: 'row', gap: 8 }}>
+    <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingBottom: 8 }}>
       {opts.map(([v, l, ps]) => {
         const on = value === v;
         return (
@@ -118,9 +118,9 @@ function Choice({ options, value, onChange }) {
     const on = value === v;
     return (
       <Pressable key={String(v)} onPress={() => onChange(v)} accessibilityRole="radio" accessibilityState={{ checked: on }}
-        style={{ flex: scroll ? undefined : 1, minWidth: scroll ? 76 : undefined, minHeight: 48, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: on ? 2 : 1, borderColor: on ? t.primary : t.border, backgroundColor: on ? t.primarySoft : 'transparent' }}>
-        {on ? <Icon name="check" size={14} color={t.primary} stroke={2.6} /> : null}
-        <Text style={{ fontFamily: fonts.bodyBold, color: on ? t.primary : t.text2, fontSize: fs.sm }}>{l}</Text>
+        style={{ flex: scroll ? undefined : 1, minWidth: scroll ? 76 : undefined, minHeight: 48, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: radius.md, borderWidth: 1, borderColor: on ? t.accent : t.border, backgroundColor: on ? t.accent : 'transparent' }}>
+        {on ? <Icon name="check" size={14} color={t.onAccent} stroke={2.6} /> : null}
+        <Text style={{ fontFamily: fonts.bodyBold, color: on ? t.onAccent : t.text, fontSize: fs.sm }}>{l}</Text>
       </Pressable>
     );
   };
@@ -145,7 +145,6 @@ export default function Settings() {
   const [update, setUpdate] = useState(null);
   const [importOpen, setImportOpen] = useState(false);
   const [importText, setImportText] = useState('');
-  const [adv, setAdv] = useState(false);
   const [diag, setDiag] = useState(null);
   const [checked, setChecked] = useState(null); // backup conferido antes de importar
   const [wipeOpen, setWipeOpen] = useState(false);
@@ -231,8 +230,8 @@ export default function Settings() {
 
   return (
     <Screen title="Configurações">
-      {/* ACCOUNT */}
-      <Group title="Conta e sincronização">
+      {/* O BALCÃO: quatro grupos por intenção. Desenho próprio só em quem ganha com ele; rouge só no que está ligado. */}
+      <Group first title="Tua conta">
         {state.auth ? (
           <>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 }}>
@@ -246,18 +245,14 @@ export default function Settings() {
                 {!online ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}><Icon name="cloudOff" size={14} color={t.text3} /><T v="caption" color={t.text2}>Sem internet agora · sincroniza quando a conexão voltar</T></View> : null}
               </View>
             </View>
-            <Row icon="cloud" title="Sincronizar agora" subtitle={state.lastSyncError ? (/internet/.test(state.lastSyncError) ? 'Sem internet. Toque para tentar de novo' : 'Não sincronizou. Toque para tentar de novo') : state.lastSyncAt ? `Última vez: ${new Date(state.lastSyncAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : 'Salva todo o progresso na nuvem'} onPress={syncNow} right={busy === 'sync' ? <ActivityIndicator color={t.link} /> : undefined} />
-            <Row icon="logout" iconColor={t.error} title="Sair da conta" onPress={() => Alert.alert('Sair?', 'Seu progresso continua salvo neste aparelho.', [{ text: 'Cancelar' }, { text: 'Sair', style: 'destructive', onPress: () => actions.setAuth(null) }])} last />
+            <Row art={<MotifIcon name="globe" size={28} plate={false} />} title="Sincronizar agora" subtitle={state.lastSyncError ? (/internet/.test(state.lastSyncError) ? 'Sem internet. Toque para tentar de novo' : 'Não sincronizou. Toque para tentar de novo') : state.lastSyncAt ? `Última vez: ${new Date(state.lastSyncAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : 'Salva todo o progresso na nuvem'} onPress={syncNow} right={busy === 'sync' ? <ActivityIndicator color={t.link} /> : undefined} />
+            <Row art={<MotifIcon name="door" size={28} plate={false} />} title="Sair da conta" onPress={() => Alert.alert('Sair?', 'Seu progresso continua salvo neste aparelho.', [{ text: 'Cancelar' }, { text: 'Sair', style: 'destructive', onPress: () => actions.setAuth(null) }])} />
           </>
         ) : (
           // Sincronização é uma entrada limpa: título curto e uma linha. O detalhe (e qualquer caminho alternativo)
           // fica dentro da folha dela, nunca na tela principal.
-          <Row icon="cloud" title="Sincronização" subtitle="Salve o progresso na nuvem" onPress={() => setSyncInfo(true)} last />
+          <Row art={<MotifIcon name="globe" size={28} plate={false} />} title="Sincronização" subtitle="Salve o progresso na nuvem" onPress={() => setSyncInfo(true)} />
         )}
-      </Group>
-
-      {/* PROFILE */}
-      <Group title="Perfil">
         <View style={{ padding: 16, gap: 10 }}>
           <T v="caption">Seu nome</T>
           <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -265,82 +260,54 @@ export default function Settings() {
             <Button title="Salvar" small onPress={() => { actions.setProfile({ name: name.trim() }); Alert.alert('Salvo!'); }} disabled={!name.trim() || name === p.name} />
           </View>
         </View>
-        <Row icon="user" title="Foto do perfil" subtitle="Galeria, Google ou o Canard" onPress={() => setPhotoOpen(true)} last />
+        <Row art={<MotifIcon name="camera" size={28} plate={false} />} title="Foto do perfil" subtitle="Galeria, Google ou o Canard" onPress={() => setPhotoOpen(true)} last />
       </Group>
 
-      {/* GOAL */}
-      <Group title="Meta diária">
-        <View style={{ paddingTop: 14 }}>
-          <Choice options={[[5, '5 min'], [10, '10 min'], [15, '15 min'], [20, '20 min']]} value={p.dailyMinutes} onChange={(v) => actions.setProfile({ dailyMinutes: v })} />
-        </View>
-      </Group>
-
-      {/* REMINDERS */}
-      <Group title="Lembretes">
-        <Row icon="bell" title="Meus lembretes" subtitle={(() => { const rs = (s.reminders || defaultReminders(p.reminder, s.nightly)).filter((r) => r.enabled); return rs.length ? `${rs.length} ativo${rs.length > 1 ? 's' : ''} · ${rs.map((r) => (r.auto ? 'auto' : `${String(r.hour).padStart(2, '0')}:${String(r.minute).padStart(2, '0')}`)).join(', ')}` : 'Nenhum ativo'; })()} onPress={() => router.push('/reminders')} last />
-      </Group>
-
-      {/* LEARNING */}
-      <Group title="Aprendizado">
-        <Toggle icon="volume" title="Áudio automático" subtitle="Toca a frase em francês sozinho" value={s.autoAudio} onChange={(v) => actions.setSettings({ autoAudio: v })} />
-        <Row icon="turtle" title="Velocidade da voz" subtitle="Também muda durante os exercícios" />
+      <Group title="Como tu estuda">
+        <Row title="Meta diária" subtitle="Tempo de estudo por dia" last />
+        <Choice options={[[5, '5 min'], [10, '10 min'], [15, '15 min'], [20, '20 min']]} value={p.dailyMinutes} onChange={(v) => actions.setProfile({ dailyMinutes: v })} />
+        <Row art={<MotifIcon name="bell" size={28} plate={false} />} title="Meus lembretes" subtitle={(() => { const rs = (s.reminders || defaultReminders(p.reminder, s.nightly)).filter((r) => r.enabled); return rs.length ? `${rs.length} ativo${rs.length > 1 ? 's' : ''} · ${rs.map((r) => (r.auto ? 'auto' : `${String(r.hour).padStart(2, '0')}:${String(r.minute).padStart(2, '0')}`)).join(', ')}` : 'Nenhum ativo'; })()} onPress={() => router.push('/reminders')} />
+        <Toggle art={<MotifIcon name="headphones" size={28} plate={false} />} title="Áudio automático" subtitle="Toca a frase em francês sozinho" value={s.autoAudio} onChange={(v) => actions.setSettings({ autoAudio: v })} />
+        <Row title="Velocidade da voz" subtitle="Também muda durante os exercícios" last />
         <Choice options={[[0.6, '0.6×'], [0.75, '0.75×'], [0.9, '1×'], [1.05, '1.15×'], [1.2, '1.3×']]} value={s.speechRate} onChange={(v) => actions.setSettings({ speechRate: v })} />
         {isDesktopApp ? <DesktopVoiceRow /> : (
           <>
-        <Row icon="volume" title="Voz francesa do celular" subtitle={voice ? (voice.error ? 'Não consegui verificar' : voice.fr ? `${voice.fr} voz(es) em francês${voice.local ? ' · funciona sem internet' : ' · baixe a voz para usar sem internet'}` : 'Voz francesa não instalada') : 'Toque para verificar'} onPress={checkVoice} />
+        <Row art={<MotifIcon name="chat" size={28} plate={false} />} title="Voz francesa do celular" subtitle={voice ? (voice.error ? 'Não consegui verificar' : voice.fr ? `${voice.fr} voz(es) em francês${voice.local ? ' · funciona sem internet' : ' · baixe a voz para usar sem internet'}` : 'Voz francesa não instalada') : 'Toque para verificar'} onPress={checkVoice} />
         {/* O passo a passo de instalar a voz mora numa folha, não na tela principal. */}
-        {voice && (!voice.fr || !voice.local) ? <Row icon="info" title="Como instalar a voz francesa" subtitle="Funciona sem internet depois" onPress={() => setVoiceHelp(true)} /> : null}
+        {voice && (!voice.fr || !voice.local) ? <Row title="Como instalar a voz francesa" subtitle="Funciona sem internet depois" onPress={() => setVoiceHelp(true)} /> : null}
           </>
         )}
-        <Row icon="target" title="Teste de nível" subtitle={state.placement ? `Último: ${state.placement.v === 3 ? (state.placement.level || 'iniciante') : 'unidade ' + state.placement.unit} · refazer` : 'Descubra seu nível por habilidade'} onPress={() => router.push('/placement')} />
-        <Toggle icon="heart" title="Modo vidas" subtitle="5 vidas: perde uma a cada erro (desafio extra)" value={s.hearts} onChange={(v) => actions.setSettings({ hearts: v })} last />
-      </Group>
-
-      {/* SOUND */}
-      <Group title="Sons e vibração">
-        <Toggle icon="volume" title="Efeitos sonoros" value={s.sounds} onChange={(v) => actions.setSettings({ sounds: v })} />
+        <Row art={<MotifIcon name="school" size={28} plate={false} />} title="Teste de nível" subtitle={state.placement ? `Último: ${state.placement.v === 3 ? (state.placement.level || 'iniciante') : 'unidade ' + state.placement.unit} · refazer` : 'Descubra seu nível por habilidade'} onPress={() => router.push('/placement')} />
+        <Toggle title="Modo vidas" subtitle="5 vidas: perde uma a cada erro (desafio extra)" value={s.hearts} onChange={(v) => actions.setSettings({ hearts: v })} />
+        <Toggle art={<MotifIcon name="note" size={28} plate={false} />} title="Efeitos sonoros" value={s.sounds} onChange={(v) => actions.setSettings({ sounds: v })} />
         {s.sounds ? (
           <>
-            <Row icon="sparkles" title="Estilo dos sons" subtitle="Toque para ouvir" />
+            <Row title="Estilo dos sons" subtitle="Toque para ouvir" last />
             <Choice options={[['canard', 'Canard'], ['suave', 'Suave'], ['classico', 'Clássico']]} value={s.soundPack || 'canard'} onChange={(v) => { actions.setSettings({ soundPack: v }); fx.preview(v); }} />
           </>
         ) : null}
-        <Toggle icon="sparkles" title="Vibração" value={s.haptics} onChange={(v) => actions.setSettings({ haptics: v })} last />
+        <Toggle art={<MotifIcon name="mobile" size={28} plate={false} />} title="Vibração" value={s.haptics} onChange={(v) => actions.setSettings({ haptics: v })} />
+        <Row art={<MotifIcon name="idea" size={28} plate={false} />} title="Inteligência artificial" subtitle={CONFIG.apiUrl || s.apiUrl ? 'Usando o servidor do projeto' : s.aiKeyHint ? `Sua chave Groq · ${s.aiKeyHint}` : 'Nota de pronúncia, tradutor e conversa'} onPress={() => router.push('/ia')} last />
       </Group>
 
-      {/* APPEARANCE & ACCESSIBILITY */}
-      <Group title="Aparência e acessibilidade">
+      <Group title="Aparência">
         <View style={{ paddingTop: 14 }}>
           <ThemePreviewChoice value={s.theme} onChange={(v) => actions.setSettings({ theme: v })} />
         </View>
-        <Row icon="edit" title="Tamanho do texto" subtitle="Vale para os textos do app" />
+        <Row art={<MotifIcon name="pen" size={28} plate={false} />} title="Tamanho do texto" subtitle="Vale para os textos do app" last />
         <Choice options={[[1, 'A'], [1.15, 'A+'], [1.3, 'A++']]} value={s.textScale || 1} onChange={(v) => actions.setSettings({ textScale: v })} />
-        <Toggle icon="sparkles" title="Reduzir animações" subtitle="Menos movimento, confete e pulos do pato" value={!!s.reduceMotion} onChange={(v) => actions.setSettings({ reduceMotion: v })} />
-        <Toggle icon="home" title="Tela inicial compacta" subtitle="Esconde a frase do dia e a lista Depois desta" value={!!s.compactHome} onChange={(v) => actions.setSettings({ compactHome: v })} last />
+        <Toggle title="Reduzir animações" subtitle="Menos movimento, confete e pulos do pato" value={!!s.reduceMotion} onChange={(v) => actions.setSettings({ reduceMotion: v })} />
+        <Toggle art={<MotifIcon name="house" size={28} plate={false} />} title="Tela inicial compacta" subtitle="Esconde a frase do dia e a lista Depois desta" value={!!s.compactHome} onChange={(v) => actions.setSettings({ compactHome: v })} last />
       </Group>
 
-      {/* UPDATES */}
-      <Group title="Atualizações">
-        <View style={{ padding: 16, gap: 12 }}>
-          {/* Duas versões, com nome humano (cap. 8.2): o APP (loja/APK) e a INTERFACE (pacote que chega pelo ar). */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Icon name="layers" size={22} color={t.text2} />
-            <View style={{ flex: 1 }}>
-              <T v="bodyBold">App {info.version}</T>
-              <T v="caption">Versão da loja (o APK instalado)</T>
-            </View>
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Icon name="download" size={22} color={t.text2} />
-            <View style={{ flex: 1 }}>
-              <T v="bodyBold">Interface {INTERFACE_VERSION}</T>
-              <T v="caption">{info.updateId && !info.embedded ? `Atualizada em ${info.createdAt ? new Date(info.createdAt).toLocaleDateString('pt-BR') : '?'} · pacote ${String(info.updateId).slice(0, 8)}` : 'Já veio no app (nenhum pacote baixado)'}</T>
-              {Updates.isEmergencyLaunch ? <T v="caption" color={t.text}>A última interface baixada não abriu; o app voltou sozinho para a anterior.</T> : null}
-            </View>
-          </View>
-          <T v="caption">{checkedAt ? `Última verificação: ${fmtWhen(checkedAt)}` : 'Ainda não verificou nesta abertura'}{' · baixa sozinho só no Wi\u2011Fi'}</T>
-          {isUpdatePending ? <Button title="Reiniciar e usar a interface nova" icon="refresh" onPress={() => Updates.reloadAsync().catch(() => {})} /> : null}
-          <Button title={busy === 'update' ? 'Verificando…' : 'Verificar agora'} variant={isUpdatePending ? 'secondary' : undefined} icon="refresh" onPress={doCheck} loading={busy === 'update'} />
+      <Group title="Teus dados">
+        <Row art={<MotifIcon name="suitcase" size={28} plate={false} />} title="Exportar progresso" subtitle="Um arquivo com todo o seu progresso" onPress={async () => { try { await exportBackupFile(state); } catch (e) { Alert.alert('Não deu para exportar', e.message); } }} />
+        <Row art={<MotifIcon name="letter" size={28} plate={false} />} title="Copiar como texto" subtitle="Para guardar num lugar seguro" onPress={async () => { await Clipboard.setStringAsync(await buildBackup(state)); toast('Backup copiado. Cole num lugar seguro.'); }} />
+        <Row art={<MotifIcon name="backpack" size={28} plate={false} />} title="Importar progresso" subtitle="De um arquivo ou de um texto colado" onPress={() => { setChecked(null); setImportText(''); setImportOpen(true); }} />
+        <Row art={<MotifIcon name="compass" size={28} plate={false} />} title="Diagnóstico" subtitle="Para quando algo der errado" onPress={async () => setDiag(await diagnosticsReport())} />
+        <Row title={`Versão ${info.version}`} subtitle={checkedAt ? `Verificada ${fmtWhen(checkedAt)}` : undefined} last
+          right={<Button title={isUpdatePending ? 'Reiniciar' : 'Verificar'} variant="outline" small loading={busy === 'update'} onPress={isUpdatePending ? () => Updates.reloadAsync().catch(() => {}) : doCheck} />} />
+        {update ? <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
           {update ? (
             <View style={{ borderLeftWidth: 2, borderLeftColor: update.kind === 'error' ? t.error : t.text, paddingLeft: 12, gap: 8 }}>
               {update.kind === 'none' ? <T v="bodyBold">Você já está na versão mais recente.</T> : null}
@@ -362,41 +329,21 @@ export default function Settings() {
               ) : null}
             </View>
           ) : null}
-          {!CONFIG.githubRepo || CONFIG.githubRepo.includes('SEU_USUARIO') ? <T v="caption">Repositório do GitHub ainda não configurado em app.json → extra.githubRepo.</T> : null}
-        </View>
-      </Group>
-
-      {/* DATA (7.10): backup em arquivo, com texto como alternativa. Apagar mora longe daqui, na zona de perigo. */}
-      <Group title="Dados">
-        <Row icon="upload" title="Exportar progresso" subtitle="Um arquivo com todo o seu progresso" onPress={async () => { try { await exportBackupFile(state); } catch (e) { Alert.alert('Não deu para exportar', e.message); } }} />
-        <Row icon="copy" title="Copiar como texto" subtitle="Para guardar num lugar seguro" onPress={async () => { await Clipboard.setStringAsync(await buildBackup(state)); toast('Backup copiado. Cole num lugar seguro.'); }} />
-        <Row icon="download" title="Importar progresso" subtitle="De um arquivo ou de um texto colado" last onPress={() => { setChecked(null); setImportText(''); setImportOpen(true); }} />
-      </Group>
-
-      {/* INTELIGÊNCIA ARTIFICIAL (7.10): nome honesto, passo a passo da chave, teste com resposta em português.
-          A chave mora no cofre do celular (Keystore): nunca vai para backup, nuvem, diagnóstico ou log. */}
-      <Group title="Inteligência artificial">
-        <Row icon="sparkles" title="Avaliação de fala e conversa" subtitle={CONFIG.apiUrl || s.apiUrl ? 'Usando o servidor do projeto' : s.aiKeyHint ? `Sua chave Groq · ${s.aiKeyHint}` : 'Desligada. Toque para ativar'} onPress={() => setAdv(!adv)} right={<Icon name={adv ? 'down' : 'chevron'} size={20} color={t.text3} />} last={!adv} />
-        {adv ? <AiSettingsPanel /> : null}
-      </Group>
-
-      <Group title="Ajuda">
-        <Row icon="info" title="Diagnóstico" subtitle="Versões, aparelho e últimos erros. Sem chave, nome nem conversas" onPress={async () => setDiag(await diagnosticsReport())} last />
+        </View> : null}
       </Group>
 
       {/* ZONA DE PERIGO (7.10): no fim da tela, longe de exportar/importar, com título próprio em vermelho. */}
       <View style={{ marginTop: 40 }}>
         <T v="label" accessibilityRole="header" color={t.error} style={{ marginBottom: 8 }}>Zona de perigo</T>
         <Card padded={false}>
-          <Row icon="trash" iconColor={t.error} title="Apagar progresso" subtitle="Recomeçar do zero neste aparelho" last onPress={() => { setExported(false); setWipeOpen(true); }} />
+          <Row title="Apagar progresso" subtitle="Recomeçar do zero neste aparelho" last onPress={() => { setExported(false); setWipeOpen(true); }} />
         </Card>
       </View>
 
-      {/* Bastidores discretos: sem toldo, sem mascote grande (só o selo de 40dp). */}
+      {/* O pato de óculos assina o balcão (selo de 40dp). */}
       <View style={{ alignItems: 'center', marginTop: 30, gap: 6 }}>
         <Duck head size={40} mood="happy" />
-        <T v="caption">Le Canard · v{info.version}</T>
-        <T v="caption">Feito com 🦆 por patoelho34</T>
+        <T v="caption" color={t.text2}>Le Canard, feito por patoelho34</T>
       </View>
 
       <Sheet visible={voiceHelp} onClose={() => setVoiceHelp(false)} title="Voz francesa">
@@ -430,12 +377,15 @@ export default function Settings() {
       </Sheet>
 
       <Sheet visible={!!diag} onClose={() => setDiag(null)} title="Diagnóstico">
+        <T v="small" color={t.text2} style={{ marginBottom: 10 }}>{`App ${info.version} (o APK instalado) · Interface ${INTERFACE_VERSION}. ${info.updateId && !info.embedded ? `Pacote ${String(info.updateId).slice(0, 8)}, de ${info.createdAt ? new Date(info.createdAt).toLocaleDateString('pt-BR') : 'data desconhecida'}.` : 'Nenhum pacote baixado: a interface veio no app.'}`}{Updates.isEmergencyLaunch ? ' A última interface baixada não abriu; o app voltou sozinho para a anterior.' : ''}</T>
         <Text selectable style={{ marginTop: 0, fontFamily: fonts.bodySemi, fontSize: fs.xs, lineHeight: 17, color: t.text2 }}>{diag?.text}</Text>
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
           <Button title="Compartilhar" icon="send" small style={{ flex: 1 }} onPress={() => Share.share({ message: diag.text })} />
           <Button title="Copiar" icon="copy" small variant="secondary" style={{ flex: 1 }} onPress={() => { Clipboard.setStringAsync(diag.text); toast('Diagnóstico copiado'); }} />
           <Button title="Limpar" icon="trash" small variant="secondary" style={{ flex: 1 }} onPress={async () => { await clearErrors(); setDiag(await diagnosticsReport()); }} />
         </View>
+        {/* Única porta para a tela interna de conferência. */}
+        <Button title="Painel interno de componentes" variant="ghost" small style={{ marginTop: 8 }} onPress={() => { setDiag(null); router.push('/kit'); }} />
       </Sheet>
 
       {/* IMPORTAR (7.10): arquivo ou texto → conferência → resumo → só então substituir. */}

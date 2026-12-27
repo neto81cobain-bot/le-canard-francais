@@ -6,6 +6,8 @@ import { useStore } from '../../store';
 import { useTheme, fonts, radius, elevation, fs } from '../../theme';
 import { T, Screen, Button, Chip, Empty } from '../../components/ui';
 import Duck from '../../components/Duck';
+import { SceneIllustration } from '../../components/art/illustration';
+import { artFor } from '../../components/art/motifs';
 import { AudioButton, SpeedChip } from '../../components/extras';
 import { getAdventure } from '../../content/adventures';
 import { speak } from '../../services/speech';
@@ -35,7 +37,7 @@ export default function Adventure() {
     }
   }, [cur?.node]);
 
-  if (!adv) return <Screen title="Aventura"><Empty fill emoji="🗺️" title="Aventura não encontrada" action="Voltar" onAction={() => router.back()} /></Screen>;
+  if (!adv) return <Screen title="Aventura"><Empty fill scene="viagem-2" emoji="🗺️" title="Aventura não encontrada" action="Voltar" onAction={() => router.back()} /></Screen>;
 
   const choose = (c) => {
     fx.tap?.();
@@ -46,10 +48,14 @@ export default function Adventure() {
   return (
     <Screen title={adv.title} scroll={false} right={<SpeedChip />}>
       <ScrollView ref={sv} contentContainerStyle={{ paddingBottom: 30, gap: 12 }}>
+        {/* Abertura: a cena do assunto recebe; some quando a conversa começa a andar. */}
+        {path.length === 1 && !node?.end ? <SceneIllustration name={`${artFor(adv).theme}-1`} width={400} height={196} fit="contain" decorative style={{ width: '100%' }} /> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Chip label={adv.level} color={t.link} bg={t.primarySoft} />
           <T v="small" style={{ flex: 1 }}>{adv.desc}</T>
-          <Pressable onPress={() => setShowPt((x) => !x)} hitSlop={8}><Text style={{ fontSize: fs.read, opacity: showPt ? 1 : 0.5 }}>🇧🇷</Text></Pressable>
+          <Pressable onPress={() => setShowPt((x) => !x)} accessibilityRole="switch" accessibilityState={{ checked: showPt }} style={{ minHeight: 44, justifyContent: 'center' }}>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.link }}>{showPt ? 'Ocultar' : 'Traduzir'}</Text>
+          </Pressable>
         </View>
         {path.map((step, i) => {
           const n = adv.nodes[step.node];

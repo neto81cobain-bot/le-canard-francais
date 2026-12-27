@@ -15,7 +15,7 @@ import { wordMotif } from '../components/art/motifs';
 function TopicTile({ b, locked, best }) {
   const t = useTheme();
   return (
-    <Tap onPress={() => (locked ? toast(`Libera na unidade ${b.unit}`) : router.push({ pathname: '/practice/[mode]', params: { mode: 'bank', key: b.key } }))} style={{ width: '48%', flexGrow: 1, alignItems: 'flex-start', gap: 8, padding: 12, minHeight: 104, borderRadius: radius.lg, backgroundColor: locked ? t.surface2 : t.surface, borderWidth: 1, borderColor: t.border, opacity: locked ? 0.6 : 1 }}>
+    <Tap onPress={() => (locked ? toast(`Libera na unidade ${b.unit}`) : router.push({ pathname: '/practice/[mode]', params: { mode: 'bank', key: b.key } }))} style={{ width: '48%', flexGrow: 1, alignItems: 'flex-start', gap: 8, padding: 12, minHeight: 104, borderRadius: radius.lg, backgroundColor: locked ? t.surface2 : t.surface, borderWidth: 1, borderColor: t.border }}>
       {/* Desenho próprio do tema (36dp, faixa 28–40) num quadro suave do tema de 56 (48–64). Temas: topicIcons.js;
           lições: o desenho do assunto (motifs). Mesmo desenho nos dois temas; só o quadro muda. */}
       <View style={{ width: 56, height: 56, borderRadius: radius.md, backgroundColor: locked ? t.surface3 : topicPlate(b.color, t.mode), alignItems: 'center', justifyContent: 'center' }}>
@@ -23,7 +23,7 @@ function TopicTile({ b, locked, best }) {
       </View>
       {/* Texto embaixo do ícone, com a largura toda do cartão: o título quebra inteiro, nunca no meio da palavra. */}
       <View style={{ alignSelf: 'stretch' }}>
-        <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.sm, color: t.text }}>{b.title}</Text>
+        <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.sm, color: locked ? t.text2 : t.text }}>{b.title}</Text>
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.xs, color: t.text2 }}>{best ? `Melhor: ${best}%` : b.level || b.sub}</Text>
       </View>
     </Tap>
@@ -38,7 +38,7 @@ export default function Topics() {
     <Screen title="Treino por tema">
       <View style={{ flexDirection: 'row', gap: 6, padding: 4, borderRadius: radius.lg, backgroundColor: t.surface2, marginBottom: 14 }}>
         {[['temas', `Temas (${BANK_TOPICS.length})`], ['licoes', `Por lição (${LESSON_TOPICS.length})`]].map(([id, l]) => (
-          <Tap key={id} onPress={() => setTab(id)} style={{ flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: radius.md, backgroundColor: tab === id ? t.surface : 'transparent' }}>
+          <Tap key={id} onPress={() => setTab(id)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: radius.md, backgroundColor: tab === id ? t.surface : 'transparent' }}>
             <Text style={{ fontFamily: fonts.bodyHeavy, fontSize: fs.meta, color: tab === id ? t.text : t.text2 }}>{l}</Text>
           </Tap>
         ))}

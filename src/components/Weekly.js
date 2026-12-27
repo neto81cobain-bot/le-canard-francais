@@ -57,7 +57,7 @@ export function WeeklySummaryCard({ week, title = 'Resumo da semana passada', st
   const t = useTheme();
   const [open, setOpen] = useState(false);
   if (!week || !(week.xp || week.correct)) return null;
-  const rows = summarize(week);
+  const rows = summarize(week).filter((x) => x[2] > 0); // zero não vira linha
   const medal = state.medals?.[week.key];
   const ch = weeklyChallenge(week.key);
   const isNow = week.key === state.week?.key;
@@ -142,24 +142,22 @@ export function WeeklyPlanCard({ style }) {
   const { state } = useStore();
   const t = useTheme();
   const plan = weeklyPlan(state);
-  const done = plan.filter((p) => p.done).length;
+  // Só o que já andou vira barra com número; meta zerada não entra em lista. Sem nada feito, uma linha de convite.
+  const moving = plan.filter((p) => p.value > 0);
+  const focus = plan.find((p) => p.boost) || plan[0];
   return (
     <View style={[{ gap: 4 }, style]}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 4 }}>
-        <T v="h3" style={{ flex: 1 }}>Seu plano da semana</T>
-        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.text2 }, tnum]}>{done}/{plan.length}</Text>
-      </View>
-      {plan.map((p, i) => (
-        <View key={p.field} style={{ gap: 8, paddingVertical: 12, borderBottomWidth: i === plan.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
+      <T v="h3">Seu plano da semana</T>
+      {!moving.length ? <T v="body" color={t.text2}>Comece por {focus.target} {focus.label} até domingo.</T> : null}
+      {moving.map((p, i) => (
+        <View key={p.field} style={{ gap: 8, paddingVertical: 12, borderBottomWidth: i === moving.length - 1 ? 0 : 1, borderBottomColor: t.border }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-            <T v="body" color={p.done ? t.text3 : t.text} style={{ flex: 1 }}>{p.label.charAt(0).toUpperCase() + p.label.slice(1)}{p.boost ? ' · seu foco' : ''}</T>
-            {/* Feito: check âmbar. Barra em bleu canard (progresso secundário). */}
-            {p.done ? <Icon name="check" size={18} color={t.xpText} stroke={3} /> : <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.text2 }, tnum]}>{Math.min(p.value, p.target)}/{p.target}</Text>}
+            <T v="body" color={p.done ? t.text2 : t.text} style={{ flex: 1 }}>{p.label.charAt(0).toUpperCase() + p.label.slice(1)}{p.boost ? ' · seu foco' : ''}</T>
+            {p.done ? <Icon name="check" size={18} color={t.xpText} stroke={3} /> : <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: t.text2 }, tnum]}>{p.value} de {p.target}</Text>}
           </View>
           <ProgressBar value={Math.min(1, p.value / p.target)} color={t.primary} />
         </View>
       ))}
-      {!state.placement ? <T v="caption" style={{ marginTop: 4 }}>Faça o teste de nível para o plano focar no seu ponto fraco.</T> : null}
     </View>
   );
 }

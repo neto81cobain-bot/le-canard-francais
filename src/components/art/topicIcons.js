@@ -11,6 +11,7 @@ import React, { useMemo } from 'react';
 import { View, Text } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { fonts } from '../../theme';
+import { nightInk } from './illustration';
 
 const O = '#2E2723';
 const ROUGE = '#C93B2E';
@@ -89,10 +90,11 @@ export function topicPlate(color, mode) {
 }
 
 // Desenho do tema; sem desenho, o monograma (inicial em Fraunces, na tinta do app).
-export function TopicIcon({ topic, name, title, size = 36 }) {
+// night = contorno claro sobre quadro marinho (listas no tema escuro).
+export function TopicIcon({ topic, name, title, size = 36, night }) {
   const key = name || BY_TOPIC[topic];
   const draw = TOPIC_ICONS[key];
-  const xml = useMemo(() => (draw ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${draw()}</svg>` : null), [key]);
+  const xml = useMemo(() => (draw ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${night ? nightInk(draw()) : draw()}</svg>` : null), [key, night]);
   if (!xml) {
     const letter = String(title || topic || '?').trim().replace(/^(les?|la|l'|l’|un|une|des|du|de la|à la|au)\s*/i, '').charAt(0).toUpperCase() || '?';
     return (

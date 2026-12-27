@@ -55,7 +55,8 @@ function MicroLesson({ onDone }) {
   }
   const ok = chosen === q.a;
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: insets.bottom + 20 }}>
+    <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top, paddingHorizontal: 20, paddingBottom: insets.bottom + 20 }}>
+      <Awning style={{ marginHorizontal: -20, marginBottom: 8 }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <ProgressBar value={(i + (chosen ? 1 : 0)) / MICRO.length} style={{ flex: 1 }} height={6} />
         <Pressable onPress={onDone} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}>
@@ -77,7 +78,10 @@ function MicroLesson({ onDone }) {
           return <OptionCard key={o} label={o} selected={chosen === o} status={st} disabled={!!chosen} onPress={() => pick(o)} />;
         })}
       </View>
-      <View style={{ flex: 1 }} />
+      {/* O anfitrião ocupa o espaço que sobra e reage à resposta. */}
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+        <Duck size={chosen ? 96 : 144} hop={!!ok && !!chosen} mood={!chosen ? 'think' : ok ? 'celebrate' : 'comfort'} />
+      </View>
       {chosen ? (
         <View style={{ gap: 10 }}>
           <T v="bodyBold" color={ok ? t.successText : t.text}>{ok ? 'Isso! ' : 'Quase. '}<Text style={{ fontFamily: fonts.body }}>“{q.fr}” = “{q.a}”</Text></T>

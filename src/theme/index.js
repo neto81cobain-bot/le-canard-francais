@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo } from 'react';
-import { useColorScheme, Easing } from 'react-native';
+import { useColorScheme, Easing, Platform } from 'react-native';
 
 // Identidade "papel e tinta": papel creme, tinta escura, um azul de caneta-tinteiro
 // como cor principal, tijolo para ofensiva/erro e mostarda (o bico do Canard) para recompensas.
@@ -44,7 +44,7 @@ const light = {
   inputBorder: '#857865', // contorno de campo: ≥ 3:1 no papel e no cartão (WCAG 1.4.11)
   text: '#1D1A16', // tinta quente, 15,7:1 no papel
   text2: '#5A5148', // 7,0:1
-  text3: '#756A5C', // 4,6:1 (metadado)
+  text3: '#6C6153', // 4,8:1 no prato, 5,5:1 no papel (metadado)
   link: '#0F4C5C', // bleu canard como tinta
   icon: '#0F4C5C',
   successText: '#1F7A4D',
@@ -77,6 +77,14 @@ const light = {
   heroText2: 'rgba(255,246,233,0.80)',
   heroTrack: 'rgba(255,246,233,0.22)',
   heroLine: 'rgba(255,246,233,0.10)',
+  // Véus sobre o marinho da lição e sobre o bleu canard (chip, brilho da barra, luz do cartão).
+  heroChip: 'rgba(255,255,255,0.14)',
+  heroChipPressed: 'rgba(255,255,255,0.25)',
+  heroGlow: ['rgba(255,255,255,0.10)', 'rgba(255,255,255,0)'],
+  barShine: 'rgba(255,255,255,0.28)',
+  liftShadow: '0px 16px 40px -16px rgba(0,0,0,0.35)', // cartaz e celebração
+  currentRing: 'rgba(201,59,46,0.22)', // anel de "você está aqui"
+  textRgb: '29,26,22',
   ink: '#0F4C5C',
   inkRgb: '15,76,92',
   onInk: '#FFFDF7',
@@ -124,7 +132,7 @@ const dark = {
   inputBorder: '#7180A3',
   text: '#F4EFE6', // creme: 15,9:1 no fundo
   text2: '#B9C2D6', // 10,2:1
-  text3: '#8B96B0', // 6,1:1
+  text3: '#97A2BC', // 4,8:1 na gaveta, 7:1 no fundo
   link: '#7FD1D8', // bleu canard claro, só link e ícone
   icon: '#7FD1D8',
   successText: '#5FD69A',
@@ -141,7 +149,7 @@ const dark = {
   accentSoft: '#3A2129',
   success: '#3DCB82', // 8,7:1
   successSoft: '#13261D', // único fundo verde: acerto
-  error: '#FF6B76', // 6,6:1
+  error: '#FF7580', // 4,8:1 na gaveta, 7:1 no fundo
   errorSoft: '#3A1E28',
   gold: '#FFC24D', // âmbar aceso, luz de café: 11,3:1
   goldSoft: '#33282E',
@@ -155,6 +163,14 @@ const dark = {
   heroText2: 'rgba(244,239,230,0.80)',
   heroTrack: 'rgba(244,239,230,0.22)',
   heroLine: 'rgba(244,239,230,0.08)',
+  // Véus sobre o marinho da lição e sobre o bleu canard (chip, brilho da barra, luz do cartão).
+  heroChip: 'rgba(255,255,255,0.14)',
+  heroChipPressed: 'rgba(255,255,255,0.25)',
+  heroGlow: ['rgba(255,255,255,0.10)', 'rgba(255,255,255,0)'],
+  barShine: 'rgba(255,255,255,0.28)',
+  liftShadow: '0px 16px 40px -16px rgba(0,0,0,0.35)', // cartaz e celebração
+  currentRing: 'rgba(255,122,89,0.25)',
+  textRgb: '244,239,230',
   ink: '#7FD1D8',
   inkRgb: '127,209,216',
   onInk: '#0E1526',
@@ -345,6 +361,9 @@ export const ART = {
   flagWhite: '#FFFFFF',
   confetti: ['#C93B2E', '#FFF6E9', '#FFB03A', '#FF7A59', '#FFC24D'], // só faixas rouge, creme e âmbar
 };
+
+// Interruptor no navegador e no app de PC: sem isto a bolinha ligada sai verde (padrão do react-native-web).
+export const WEB_THUMB = Platform.OS === 'web' ? { activeThumbColor: ART.onSolid } : null;
 
 // Paletas cruas, para o que roda antes do tema (o esqueleto de abertura).
 export const palettes = { light, dark };

@@ -115,7 +115,7 @@ export default function Practice() {
       {due ? (
         // Card de revisão com número e tempo; sem revisão pendente ele some (não mostra zero).
         <Appear>
-          // Revisão pendente: número do dia em Fraunces 44 âmbar e faixa rouge de 5dp à esquerda, sob o toldo.
+          {/* Revisão pendente: número do dia em Fraunces 44 âmbar e faixa rouge de 5dp à esquerda, sob o toldo. */}
           <View style={{ marginTop: 8, borderRadius: radius.xl, backgroundColor: t.surface, borderWidth: 1, borderColor: t.hairline, borderLeftWidth: 5, borderLeftColor: t.accent, padding: space(5), paddingTop: 0, gap: space(4), overflow: 'hidden' }}>
             <Awning style={{ marginLeft: -space(5), marginRight: -space(5), marginBottom: -space(1) }} />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(4) }}>

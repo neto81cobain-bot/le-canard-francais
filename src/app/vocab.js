@@ -4,11 +4,18 @@ import { View, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useStore } from '../store';
 import { useTheme, fonts, fs } from '../theme';
-import { T, Screen, Tap, Chip, Button, Sheet, ProgressBar } from '../components/ui';
+import { T, Screen, Button, Sheet } from '../components/ui';
+import { ArtRow } from '../components/kit';
+import { MotifIcon } from '../components/art/illustration';
+import { artFor } from '../components/art/motifs';
+import { pl } from '../services/plural';
 import Duck from '../components/Duck';
 import Icon from '../components/Icon';
 import { AudioButton } from '../components/extras';
 import { VOCAB_THEMES, genderColor, genderColors } from '../content/vocab';
+
+// Um desenho por assunto, sem repetir.
+const VOCAB_ART = { comida: 'croissant', casa: 'house', corpo: 'yoga', roupa: 'dress', trabalho: 'briefcase', natureza: 'tree', cidade: 'building', emocoes: 'balloons', animais: 'dog', familia: 'baby', escola: 'backpack', esportes: 'ball', tempo: 'sun', tecnologia: 'laptop', ambiente: 'leaf', viagem: 'suitcase', tempo2: 'clock', cozinha: 'plate', verbos1: 'pen', cores: 'palette', musica: 'guitar', compras: 'cart', medico: 'pill', hotel: 'bed', restaurante: 'wine', escritorio: 'phone', verbos2: 'bike', personalidade: 'idea', sociedade: 'newspaper', conectores: 'chat' };
 
 export default function Vocab() {
   const { state, actions } = useStore();
@@ -33,14 +40,9 @@ export default function Vocab() {
         {VOCAB_THEMES.map((th, i) => {
           const k = known(th);
           return (
-            <Tap key={th.id} onPress={() => setOpen(th.id)} scaleTo={0.99} style={{ paddingVertical: 14, gap: 8, borderTopWidth: i ? 1 : 0, borderTopColor: t.border }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-                <T v="bodyBold" style={{ flex: 1 }}>{th.title}</T>
-                <Chip label={`${k}/${th.words.length}`} />
-                <Icon name="chevron" size={18} color={t.text3} />
-              </View>
-              <ProgressBar value={k / th.words.length} />
-            </Tap>
+            // Sem progresso, só o total; com progresso, "3 de 20" e a barra.
+            <ArtRow key={th.id} divider={!!i} onPress={() => setOpen(th.id)} title={th.title} subtitle={k ? `${k} de ${pl(th.words.length, 'palavra', 'palavras')}` : pl(th.words.length, 'palavra', 'palavras')}
+              progress={k / th.words.length} art={<MotifIcon name={VOCAB_ART[th.id] || artFor(th).motif} size={44} plate />} />
           );
         })}
       </View>
@@ -57,8 +59,8 @@ export default function Vocab() {
                     <T v="small">{w.pt}</T>
                   </View>
                   <AudioButton text={w.fr} size={34} />
-                  <Pressable onPress={() => actions.toggleSaved({ fr: w.fr, pt: w.pt })} hitSlop={8}>
-                    <Text style={{ fontSize: fs.read, opacity: state.saved.find((c) => c.fr === w.fr) ? 1 : 0.35 }}>🔖</Text>
+                  <Pressable onPress={() => actions.toggleSaved({ fr: w.fr, pt: w.pt })} hitSlop={12} accessibilityRole="button" accessibilityLabel={`Salvar ${w.fr}`}>
+                    <Icon name="bookmark" size={20} color={t.text} fill={state.saved.find((c) => c.fr === w.fr) ? t.text : 'none'} />
                   </Pressable>
                 </View>
               ))}

@@ -23,7 +23,7 @@ export default function SkillHistory() {
   const prev = weeks.length > 1 ? weeks[weeks.length - 2][k] || 0 : 0;
   const cur = weeks[weeks.length - 1]?.[k] || 0;
   const delta = prev ? Math.round(((cur - prev) / prev) * 100) : null;
-  const ink = t.mode === 'dark' ? 'rgba(241,236,226,' : 'rgba(29,27,23,';
+  const ink = `rgba(${t.textRgb},`;
   return (
     <View style={{ gap: 16 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 4 }}>

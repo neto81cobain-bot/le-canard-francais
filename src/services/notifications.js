@@ -20,6 +20,7 @@ export async function ensurePermission({ ask = true } = {}) {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'Lembretes',
+      // eslint-disable-next-line import/namespace -- existe em tempo de execução; o lint não segue essa reexportação
       importance: Notifications.AndroidImportance.DEFAULT,
     });
   }

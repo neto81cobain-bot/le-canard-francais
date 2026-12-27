@@ -91,7 +91,7 @@ function SettlePoster({ settle }) {
   const text = `${settle.xp} de ${settle.target} XP na semana. ` + (up ? '+30 euros.' : settle.result === 'down' ? 'A meta nova é menor: dá para subir de novo já na próxima semana.' : 'A meta da semana nova já está valendo.');
   return (
     <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', padding: space(6) }}>
-      <View style={{ width: '100%', maxWidth: 400, borderRadius: radius.xl, backgroundColor: t.raised, borderWidth: 1, borderColor: t.hairline, paddingHorizontal: space(5), paddingBottom: space(5), alignItems: 'center', gap: space(3), overflow: 'hidden', boxShadow: '0px 16px 40px -16px rgba(0,0,0,0.35)' }}>
+      <View style={{ width: '100%', maxWidth: 400, borderRadius: radius.xl, backgroundColor: t.raised, borderWidth: 1, borderColor: t.hairline, paddingHorizontal: space(5), paddingBottom: space(5), alignItems: 'center', gap: space(3), overflow: 'hidden', boxShadow: t.liftShadow }}>
         <Awning style={{ marginHorizontal: -space(5) }} />
         {up ? <Duck mood="celebrate" size={160} /> : null}
         <Text style={[type.eyebrow, { color: t.text3 }]}>{title}</Text>
@@ -294,12 +294,13 @@ export default function League() {
     const diff = weekXP - lastSoFar;
     return (
       <View style={{ marginTop: 24 }}>
-        <View style={{ ...elevation(t, 1), padding: 16, borderRadius: radius.lg, backgroundColor: t.surface }}>
+        <View style={{ ...elevation(t, 1), paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.lg, backgroundColor: t.surface }}>
         <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.meta, color: t.text3 }}>Meta da semana</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
+        <View style={{ flexDirection: large ? 'column' : 'row', alignItems: large ? 'flex-start' : 'baseline', gap: 6, marginTop: 2 }}>
           {/* Número âmbar 36 (32–40); com zero, o convite fala no lugar do número. */}
-          {weekXP ? <Text style={[{ fontFamily: fonts.display, fontSize: fs.hero, lineHeight: 42, letterSpacing: -0.4, color: t.xpText }, tnum]}>{weekXP}</Text> : <Text style={[type.cardTitle, { color: t.text }]}>Semana nova em folha</Text>}
-          <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.md, color: t.text3 }, tnum]}>{weekXP ? `/ ${target} XP` : `meta: ${target} XP`}</Text>
+          {weekXP ? <Text style={[{ fontFamily: fonts.display, fontSize: fs.hero, lineHeight: 38, letterSpacing: -0.4, color: t.xpText }, tnum]}>{weekXP}</Text> : <Text style={[type.cardTitle, { flex: 1, minWidth: 0, fontSize: fs.read, lineHeight: 24, color: t.text }]}>Semana nova em folha</Text>}
+          {/* Largura reservada: a meta nunca quebra nem empurra o título. */}
+          <Text style={[{ flexShrink: 0, minWidth: 72, textAlign: weekXP ? 'left' : 'right', fontFamily: fonts.bodyBold, fontSize: weekXP ? fs.md : fs.sm, color: t.text2 }, tnum]}>{weekXP ? `/ ${target} XP` : `meta ${target}`}</Text>
         </View>
         {/* Barra com marcos: a linha de manter (30%) e a meta. */}
         <View style={{ marginTop: 8 }}>
@@ -314,7 +315,7 @@ export default function League() {
             : weekXP >= target * 0.3 ? `Faltam ${target - weekXP} XP para subir de divisão.` : `Faltam ${target - weekXP} XP para subir. Cada lição conta, e ${Math.round(target * 0.3)} XP já seguram a divisão.`)}
         </T>
         {/* O ponto rouge do Clube: a ação da semana, uma só. */}
-        <TactileActionButton title="Ganhar XP agora" icon="bolt" onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} style={{ marginTop: 12 }} />
+        <TactileActionButton title="Ganhar XP agora" icon="bolt" onPress={() => router.push({ pathname: '/practice/[mode]', params: { mode: 'quick' } })} style={{ marginTop: 8 }} />
         </View>
 
         {/* Todas as metas e recompensas moram no Clube (como a aba Missões do Duolingo): missões do dia com o baú,

@@ -73,7 +73,7 @@ export default function Flashcards() {
     return (
       <Screen title="Flashcards">
         {filters}
-        <Empty fill={100} emoji="🦆" title="Baralho ainda na gaveta" text={filter === 'saved' ? 'Salve frases no marcador da frase do dia ou do tradutor.' : 'Complete lições para ganhar cartões com as palavras novas.'} action="Ir para as lições" onAction={() => router.replace('/(tabs)')} />
+        <Empty fill={100} scene="aprender" emoji="🦆" title="Baralho ainda na gaveta" text={filter === 'saved' ? 'Salve frases no marcador da frase do dia ou do tradutor.' : 'Complete lições para ganhar cartões com as palavras novas.'} action="Ir para as lições" onAction={() => router.replace('/(tabs)')} />
       </Screen>
     );
   }
@@ -81,7 +81,7 @@ export default function Flashcards() {
   if (i >= deck.length) {
     return (
       <Screen title="Flashcards">
-        <Empty fill={100} emoji="🎉" title="Baralho concluído!" text={`Você sabia ${known} de ${deck.length} cartões.`} action="Embaralhar de novo" onAction={() => { setI(0); setKnown(0); }} />
+        <Empty fill={100} scene="escola-3" emoji="🎉" title="Baralho concluído!" text={`Você sabia ${known} de ${deck.length} cartões.`} action="Embaralhar de novo" onAction={() => { setI(0); setKnown(0); }} />
       </Screen>
     );
   }
@@ -92,7 +92,7 @@ export default function Flashcards() {
   const face = { position: 'absolute', width: '100%', height: '100%', backfaceVisibility: 'hidden', borderRadius: radius.xl, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 };
 
   return (
-    <Screen title="Flashcards" scroll={false}>
+    <Screen title="Flashcards" scroll={false} contentStyle={{ justifyContent: 'space-between' }}>
       {filters}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginBottom: 12 }}>
         <T v="label" center>{i + 1} / {deck.length}</T>
@@ -111,7 +111,7 @@ export default function Flashcards() {
             </>
           ) : (
             <>
-                            <WordArt word={c} size={56} />
+              <WordArt word={c} size={56} />
               <Text style={{ fontFamily: fonts.displayItalic, fontSize: fs.num, color: genderColor(c.fr, t.text, t), textAlign: 'center' }}>{c.fr}</Text>
               <AudioButton text={c.fr} size={50} autoPlay={state.settings.autoAudio} />
               <T v="caption">Toque para virar</T>

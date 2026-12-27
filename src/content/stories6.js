@@ -75,7 +75,7 @@ export const STORIES_6 = [
     words: ["la recette|a receita", "mûr|maduro", "la lamelle|a fatia fina", "la cannelle|a canela"],
     q: ["Quantas maçãs cortar?|Seis|Quatro;Dez;Duas", "Qual é o segredo?|Canela e amor|Açúcar mascavo;Manteiga;Limão"],
     tf: ["Em “je te la donne”, la = a receita.|V|Te (a você) + la (a receita).", "“J'y mets” — y = na torta.|V|Y substitui “dans la tarte”."] },
-  { id: "s116", unit: 16, level: "B2", emoji: "🎮", title: "Les jeux vidéo, bons ou mauvais ?", pt: "Videogames, bons ou ruins?",
+  { id: "s116", unit: 16, level: "B2", emoji: "🎮", title: "Pour ou contre les jeux vidéo", pt: "Videogames, bons ou ruins?",
     lines: ["On accuse souvent les jeux vidéo de rendre les jeunes violents.|Frequentemente se acusa os videogames de tornar os jovens violentos.", "Or, plusieurs études montrent qu'il n'existe pas de lien direct.|Ora, vários estudos mostram que não existe ligação direta.", "De plus, certains jeux développent la logique et la coopération.|Além disso, alguns jogos desenvolvem a lógica e a cooperação.", "Néanmoins, jouer six heures par jour reste problématique.|No entanto, jogar seis horas por dia continua sendo problemático.", "En somme, tout est une question d'équilibre.|Em suma, tudo é uma questão de equilíbrio."],
     words: ["or|ora (introduz contra-argumento)", "de plus|além disso", "néanmoins|no entanto", "en somme|em suma"],
     q: ["O que os estudos mostram?|Não há ligação direta com violência|Que causam violência;Que são inúteis;Que melhoram notas", "Qual é a conclusão?|É questão de equilíbrio|Devem ser proibidos;Jogar muito é bom;Só jogos educativos"],

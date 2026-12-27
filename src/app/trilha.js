@@ -10,6 +10,7 @@ import { useStore } from '../store';
 import { useTheme, fonts, radius, tnum, elevation, METRO, type, fs } from '../theme';
 import { T, Chip, Button, Tap, Sheet, IconTile } from '../components/ui';
 import Icon from '../components/Icon';
+import { MotifIcon } from '../components/art/illustration';
 import { Plaque } from '../components/Paris';
 import { UNITS, lessonState, unitProgress, nextLesson } from '../content';
 import { CULTURE } from '../content/extras';
@@ -37,7 +38,7 @@ function Station({ name, sub, status, line, first, last, reachedAbove, reachedBe
         <View style={{ position: 'absolute', top: 0, height: '50%', width: 4, backgroundColor: first ? 'transparent' : reachedAbove ? line : grey }} />
         <View style={{ position: 'absolute', bottom: 0, height: '50%', width: 4, backgroundColor: last ? 'transparent' : reachedBelow ? line : grey }} />
         <View style={{ flex: 1, justifyContent: 'center' }}>
-          <View style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: current ? t.accent : done ? line : locked ? grey : t.bg, borderWidth: current || done || locked ? 0 : 2, borderColor: line, ...(current ? { boxShadow: `0px 0px 0px 5px ${t.mode === 'dark' ? 'rgba(255,162,76,0.25)' : 'rgba(243,154,61,0.25)'}` } : null) }}>
+          <View style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: current ? t.accent : done ? line : locked ? grey : t.bg, borderWidth: current || done || locked ? 0 : 2, borderColor: line, ...(current ? { boxShadow: `0px 0px 0px 5px ${t.currentRing}` } : null) }}>
             {done ? <Icon name="check" size={12} color={t.onPrimary} stroke={3.2} /> : locked ? <Icon name="lock" size={11} color={t.text3} stroke={2.4} /> : current ? <Icon name="play" size={12} color={t.onAccent} fill={t.onAccent} /> : null}
           </View>
         </View>
@@ -67,6 +68,7 @@ export default function Trilha() {
   const scrollRef = useRef(null);
   const unitY = useRef({});
   const [chest, setChest] = useState(null);
+  const [noteOpen, setNoteOpen] = useState(false);
   const [openUnits, setOpenUnits] = useState({});
   const setLockedInfo = (msg) => msg && toast(msg, 'info');
   const [peek, setPeek] = useState(null);
@@ -113,8 +115,8 @@ export default function Trilha() {
           return (
             <Pressable key={lv} accessibilityRole="button" accessibilityLabel={`Ir para o nível ${lv}`} accessibilityState={{ selected: here }}
               onPress={() => { const y = unitY.current[first.id]; if (y != null) scrollRef.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }); }}
-              style={{ minHeight: 40, minWidth: 52, paddingHorizontal: 14, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: here ? t.primarySoft : t.surface, borderWidth: here ? 2 : 1, borderColor: here ? t.primary : t.border }}>
-              <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: here ? t.primary : t.text2 }}>{lv}</Text>
+              style={{ minHeight: 44, minWidth: 52, paddingHorizontal: 14, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: here ? t.accent : 'transparent', borderWidth: 1, borderColor: here ? t.accent : t.borderStrong }}>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: here ? t.onAccent : t.text }}>{lv}</Text>
             </Pressable>
           );
         })}
@@ -207,10 +209,18 @@ export default function Trilha() {
               )}
               {/* culture note */}
               {unit.id === next?.unit?.id ? (
-                <View style={{ marginTop: 16, marginLeft: 40 }}>
-                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.xs, color: t.text3 }}>Nota cultural · {culture.title}</Text>
-                  <Text style={{ fontFamily: fonts.body, fontSize: fs.meta, lineHeight: 19, color: t.text2, marginTop: 2 }}>{culture.text.replace(/\*/g, '')}</Text>
-                </View>
+                <Pressable onPress={() => setNoteOpen((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: noteOpen }} accessibilityLabel={`Nota cultural: ${culture.title}`}
+                  style={({ pressed }) => ({ marginTop: 16, padding: 12, gap: 8, borderRadius: radius.md, backgroundColor: pressed ? t.surface2 : t.surface, borderWidth: 1, borderColor: t.hairline })}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <MotifIcon name="cup" size={36} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontFamily: fonts.bodySemi, fontSize: fs.xs, color: t.text3 }}>Nota cultural</Text>
+                      <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.btn, lineHeight: 20, color: t.text }}>{culture.title}</Text>
+                    </View>
+                    <Icon name={noteOpen ? 'down' : 'chevron'} size={18} color={t.text3} />
+                  </View>
+                  {noteOpen ? <Text style={{ fontFamily: fonts.body, fontSize: fs.sm, lineHeight: 21, color: t.text2 }}>{culture.text.replace(/\*/g, '')}</Text> : null}
+                </Pressable>
               ) : null}
             </View>
           );

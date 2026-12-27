@@ -40,7 +40,7 @@ export const NEWS = [
     tf: ['O mel é vendido nas feiras do bairro.|V|“vendu dans les marchés du quartier”.', 'No campo há menos agrotóxicos que na cidade.|F|É o contrário.'],
   },
   {
-    id: 'n4', unit: 8, level: 'B1', emoji: '🥖', title: 'La baguette, patrimoine mondial', pt: 'A baguete, patrimônio mundial', news: true,
+    id: 'n4', unit: 8, level: 'B1', emoji: '🥖', title: "La baguette au patrimoine", pt: 'A baguete, patrimônio mundial', news: true,
     lines: [
       'Le savoir-faire de la baguette a été inscrit au patrimoine culturel immatériel de l\'UNESCO.|O saber-fazer da baguete foi inscrito no patrimônio cultural imaterial da UNESCO.',
       'En France, on vend des millions de baguettes chaque jour.|Na França, vendem-se milhões de baguetes todos os dias.',
@@ -216,7 +216,7 @@ export const NEWS = [
   },
   // ── B2 ──
   {
-    id: 'n18', unit: 13, level: 'B2', emoji: '🤖', title: 'L\'intelligence artificielle au travail', pt: 'A inteligência artificial no trabalho', news: true,
+    id: 'n18', unit: 13, level: 'B2', emoji: '🤖', title: "L'IA au travail", pt: 'A inteligência artificial no trabalho', news: true,
     lines: [
       'L\'intelligence artificielle s\'invite dans de nombreux métiers.|A inteligência artificial chega a muitas profissões.',
       'Elle permet de gagner du temps sur les tâches répétitives.|Ela permite ganhar tempo nas tarefas repetitivas.',
@@ -277,7 +277,7 @@ export const NEWS = [
     tf: ['« Rétorquer » signifie répondre en s\'opposant.|V|= retrucar.', 'Tout le monde accepte les nouveaux mots.|F|Certains puristes « s\'en offusquent ».'],
   },
   {
-    id: 'n23', unit: 18, level: 'C1', emoji: '⚖️', title: 'Le débat sur la semaine de quatre jours', pt: 'O debate da semana de quatro dias', news: true,
+    id: 'n23', unit: 18, level: 'C1', emoji: '⚖️', title: "La semaine de quatre jours", pt: 'O debate da semana de quatro dias', news: true,
     lines: [
       'Plusieurs entreprises expérimentent la semaine de quatre jours, sans baisse de salaire.|Várias empresas experimentam a semana de quatro dias, sem redução de salário.',
       'Les premiers bilans font état d\'une meilleure motivation et d\'un absentéisme en recul.|Os primeiros balanços apontam maior motivação e queda do absenteísmo.',

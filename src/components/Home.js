@@ -128,7 +128,7 @@ export function nextMilestone(state) {
   const u1done = (state.unlockedUnit || 1) > 1;
   const u1lessons = u1 ? u1.lessons.filter((l) => state.lessons?.[l.id]?.done).length : 0;
   if (!u1done && u1) {
-    return { icon: 'trophy', emoji: '🎯', title: 'Terminar a Unidade 1', sub: `${u1lessons} de ${pl(u1.lessons.length, 'lição', 'lições')} · depois o teste da unidade`, v: u1lessons, max: u1.lessons.length };
+    return { icon: 'trophy', emoji: '🎯', title: 'Terminar a Unidade 1', sub: u1.lessons.length - u1lessons > 0 ? `${u1.lessons.length - u1lessons === 1 ? 'Falta 1 lição' : `Faltam ${u1.lessons.length - u1lessons} lições`} e o teste da unidade.` : 'Só falta o teste da unidade.', v: u1lessons, max: u1.lessons.length };
   }
   const cands = [
     cur < 7 && { icon: 'moon', emoji: '🌙', title: 'Cenário Noite estrelada', sub: `Faltam ${pl(7 - cur, 'dia', 'dias')} de ofensiva`, v: cur, max: 7, show: s < 7 },
@@ -147,20 +147,22 @@ export function MilestoneCard({ style }) {
   const m = nextMilestone(state);
   if (!m) return null;
   return (
-    <Tap onPress={() => router.push('/shop')} scaleTo={0.99} accessibilityLabel={`Próximo marco: ${m.title}, ${m.sub}${m.v >= m.max ? ', completo' : ''}`} style={[{ ...elevation(t, 1), gap: 10, padding: 20, borderRadius: radius.lg, backgroundColor: t.surface }, style]}>
+    <Tap onPress={() => router.push('/shop')} scaleTo={0.99} accessibilityLabel={`Próximo marco: ${m.title}, ${m.sub}${m.v >= m.max ? ', completo' : ''}`} style={[{ ...elevation(t, 1), gap: 12, padding: 16, borderRadius: radius.lg, backgroundColor: t.surface }, style]}>
       {/* Marco completo ganha o carimbo rouge (selo de marco). */}
       {m.v >= m.max ? (
         <View pointerEvents="none" style={{ position: 'absolute', right: 14, top: 12, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 2, borderColor: ART.stamp[t.mode], borderRadius: radius.xs, transform: [{ rotate: '-6deg' }] }}>
           <Text style={{ fontFamily: fonts.stat, fontSize: fs.xs, letterSpacing: 0.6, color: ART.stamp[t.mode] }}>VALIDÉ</Text>
         </View>
       ) : null}
-      <Eyebrow>Próximo marco</Eyebrow>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-        <T v="h3" style={{ flex: 1 }}>{m.title}</T>
-        <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.sm, lineHeight: 20, color: t.text2 }, tnum]}>{m.v}/{m.max}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Duck head size={40} mood="proud" />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Eyebrow>Próximo marco</Eyebrow>
+          <T v="h3">{m.title}</T>
+          <T v="small">{m.sub}</T>
+        </View>
       </View>
-      <ProgressBar value={m.v / m.max} height={8} color={t.xp} />
-      <T v="small">{m.sub}</T>
+      {m.v > 0 ? <ProgressBar value={m.v / m.max} height={8} color={t.xp} /> : null}
     </Tap>
   );
 }
