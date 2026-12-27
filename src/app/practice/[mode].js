@@ -119,10 +119,10 @@ export default function Practice() {
   const { state, actions } = useStore();
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  // Cartão-herói da entrada: 30% a 38% da altura (240 a 320dp); em tela larga não passa de 480.
+  // Cartão-herói da entrada: 220 a 300dp (30% a 38% da altura); em tela larga não passa de 480.
   const win = useWindowDimensions();
   const sceneW = Math.min(480, win.width - 40);
-  const sceneH = Math.round(Math.max(240, Math.min(320, win.height * (mode === 'verbs' ? 0.3 : 0.38))));
+  const sceneH = Math.round(Math.max(220, Math.min(300, win.height * (mode === 'verbs' ? 0.3 : 0.38))));
   const [phase, setPhase] = useState(mode === 'review' || mode === 'mistakes' || mode === 'bank' || mode === 'quick' || mode === 'vocab' ? 'practice' : 'intro');
   const [result, setResult] = useState(null);
   const myLevel = UNITS[Math.min(UNITS.length, state.unlockedUnit) - 1]?.level || 'A1';
@@ -221,19 +221,23 @@ export default function Practice() {
         <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Sair"><Icon name="close" size={24} color={t.text2} stroke={2} /></Pressable>
         </View>
-        {/* Cada treino tem a sua cena (pato e objeto próprios), um dado real quando existe e o Começar colado no conteúdo. */}
-        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 20, paddingBottom: 24 }}>
+        {/* Quatro blocos (cena, título, explicação, Começar) dividem a sobra da tela por igual: em tela alta o respiro
+            entra entre eles, nunca num vazio só embaixo do botão. Nada estica: cena de 220 a 300dp, botão de 56. */}
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: mode === 'verbs' ? 'center' : 'space-evenly', gap: mode === 'verbs' ? 0 : 16, paddingHorizontal: 20, paddingBottom: 24 + (mode === 'verbs' ? 0 : insets.bottom) }}>
           <View style={{ width: sceneW, height: sceneH, borderRadius: radius.lg, overflow: 'hidden' }}>
             <SceneIllustration name={`treino-${INTRO_SCENE[mode] || mode}`} width={sceneW} height={sceneH} rounded={false} />
             <Awning style={{ position: 'absolute', top: 0, left: 0, right: 0 }} />
           </View>
-          <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: fs.xxl, lineHeight: 38, letterSpacing: -0.5, color: t.text, marginTop: 20 }}>{title}</Text>
+          <View style={{ marginTop: mode === 'verbs' ? 20 : 0 }}>
+          <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: fs.xxl, lineHeight: 38, letterSpacing: -0.5, color: t.text }}>{title}</Text>
           {unit ? <T v="small" color={t.text2}>{unit.title} · {unit.pt}</T> : null}
           {(() => {
             const line = introData(mode, state, { unit, key, n: exercises.length });
             return <Text style={[{ fontFamily: fonts.bodyBold, fontSize: fs.md, lineHeight: 22, color: line.real ? t.xpText : t.text2, marginTop: 8 }, tnum]}>{line.text}</Text>;
           })()}
-          <T v="body" color={t.text} style={{ marginTop: 8 }}>{mode === 'song' && SONGS.find((x) => x.id === key) ? `${SONGS.find((x) => x.id === key).focus} ${INTRO_SHORT.song}` : INTRO_SHORT[mode] || cfg.intro}</T>
+          </View>
+          <View style={{ marginTop: mode === 'verbs' ? 8 : 0 }}>
+          <T v="body" color={t.text}>{mode === 'song' && SONGS.find((x) => x.id === key) ? `${SONGS.find((x) => x.id === key).focus} ${INTRO_SHORT.song}` : INTRO_SHORT[mode] || cfg.intro}</T>
           {mode === 'verbs' ? (
             <View style={{ alignSelf: 'stretch', marginTop: 20, gap: 8 }}>
               <T v="label">Tempos verbais</T>
@@ -268,7 +272,8 @@ export default function Practice() {
               </View>
             ))}
           </View>
-          {mode !== 'verbs' ? <Button testID="kb-primary" title="Começar" onPress={() => setPhase('practice')} style={{ minHeight: 56, marginTop: 24 }} /> : null}
+          </View>
+          {mode !== 'verbs' ? <Button testID="kb-primary" title="Começar" onPress={() => setPhase('practice')} style={{ minHeight: 56 }} /> : null}
         </ScrollView>
         {/* Verbos tem escolhas que rolam: aqui o Começar fica no rodapé, sempre encostado no conteúdo. */}
         {mode === 'verbs' ? (

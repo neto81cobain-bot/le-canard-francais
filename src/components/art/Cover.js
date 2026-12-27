@@ -5,27 +5,21 @@
 //   rolam para o lado. "Ver tudo" abre a coleção inteira em grade, numa tela cheia (não numa gaveta).
 // - Cartão-capa: cena do pato no tema do assunto, título em até 2 linhas, uma linha de contexto.
 //   Feito = selo de check no canto; bloqueado = desenho apagado + cadeado e o motivo na linha de contexto.
-// - Um tamanho de cartão só (140 × 105): na prateleira e na grade de 2 colunas. Nada de cartões de alturas
-//   diferentes lado a lado.
+// - Capa de 108dp nos dois lugares (prateleira de 144, grade de 2 colunas); cartão inteiro entre 150 e 190dp.
+// - Cenário, pose e objeto mudam por categoria e por título (covers.js): nenhuma capa repete a vizinha.
 import React from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
-import { useTheme, fonts, radius, tnum, solidFor } from '../../theme';
+import { useTheme, fonts, radius, tnum } from '../../theme';
 import Icon from '../Icon';
-import { THEMES } from './motifs';
-import { SceneIllustration } from './illustration';
+import { coverOf } from './covers';
+import { CoverArt } from './illustration';
 import { toast } from '../../services/dialog';
 
-// Cena do pato por assunto: 3 composições por tema, escolhidas pelo título (a mesma história tem sempre a mesma capa).
-const sceneFor = (theme, title) => `${THEMES[theme] ? theme : 'cidade'}-${([...String(title)].reduce((n, c) => n + c.charCodeAt(0), 0) % 3) + 1}`;
-
-// Fundo da capa: o tom claro do tema nos dois modos; no escuro, escurecido 18% (o contorno marrom segue ≥ 8:1).
-export function themeBg(t, theme) {
-  return solidFor(t, (THEMES[theme] || THEMES.cidade).light.bg, 0.18);
-}
+const COVER_H = 108;
 
 // Cartão-capa. width: número (prateleira) ou undefined (grade: ocupa a coluna).
-// Capa de 140 × 105 com a cena do pato no tema; o próximo cartão aparece mais de 24dp na borda.
-export function CoverCard({ title, sub, motif, theme, done, locked, onPress, width = 140, label }) {
+// O próximo cartão aparece mais de 24dp na borda.
+export function CoverCard({ title, sub, cover, done, locked, onPress, width = 144, label }) {
   const t = useTheme();
   return (
     <Pressable
@@ -33,19 +27,16 @@ export function CoverCard({ title, sub, motif, theme, done, locked, onPress, wid
       accessibilityRole="button"
       accessibilityLabel={label || [title, sub, done ? 'concluída' : null, locked ? 'bloqueada' : null].filter(Boolean).join(', ')}
       style={({ pressed }) => [{ width, flex: width ? undefined : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
-      {/* 5.8/6.2: no escuro a capa vira "versão noturna" — fundo de superfície com moldura, sem o pastel
-          claro que gritava em grade. No claro mantém o tom do tema. 4:3, raio 16, título fora da imagem. */}
-      <View style={{ aspectRatio: 4 / 3, borderRadius: radius.lg, backgroundColor: t.mode === 'dark' ? t.surface2 : themeBg(t, theme), borderWidth: t.mode === 'dark' ? 1 : 0, borderColor: t.hairline, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-        <View style={{ opacity: locked ? 0.5 : 1 }}>
-          <SceneIllustration name={sceneFor(theme, title)} width={(width || 152) + 20} height={((width || 152) * 3) / 4} rounded={false} decorative />
-        </View>
+      {/* No escuro a capa vira noite (marinho e luz âmbar), com moldura fina. Raio 16, título fora da imagem. */}
+      <View style={{ height: COVER_H, borderRadius: radius.lg, backgroundColor: t.sceneBg, borderWidth: t.mode === 'dark' ? 1 : 0, borderColor: t.hairline, overflow: 'hidden' }}>
+        <View style={{ opacity: locked ? 0.5 : 1 }}><CoverArt cover={cover} height={COVER_H} /></View>
         {done || locked ? (
           <View style={{ position: 'absolute', top: 6, right: 6, width: 20, height: 20, borderRadius: 10, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={locked ? 'lock' : 'check'} size={11} color={locked ? t.text3 : t.successText} stroke={2.8} />
           </View>
         ) : null}
       </View>
-      <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displaySemi, fontSize: 16, lineHeight: 20, color: locked ? t.text2 : t.text, marginTop: 6 }}>{title}</Text>
+      <Text accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displaySemi, fontSize: 16, lineHeight: 20, color: locked ? t.text2 : t.text, marginTop: 8 }}>{title}</Text>
       {sub ? <Text style={[{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: t.text2 }, tnum]}>{sub}</Text> : null}
     </Pressable>
   );
@@ -66,7 +57,7 @@ export function Shelf({ title, count, onSeeAll, children, style, bleed = 20 }) {
           </Pressable>
         ) : null}
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={152} snapToAlignment="start"
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={156} snapToAlignment="start"
         style={{ marginHorizontal: -bleed }} contentContainerStyle={{ paddingHorizontal: bleed, gap: 12 }}>
         {children}
       </ScrollView>
@@ -76,5 +67,5 @@ export function Shelf({ title, count, onSeeAll, children, style, bleed = 20 }) {
 
 // Cartão a partir de um item de coleção (collections.js). Bloqueado: o toque explica o motivo num toast.
 export function ItemCard({ it, width }) {
-  return <CoverCard title={it.title} sub={it.sub} motif={it.motif} theme={it.theme} done={it.done} locked={it.locked} width={width} onPress={() => (it.locked ? toast(it.lockText, 'info') : it.open())} />;
+  return <CoverCard title={it.title} sub={it.sub} cover={coverOf(it.kind, it.id)} done={it.done} locked={it.locked} width={width} onPress={() => (it.locked ? toast(it.lockText, 'info') : it.open())} />;
 }

@@ -38,7 +38,7 @@ export function MissionsCard({ style }) {
               >
                 {/* Baú âmbar (recompensa). */}
                 <Icon name="gift" size={18} color={state.daily.chestOpened ? t.text3 : t.xp} fill={allMissions && !state.daily.chestOpened ? t.xp : 'none'} stroke={2} />
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: allMissions && !state.daily.chestOpened ? t.xpText : t.text3 }}>{state.daily.chestOpened ? 'Baú aberto' : allMissions ? 'Abrir o baú' : 'Baú'}</Text>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: fs.sm, color: allMissions && !state.daily.chestOpened ? t.text : t.text3 }}>{state.daily.chestOpened ? 'Baú aberto' : allMissions ? 'Abrir o baú' : 'Baú'}</Text>
               </Pressable>
             </View>
             {/* Lista neutra: âmbar só no ícone e na barra (é recompensa, não parede); feita ganha o carimbo VALIDÉ. */}

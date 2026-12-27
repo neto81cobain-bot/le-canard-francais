@@ -18,6 +18,7 @@ import { a11y } from '../../services/a11y';
 import { duckLayers, nodeStr, DUCK_TRANSFORM, signatureWear, ANCHORS, SCENES as SHOP_SCENES } from '../duckArt';
 import { SHOP } from '../../store/logic';
 import { MOTIFS, MOTIF_THEME } from './motifs';
+import { coverStr, coverBase, COVER_W, COVER_H } from './covers';
 
 const O = '#2E2723';
 const W = 3.4;
@@ -348,4 +349,30 @@ Object.entries(THEME_OBJS).forEach(([th, objs]) => {
     SCENES[`${th}-${i + 1}`] = { bg: THEME_BG[th], w: 240, h: 240, alt: `Pato num cenário de ${th}`, draw: () => lay(objAt(objs[i % objs.length]), objAt(objs[(i + 1) % objs.length])) };
   });
 });
+// ─── CAPA DA BIBLIOTECA ───────────────────────────────────
+// Pato de 72 a 96dp na capa de 108 (nunca na faixa proibida de 41 a 71) e o objeto do título ao lado.
+const COVER_DUCK = 0.885;
+// No escuro o objeto ganha um fio claro por fora: o contorno marrom sozinho some no marinho.
+const rim = (svg) => `<g opacity="0.5">${svg.replace(/#2E2723/gi, '#F4EFE6').replace(/stroke-width="3\.4"/g, 'stroke-width="8"').replace(/stroke-width="2\.4"/g, 'stroke-width="5"')}</g>${svg}`;
+const coverKit = {
+  rim,
+  halo: HALO,
+  duck: ({ cx, base, ...o }) => duckStr({ x: cx - 120 * COVER_DUCK, y: base - 240 * COVER_DUCK, s: COVER_DUCK, ...o }),
+  prop: (name, cx, base, size) => {
+    const o = OBJ[ALIAS[name] || name];
+    if (o) { const k = Math.min(size / o.box[1], size / o.box[0]); return o.draw(cx - (o.box[0] * k) / 2 + (o.ox || 0) * k, base - o.box[1] * k + (o.oy || 0) * k, k); }
+    const k = size / 52;
+    return motifAt(name, cx - 32 * k, base - 57 * k, k);
+  },
+};
+export function CoverArt({ cover, height = 108 }) {
+  const t = useTheme();
+  const dark = t.mode === 'dark';
+  const xml = useMemo(() => svgWrap(COVER_W, COVER_H, coverStr(cover, dark, coverKit)), [cover, dark]);
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: '100%', height, backgroundColor: dark ? t.sceneBg : coverBase(cover) }}>
+      <SvgXml xml={xml} width="100%" height={height} preserveAspectRatio="xMidYMax slice" />
+    </View>
+  );
+}
 export const THEME_SCENE_NAMES = Object.keys(SCENES).filter((n) => n.includes('-') && !n.startsWith('treino-'));

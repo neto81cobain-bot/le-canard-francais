@@ -1,23 +1,34 @@
 // Perfil = a mesa do aluno: o pato recebe, os carimbos contam o que já foi feito, e a semana se carimba dia a dia.
 // Regra da casa: zero nunca vira número nem barra; onde não há dado, uma frase de convite.
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, useWindowDimensions } from 'react-native';
 import { useTheme, fonts, radius, tnum, elevation, fs, ART } from '../theme';
 import { T } from './ui';
 import Icon from './Icon';
 import Duck from './Duck';
-import { SpeechBalloon } from './Host';
+import { SpeechBalloon, balloonFit } from './Host';
 import { mondayKey, addDays, dayKey } from '../store/dates';
 
-// Topo: pato de 96 e a fala com o nome inteiro (quebra em vez de cortar).
+// Topo: pato de 96 e a fala com o nome inteiro (quebra entre palavras, nunca corta).
+// Se a maior palavra não cabe ao lado do pato (nome comprido, fonte grande do sistema), a fala desce para baixo
+// dele, na largura toda.
 export function DeskHost({ name, right }) {
+  const { width, fontScale } = useWindowDimensions();
+  const below = balloonFit(name, width - 226, fontScale) < fs.xl; // 226: margens, pato, engrenagem e borda do balão
+  const balloon = (
+    <View accessible accessibilityRole="header" accessibilityLabel={`Bonjour, ${name}`} style={below ? { alignSelf: 'stretch' } : { flex: 1, minWidth: 0 }}>
+      {/* Espaço fixo antes do "!": ele nunca cai sozinho na linha de baixo. */}
+      <SpeechBalloon parts={[{ t: 'Bonjour, ', fr: true }, { t: `${name}\u00A0!`, fr: true }]} large tail={below ? 'top' : 'left'} style={{ alignSelf: 'flex-start', maxWidth: '100%' }} />
+    </View>
+  );
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-      <Duck mood="host" size={96} />
-      <View accessible accessibilityRole="header" accessibilityLabel={`Bonjour, ${name}`} style={{ flex: 1, minWidth: 0 }}>
-        <SpeechBalloon parts={[{ t: 'Bonjour, ', fr: true }, { t: `${name} !`, fr: true }]} large style={{ alignSelf: 'flex-start', maxWidth: '100%' }} />
+    <View style={{ gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Duck mood="host" size={96} />
+        {below ? <View style={{ flex: 1 }} /> : balloon}
+        {right ? <View style={{ alignSelf: 'flex-start' }}>{right}</View> : null}
       </View>
-      {right ? <View style={{ alignSelf: 'flex-start' }}>{right}</View> : null}
+      {below ? balloon : null}
     </View>
   );
 }

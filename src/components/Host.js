@@ -2,7 +2,7 @@
 // de fala. A fala reconhece o que já foi feito antes de pedir o próximo passo; nunca cobra, nunca ameaça a ofensiva.
 // Uma fala por tela, no máximo 8 palavras, numa linha: francês em Fraunces itálico, português em Nunito.
 import React, { useEffect, useRef } from 'react';
-import { View, Text, Animated } from 'react-native';
+import { View, Text, Animated, useWindowDimensions } from 'react-native';
 import { useTheme, fonts, fs, radius, motion, tnum } from '../theme';
 import { DuckIllustration } from './art/illustration';
 import { dayKey } from '../store/dates';
@@ -26,19 +26,28 @@ export function hostLine(state, goalXP, now = new Date()) {
     : { mood: 'host', parts: [{ t: 'Bonjour !', fr: true }, { t: ' Café e uma lição?' }] };
 }
 
+// Maior corpo em que a palavra mais comprida cabe inteira em `w` (com o " !" do fim): o texto quebra entre palavras,
+// nunca no meio do nome. 0,55 = largura média da letra na Fraunces itálica. O balão grande cresce até 1,5×.
+export function balloonFit(text, w, fontScale) {
+  const k = Math.min(1.5, globalThis.__lcFontScale || fontScale || 1);
+  const longest = Math.max(1, ...String(text).split(/[ \n]+/).map((x) => x.replace(/\u00A0!$/, '').length));
+  return w / ((longest + 2) * 0.55 * k);
+}
+
 // Balão de papel com cauda. tail="left" aponta para o pato ao lado; "bottom" aponta para o pato embaixo.
 // A fala cabe numa linha (máx. 8 palavras); com fonte grande ela reduz um pouco em vez de quebrar.
 // large: a fala é o título da tela (Perfil).
 export function SpeechBalloon({ parts, tail = 'left', large, style }) {
   const t = useTheme();
   const label = parts.map((p) => p.t).join('');
-  // Nome comprido desce um tamanho: quebra entre palavras, nunca no meio do nome.
-  const lg = Math.max(...label.split(/\s+/).map((w) => w.length)) > 10 ? fs.lg : fs.xl;
+  const { width, fontScale } = useWindowDimensions();
+  const fit = large ? balloonFit(label, width - 70, fontScale) : 0;
+  const lg = fit >= fs.xl ? fs.xl : fit >= fs.lg ? fs.lg : fs.fr;
   return (
     <View accessible accessibilityRole="text" accessibilityLabel={label} style={[{ flexShrink: 1, justifyContent: 'center' }, style]}>
-      <View style={[{ position: 'absolute', width: 14, height: 14, backgroundColor: t.surface, borderLeftWidth: 1, borderBottomWidth: 1, borderColor: t.hairline }, tail === 'top' ? { left: 72, top: -7, transform: [{ rotate: '135deg' }] } : tail === 'bottom' ? { left: 56, bottom: -6, transform: [{ rotate: '-45deg' }] } : { left: -6, top: '50%', marginTop: -7, transform: [{ rotate: '45deg' }] }]} />
+      <View style={[{ position: 'absolute', width: 14, height: 14, backgroundColor: t.surface, borderLeftWidth: 1, borderBottomWidth: 1, borderColor: t.hairline }, tail === 'top' ? { left: large ? 40 : 72, top: -7, transform: [{ rotate: '135deg' }] } : tail === 'bottom' ? { left: 56, bottom: -6, transform: [{ rotate: '-45deg' }] } : { left: -6, top: '50%', marginTop: -7, transform: [{ rotate: '45deg' }] }]} />
       <View style={{ backgroundColor: t.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: t.hairline, paddingVertical: 12, paddingHorizontal: 14 }}>
-        <Text maxFontSizeMultiplier={large ? 1.1 : undefined} style={{ fontFamily: fonts.body, fontSize: fs.btn, lineHeight: 24, color: t.text }}>
+        <Text maxFontSizeMultiplier={large ? 1.5 : undefined} style={{ fontFamily: fonts.body, fontSize: fs.btn, lineHeight: 24, color: t.text }}>
           {parts.map((p, i) => (p.fr
             ? <Text key={i} accessibilityLanguage="fr-FR" style={{ fontFamily: fonts.displayItalic, fontSize: large ? lg : fs.fr, lineHeight: large ? 30 : undefined, color: t.text }}>{p.t}</Text>
             : <Text key={i} style={tnum}>{p.t}</Text>))}

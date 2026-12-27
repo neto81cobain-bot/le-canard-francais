@@ -77,7 +77,8 @@ ele inclina a cabeça e torce junto.
 | Fim de lição / celebração | 160–220dp | Centro da tela; maior elemento depois do título |
 | Estado vazio | 112–144dp | Ele convida; nunca menor |
 | Avatar / selo / aba | 28–40dp | Só a cabeça, de óculos |
-| Topo do Perfil | 96dp | Recebe pelo nome ("Bonjour, Nome !"), nome inteiro |
+| Topo do Perfil | 96dp | Recebe pelo nome ("Bonjour, Nome !"), nome inteiro. Se a maior palavra não cabe ao lado, a fala desce para baixo do pato |
+| Capa da Biblioteca | 72–96dp | Cenário, pose e objeto por título (`art/covers.js`); nenhuma capa repete a vizinha |
 | Entrada de treino | 96–128dp | Cena própria por treino (`treino-*` em `art/illustration.js`), sob o toldo |
 
 **Proibido pato entre 41 e 71dp.** Lenço rouge sempre presente a partir de 72dp. Contorno `#2E2723` fica.
@@ -159,14 +160,17 @@ respira no máximo 3 vezes. Motor: `Animated` (sem Reanimated). Redução de mov
 ## Sistema (não muda com a identidade)
 - **Medidas**: componente comum até 25% da altura da tela; nenhum vão acima de 15%; toque mínimo 44dp; texto 4,5:1 nos dois
   temas. **Exceção, cartão-herói**: 30% a 55% da altura, um por tela. Aprovados: Falar 55% (microfone), Ler 47% (história da
-  semana), Hoje 36% (lição do dia), entrada de treino 38%. Lista agrupada, gaveta e tabela não contam como componente.
+  semana), Hoje 36% (lição do dia), entrada de treino 30% a 38% (cena de 220 a 300dp). Lista agrupada, gaveta e tabela não contam como componente.
 - **Lista de conteúdo** (`ArtRow`): linha de 64 (60–72dp), desenho no traço do pato em 44, título em tinta, apoio um tom abaixo,
   barra só com progresso real. Bloqueado = um tom abaixo + cadeado; nunca opacidade em cima de texto.
 - **Zero não aparece**: sem dado, uma frase de convite, e nenhuma frase de vazio se repete entre telas.
 - **IA desligada**: convite curto que abre `/ia`; o passo a passo da chave é um só (`AiSteps`). "Precisa de chave" uma vez por tela.
 - **Antes de todo push**: `npm run checar` (lint, cor fora de token, contraste e escuro sem verde).
 - Nada esticado para preencher tela. Espaço que sobra vira
-  respiro distribuído, no máximo 48dp entre blocos.
+  respiro distribuído, no máximo 48dp entre blocos. Na entrada de treino, cena, título, explicação e botão dividem a sobra por
+  igual, com vão de no máximo 15% da altura.
+- **Capa da Biblioteca**: desenho de 108dp, cartão inteiro de 150 a 190dp. 7 categorias × 4 cenários, só com as cores que as
+  cenas já usam; no escuro, marinho e luz âmbar.
 - **Espaço e raio**: grade de 4; margem lateral 20. Raios `radius` 8 · 12 · 16 · 24 · pílula; aninhado = externo − espaço (`inner()`).
 - **Relevo** (`elevation(t, n)`): nível 1 = fio de contorno `hairline`; nível 2 (gaveta, diálogo, flutuante) = sombra suave
   no claro, tom `raised` + borda no escuro.
